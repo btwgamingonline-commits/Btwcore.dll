@@ -11,35 +11,11 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    # Write access is used by the one-time, digest-pinned import from main.
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Hydrate the approved release snapshot
-        if: github.event.before == '0c8241c3df8839f5dd1383cb3581d09ac3cfa3b4'
-        run: |
-          set -euo pipefail
-          test -d .btw-import-216
-          package="$RUNNER_TEMP/BTW_190_216_Final_Audit_Win64.zip"
-          cat .btw-import-216/release.part-* > "$package"
-          echo "32a027fb146837901be10f918d7986470a1d5f3c6dcf24cac8f1a1798014a085  $package" | sha256sum -c -
-          python3 -m zipfile -e "$package" .
-          sha256sum --check --quiet SHA256SUMS.txt
-          git rm -r .btw-import-216
-          git rm BTW_190_FULL_SOURCE.7z
+        with:
+          persist-credentials: false
       - name: Install test runtimes
         run: sudo apt-get update -qq && sudo apt-get install -y lua5.1 luajit
       - name: Run regression checks
         run: bash tools/check_worktree216.sh
-      - name: Publish the imported sources
-        if: github.event.before == '0c8241c3df8839f5dd1383cb3581d09ac3cfa3b4'
-        run: |
-          set -euo pipefail
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python3 -c 'from pathlib import Path; import sys; paths = [line.split("  ", 1)[1] for line in Path("SHA256SUMS.txt").read_text().splitlines()]; sys.stdout.buffer.write(("\0".join(paths + ["SHA256SUMS.txt"]) + "\0").encode())' > "$RUNNER_TEMP/btw-stage-paths"
-          git --literal-pathspecs add --pathspec-from-file="$RUNNER_TEMP/btw-stage-paths" --pathspec-file-nul
-          git diff --cached --check -- README.md docs/WORKFLOW_216_RU.md tools/check_worktree216.sh
-          git commit -m 'Import verified BTWCore 216 source, GUI and server tree'
-          git push origin HEAD:refs/heads/btwcore-216-source
