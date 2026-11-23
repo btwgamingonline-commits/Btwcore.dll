@@ -1,0 +1,112 @@
+Begin Mercenary_Calvus
+
+;local script
+;note: make sure Mercenary has Hello 0
+
+
+short noLore
+short companion
+short contract_Calvus
+float minimumProfit
+float timer
+short distanceCheck
+short isdead
+
+
+
+if ( MenuMode == 1 )
+	Return
+endif
+
+
+if ( OnDeath == 1 )
+	set isdead to 1
+	set MercenaryNear to 0
+	Return
+endif
+if ( gethealth < 1 )
+	return
+endif
+
+if ( isdead == 1 )
+	return
+endif
+
+if ( ondeath == 1 )
+	set isdead to 1
+	set MercenaryNear to 0
+	return
+endif
+
+;this section handles getting rid of Calvus during the Karrod duel
+if ( MercenaryNear == 0 )
+	if ( GetDistance "King Hlaalu Helseth" <= 2080 )
+		set MercenaryNear to 1
+	endif
+elseif ( MercenaryNear == 1 )
+	if (GetDistance "King Hlaalu Helseth" > 2080 )
+		set MercenaryNear to 0
+	endif
+endif
+
+
+;this section handles changes in state when Calvus leaves a contract, either because the contract expires, or because the player has taken Calvus' stuff
+
+if ( GetJournalIndex Merc_Calvus_Quit < 1 )		;if Calvus has already quit, don't do this
+
+       if ( Contract_Calvus == 1 )				;if Calvus doesn't have a contract, don't do this
+
+              if ( minimumProfit < 0 )					;handles Calvus quitting because player took his stuff
+ 
+                	AiWander 128 6 0 40 30 20 0 0 0 0 0 0	;pushing this AI package on removes the follow package
+				Set Companion to 0
+                	StopScript Contract_Calvus
+                    Set Contract_Calvus to 0
+				ForceGreeting
+				return
+			else
+
+              		if ( Contract_Calvus == 0 )			;handles Calvus after a contract expires
+
+	              		AiWander 128 6 0 40 30 20 0 0 0 0 0 0	;pushing this AI package on removes the follow package
+					Set Companion to 0
+
+          	          if ( GetJournalIndex Merc_Calvus < 10 )
+	                    	Journal Merc_Calvus 10		;tells player the first mercenary contract is expired
+	                    else
+	                    	Journal Merc_Calvus 20		;tells player the most recent mercenary contract is expired
+					endif
+
+                    endif	
+
+              endif
+
+       endif
+
+endif
+
+if ( companion == 0 )
+	return
+endif
+
+
+if ( timer < 3 )
+	set timer to ( timer + GetSecondsPassed )
+	return	
+endif
+
+if ( GetDistance Player < NPCVoiceDistance )
+	if ( GetDistance Player < 500 )
+		set distanceCheck to 0
+	endif
+	set timer to 0
+	return
+endif
+
+if ( distanceCheck == 0 )
+	Say "Vo\I\M\Flw_IM001.mp3" "Куда ты направляешься?"
+	set distanceCheck to 1
+endif
+
+
+end Mercenary_Calvus

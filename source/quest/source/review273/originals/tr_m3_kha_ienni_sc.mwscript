@@ -1,0 +1,78 @@
+Begin TR_m3_Kha_Ienni_sc
+
+; This script copies T_ScNpc_Mw_Map3Nolore
+; and helps filter the dialog entries for Khalaan NPCs
+; TR_m3_Kha_ghost only enable the most basic dialogue that is needed for all ghosts
+; such as persuasion and topics like Almalexia and Solstheim
+; but otherwise keeps them nolore
+
+; this version is for TR_m3_Kh_Ienni Drothril and controls behavior of quest TR_m3_TT_SeeYou_Kha
+
+short TR_Map
+short TR_m3_Kha_ghost
+short control
+short controlQ
+short NoLore
+short stage
+short killed
+
+float time
+short T_Local_NPC
+short T_Local_NoLore
+
+
+if ( CellChanged )
+	if ( GetJournalIndex "TR_m3_TT_SeeYou_Kha" < 40 )
+	elseif ( GetDisabled  )
+	else
+		SetJournalIndex "TR_m3_TT_SeeYou_Kha" 50
+		Disable
+	endif
+endif
+
+if ( stage == 2 )
+	if ( MenuMode )
+		return
+	endif
+
+	set time to ( time + GetSecondsPassed )
+
+	if ( time > 3.7 )
+		PlaceAtMe "T_Glb_Var_GhostDeathFX2" 1 0 0
+		Enable
+		set stage to 0
+		Resurrect
+		return
+	endif
+
+	if ( time > 1.7 )
+		Disable
+	endif
+endif
+
+if ( stage == 0 )
+	If ( GetHealth < 1 )	
+		set stage to 1
+		If ( GetFatigue <= 0 )
+			PlaceAtMe "T_Glb_Var_GhostDeathFX1" 1 0 0
+		else
+			PlaceAtMe "T_Glb_Var_GhostDeathFX2" 1 0 0
+		endif
+	endif
+endif
+
+If ( OnDeath )
+	set time to 0
+	set stage to 2
+	set killed to 1
+endif
+
+if ( TR_m3_Kha_ghost == 1 )
+	return
+endif
+
+set  TR_m3_Kha_ghost to 1
+
+set TR_Map to 3
+
+End

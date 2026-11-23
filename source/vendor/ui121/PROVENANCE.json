@@ -1,0 +1,32 @@
+{
+  "files": [
+    {
+      "repository": "TES3MP/TES3MP",
+      "ref": "tes3mp-0.8.1",
+      "path": "components/myguiplatform/myguitexture.cpp",
+      "git_blob_sha": "ce7332cc7ec3bc03bce6fd75dc66986d48ac9cc5",
+      "path_local": "myguitexture.cpp"
+    },
+    {
+      "repository": "TES3MP/TES3MP",
+      "ref": "tes3mp-0.8.1",
+      "path": "components/myguiplatform/myguirendermanager.cpp",
+      "git_blob_sha": "77a5ee533ba3fb6d83874d210906fd69d1a7ae94",
+      "path_local": "myguirendermanager.cpp"
+    },
+    {
+      "repository": "MyGUI/mygui",
+      "ref": "MyGUI3.4.1",
+      "path": "MyGUIEngine/include/MyGUI_RenderManager.h",
+      "git_blob_sha": "8a15d78e0cde11dd0b9d864082743849d366cb27",
+      "path_local": "MyGUI_RenderManager.h"
+    },
+    {
+      "repository": "MyGUI/mygui",
+      "ref": "MyGUI3.4.1",
+      "path": "MyGUIEngine/include/MyGUI_ITexture.h",
+      "git_blob_sha": "51da24110887f28a7f281c3b670f60be15a8b2d5",
+      "path_local": "MyGUI_ITexture.h"
+    }
+  ]
+}

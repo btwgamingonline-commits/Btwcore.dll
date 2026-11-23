@@ -1,0 +1,63 @@
+Begin TR_m1_Q_rangirthsconcescript
+
+float timer
+short doOnce
+short AddOnce
+
+if ( MenuMode )
+	return
+endif
+
+if ( OnActivate )
+	if ( doOnce == 0 )
+		PlaySound "Stone Door Open 1"
+		set doOnce  to 1
+	endif
+	if ( doOnce == 2 )
+		PlaySound "Stone Door Open 1"
+		set doOnce  to 3
+	endif
+endif
+
+if ( doOnce == 1 )
+
+	set timer to timer + GetSecondsPassed
+
+	if ( AddOnce == 0 )
+		Journal TR_m1_Wil_Coward 1
+		set AddOnce to 1
+	endif
+
+	if ( timer <= 4 )
+		RotateWorld Y -6
+	endif
+
+	"TR_m1_Q_Rangirthsecretwall"->Move X 45
+
+	if ( timer > 5 )
+		Set doOnce to 2
+		Set Timer to 0
+	endif
+
+endif
+
+if ( doOnce == 3 )
+
+	set timer to timer + GetSecondsPassed
+
+	if ( timer <= 4 )
+		RotateWorld Y 6
+	endif
+
+	"TR_m1_Q_Rangirthsecretwall"->Move X -45
+
+	if ( timer > 5 )
+		Set doOnce to 0
+		Set Timer to 0
+		SetAtStart
+		"TR_m1_Q_Rangirthsecretwall"->SetAtStart
+	endif
+
+endif
+
+end

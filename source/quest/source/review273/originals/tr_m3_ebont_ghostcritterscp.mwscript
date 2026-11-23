@@ -1,0 +1,84 @@
+begin TR_m3_EbonT_GhostCritterSCP
+
+;script that is assigned to the Indoril Ghost in Stendarr Tower
+
+float firetimer
+float timer
+short GhostGone
+short Hostility
+short dead
+
+if ( MenuMode )
+	return
+endif
+
+if ( GetJournalIndex "TR_m3_OE_StendarrTowerHaunting" < 120 )
+	if ( player->HasSoulGem "TR_m3_Cr_EbonTGhost" > 0 )
+		Journal TR_m3_OE_StendarrTowerHaunting 120
+		set "TR_m3_EbonT_GhostActivator".control to 3
+		set GhostGone to 2
+	endif
+endif
+
+if ( GetDisabled )
+	if ( GetSoundPlaying "T_SndObj_LargeFire" )
+		StopSound "T_SndObj_LargeFire"
+	elseif ( CellChanged )
+		SetDelete 1
+	endif
+	return
+endif
+
+if ( dead )
+	disable
+	if ( GhostGone == 2 )		;soul captured
+	else			;not captured, will respawn
+		set GhostGone to 1
+		set "TR_m3_EbonT_GhostActivator".control to 1
+	endif
+	return
+elseif ( GetHealth <= 0 )	;if the ghost is dead, it will simply vanish
+	set dead to 1
+	return
+elseif ( OnDeath )
+	set dead to 1
+	return
+endif
+
+if ( GetSoundPlaying "T_SndObj_LargeFire" == 0 )
+	PlayLoopSound3DVP "T_SndObj_LargeFire" 1.0 1.0
+endif
+
+if ( firetimer >= 1 )
+	PlaceAtMe "TR_m3_EbonT_GhostFire" 1 1 1
+	set firetimer to 0
+endif
+
+if ( timer >= 30 )
+	if ( Hostility == 1 )
+		SetFight 100
+		startcombat player
+		set Hostility to 2
+	endif
+endif
+
+if ( Hostility == 0 )
+	SetFight 0
+	StopCombat
+	set Hostility to 1
+endif
+
+if ( GhostGone == 0 )
+	if ( timer >= 60 )
+		disable
+		set GhostGone to 1
+		set "TR_m3_EbonT_GhostActivator".control to 1
+		set timer to 0
+	endif
+endif
+
+set firetimer to ( firetimer + GetSecondsPassed )
+
+set timer to ( timer + GetSecondsPassed )
+
+end

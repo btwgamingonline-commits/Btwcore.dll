@@ -1,0 +1,1 @@
+#define RING_DEFAULT_INDEX 88u

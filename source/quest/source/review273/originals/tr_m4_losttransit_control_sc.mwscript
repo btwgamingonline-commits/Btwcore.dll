@@ -1,0 +1,309 @@
+Begin TR_m4_LostTransit_Control_sc
+
+;global TR_m4_LostTransit_Control_glb
+;0 nowhere yet
+;1 outside the vampire's lair
+;2 killing the vampire any second now
+;3 helping the player kill the vampire soon
+;4 in the tomb
+;5 the vampire is dead
+;6 getting captured
+;7 ready to appear in the camp
+;8 captured
+;9 following to Arvud
+;10 ready to disappear
+;11 on the road to Menaan
+;12 ready to appear in Menaan
+;13 in Menaan
+;14 ready to disappear
+;15 on the road to Omaynis
+;16 ready to appear in Omaynis
+;17 in Omaynis
+;18 ready to disappear
+;19 on the road to Bodrum
+;20 ready to appear in Bodrum
+;21 in Bodrum
+;22 ready to spook the player
+;23 spooking
+;24 complaining to the player
+;25 ready to disappear
+;26 gone forever
+;27 happy ending
+short dayCounter
+short lastDay
+short state
+short parentDay
+
+if ( TR_m4_LostTransit_Days_glb >= 0 )
+	if ( parentDay == 0 )
+		set parentDay to DaysPassed
+	elseif ( parentDay != DaysPassed )
+		set TR_m4_LostTransit_Days_glb to ( TR_m4_LostTransit_Days_glb + 1 )
+		set parentDay to DaysPassed
+	endif
+endif
+
+if ( TR_m4_LostTransit_Control_glb == 0 )
+	TR_m4_q_Amandin_Platier->PositionCell -55291 -196740 645 0 "Armun Ashlands Region" ; TR_m4_MARK_Amandin
+	TR_m4_q_Amandin_Platier->AIWander 0 0 0 0 60 20 10 10 0 0 0 0
+	TR_m4_q_Amandin_Platier->Enable
+	set TR_m4_LostTransit_Control_glb to 1
+	set lastDay to Day
+elseif ( TR_m4_LostTransit_Control_glb == 1 )
+	if ( lastDay != Day )
+		set lastDay to Day
+		set dayCounter to ( dayCounter + 1 )
+	endif
+	if ( dayCounter > 2 )
+		set TR_m4_LostTransit_Control_glb to 2
+	endif
+elseif ( TR_m4_LostTransit_Control_glb <= 3 )
+	if ( CellChanged )
+		if ( GetPCCell "Madalvel Ancestral Tomb" )
+			set state to 2
+		elseif ( TR_m4_q_Amandin_Platier->GetDistance player > 10000 )
+			set state to 1
+		endif
+	endif
+	if ( state )
+		if ( TR_m4_LostTransit_Control_glb == 3 )
+			set state to 2
+		endif
+		if ( state == 2 )
+			TR_m4_q_Amandin_Platier->PositionCell 4543 3834 15632 10800 "Madalvel Ancestral Tomb" ; TR_m4_MARK_Amandin
+			TR_m4_q_Amandin_Platier->AIEscortCell player "Madalvel Ancestral Tomb" 0 2908 4891 15074 0 ; TR_m4_MARK_Amandin
+			TR_m4_q_Amandin_Platier->ForceRun
+			set TR_m4_LostTransit_Control_glb to 4
+		else
+			TR_m4_q_Vrashammu->Disable
+			TR_m4_q_Amandin_Platier->Disable
+			set TR_m4_LostTransit_Control_glb to 6
+			set lastDay to Day
+			set dayCounter to 0
+		endif
+	endif
+elseif ( TR_m4_LostTransit_Control_glb <= 5 )
+	if ( TR_m4_q_Amandin_Platier->GetAIPackageDone )
+		TR_m4_q_Amandin_Platier->AIFollow player 0 0 0 0 0
+		TR_m4_q_Amandin_Platier->ClearForceRun
+	endif
+	if ( CellChanged )
+		if ( TR_m4_LostTransit_Control_glb == 4 )
+			if ( GetDeadCount TR_m4_q_Vrashammu > 0 )
+				set TR_m4_LostTransit_Control_glb to 5
+				if ( TR_m4_q_Amandin_Platier.control == 2 )
+					TR_m4_q_Amandin_Platier->ModDisposition 10
+				endif
+				TR_m4_q_Amandin_Platier->AIWander 0 0 0 0 60 20 10 10 0 0 0 0
+			endif
+		endif
+		if ( TR_m4_LostTransit_Control_glb == 5 )
+			if ( TR_m4_q_Amandin_Platier->GetDistance player > 10000 )
+				TR_m4_q_Amandin_Platier->Disable
+				set TR_m4_LostTransit_Control_glb to 6
+				set lastDay to Day
+				set dayCounter to 0
+			endif
+		endif
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 6 )
+	if ( lastDay != Day )
+		set lastDay to Day
+		set dayCounter to ( dayCounter + 1 )
+	endif
+	if ( dayCounter > 1 )
+		if ( TR_m4_LostTransit_AshDead_glb > 0 )
+			;there's not enough ashlanders to overpower him
+			set TR_m4_LostTransit_Control_glb to 12
+		else
+			set TR_m4_LostTransit_Control_glb to 7
+		endif
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 7 )
+	if ( CellChanged )
+		TR_m4_q_Amandin_Platier->PositionCell 4232 4411 15827 8220 "Ernabapalit Camp, Yakasamshi's Yurt" ; TR_m4_MARK_Amandin
+		TR_m4_q_Amandin_Platier->AIWander 0 0 0 0 60 20 10 10 0 0 0 0
+		;lost somewhere
+		TR_m4_q_Amandin_Platier->RemoveItem "amulet of divine intervention" 1
+		;stolen by ashlanders
+		"TR_m4_Ibbisin-Mammus"->AddItem steel_helm 1
+		TR_m4_q_Amandin_Platier->RemoveItem steel_helm 1
+		TR_m4_Yakasamshi->AddItem steel_cuirass 1
+		TR_m4_q_Amandin_Platier->RemoveItem steel_cuirass 1
+		TR_m4_Yakasamshi->AddItem adamantium_pauldron_left 1
+		TR_m4_q_Amandin_Platier->RemoveItem adamantium_pauldron_left 1
+		TR_m4_Yakasamshi->AddItem adamantium_pauldron_right 1
+		TR_m4_q_Amandin_Platier->RemoveItem adamantium_pauldron_right 1
+		"TR_m4_Ibbisin-Mammus"->AddItem steel_greaves 1
+		TR_m4_q_Amandin_Platier->RemoveItem steel_greaves 1
+		TR_m4_Yakasamshi->AddItem steel_boots 1
+		TR_m4_q_Amandin_Platier->RemoveItem steel_boots 1
+		TR_m4_Yakasamshi->AddItem steel_gauntlet_left 1
+		TR_m4_q_Amandin_Platier->RemoveItem steel_gauntlet_left 1
+		TR_m4_Yakasamshi->AddItem steel_gauntlet_right 1
+		TR_m4_q_Amandin_Platier->RemoveItem steel_gauntlet_right 1
+		"TR_m4_Ibbisin-Mammus"->AddItem steel_towershield 1
+		TR_m4_q_Amandin_Platier->RemoveItem steel_towershield 1
+		TR_m4_Yakasamshi->AddItem "silver flamesword" 1
+		TR_m4_q_Amandin_Platier->RemoveItem "silver flamesword" 1
+
+		TR_m4_q_Amandin_Platier->SetAlarm 0
+		TR_m4_q_Amandin_Platier->Enable
+		set TR_m4_LostTransit_Control_glb to 8
+		set lastDay to Day
+		set dayCounter to 0
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 8 )
+	if ( GetPCCell "Ernabapalit Camp, Yakasamshi's Yurt" )
+		if ( GetJournalIndex TR_m4_Bd_Lost_in_Transit_C < 10 )
+			Journal TR_m4_Bd_Lost_in_Transit_C 10
+		endif
+	endif
+	if ( lastDay != Day )
+		set lastDay to Day
+		set dayCounter to ( dayCounter + 1 )
+	endif
+	if ( dayCounter > 3 )
+		set TR_m4_LostTransit_Control_glb to 10
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 10 )
+	if ( CellChanged )
+		if ( TR_m4_q_Amandin_Platier->GetDistance player > 10000 )
+			TR_m4_q_Amandin_Platier->Disable
+			set TR_m4_LostTransit_Control_glb to 11
+			set lastDay to Day
+			set dayCounter to 0
+		endif
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 11 )
+	if ( lastDay != Day )
+		set lastDay to Day
+		set dayCounter to ( dayCounter + 1 )
+	endif
+	if ( dayCounter > 1 )
+		set TR_m4_LostTransit_Control_glb to 12
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 12 )
+	if ( CellChanged )
+		TR_m4_q_Amandin_Platier->PositionCell 60 122 624 11580 "Menaan, Orzuk gro-Gum: Smith" ; TR_m4_MARK_Amandin
+		TR_m4_q_Amandin_Platier->AIWander 0 0 0 0 60 20 10 10 0 0 0 0
+		if ( TR_m4_q_Amandin_Platier->GetArmorType 1 == -1 )
+			TR_m4_q_Amandin_Platier->AddItem iron_cuirass 1
+		endif
+		if ( TR_m4_q_Amandin_Platier->GetArmorType 5 == -1 )
+			TR_m4_q_Amandin_Platier->AddItem "iron boots" 1
+		endif
+		if ( TR_m4_q_Amandin_Platier->GetArmorType 8 == -1 )
+			TR_m4_q_Amandin_Platier->AddItem iron_shield 1
+		endif
+		if ( TR_m4_q_Amandin_Platier->GetItemCount "silver flamesword" == 0 )
+			TR_m4_q_Amandin_Platier->AddItem "steel longsword" 1
+		endif
+		TR_m4_q_Amandin_Platier->SetAlarm 100
+		TR_m4_q_Amandin_Platier->Enable
+		set TR_m4_q_Amandin_Platier.companion to 0
+		set TR_m4_LostTransit_Control_glb to 13
+		set lastDay to Day
+		set dayCounter to 0
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 13 )
+	if ( lastDay != Day )
+		set lastDay to Day
+		set dayCounter to ( dayCounter + 1 )
+	endif
+	if ( dayCounter > 1 )
+		set TR_m4_LostTransit_Control_glb to 14
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 14 )
+	if ( CellChanged )
+		if ( TR_m4_q_Amandin_Platier->GetDistance player > 10000 )
+			TR_m4_q_Amandin_Platier->Disable
+			set TR_m4_LostTransit_Control_glb to 15
+			set lastDay to Day
+			set dayCounter to 0
+		endif
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 15 )
+	if ( lastDay != Day )
+		set lastDay to Day
+		set dayCounter to ( dayCounter + 1 )
+	endif
+	if ( dayCounter > 1 )
+		set TR_m4_LostTransit_Control_glb to 16
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 16 )
+	if ( CellChanged )
+		TR_m4_q_Amandin_Platier->PositionCell -51693 -124258 1520 13380 "Omaynis" ; TR_m4_MARK_Amandin
+		TR_m4_q_Amandin_Platier->AIWander 0 0 0 0 60 20 10 10 0 0 0 0
+		TR_m4_q_Amandin_Platier->Enable
+		set TR_m4_LostTransit_Control_glb to 17
+		set lastDay to Day
+		set dayCounter to 0
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 17 )
+	if ( lastDay != Day )
+		set lastDay to Day
+		set dayCounter to ( dayCounter + 1 )
+	endif
+	if ( dayCounter > 1 )
+		set TR_m4_LostTransit_Control_glb to 18
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 18 )
+	if ( CellChanged )
+		if ( TR_m4_q_Amandin_Platier->GetDistance player > 10000 )
+			TR_m4_q_Amandin_Platier->Disable
+			set TR_m4_LostTransit_Control_glb to 19
+			set lastDay to Day
+			set dayCounter to 0
+		endif
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 19 )
+	if ( lastDay != Day )
+		set TR_m4_LostTransit_Control_glb to 20
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 20 )
+	if ( CellChanged )
+		TR_m4_q_Amandin_Platier->PositionCell -93719 -143507 696 12000 "Bodrum" ; TR_m4_MARK_Amandin
+		TR_m4_q_Amandin_Platier->AIWander 0 0 0 0 60 20 10 10 0 0 0 0
+		TR_m4_q_Amandin_Platier->Enable
+		set TR_m4_LostTransit_Control_glb to 21
+		set lastDay to Day
+		set dayCounter to 0
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 21 )
+	if ( lastDay != Day )
+		set lastDay to Day
+		set dayCounter to ( dayCounter + 1 )
+		if ( GetJournalIndex TR_m4_Bd_Lost_in_Transit_A < 30 )
+			set TR_m4_LostTransit_Control_glb to 27
+			Return
+		elseif ( GetJournalIndex TR_m4_Bd_Lost_in_Transit >= 90 )
+			set TR_m4_LostTransit_Control_glb to 27
+			Return
+		endif
+	endif
+	if ( dayCounter > 9 )
+		set TR_m4_LostTransit_Control_glb to 22
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 22 )
+	if ( GetJournalIndex TR_m4_Bd_Lost_in_Transit >= 90 )
+		set TR_m4_LostTransit_Control_glb to 27
+		Return
+	endif
+	if ( GetPCSleep )
+		if ( GetInterior == 0 )
+			TR_m4_q_Amandin_Platier->Disable
+			PlaceAtPC TR_m4_q_Amandin2 1 75 0
+			set TR_m4_LostTransit_Control_glb to 23
+		endif
+	endif
+elseif ( TR_m4_LostTransit_Control_glb == 27 )
+	if ( CellChanged )
+		TR_m4_q_Amandin_Platier->PositionCell 208 -213 -321 18840 "Old Ebonheart, Grand Chapel of Talos" ; TR_m4_MARK_Amandin
+		TR_m4_q_Amandin_Platier->AIWander 0 0 0 0 60 20 10 10 0 0 0 0
+		TR_m4_q_Amandin_Platier->Enable
+		StopScript TR_m4_LostTransit_Control_sc
+	endif
+endif
+
+End

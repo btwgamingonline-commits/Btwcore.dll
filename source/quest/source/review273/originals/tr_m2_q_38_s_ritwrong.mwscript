@@ -1,0 +1,58 @@
+begin TR_m2_q_38_s_ritwrong
+
+; this script governs the ritual gone wrong - makes the ghost start attacking
+; makes Favryn into a superwarrior briefly so he definitely will kill it, updates journal
+; then calls up "Favryn storms out" script, after him snapping at you if you're close enough.
+
+short controlvar
+short FLongblade
+float timer
+
+if ( MenuMode == 1 )
+	return
+endif
+
+if ( controlvar == 0 )
+	; yeah yeah letting you move again
+	EnablePlayerControls
+	; governs some responses
+	set TR_m2_q_38_status to 75
+	; it is theoretically possible that you pickpocketed Favryn's longsword. Naughty.
+	if ( ( "TR_m2_q_38_Favryn"->GetItemCount, "silver longsword" ) == 0 )
+		; magically appearing weapons are far less of a problem than Favryn dying because he only has his fists, so deal with it.
+		"TR_m2_q_38_Favryn"->AddItem "silver longsword" 1
+	endif
+	"TR_m2_q_38_Favrghost"->StartCombat "TR_m2_q_38_Favryn"
+	; make him into a super-warrior briefly to avoid a really embarrassing fight - had a few of those testing
+	set FLongblade to "TR_m2_q_38_Favryn"->getLongBlade
+	"TR_m2_q_38_Favryn"->setLongBlade 100
+	set controlvar to 1
+elseif ( controlvar == 1 )
+	if ( GetDeadCount "TR_m2_q_38_Favrghost" > 0 )
+		; he doesn't get to keep the superskills
+		"TR_m2_q_38_Favryn"->setLongBlade FLongblade
+		set controlvar to 2
+	endif
+elseif ( controlvar == 2 )
+	; once the ghost is done dying
+	if ( GetSoundPlaying "ancestor ghost scream" == 0 )
+		; appropriate journal entry and status change
+		journal "TR_m2_Ak_Nameless" 60
+		StartScript TR_m2_q_38_s_ritend
+		set controlvar to 3
+	endif
+elseif ( controlvar == 3 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 1.5 )
+		if ( "TR_m2_q_38_Favryn"->GetDistance Player < 400 )
+			; if close enough, he snaps at you and storms out
+			"TR_m2_q_38_Favryn"->ForceGreeting
+			StopScript TR_m2_q_38_s_ritwrong
+		else
+			; he just storms out
+			StartScript TR_m2_q_38_s_Favstorm
+			StopScript TR_m2_q_38_s_ritwrong
+		endif 
+	endif
+endif
+end

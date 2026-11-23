@@ -1,0 +1,84 @@
+Begin ShrineBoethiah
+
+;global script, unlike the other shrines...
+
+short dacurrentDay
+short daysPassed
+short dumaMove
+
+if ( 1 == 0 )
+	Return
+endif
+
+Set dacurrentDay to Day
+Set daysPassed to ( daysPassed + 1 )
+
+if ( GetPCCell "Caldera, Ghorak Manor" == 1 )
+	return
+endif
+
+if ( GetDeadCount "duma gro-lag" > 0 )
+	return
+endif
+
+if ( GetDeadCount "duma gro-lag2" > 0 )
+	return
+endif
+
+
+
+if ( dumaMove == 0 )
+	"duma gro-lag"->Disable
+	"duma gro-lag2"->Enable
+	set dumaMove to 1
+endif
+
+if ( GetPCCell "Khartag Point" == 1 )
+	Return
+endif
+
+if ( dumaMove == 2 )
+	"terrain_rock_wg_UNIQUE"->Disable
+	"ex_de_scaffold_01_Boe"->Disable
+	"ex_de_scaffold_02_boe"->Disable
+	"ex_de_scaffold_03_boe"->Disable
+	"misc_com_bucket_boe_UNI"->Disable
+	"shulonk gro-azorku"->Disable
+	"dumburz gro-bulfish"->Disable
+	"lazgar gra-durog"->Disable
+	"ugdumph gro-lumbuk"->Disable
+	ex_de_scaffold_01a_Boe->Disable
+	ex_de_scaffold_02a_boe->Disable
+	ex_de_scaffold_02b_boe->Disable
+	ex_de_scaffold_02c_boe->Disable
+	ex_de_scaffold_03a_boe->Disable
+	misc_com_bucket_boe_UNIa->Disable
+	misc_com_bucket_boe_UNIb->Disable
+	"Ex_DAE_Boethiah_fixed"->Enable
+	StopScript ShrineBoethiah
+	Return
+endif
+
+if ( 1 == 1 )
+	"Ex_DAE_r_platform_01_boe"->Enable
+	set dumaMove to 2
+	"ex_de_scaffold_01_Boe"->Enable
+	"ex_de_scaffold_02_boe"->Enable
+	"ex_de_scaffold_03_boe"->Enable
+	"misc_com_bucket_boe_UNI"->Enable
+	"shulonk gro-azorku"->Enable
+	"dumburz gro-bulfish"->Enable
+	"lazgar gra-durog"->Enable
+	"ugdumph gro-lumbuk"->Enable
+	ex_de_scaffold_01a_Boe->Enable
+	ex_de_scaffold_02a_boe->Enable
+	ex_de_scaffold_02b_boe->Enable
+	ex_de_scaffold_02c_boe->Enable
+	ex_de_scaffold_03a_boe->Enable
+	misc_com_bucket_boe_UNIa->Enable
+	misc_com_bucket_boe_UNIb->Enable
+
+	Return
+endif
+
+End

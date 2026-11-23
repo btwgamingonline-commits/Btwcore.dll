@@ -1,0 +1,40 @@
+Begin TR_m1_q50_GO1_gscpt
+
+short state
+short currday
+short starday
+
+if ( state == 0 )
+	set starday to DaysPassed
+	set state to 1
+	return
+elseif ( state == 1 )
+	set currday to DaysPassed
+	set currday to ( currday - starday )
+	if ( GetJournalIndex TR_m1_GO_1 == 200 )
+		if ( GetPCCell "Llothanis, Ansuma Veloth's House" == 0 )
+			TR_m1_Gona_Veloth->disable
+			TR_m1_Ansuma_Veloth->disable
+			TR_m1_Gona_Veloth->sethealth 0
+			TR_m1_Ansuma_Veloth->sethealth 0
+			TR_m1_q_Gona_Veloth_D->enable
+			TR_m1_q_Ansuma_Veloth_D->enable
+			set state to 2
+		endif
+	elseif ( GetJournalIndex TR_m1_GO_1 == 210 )
+		if ( GetPCCell "Llothanis, Ansuma Veloth's House" == 0 )
+		TR_m1_Gona_Veloth->disable
+		TR_m1_Ansuma_Veloth->disable
+		TR_m1_Gona_Veloth->sethealth 0
+		TR_m1_Ansuma_Veloth->sethealth 0
+		TR_m1_q_Gona_Veloth_D->enable
+		TR_m1_q_Ansuma_Veloth_D->enable
+			set state to 2
+		endif
+	endif
+	return
+elseif ( state == 2 )
+	StopScript TR_m1_q50_GO1_gscpt
+endif
+
+End

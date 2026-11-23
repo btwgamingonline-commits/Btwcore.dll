@@ -1,0 +1,1470 @@
+[
+  {
+    "script": "tr_m2_q_29_banneraralor",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "ecc83df47c0bc0943668293b770570aece8b1e789ddc0a1a33184edfab5c0934",
+    "status": "patched",
+    "category": "olmu_departure_without_clock",
+    "reason_ru": "Связанная с RefugeeSCN подготовка выхода Олму больше не ограничена4:00–9:30. Сохраняются личный отказ/расследование40..59, приближение к исходному выходу, control0→1 и однократная передача настоящих1000 монет в мешок. Штатная анимация флага не меняется. Непосредственное здоровье проверено до вывода из приюта и перемещения золота.",
+    "edits": [
+      {
+        "line": 43,
+        "before": "\t\tif ( GameHour >= 4.00 )",
+        "after": "\t\tif ( control == 0 )"
+      },
+      {
+        "line": 44,
+        "before": "\t\t\tif ( GameHour <= 9.50 ) ;hour is 4:00 to 9:30 AM",
+        "after": "\t\t\tif ( GetJournalIndex \"TR_m2_FG_Irano1\" < 60 )"
+      },
+      {
+        "line": 30,
+        "before": "if ( MenuMode == 0 )",
+        "after": "if ( \"TR_m2_q_29_1_refugee\"->GetHealth <= 0 )\n\tReturn\nendif\nif ( MenuMode == 0 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m2_q_29_olmutravel",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "cf18744d0a5cb6e8cf43668788525b0b3dc7e8f432106eb06f3ec063e2ac83c8",
+    "status": "patched",
+    "category": "olmu_shrine_event_without_nav_or_calendar",
+    "reason_ru": "После уже подтверждённого личного выбора40..59 и выхода через banner Олму размещается в исходную конечную точку паломничества (та же PositionCell присутствует в авторской страховке отдыха). Двадцать бессрочных AITravel и расписание4..9 заменены встречей у святилища. Она остаётся там, пока игрок действительно не приблизится на1500 и не уйдёт дальше5000; возврат в приют также отменяет поход. Смерть не отменяется, золото/награды не выдаются, одна молитва и благословение сохранены; промежуточные старые travelstate восстанавливаются.",
+    "edits": [
+      {
+        "line": 16,
+        "before": "",
+        "after": "if ( MenuMode == 1 )\n\tReturn\nendif\nif ( \"TR_m2_q_29_1_refugee\"->GetHealth <= 0 )\n\tStopScript \"TR_m2_q_29_OlmuTravel\"\n\tReturn\nendif\nif ( GetJournalIndex \"TR_m2_FG_Irano1\" < 40 )\n\tStopScript \"TR_m2_q_29_OlmuTravel\"\n\tReturn\nelseif ( GetJournalIndex \"TR_m2_FG_Irano1\" >= 60 )\n\tStopScript \"TR_m2_q_29_OlmuTravel\"\n\tReturn\nendif"
+      },
+      {
+        "line": 25,
+        "before": "\tset \"TR_act_banner_aralor01_refu\".control to 0",
+        "after": "\tset \"TR_act_banner_aralor01_refu\".control to 0\n\t\"TR_m2_q_29_1_refugee\"->SetHello 30"
+      },
+      {
+        "line": 31,
+        "before": "if ( MenuMode == 1 )",
+        "after": "if ( travelstate != 205 )\n\t; The agreed departure reaches the original author-supplied shrine target.\n\t\"TR_m2_q_29_1_refugee\"->PositionCell 340528 -80541 1153 0 \"Sacred Lands Region\"\n\t\"TR_m2_q_29_1_refugee\"->AIWander 0 0 0\n\t\"TR_m2_q_29_1_refugee\"->SetHello 30\n\t\"TR_m2_q_29_1_refugee\"->Say \"Vo\\d\\f\\Idl_DF004.mp3\" \"Молиться.\"\n\t\"TR_m2_NEC_Shrine_Lovers\"->Cast \"Aralor's Intervention\" \"TR_m2_q_29_1_refugee\"\n\tset travelstate to 205\n\tset whendone to 0\n\tset direction to 1\n\tset goodHeavens to 0\nendif\n; Do not return her home while the player is still approaching the shrine.\nif ( \"TR_m2_q_29_1_refugee\"->GetDistance Player < 1500 )\n\tset goodHeavens to 1\nendif\nif ( goodHeavens == 1 )\n\tif ( \"TR_m2_q_29_1_refugee\"->GetDistance Player > 5000 )\n\t\tset reset to 1\n\tendif\nendif\nif ( GetPCCell \"Necrom, Refuge of St. Aralor\" == 1 )\n\tset reset to 1\nendif"
+      },
+      {
+        "line": 32,
+        "before": "\tset lookAtTheTime to ( GameHour - lookAtTheTime )",
+        "after": ""
+      },
+      {
+        "line": 33,
+        "before": "\tif ( lookAtTheTime < 0 ) \t\t\t\t\t\t;to account for the 23 to 0 hour transition",
+        "after": ""
+      },
+      {
+        "line": 34,
+        "before": "\t\tset lookAtTheTime to ( -1 * lookAtTheTime )",
+        "after": ""
+      },
+      {
+        "line": 35,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 36,
+        "before": "\tif ( goodHeavens == 0 )",
+        "after": ""
+      },
+      {
+        "line": 37,
+        "before": "\t\tset lookAtTheTime to GameHour\t\t;initialize upon entering menumode",
+        "after": ""
+      },
+      {
+        "line": 38,
+        "before": "\t\tset goodHeavens to 1",
+        "after": ""
+      },
+      {
+        "line": 39,
+        "before": "\telseif ( lookAtTheTime > 0.9 )\t\t\t\t;if an hour has passed while in MenuMode, it means the PC is resting / waiting",
+        "after": ""
+      },
+      {
+        "line": 40,
+        "before": "\t\tset travelstate to 0\t\t\t\t\t\t;in that case, shortcut or reset Olmu's travel",
+        "after": ""
+      },
+      {
+        "line": 41,
+        "before": "\t\tIf ( GameHour < 4 )",
+        "after": ""
+      },
+      {
+        "line": 42,
+        "before": "\t\t\tset reset to 1",
+        "after": ""
+      },
+      {
+        "line": 43,
+        "before": "\t\tElseIf ( GameHour < 9 )\t\t\t\t\t;shortcut to destination if still within time period",
+        "after": ""
+      },
+      {
+        "line": 44,
+        "before": "\t\t\tif ( direction == 1 )",
+        "after": ""
+      },
+      {
+        "line": 45,
+        "before": "\t\t\t\tset travelstate to 205",
+        "after": ""
+      },
+      {
+        "line": 46,
+        "before": "\t\t\t\tset whendone to 0",
+        "after": ""
+      },
+      {
+        "line": 47,
+        "before": "\t\t\t\t\"TR_m2_q_29_1_refugee\"->AIWander 0 0 0 0 0 0 0 0 0 0 0 0",
+        "after": ""
+      },
+      {
+        "line": 48,
+        "before": "\t\t\t\t\"TR_m2_q_29_1_refugee\"->PositionCell 340528 -80541 1153 0 \"Sacred Lands Region\"\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 49,
+        "before": "\t\t\telseif ( direction == -1 )",
+        "after": ""
+      },
+      {
+        "line": 50,
+        "before": "\t\t\t\tset  reset to 1",
+        "after": ""
+      },
+      {
+        "line": 51,
+        "before": "\t\t\tendif",
+        "after": ""
+      },
+      {
+        "line": 52,
+        "before": "\t\tElse",
+        "after": ""
+      },
+      {
+        "line": 53,
+        "before": "\t\t\tset reset to 1",
+        "after": ""
+      },
+      {
+        "line": 54,
+        "before": "\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 55,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 56,
+        "before": "\tset lookAtTheTime to GameHour",
+        "after": ""
+      },
+      {
+        "line": 57,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 58,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 59,
+        "before": "set goodHeavens to 0",
+        "after": ""
+      },
+      {
+        "line": 60,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 61,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 62,
+        "before": "If ( GetPCCell \"Necrom\" == 0 )",
+        "after": ""
+      },
+      {
+        "line": 63,
+        "before": "\tIf ( GetInterior )\t\t\t\t\t\t\t\t\t;check time for reset if player left Necrom",
+        "after": ""
+      },
+      {
+        "line": 64,
+        "before": "\t\tset reset to 1",
+        "after": ""
+      },
+      {
+        "line": 65,
+        "before": "\tElseIf ( player->GetPos Y < -90000 )\t\t;and isn't in the shrine's vicinity either",
+        "after": ""
+      },
+      {
+        "line": 66,
+        "before": "\t\tset reset to 1",
+        "after": ""
+      },
+      {
+        "line": 67,
+        "before": "\tElseIf ( player->GetPos Y > -75000 )",
+        "after": ""
+      },
+      {
+        "line": 68,
+        "before": "\t\tset reset to 1",
+        "after": ""
+      },
+      {
+        "line": 69,
+        "before": "\tElseIf ( player->GetPos X < 333000 )",
+        "after": ""
+      },
+      {
+        "line": 70,
+        "before": "\t\tset reset to 1",
+        "after": ""
+      },
+      {
+        "line": 71,
+        "before": "\tEndif",
+        "after": ""
+      },
+      {
+        "line": 72,
+        "before": "ElseIf ( CellChanged == 1 )\t\t\t\t\t\t;check time for reset if PC went too far",
+        "after": ""
+      },
+      {
+        "line": 73,
+        "before": "\tIf ( travelstate == 205 )",
+        "after": ""
+      },
+      {
+        "line": 74,
+        "before": "\t\tIf ( \"TR_m2_q_29_1_refugee\"->GetDistance player > 5000 )",
+        "after": ""
+      },
+      {
+        "line": 75,
+        "before": "\t\t\tset reset to 1",
+        "after": ""
+      },
+      {
+        "line": 76,
+        "before": "\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 77,
+        "before": "\tElseIf ( direction == -1 )",
+        "after": ""
+      },
+      {
+        "line": 78,
+        "before": "\t\tIf ( \"TR_m2_q_29_1_refugee\"->GetDistance player > 5000 )",
+        "after": ""
+      },
+      {
+        "line": 79,
+        "before": "\t\t\tset reset to 1",
+        "after": ""
+      },
+      {
+        "line": 80,
+        "before": "\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 81,
+        "before": "\tEndif",
+        "after": ""
+      },
+      {
+        "line": 82,
+        "before": "Endif",
+        "after": ""
+      },
+      {
+        "line": 83,
+        "before": "If ( reset == 1 )\t\t\t\t\t\t\t\t\t\t;only actually reset if outside the time interval",
+        "after": ""
+      },
+      {
+        "line": 84,
+        "before": "\tIf ( GameHour < 4 )",
+        "after": ""
+      },
+      {
+        "line": 85,
+        "before": "\t\tReturn",
+        "after": ""
+      },
+      {
+        "line": 86,
+        "before": "\tElseIf ( GameHour > 9 )",
+        "after": ""
+      },
+      {
+        "line": 87,
+        "before": "\t\tReturn",
+        "after": ""
+      },
+      {
+        "line": 88,
+        "before": "\tElse",
+        "after": ""
+      },
+      {
+        "line": 89,
+        "before": "\t\tset reset to 0",
+        "after": ""
+      },
+      {
+        "line": 90,
+        "before": "\t\tIf ( direction == 1 )\t\t\t\t\t\t\t;otherwise just skip",
+        "after": ""
+      },
+      {
+        "line": 91,
+        "before": "\t\t\tset travelstate to 205",
+        "after": ""
+      },
+      {
+        "line": 92,
+        "before": "\t\t\tset whendone to 0",
+        "after": ""
+      },
+      {
+        "line": 93,
+        "before": "\t\t\t\"TR_m2_q_29_1_refugee\"->AIWander 0 0 0 0 0 0 0 0 0 0 0 0",
+        "after": ""
+      },
+      {
+        "line": 94,
+        "before": "\t\t\t\"TR_m2_q_29_1_refugee\"->PositionCell 340528 -80541 1153 0 \"Sacred Lands Region\"\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 95,
+        "before": "\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 96,
+        "before": "\tEndif",
+        "after": ""
+      },
+      {
+        "line": 97,
+        "before": "Endif",
+        "after": ""
+      },
+      {
+        "line": 98,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 99,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 100,
+        "before": "if ( travelstate == 0 )",
+        "after": ""
+      },
+      {
+        "line": 101,
+        "before": "\tset travelstate to 10\t;and so her journey to the shrine begins",
+        "after": ""
+      },
+      {
+        "line": 102,
+        "before": "\tset direction to 1",
+        "after": ""
+      },
+      {
+        "line": 103,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->setHello 0",
+        "after": ""
+      },
+      {
+        "line": 104,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 105,
+        "before": "elseif ( whendone == 1 )\t\t\t\t\t\t;when done with a step",
+        "after": ""
+      },
+      {
+        "line": 106,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 107,
+        "before": "\tif ( \"TR_m2_q_29_1_refugee\"->GetAiPackageDone == 1 )",
+        "after": ""
+      },
+      {
+        "line": 108,
+        "before": "\t\tset travelstate to ( travelstate + direction*10 )",
+        "after": ""
+      },
+      {
+        "line": 109,
+        "before": "\t\tset whendone to 0",
+        "after": ""
+      },
+      {
+        "line": 110,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 111,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 112,
+        "before": "elseif ( travelstate == 5 )\t\t\t\t\t\t;this step exists only on the way back- gets her in, reset and stop",
+        "after": ""
+      },
+      {
+        "line": 113,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 114,
+        "before": "\tif ( \"TR_m2_q_29_1_refugee\"->GetAiPackageDone == 1 )",
+        "after": ""
+      },
+      {
+        "line": 115,
+        "before": "\t\tset reset to 1",
+        "after": ""
+      },
+      {
+        "line": 116,
+        "before": "\t\t\"TR_act_banner_aralor01_refu\"->PlaySound3D \"Door Latched One Open\"",
+        "after": ""
+      },
+      {
+        "line": 117,
+        "before": "\t\tReturn",
+        "after": ""
+      },
+      {
+        "line": 118,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 119,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 120,
+        "before": "elseif ( travelstate < 70 )",
+        "after": ""
+      },
+      {
+        "line": 121,
+        "before": "if ( travelstate == 10 )",
+        "after": ""
+      },
+      {
+        "line": 122,
+        "before": "\tif ( direction == 1 )",
+        "after": ""
+      },
+      {
+        "line": 123,
+        "before": "\t\t\"TR_m2_q_29_1_refugee\"->AiTravel 361950 -86700 1514 0\t\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 124,
+        "before": "\t\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 125,
+        "before": "\telseif ( direction == -1 )",
+        "after": ""
+      },
+      {
+        "line": 126,
+        "before": "\t\t\"TR_m2_q_29_1_refugee\"->AiTravel 363000 -86600 1514 0\t\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 127,
+        "before": "\t\tset travelstate to 5",
+        "after": ""
+      },
+      {
+        "line": 128,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 129,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 130,
+        "before": "elseif ( travelstate == 20 )",
+        "after": ""
+      },
+      {
+        "line": 131,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 361800 -89291 1546 0\t\t\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 132,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 133,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 134,
+        "before": "elseif ( travelstate == 30 )",
+        "after": ""
+      },
+      {
+        "line": 135,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 360307 -89298 1546 0\t\t\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 136,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 137,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 138,
+        "before": "elseif ( travelstate == 40 )",
+        "after": ""
+      },
+      {
+        "line": 139,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 358550 -89975 1545 0\t\t\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 140,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 141,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 142,
+        "before": "elseif ( travelstate == 50 )",
+        "after": ""
+      },
+      {
+        "line": 143,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 357466 -89967 1503 0\t\t\t;TR_m2_MARK_Olmu\t;done",
+        "after": ""
+      },
+      {
+        "line": 144,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 145,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 146,
+        "before": "elseif ( travelstate == 60 )",
+        "after": ""
+      },
+      {
+        "line": 147,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 356159 -89903 1503 0\t\t\t;TR_m2_MARK_Olmu\t;done",
+        "after": ""
+      },
+      {
+        "line": 148,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 149,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 150,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 151,
+        "before": "elseif ( travelstate < 140 )",
+        "after": ""
+      },
+      {
+        "line": 152,
+        "before": "if ( travelstate == 70 )",
+        "after": ""
+      },
+      {
+        "line": 153,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 354187 -89737 1503 0\t\t\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 154,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 155,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 156,
+        "before": "elseif ( travelstate == 80 )",
+        "after": ""
+      },
+      {
+        "line": 157,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 354235 -88271 1503 0\t\t\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 158,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 159,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 160,
+        "before": "elseif ( travelstate == 90 )",
+        "after": ""
+      },
+      {
+        "line": 161,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 354301 -85000 986 0\t\t\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 162,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 163,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 164,
+        "before": "elseif ( travelstate == 100 )",
+        "after": ""
+      },
+      {
+        "line": 165,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 352813 -84994 1054 0\t\t\t;TR_m2_MARK_Olmu\t;done",
+        "after": ""
+      },
+      {
+        "line": 166,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 167,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 168,
+        "before": "elseif ( travelstate == 110 )",
+        "after": ""
+      },
+      {
+        "line": 169,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 350021 -84975 1601 0\t\t\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 170,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 171,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 172,
+        "before": "elseif ( travelstate == 120 )",
+        "after": ""
+      },
+      {
+        "line": 173,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 347493 -84988 1601 0\t\t\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 174,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 175,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 176,
+        "before": "elseif ( travelstate == 130 )",
+        "after": ""
+      },
+      {
+        "line": 177,
+        "before": "\tif ( direction == 1 )",
+        "after": ""
+      },
+      {
+        "line": 178,
+        "before": "\t\t\"TR_m2_q_29_1_refugee\"->Say, \"vo\\d\\f\\tHlo_DF071.mp3\", \"Семь добродетелей, сэра.\"\t;she's so nice she even greets the ordinator",
+        "after": ""
+      },
+      {
+        "line": 179,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 180,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 345369 -84992 1601 0\t\t\t;TR_m2_MARK_Olmu\t;done",
+        "after": ""
+      },
+      {
+        "line": 181,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 182,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 183,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 184,
+        "before": "elseif ( travelstate == 140 )",
+        "after": ""
+      },
+      {
+        "line": 185,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 343870 -85003 1459 0\t\t\t;TR_m2_MARK_Olmu\t;done",
+        "after": ""
+      },
+      {
+        "line": 186,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 187,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 188,
+        "before": "elseif ( travelstate == 150 )",
+        "after": ""
+      },
+      {
+        "line": 189,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 342466 -84998 1300 0\t\t\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 190,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 191,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 192,
+        "before": "elseif ( travelstate == 160 )",
+        "after": ""
+      },
+      {
+        "line": 193,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 340764 -85006 1300 0\t\t\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 194,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 195,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 196,
+        "before": "elseif ( travelstate == 170 )",
+        "after": ""
+      },
+      {
+        "line": 197,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 339647 -84804 1344 0\t\t\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 198,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 199,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 200,
+        "before": "elseif ( travelstate == 180 )",
+        "after": ""
+      },
+      {
+        "line": 201,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 340195 -82951 1344 0\t\t\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 202,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 203,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 204,
+        "before": "elseif ( travelstate == 190 )",
+        "after": ""
+      },
+      {
+        "line": 205,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->AiTravel 340528 -80541 1153 0\t\t\t;TR_m2_MARK_Olmu",
+        "after": ""
+      },
+      {
+        "line": 206,
+        "before": "\tset whendone to 1",
+        "after": ""
+      },
+      {
+        "line": 207,
+        "before": "\tif ( direction == 1 )",
+        "after": ""
+      },
+      {
+        "line": 208,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->Say \"Vo\\d\\f\\Idl_DF004.mp3\" \"Молиться.\"",
+        "after": ""
+      },
+      {
+        "line": 209,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 210,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 211,
+        "before": "elseif ( travelstate == 200 )",
+        "after": ""
+      },
+      {
+        "line": 212,
+        "before": "\t\"TR_m2_q_29_1_refugee\"->Say \"Vo\\d\\f\\Idl_DF004.mp3\" \"Молиться.\"",
+        "after": ""
+      },
+      {
+        "line": 213,
+        "before": "\tset travelstate to 205",
+        "after": ""
+      },
+      {
+        "line": 214,
+        "before": "\t\"TR_m2_NEC_Shrine_Lovers\"->Cast \"Aralor's Intervention\" \"TR_m2_q_29_1_refugee\"\t;by the grace of the three the shrine grants her a special blessing",
+        "after": ""
+      },
+      {
+        "line": 215,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 216,
+        "before": "elseif ( travelstate == 205 )",
+        "after": ""
+      },
+      {
+        "line": 217,
+        "before": "\tif ( GameHour > 9 )\t\t\t;if time's up, start going back to the refuge",
+        "after": ""
+      },
+      {
+        "line": 218,
+        "before": "\t\tset direction to -1",
+        "after": ""
+      },
+      {
+        "line": 219,
+        "before": "\t\tset travelstate to 180",
+        "after": ""
+      },
+      {
+        "line": 220,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 221,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 222,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 223,
+        "before": ";;;;END OF TRAVEL",
+        "after": ""
+      }
+    ],
+    "checks": [
+      {
+        "kind": "not_contains",
+        "text": "GetAiPackageDone"
+      },
+      {
+        "kind": "not_contains",
+        "text": "GameHour"
+      },
+      {
+        "kind": "contains",
+        "text": "set goodHeavens to 1"
+      }
+    ]
+  },
+  {
+    "script": "tr_m2_q_38_s_ritbless",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "7486a1f88669c2edc278c68db2d75ec20e0c0c3f912787571c3f2f49661c6b49",
+    "status": "patched",
+    "category": "ritual_dependency_six_nav_gates",
+    "reason_ru": "Замыкает зависимость preritual→ritbless→ritstart. Все шесть сценических AITravel и GetAiPackageDone заменены исходными XYZ с сохранением controlvar, ритуальных статусов11..19, четырёх заклинаний,0,8/3с пауз и восстановления сохранённой скорости Gspeed. Потеря authority больше не удерживает преритуальную сцену без перехода к призыву. Перед перемещением проверяется фактическая смерть участников; умершие не перемещаются и сцена не назначает победу.",
+    "edits": [
+      {
+        "line": 59,
+        "before": "\t\"TR_m2_Gilas Indalor\"->AITravel 4478 3387 11977 1\t\t;TR_m2_MARK_Gilas",
+        "after": "if ( \"TR_m2_Gilas Indalor\"->GetHealth > 0 )\n\t\"TR_m2_Gilas Indalor\"->SetPos X 4478\n\t\"TR_m2_Gilas Indalor\"->SetPos Y 3387\n\t\"TR_m2_Gilas Indalor\"->SetPos Z 11977\n\t\"TR_m2_Gilas Indalor\"->AIWander 0 0 0\nendif"
+      },
+      {
+        "line": 64,
+        "before": "\t\t\"TR_m2_Gilas Indalor\"->AITravel 4274 3426 11977 1\t;TR_m2_MARK_Gilas",
+        "after": "if ( \"TR_m2_Gilas Indalor\"->GetHealth > 0 )\n\t\"TR_m2_Gilas Indalor\"->SetPos X 4274\n\t\"TR_m2_Gilas Indalor\"->SetPos Y 3426\n\t\"TR_m2_Gilas Indalor\"->SetPos Z 11977\n\t\"TR_m2_Gilas Indalor\"->AIWander 0 0 0\nendif"
+      },
+      {
+        "line": 85,
+        "before": "\t\"TR_m2_Gilas Indalor\"->AITravel 4013 3157 11977 1\t\t;TR_m2_MARK_Gilas",
+        "after": "if ( \"TR_m2_Gilas Indalor\"->GetHealth > 0 )\n\t\"TR_m2_Gilas Indalor\"->SetPos X 4013\n\t\"TR_m2_Gilas Indalor\"->SetPos Y 3157\n\t\"TR_m2_Gilas Indalor\"->SetPos Z 11977\n\t\"TR_m2_Gilas Indalor\"->AIWander 0 0 0\nendif"
+      },
+      {
+        "line": 92,
+        "before": "\t\t\"TR_m2_Gilas Indalor\"->AITravel 4089 2930 11977 1\t;TR_m2_MARK_Gilas",
+        "after": "if ( \"TR_m2_Gilas Indalor\"->GetHealth > 0 )\n\t\"TR_m2_Gilas Indalor\"->SetPos X 4089\n\t\"TR_m2_Gilas Indalor\"->SetPos Y 2930\n\t\"TR_m2_Gilas Indalor\"->SetPos Z 11977\n\t\"TR_m2_Gilas Indalor\"->AIWander 0 0 0\nendif"
+      },
+      {
+        "line": 114,
+        "before": "\t\"TR_m2_Gilas Indalor\"->AITravel 4398 2868 11973 1\t\t;TR_m2_MARK_Gilas",
+        "after": "if ( \"TR_m2_Gilas Indalor\"->GetHealth > 0 )\n\t\"TR_m2_Gilas Indalor\"->SetPos X 4398\n\t\"TR_m2_Gilas Indalor\"->SetPos Y 2868\n\t\"TR_m2_Gilas Indalor\"->SetPos Z 11973\n\t\"TR_m2_Gilas Indalor\"->AIWander 0 0 0\nendif"
+      },
+      {
+        "line": 119,
+        "before": "\t\t\"TR_m2_Gilas Indalor\"->AITravel 4478 3055 11973 1\t;TR_m2_MARK_Gilas",
+        "after": "if ( \"TR_m2_Gilas Indalor\"->GetHealth > 0 )\n\t\"TR_m2_Gilas Indalor\"->SetPos X 4478\n\t\"TR_m2_Gilas Indalor\"->SetPos Y 3055\n\t\"TR_m2_Gilas Indalor\"->SetPos Z 11973\n\t\"TR_m2_Gilas Indalor\"->AIWander 0 0 0\nendif"
+      },
+      {
+        "line": 63,
+        "before": "\tif ( \"TR_m2_Gilas Indalor\"->GetAIPackageDone == 1 )",
+        "after": "\tif ( controlvar == 8 )"
+      },
+      {
+        "line": 69,
+        "before": "\tif ( \"TR_m2_Gilas Indalor\"->GetAIPackageDone == 1 )",
+        "after": "\tif ( controlvar == 10 )"
+      },
+      {
+        "line": 91,
+        "before": "\tif ( \"TR_m2_Gilas Indalor\"->GetAIPackageDone == 1 )",
+        "after": "\tif ( controlvar == 19 )"
+      },
+      {
+        "line": 97,
+        "before": "\tif ( \"TR_m2_Gilas Indalor\"->GetAIPackageDone == 1 )",
+        "after": "\tif ( controlvar == 20 )"
+      },
+      {
+        "line": 118,
+        "before": "\tif ( \"TR_m2_Gilas Indalor\"->GetAIPackageDone == 1 )",
+        "after": "\tif ( controlvar == 25 )"
+      },
+      {
+        "line": 124,
+        "before": "\tif ( \"TR_m2_Gilas Indalor\"->GetAIPAckageDone == 1 )",
+        "after": "\tif ( controlvar == 26 )"
+      },
+      {
+        "line": 35,
+        "before": "if ( controlvar == 0 )",
+        "after": "if ( \"TR_m2_Gilas Indalor\"->GetHealth <= 0 )\n\tEnablePlayerControls\n\tStopScript TR_m2_q_38_s_ritbless\n\tReturn\nendif\nif ( \"TR_m2_q_38_Favryn\"->GetHealth <= 0 )\n\tEnablePlayerControls\n\tStopScript TR_m2_q_38_s_ritbless\n\tReturn\nendif\nif ( controlvar == 0 )"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "not_contains",
+        "text": "GetAIPackageDone"
+      },
+      {
+        "kind": "not_contains",
+        "text": "GetAIPAckageDone"
+      }
+    ]
+  },
+  {
+    "script": "tr_m2_q_38_s_favstorm",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "79e8f255e0c27f20e63ff6a54496f7c26e62378fda8625faab0317722b7f8fba",
+    "status": "patched",
+    "category": "ritual_exit_dependency",
+    "reason_ru": "После соответствующего ритуального исхода Фаврин размещается у собственной двери, а не ждёт GetAiPackageDone. Дверной звук не блокирует перенос в Смеющийся Гоблин. Сохранены status90, исходная конечная PositionCell, AIWander и возврат скорости68; внешний запуск всё ещё завершается исходной веткой вне храма. Перед перемещением проверяется фактическая смерть участников; умершие не перемещаются и сцена не назначает победу.",
+    "edits": [
+      {
+        "line": 31,
+        "before": "\t\"TR_m2_q_38_Favryn\"->AITravel 4287 3573 11973 1\t\t;TR_m2_MARK_Favryn",
+        "after": "if ( \"TR_m2_q_38_Favryn\"->GetHealth > 0 )\n\t\"TR_m2_q_38_Favryn\"->SetPos X 4287\n\t\"TR_m2_q_38_Favryn\"->SetPos Y 3573\n\t\"TR_m2_q_38_Favryn\"->SetPos Z 11973\n\t\"TR_m2_q_38_Favryn\"->AIWander 0 0 0\nendif"
+      },
+      {
+        "line": 34,
+        "before": "\tif ( \"TR_m2_q_38_Favryn\"->GetAIPackageDone == 1 )",
+        "after": "\tif ( controlvar == 1 )"
+      },
+      {
+        "line": 40,
+        "before": "\tif ( GetSoundPlaying \"Door Latched One Open\" == 0 )",
+        "after": "\tif ( controlvar == 2 )"
+      },
+      {
+        "line": 9,
+        "before": "if ( MenuMode == 1 )",
+        "after": "if ( \"TR_m2_q_38_Favryn\"->GetHealth <= 0 )\n\tEnablePlayerControls\n\tStopScript TR_m2_q_38_s_Favstorm\n\tReturn\nendif\nif ( MenuMode == 1 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m2_q_38_s_timer",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "9b1d1b214625185d986559c8aece10396655a386e02b432b855d64e1522b3f83",
+    "status": "patched",
+    "category": "ritual_aftermath_without_week",
+    "reason_ru": "Недельное ожидание только переключало варианты послеритуального диалога; теперь они готовы по событию окончательного выхода из храма. Вход допускается лишь при готовом status100/140; controlvar2 фиксируется до StopScript, поэтому повторный StartScript не прибавляет ещё100. Признак участия100→200 либо отказа140→240 сохраняется.",
+    "edits": [
+      {
+        "line": 11,
+        "before": "if ( controlvar == 0 )",
+        "after": "if ( controlvar == 2 )\n\tStopScript TR_m2_q_38_s_timer\n\tReturn\nendif\nif ( TR_m2_q_38_status < 100 )\n\tReturn\nendif\nif ( controlvar == 0 )"
+      },
+      {
+        "line": 15,
+        "before": "\tif ( ourday != Day )",
+        "after": "\tif ( controlvar == 1 )"
+      },
+      {
+        "line": 18,
+        "before": "\t\tif ( ourdayspassed >= 7 )",
+        "after": "\t\tif ( ourdayspassed >= 1 )"
+      },
+      {
+        "line": 23,
+        "before": "\t\t\tStopScript TR_m2_q_38_s_timer",
+        "after": "\t\t\tset controlvar to 2\n\t\t\tStopScript TR_m2_q_38_s_timer"
+      }
+    ]
+  },
+  {
+    "script": "tr_m2_q_38_s_ritend",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "da4f345e362c0eb4e5c71ef8fa2382a77d980d04c5bf531699ed3ed75aa008c3",
+    "status": "patched",
+    "category": "ritual_declined_status_preserved",
+    "reason_ru": "Согласован с готовностью недельного таймера по событию: статус240 (отказ, обряд уже обработан) больше не ошибочно сбрасывается в100 как участие. При выходе также возвращается управление, даже если исходный преритуал был сохранён до исправления. Позиции участников и условия исчезновения Фаврина сохранены. Каждый домашний PositionCell дополнительно требует живого участника, чтобы не переносить тела.",
+    "edits": [
+      {
+        "line": 13,
+        "before": "\t\t\"TR_m2_Gilas Indalor\"->AIWander 0 0 0 60 20 10 0 0 0 0 0 0",
+        "after": "\t\tEnablePlayerControls\n\t\t\"TR_m2_Gilas Indalor\"->AIWander 0 0 0 60 20 10 0 0 0 0 0 0"
+      },
+      {
+        "line": 18,
+        "before": "\t\t\tif ( TR_m2_q_38_status != 140 )",
+        "after": "\t\t\tif ( TR_m2_q_38_status != 140 )\n\t\t\t\tif ( TR_m2_q_38_status != 240 )"
+      },
+      {
+        "line": 21,
+        "before": "\t\t\tendif",
+        "after": "\t\t\t\tendif\n\t\t\tendif"
+      },
+      {
+        "line": 27,
+        "before": "\t\t\t\"TR_m2_Gilas Indalor\"->PositionCell 4481 2944 12054 0 \"Akamora, Temple\"\t\t\t\t\t;TR_m2_MARK_Gilas",
+        "after": "if ( \"TR_m2_Gilas Indalor\"->GetHealth > 0 )\n\t\t\t\"TR_m2_Gilas Indalor\"->PositionCell 4481 2944 12054 0 \"Akamora, Temple\"\t\t\t\t\t;TR_m2_MARK_Gilas"
+      },
+      {
+        "line": 28,
+        "before": "\t\t\t\"TR_m2_Gilas Indalor\"->AIWander 200 5 0 60 20 10 0 0 0 0 0 0",
+        "after": "\t\t\t\"TR_m2_Gilas Indalor\"->AIWander 200 5 0 60 20 10 0 0 0 0 0 0\nendif"
+      },
+      {
+        "line": 30,
+        "before": "\t\t\t\"TR_m2_Ilmeni Benamamat\"->PositionCell 4090 3320 12055 10800 \"Akamora, Temple\"\t\t;TR_m2_MARK_Ilmeni",
+        "after": "if ( \"TR_m2_Ilmeni Benamamat\"->GetHealth > 0 )\n\t\t\t\"TR_m2_Ilmeni Benamamat\"->PositionCell 4090 3320 12055 10800 \"Akamora, Temple\"\t\t;TR_m2_MARK_Ilmeni"
+      },
+      {
+        "line": 31,
+        "before": "\t\t\t\"TR_m2_Ilmeni Benamamat\"->AIWander 200 5 0 60 20 10 0 0 0 0 0 0",
+        "after": "\t\t\t\"TR_m2_Ilmeni Benamamat\"->AIWander 200 5 0 60 20 10 0 0 0 0 0 0\nendif"
+      }
+    ]
+  },
+  {
+    "script": "tr_m2_q_9_flingaloreglobal",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "e35c0fbe7c360282bbdbdc476cd5759232d259964bb179fd8bc641261c6ed531",
+    "status": "patched",
+    "category": "stealth_route_without_night_window",
+    "reason_ru": "Связанное начало маршрута Вилина теперь готово после ухода из хижины и коротких2с, без общего окна21..5. Если попытка слежки закончилась, следующий маршрут разрешается только после настоящего посещения хижины и выхода, а не по календарному дню. Реальный тайник, обнаружение, возврат Мерро после80 и прекращение после найденного флина60 сохранены. До выхода из хижины проверяется здоровье Вилина; погибший не переносится новым стартом маршрута. Финальный перенос Мерро после80 остаётся раньше этого guard.",
+    "edits": [
+      {
+        "line": 17,
+        "before": "\tif ( GameHour > 20 )\t\t\t\t\t\t\t\t\t\t\t;otherwise wait until after 8pm",
+        "after": "\tif ( MenuMode == 0 )"
+      },
+      {
+        "line": 18,
+        "before": "\t\tif ( trackday != Day )\t\t\t\t\t\t\t\t\t\t;(on the next day if the previous run happened before midnight)",
+        "after": "\t\tif ( GetPCCell \"Andar Mok, Vilyn Avani's Shack\" == 1 )"
+      },
+      {
+        "line": 55,
+        "before": "\tif ( Timer > 15 )\t\t\t\t\t\t\t\t\t\t\t;if 15sec passed",
+        "after": "\tif ( Timer > 2 )"
+      },
+      {
+        "line": 66,
+        "before": "\tif ( GameHour > 21 )\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t;if it's after 9pm",
+        "after": "\tif ( vilynvar == 0 )"
+      },
+      {
+        "line": 71,
+        "before": "\telseif ( GameHour < 5 )\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t;if it's before 5am",
+        "after": ""
+      },
+      {
+        "line": 72,
+        "before": "\t\t\"TR_m2_Vilyn Avani\"->PositionCell 268051 -4871 249 331 \"Andar Mok\"\t\t;trigger the walk by placing him outside (no need to record the hour because it's after midnight)",
+        "after": ""
+      },
+      {
+        "line": 73,
+        "before": "\t\t\"TR_m2_Vilyn Avani\"->AiWander 0 0 0 0 0 0 0 0 0 0 0 0",
+        "after": ""
+      },
+      {
+        "line": 74,
+        "before": "\t\tSet vilynvar to -2\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t;stop this block happening again",
+        "after": ""
+      },
+      {
+        "line": 39,
+        "before": ";the rest of the script handles Vilyn Avani's sneaking about",
+        "after": "if ( \"TR_m2_Vilyn Avani\"->GetHealth <= 0 )\n\tStopScript TR_m2_q_9_FlinGaloreGlobal\n\tReturn\nendif\n;the rest of the script handles Vilyn Avani's sneaking about"
+      }
+    ]
+  },
+  {
+    "script": "tr_m1_q50_go1_gscpt",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "aace17a9a2408fb0a0f06f58f270d9fd394b052b840c43aefe9cee5996d566b0",
+    "status": "patched",
+    "category": "story_aftermath_by_exit_event",
+    "reason_ru": "Сценарий запускается только ложным обвинением200 либо убийством Трены210 (проверены оба исходных источника запуска). Отсроченное сюжетное последствие заменено выходом из дома Велотов: сохранены два именно этих неблагоприятных исхода и тела300/310, но нет трёх/пяти дней общего календаря. Защитные успешные ветки не запускают этот сценарий.",
+    "edits": [
+      {
+        "line": 15,
+        "before": "\t\tif ( currday > 2 )",
+        "after": "\t\tif ( GetPCCell \"Llothanis, Ansuma Veloth's House\" == 0 )"
+      },
+      {
+        "line": 24,
+        "before": "\telseif ( currday > 5 )",
+        "after": "\telseif ( GetJournalIndex TR_m1_GO_1 == 210 )\n\t\tif ( GetPCCell \"Llothanis, Ansuma Veloth's House\" == 0 )"
+      },
+      {
+        "line": 31,
+        "before": "\t\tset state to 2",
+        "after": "\t\t\tset state to 2\n\t\tendif"
+      }
+    ]
+  },
+  {
+    "script": "tr_m1_q50_go5_cultist_scpt",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "97e8ba0bf0490eb177d029f8fac51ca93a6e14c0095259bb8489bd6eef02d160",
+    "status": "patched",
+    "category": "hostage_scene_without_day_wait",
+    "reason_ru": "После настоящего разговора GO5>=20 постановочный сигнал Husband.control1 выдаётся однократно без смены DaysPassed. Подмена мужа и разгадка заговора по-прежнему требуют исходных предметов/действий.15с угрозы и12с страховка телепорта — ограниченные части сцены и сохранены.",
+    "edits": [
+      {
+        "line": 92,
+        "before": "\t\tif ( currday > starday )",
+        "after": "\t\tif ( flag2 == 1 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m1_q59_mai_script_3",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "ec15c3cc5b1ea635b17de4643f2d0112a766b5a83f51be56bc6616ceb5fd424e",
+    "status": "patched",
+    "category": "witness_dependency_ready_and_greeting_throttle",
+    "reason_ru": "Связанный свидетель после личного MaI4=122 сразу выставляетdday2/state-1, согласованно с основным Script6. Сохраняются настоящая детекция и преступные исходы402..404. На MaI3=30 приветствие ограничено одной попыткой в секунду со сбросом таймера, вместо ForceGreeting каждый кадр после15с.",
+    "edits": [
+      {
+        "line": 46,
+        "before": "\tset dday to ( DaysPassed - daycount )",
+        "after": "\tset dday to 2"
+      },
+      {
+        "line": 54,
+        "before": "\tif ( timer > 15 )",
+        "after": "\tif ( timer > 1 )"
+      },
+      {
+        "line": 57,
+        "before": "\t\t\tForceGreeting",
+        "after": "\t\t\tForceGreeting\n\t\t\tset timer to 0"
+      }
+    ]
+  },
+  {
+    "script": "tr_m2_q_29_akastatscript",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "316024e03d5ec0035869a0d4e210eeac24e4ff8d0e6dce91e14e54fce6d62dd3",
+    "status": "patched",
+    "category": "guild_aftermath_without_two_days",
+    "reason_ru": "Уход гильдии остаётся последствием подтверждённых сюжетных неудач: исходный подсчёт failcounter>=6 сохранён. Только его двухдневная отсрочка заменена выходом из здания Гильдии Бойцов; JournalAkaStat50, перемещение сундуков и отключение участников выполняются однократно, без награды за ожидание.",
+    "edits": [
+      {
+        "line": 19,
+        "before": "\t\tif ( currentDay != Day )",
+        "after": "\t\tif ( countonce == 1 )"
+      },
+      {
+        "line": 22,
+        "before": "\t\t\tif ( localdaysPassed >= 2 )",
+        "after": "\t\t\tif ( localdaysPassed >= 0 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m2_q_35_rewardtimer",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "070be0459067cb490715beb958967734e5a28f327e96ecf6fc9e89edab4a8bff",
+    "status": "patched",
+    "category": "vampire_interview_reward_ready",
+    "reason_ru": "Проверены два запуска в INFO после доставки ответов: Ranosa2=100/101. После них исследование готово сразу без пяти дней, ставится прежний110/111 в зависимости от места. Завершённые/провальные≥102 больше не переписываются таймером. Сам амулет остаётся наградой исходного последующего диалога, не выдаётся этим сценарием.",
+    "edits": [
+      {
+        "line": 7,
+        "before": "if ( currentDay != Day )",
+        "after": "if ( GetJournalIndex \"TR_m2_MG_Ranosa2\" >= 102 )\n\tStopScript TR_m2_q_35_rewardtimer\n\tReturn\nendif\nif ( GetJournalIndex \"TR_m2_MG_Ranosa2\" < 100 )\n\tReturn\nendif\nif ( doonce == 0 )\n\tif ( GetPCCell \"Akamora\" == 1 )\n\t\tJournal \"TR_m2_MG_Ranosa2\" 110\n\telse\n\t\tJournal \"TR_m2_MG_Ranosa2\" 111\n\tendif\n\tset doonce to 1\nendif\nStopScript TR_m2_q_35_rewardtimer"
+      },
+      {
+        "line": 8,
+        "before": "\tset currentDay to Day",
+        "after": ""
+      },
+      {
+        "line": 9,
+        "before": "\tset localdaysPassed to localdaysPassed + 1",
+        "after": ""
+      },
+      {
+        "line": 10,
+        "before": "\tIf ( localdaysPassed >= 5 )",
+        "after": ""
+      },
+      {
+        "line": 11,
+        "before": "\t\tIf ( doonce == 0 )",
+        "after": ""
+      },
+      {
+        "line": 12,
+        "before": "\t\t\tIf ( GetPCCell \"Akamora\" == 1 )",
+        "after": ""
+      },
+      {
+        "line": 13,
+        "before": "\t\t\t\tJournal \"TR_m2_MG_Ranosa2\" 110",
+        "after": ""
+      },
+      {
+        "line": 14,
+        "before": "\t\t\tElse",
+        "after": ""
+      },
+      {
+        "line": 15,
+        "before": "\t\t\t\tJournal \"TR_m2_MG_Ranosa2\" 111",
+        "after": ""
+      },
+      {
+        "line": 16,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 17,
+        "before": "\t\t\tset doonce to 1",
+        "after": ""
+      },
+      {
+        "line": 18,
+        "before": "\t\t\tStopScript TR_m2_q_35_rewardtimer",
+        "after": ""
+      },
+      {
+        "line": 19,
+        "before": "\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 20,
+        "before": "\tEndif",
+        "after": ""
+      },
+      {
+        "line": 21,
+        "before": "endif",
+        "after": ""
+      }
+    ]
+  },
+  {
+    "script": "tr_m2_q_9_mithasscript",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "eb0e3ebb5b541f44014fd2c6f520e047718410e929581897ae7cd58a898fa1f8",
+    "status": "patched",
+    "category": "escort_partner_bounded_recovery",
+    "reason_ru": "После фактического возвращения Нилено30 Митас по-прежнему идёт к ней. Если авторский десятисекундный таймер сработал, вместо бесконечной переотправки AITravel он размещается в исходную цель266700/-3950/174 и переходит вmithvar2. Благодарность40 остаётся обязательной перед возвратом к обычной прогулке. Постоянный GetHealth<=0 останавливает watchdog для погибшего Митаса.",
+    "edits": [
+      {
+        "line": 41,
+        "before": "\t\tSet mithvar to 0",
+        "after": "\t\tSetPos X 266700\n\t\tSetPos Y -3950\n\t\tSetPos Z 174\n\t\tAiWander 0 0 0\n\t\tSet mithvar to 2"
+      },
+      {
+        "line": 29,
+        "before": ";this makes Mithas move towards Nileno when she returns",
+        "after": "if ( GetHealth <= 0 )\n\tReturn\nendif\n;this makes Mithas move towards Nileno when she returns"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_npc_hlarvenberend",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "864b89a46e6a1c660644ba15fb917abb863eded002ba9f0de146c6272d041223",
+    "status": "reviewed_preserved",
+    "category": "trial_movement_dependency_preserved",
+    "reason_ru": "Связанный GetAiPackageDone лишь досрочно скрывает Хларвена после50; гарантированная альтернативная ветка CellChanged делает то же действие, поэтому сцена не требует завершения AI. К новой стадии75 судьи включаются по личному журналу. Реальные боевые исходы100/253, ответственность за удар игрока и обычный OnDeath сохранены; автоматическая победа не добавлена.",
+    "edits": []
+  }
+]

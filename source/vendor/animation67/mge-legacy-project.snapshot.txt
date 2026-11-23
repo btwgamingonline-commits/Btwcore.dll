@@ -1,0 +1,6 @@
+Source: https://sourceforge.net/projects/morrgraphext/
+Retrieved: 2026-10-22
+Type: official project description excerpt
+Git blob SHA: not applicable (web document)
+
+MGE is a project that wraps the various DirectX dlls used by Morrowind.

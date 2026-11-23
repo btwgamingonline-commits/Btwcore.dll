@@ -1,0 +1,35 @@
+Begin TR_m3_RD_Marlene_Move_SC
+
+short doonce
+short MyDay
+float MyHour
+
+if ( doOnce == 0 )
+	set MyHour to GameHour
+	set MyDay to Day
+	set doOnce to 1
+endif
+
+if ( Day <= MyDay )
+	return
+endif
+
+if ( Day == MyDay + 1 )
+	if ( GameHour < MyHour )
+		return
+	endif
+endif
+
+if ( GetPCCell "Roa Dyr, Hall of Judgement: Prison" )
+	return
+endif
+
+if ( GetDeadCount "TR_m3_Marlene" == 0 )
+	Journal "TR_m3_Rd_Drinkstealrant" 95
+	"TR_m3_Marlene"->PositionCell -2618 139 -319 8220 "Roa Dyr, Crossing of Lamps"; TR_m3_MARK_Marlene
+	"TR_m3_Marlene"->AIWander 0 0 0 60 20 20 20
+endif
+
+StopScript "TR_m3_RD_Marlene_Move_SC"
+
+End

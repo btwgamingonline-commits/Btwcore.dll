@@ -1,0 +1,105 @@
+Begin TR_m1_IL_UrenimSc
+
+short TR_Map
+short control
+short controlQ
+short arrest
+short DoOnce
+float timer
+short T_Local_NPC
+short NoLore
+
+if ( MenuMode )
+	return
+endif
+
+if ( GetJournalIndex "TR_m3_IL_Sabotage" >= 100 )
+	if ( GetDisabled == 0 )
+		disable
+	endif
+	return
+elseif ( GetDisabled )
+	enable
+endif
+
+if ( OnDeath )
+	if ( GetJournalIndex "TR_m3_IL_Sabotage" >= 10 )
+		if ( GetJournalIndex "TR_m3_IL_Sabotage" < 100 )
+			Journal "TR_m3_IL_Sabotage" 50
+		endif
+	endif
+endif
+
+;surrender when at quarter health in Tel Thenim
+if ( DoOnce < 1 )
+	if ( GetJournalIndex TR_m3_IL_Sabotage >= 10 )
+		if ( GetJournalIndex TR_m3_IL_Sabotage < 30 )
+			if ( GetHealthGetRatio <= 0.25 )
+				setfight 30
+				stopcombat
+				set DoOnce to 1
+				ForceGreeting
+			endif
+		endif
+	endif
+endif
+
+if ( GetJournalIndex "TR_m3_IL_Sabotage" >= 25 )
+	return
+elseif ( GetJournalIndex "TR_m3_IL_Sabotage" >= 10 )
+	if ( GetSpell "TR_m3_IL_Urenim_Spell" )
+		if ( CellChanged )
+			SetMagicka 110	;reset magicka control if player comes back
+		endif
+	else	;teach spell before combat, so AI can use it
+		addspell "TR_m3_IL_Urenim_Spell"
+		SetDestruction 99
+		;he'll want to cast Poisonbloom and Shockbloom (cost 37 or 39)
+		;give him enough magicka to cast twice
+		;but not enough to cast the teleport spell (costs 120)
+		;he should have 32-34 pts left, not enough for a third cast
+		SetMagicka 110
+		additem "glass stormsword" 1
+	endif
+	if ( GetTarget player )
+	if ( GetWeaponDrawn + GetSpellReadied )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer > 4 )
+			if ( controlQ == 0 )
+				If ( GetMagicka < 4 )
+					;if he cast twice, player removed over 30 magicka from him
+					ModCurrentMagicka 30	;no teleport spell
+				else
+					SetMagicka 130	;else give him enough to cast his teleport spell
+				Endif
+				set controlQ to 1
+			endif
+			if ( timer > 10 )
+				set controlQ to 0
+				set timer to 0
+				if ( GetMagicka > 120 )	;he hasn't cast it
+					set timer to -5
+				else
+					SetMagicka 34		;not enough magicka to cast
+					;so we're not giving him infinite magicka for other spells
+				endif
+			endif
+		endif
+	endif
+	endif
+	if ( Player->GetSpellEffects "TR_m3_IL_Urenim_Spell" == 1 )
+		Player->RemoveSpellEffects "TR_m3_IL_Urenim_Spell"
+		Player->PositionCell 4188 1616 127 270 "Girithammu Grotto" ; TR_m1_MARK_IL_Weikal
+		If ( GetJournalIndex "TR_m3_IL_Sabotage" < 25 )
+			Journal "TR_m3_IL_Sabotage" 25
+		Endif
+	endif
+endif
+
+if ( TR_Map )
+	return
+endif
+
+set TR_Map to 1
+
+End

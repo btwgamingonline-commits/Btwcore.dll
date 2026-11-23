@@ -1,0 +1,19 @@
+Begin TR_m4_q_MP_SW_wait_sc
+
+short daysPassed
+short currentDay
+
+if ( 1 == 1 )
+	set currentDay to Day
+	set daysPassed to ( daysPassed + 1 )
+	if ( 1 == 1 )
+		if ( GetJournalIndex TR_m4_MP_SlaveWhisperer < 110 )
+			Journal TR_m4_MP_SlaveWhisperer 110
+		endif
+		set currentDay to ( TR_m4_q_S_dur_juu.spirit )
+		set TR_m4_Farandrano.spirit to currentDay
+		StopScript TR_m4_q_MP_SW_wait_sc
+	endif
+endif
+
+End

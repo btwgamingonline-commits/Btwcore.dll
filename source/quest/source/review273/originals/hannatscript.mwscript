@@ -1,0 +1,69 @@
+Begin hannatScript
+
+short noLore
+short distanceCheck
+short followNow
+float timer
+
+if ( GetJournalIndex "MS_Hannat" < 1 )
+	return
+endif
+
+if ( GetJournalIndex "MS_Hannat" >= 50 )
+	if ( CellChanged == 1 )
+		disable
+	endif
+	return
+endif
+
+if ( GetHealth <= 0 )
+	if ( GetJournalIndex "MS_Hannat" <= 50 )
+	Journal "MS_Hannat" 110
+	endif
+endif
+
+if ( GetCurrentAiPackage == 3 )
+;if follow is the current package, set followNow and continue...
+
+	set followNow to 1
+	SetHello 0
+
+	if ( GetPCCell "Mamaea, Sanctum of Awakening" == 0 )
+		if ( GetPCCell "Mamaea, Sanctum of Black Hope" == 0 )
+			if ( GetPCCell "Mamaea, Shrine of Pitted Dreams" == 0 )
+				;if Hannat is outside
+				Journal "MS_Hannat" 50
+				set followNow to 0
+				AiWander 256 0 0 40 20 20 0 0 0 0 0 0
+				Say "Vo\D\M\Flw_DM004.mp3" "Благодарю."
+				ForceGreeting
+				SetHello 30
+			endif
+		endif
+	endif
+
+	if ( timer < 3 )
+		set timer to ( timer + GetSecondsPassed )
+		return
+	endif
+
+	if ( GetDistance Player < NPCVoiceDistance )
+		if ( GetDistance Player < 500 )
+			set distanceCheck to 0
+		endif
+		set timer to 0
+		return
+	endif
+
+	if ( distanceCheck == 0 )
+		;since there is not "wait for me" for Dunmer male...
+		Say "Vo\D\M\Flw_DM001.mp3" "Куда вы направляетесь?"
+		set distanceCheck to 1
+	endif
+
+else
+	;if follow is NOT the current package, make sure followNow is zero
+	set followNow to 0
+endif
+
+End

@@ -1,0 +1,37 @@
+begin TR_m3_q_NelynFathisAfm
+
+; Aftermath script for quest TR_m3_Sa_TheVoice, specifically
+; for stages 110 and 115. This is a global script.
+
+short daysPassed
+short myDay
+short doOnce
+;global TR_m3_q_NelynFathisTimer
+
+;stop once enough time has passed.
+if ( TR_m3_q_NelynFathisTimer > 0 )
+	StopScript TR_m3_q_NelynFathisAfm
+	Return
+endif
+
+;when quest stage 110 is reached, store the current day
+if ( daysPassed == 0 )
+	set myDay to Day
+	set daysPassed to 1
+endif
+
+;if we've already set a day, count the days
+if ( myDay != Day )
+	;presumably it went up...
+	set daysPassed to daysPassed + 1
+	set myDay to Day
+endif
+
+;wait x days for the Nelyn/Delvas encounter, give journal, set global
+
+if ( daysPassed > 3 )
+	Journal TR_m3_Sa_TheVoice 115
+	set TR_m3_q_NelynFathisTimer to 1
+endif
+
+End

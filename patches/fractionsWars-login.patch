@@ -1,0 +1,29 @@
+--- a/scripts/custom/fractionsWars.lua
++++ b/scripts/custom/fractionsWars.lua
+@@ -15,5 +15,5 @@
+ local spawnedNPCs = {} -- Хранилище заспавленых НПС системой
+ local mainHouse = {} -- Объявление главных ячеек великих домов
+-local rpgData = {} -- Хранилице всех рангов и участников фракции
++local rpgData = {fractions = {}} -- Хранилице всех рангов и участников фракции
+ 
+ -- Общие настройки:
+@@ -63,10 +63,7 @@
+ guiRPGMap.MapStatistic = 1339
+ 
+-local function OnServerPostInit()
+-	rpgData = jsonInterface.load("custom/RPGLeaders.json") or {fractions = {}}
+-end
+-
+ local function Load()
+-	rpgData = jsonInterface.load("custom/RPGLeaders.json") or {fractions = {}}
++	local data = jsonInterface.load("custom/RPGLeaders.json")
++	rpgData = type(data) == "table" and type(data.fractions) == "table" and data or {fractions = {}}
+ end
+ 
+@@ -1003,5 +1000,5 @@
+ customEventHooks.registerHandler("OnPlayerAuthentified", OnPlayerAuthentified) 
+ customEventHooks.registerHandler("OnPlayerCellChange", OnPlayerCellChange)
+-customEventHooks.registerHandler("OnServerPostInit", OnServerPostInit)
++customEventHooks.registerHandler("OnServerPostInit", Load)
+ customEventHooks.registerHandler("OnPlayerDeath", OnPlayerDeath)
+ customEventHooks.registerHandler("OnActorDeath", OnActorDeath)

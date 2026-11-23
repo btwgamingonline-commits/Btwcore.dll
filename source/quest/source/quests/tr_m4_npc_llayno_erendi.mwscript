@@ -1,0 +1,120 @@
+Begin TR_m4_NPC_Llayno_Erendi
+; Script for Remnants of Resdayn
+
+; T_ScNpcMW_Map4 variables
+short TR_Map
+short T_Local_NPC
+short NoLore
+short control
+short controlQ
+float timer
+float frameHour ; time stamp of previous frame
+short noHit
+
+; When Llayno is asked to move the bowl himself
+short MoveProgress
+
+if ( MenuMode )
+	return
+endif
+
+if ( GetJournalIndex "TR_m4_Om_RemnantsPath2" >= 30 )
+	return
+endif
+
+if ( MoveProgress == 2 )
+	if ( GetJournalIndex "TR_m4_Om_RemnantsPath2" < 20 )
+		if ( GetDistance Player < 1200 )
+			Set timer to ( timer + GetSecondsPassed )
+			if ( timer >= 1 )
+				ForceGreeting
+				Set timer to 0
+			endif
+		endif
+		return
+	endif
+
+elseif ( MoveProgress == 3 )
+	if ( timer > 1 )
+		ForceGreeting
+		Set timer to 0
+	endif
+	Set timer to ( timer + GetSecondsPassed )
+	return
+endif
+
+if ( GetJournalIndex, "TR_m4_Om_RemnantsPath2" == 10 )
+	if ( MoveProgress >= 0 )
+		if ( ScriptRunning "TR_m4_Om_ReRe_Teleport" )
+			; stops the sequence in case the player picks up the bowl
+			Set MoveProgress to -1
+			AiWander, 150, 5, 0, 0, 60, 20, 10, 0, 0, 0, 0, 0
+			return
+		endif
+	endif
+	if ( MoveProgress == 0 )
+		if ( GetDistance, "TR_m4_Om_AncientBowl" < 800 )
+			Set MoveProgress to 1
+			ForceGreeting
+			return
+		endif
+	elseif ( MoveProgress == 1 )
+		if ( CellChanged )
+			Set MoveProgress to 2
+		elseif ( GameHour >= ( frameHour + 1 ) ) ; player rested
+			Set MoveProgress to 2
+		elseif ( GameHour < frameHour )
+			if ( GameHour >= ( frameHour - 23 ) )
+				Set MoveProgress to 2
+			endif
+		elseif ( GetAIPackageDone )
+			Set MoveProgress to 2			
+		endif
+		Set frameHour to GameHour
+		if ( MoveProgress == 2 )
+			PositionCell 6659 -3312 13592 5820 "Etana Egg Mine"
+			AIWander 0, 5, 0, 0, 60, 20, 10, 0, 0, 0, 0, 0
+			return
+		endif
+	endif
+endif
+
+; When dispelled or calmed
+if ( GetJournalIndex, "TR_m4_Om_RemnantsPath2" == 20 ) 
+	if ( MoveProgress == 2 )
+		if ( GetEffect, sEffectDispel == 1 )
+			Set MoveProgress to 3
+		elseif ( GetEffect, sEffectCalmHumanoid == 1)
+			Set MoveProgress to 3
+		endif
+		if ( MoveProgress == 3 )
+			RemoveItem, "TR_m4_Om_AncientBowl", 1
+			PlaceAtMe, "TR_m4_Om_AncientBowl", 1, 0, 0
+			StopCombat
+			SetFight, 0
+			ModDisposition, 20
+			Say, "Vo\d\m\Flw_DM004.mp3", "Спасибо!"
+			AiWander, 150, 5, 0, 0, 60, 20, 10, 0, 0, 0, 0, 0
+			return
+		endif
+	endif
+endif
+
+if ( OnDeath )
+	if ( GetJournalIndex, "TR_m4_Om_RemnantsPath2" == 20 ) 
+		if ( MoveProgress == 2 )
+			RemoveItem, "TR_m4_Om_AncientBowl", 1
+			PlaceAtMe, "TR_m4_Om_AncientBowl", 1, 50, 2
+			Journal, "TR_m4_Om_RemnantsPath2", 50
+		endif
+	endif
+endif
+
+; T_ScNpcMW_Map4 bits
+if ( TR_Map == 4 )
+	return
+endif
+set TR_Map to 4
+set noHit to 1
+
+End

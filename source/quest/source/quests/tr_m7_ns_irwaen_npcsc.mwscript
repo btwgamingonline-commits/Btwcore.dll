@@ -1,0 +1,600 @@
+begin TR_m7_NS_Irwaen_NpcSc
+
+short nolore
+short TR_Map
+short T_Local_NoLore
+short T_Local_Npc
+short Control ; variable used for dialogue when convincing Irwaen to leave the bar
+short controlQ ; variable used to determine if the key has been dropped
+short state ; variable used to determine where Irwaen is on her journey home
+float timer
+float timer1
+short doonce
+short doonce1
+short islocked ; variable to see if door is locked
+
+; state key
+; 0 - In the bar, hasn't been convinced to leave yet
+; 1 - Convinced to leave bar and escorting player to the bar door
+; 2 - set when positioncelled outside of bar door, forcegreet dialogue state
+; 3 - 32 - Different nodes on the way to her apartment
+; 4, 8, 12, 16, 21, 24, 28 - States where she falls over
+; 5, 9, 13, 17, 22, 25, 29 - States when she can't be activated right AFTER the frame she falls over
+; 32 - final walking state, she will forcegreet when player is within 150 in state 32 and run islocked sequence
+; 40 - if door is still locked state for dialogue
+; 41 - if door WAS locked and player did not have key, state for dialogue to change greeting when player returns
+; 42 - if door is UNLOCKED at state 31 (that's odd?)
+; 43 - if player magically unlocks door during state 41
+; 50 - final state to tell Irwaen to go inside - this happens if player gives Irwaen key in dialogue OR player unlocks door via a spell and then talks to her
+
+; BTWQuest: a dead actor cannot complete an escort or drop the quest key.
+if ( GetHealth <= 0 )
+	if ( OnActivate )
+		Activate
+	endif
+	return
+endif
+; Combat packages are hidden by GetCurrentAIPackage in TES3MP 0.8.1.
+; Use the native combat target and actual readied combat stance instead.
+if ( GetTarget player == 1 )
+	set timer to 0
+	return
+endif
+if ( GetWeaponDrawn == 1 )
+	set timer to 0
+	return
+endif
+if ( GetSpellReadied == 1 )
+	set timer to 0
+	return
+endif
+if ( Menumode == 1 )
+	return
+endif
+
+if ( onactivate ) ; sequence to prevent talking to Irwaen while she is getting up
+	if ( state == 5 ) 
+		messagebox "Ирваэн с трудом поднимается на ноги и не может говорить."
+	elseif ( state == 9 )
+		messagebox "Ирваэн с трудом поднимается на ноги и не может говорить."
+	elseif ( state == 13 )
+		messagebox "Ирваэн с трудом поднимается на ноги и не может говорить."
+	elseif ( state == 17 )
+		messagebox "Ирваэн с трудом поднимается на ноги и не может говорить."
+	elseif ( state == 22 )
+		messagebox "Ирваэн с трудом поднимается на ноги и не может говорить."
+	elseif ( state == 25 )
+		messagebox "Ирваэн с трудом поднимается на ноги и не может говорить."
+	elseif ( state == 29 )
+		messagebox "Ирваэн с трудом поднимается на ноги и не может говорить."
+	else
+		activate
+	endif
+endif
+
+if ( T_Local_Nolore == 0 ) ; gives Irwaen topics again once she's home, and also moves her away from the door if you commanded her
+	if ( GetJournalIndex TR_m7_Ns_Irwaen == 100 )
+		positioncell 4135 3893 15627 0 "Narsis, Irwaen's Apartment" ; TR_m7_MARK_Irwaen
+		aiwander 0 0 0 60 20 10
+		set T_Local_Nolore to 1
+	endif
+endif
+
+if ( GetPCCell "Narsis, Irwaen's Apartment" == 0 )  ; advances quest if the player uses command humanoid to bring Irwaen home
+	if ( GetEffect sEffectCommandHumanoids )
+		set state to -1
+	endif
+elseif ( state == -1 )
+	if ( GetJournalIndex TR_m7_Ns_Irwaen > 0 )
+		if ( GetJournalIndex TR_m7_Ns_Irwaen < 40 )
+			removeeffects 119
+			journal TR_m7_Ns_Irwaen 40
+			set state to -2
+		endif
+	endif
+endif
+
+if ( state == 51 ) ; short circuit script when quest is complete
+	return
+elseif ( state == -2 )
+	return
+endif
+
+if ( getjournalindex tr_m7_ns_irwaen == 20 ) ; If Irwaen agrees to leave moves her out of the bar
+	if ( state == 0 ) 
+		sethello 0 ; Important to avoid annoying pauses and idle lines
+		aiescort player 0 622 -71 -78 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 1
+	endif
+endif
+
+if ( state == 1 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel01" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 622 -71 -78 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel01" < 100 )
+		playsound "Door Heavy Open"
+		disable ; disable and enable prevents bugs due to AI package not completing properly
+		positioncell 64090 -407183 150 14000 "Narsis, Waterfront" ; TR_m7_MARK_Irwaen
+		enable
+		set state to 2
+	endif
+elseif ( state == 2 )
+	if ( getdistance player < 200 ) ; should immediately forcegreet player when they leave the bar
+		forcegreeting
+		set state to 3
+	endif	
+elseif ( state == 3 )
+	aiescort player 0 64037 -407728	118 ; TR_m7_MARK_Irwaen
+		set timer to 0
+	set state to 4
+elseif ( state == 4 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel02" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 64037 -407728 118 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel02" < 100 )
+		playgroup "Knockdown" 1
+		playsound3d "Body Fall Medium"
+		if ( random 10 >= 8 ) ; random chance to drop the key in this location
+			drop "TR_m7_Narsis_KeyIrwaen" 1
+			set controlQ to 1 ; if key is dropped set controlQ in order to skip other potential drop locations
+		endif
+		set state to 5
+	endif
+elseif ( state == 5 )
+	set timer1 to ( timer1 + getsecondspassed )
+	if ( timer1 > 3 )
+		playgroup idle
+		aiescort player 0 64128 -408793 118 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 6
+		set timer1 to 0
+	endif
+elseif ( state == 6 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel03" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 64128 -408793 118 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel03" < 100 )
+		aiescort player 0 63825 -408100 647 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 7
+	endif
+elseif ( state == 7 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel04" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 63825 -408100 647 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel04" < 100 )
+		aiescort player 0 64118 -408810 647 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 8
+	endif
+elseif ( state == 8 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel05" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 64118 -408810 647 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel05" < 100 )
+		playgroup "Knockdown" 1
+		playsound3d "Body Fall Medium"
+		if ( controlQ == 0 )
+			if ( random 10 <= 2 ) ; random chance to drop the key in this location
+				drop "TR_m7_Narsis_KeyIrwaen" 1
+				set controlQ to 1 ; if key is dropped set controlQ in order to skip other potential drop locations
+			endif
+		endif
+		set state to 9
+	endif
+elseif ( state == 9 )
+	set timer1 to ( timer1 + getsecondspassed )
+	if ( timer1 > 3 )
+		playgroup idle
+		aiescort player 0 63940 -409393 680 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 10
+		set timer1 to 0
+	endif
+elseif ( state == 10 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel06" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 63940 -409393 680 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel06" < 100 )	
+		aitravel 63610 -409760 680 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 11
+	endif
+elseif ( state == 11 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel07" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 63610 -409760 680 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel07" < 100 )
+		aiescort player 0 62936 -413508 619 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 12
+	endif
+elseif ( state == 12 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel08" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 62936 -413508 619 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel08" < 100 )
+		playgroup "Knockdown" 1
+		playsound3d "Body Fall Medium"
+		if ( controlQ == 0 )
+			if ( random 10 <= 2 ) ; random chance to drop the key in this location
+				drop "TR_m7_Narsis_KeyIrwaen" 1
+				set controlQ to 1 ; if key is dropped set controlQ in order to skip other potential drop locations
+			endif
+		endif
+		set state to 13
+	endif
+elseif ( state == 13 )
+	set timer1 to ( timer1 + getsecondspassed )
+	if ( timer1 > 3 )
+		playgroup idle
+		aiescort player 0 62504 -415198 680 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 14
+		set timer1 to 0
+	endif
+elseif ( state == 14 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel09" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 62504 -415198 680 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel09" < 100 )
+		aiescort player 0 62287 -417504 19 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 15
+	endif
+elseif ( state == 15 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel10" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 62287 -417504 19 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel10" < 100 )
+		aitravel 62606 -418023 19 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 16
+	endif
+elseif ( state == 16 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel11" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 62606 -418023 19 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel11" < 100 )
+		playgroup "Knockdown" 1
+		playsound3d "Body Fall Medium"
+		set state to 17
+		if ( controlQ == 0 )
+			if ( random 10 <= 3 ) ; random chance to drop the key in this location
+				drop "TR_m7_Narsis_KeyIrwaen" 1
+				set controlQ to 1 ; if key is dropped set controlQ in order to skip other potential drop locations
+			endif
+		endif
+	endif
+elseif ( state == 17 )
+	set timer1 to ( timer1 + getsecondspassed )
+	if ( timer1 > 3 )
+		playgroup idle	
+		aiescort player 0 62236 -418631 19 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set timer1 to 0
+		set state to 18
+	endif
+elseif ( state == 18 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel12" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 62236 -418631 19 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel12" < 100 )
+		aiescort player 0 59887 -419276 109 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 19
+	endif
+elseif ( state == 19 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel13" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 59887 -419276 109 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel13" < 100 )
+		aiescort player 0 57730 -419595 135 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 20
+	endif
+elseif ( state == 20 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel14" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 57730 -419595 135 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel14" < 100 )
+		aitravel 57160 -419556 147 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 21
+	endif
+elseif ( state == 21 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel15" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 57160 -419556 147 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel15" < 100 )
+		playgroup "Knockdown" 1
+		playsound3d "Body Fall Medium"
+		if ( controlQ == 0 )
+			if ( random 10 <= 4 ) ; random chance to drop the key in this location
+				drop "TR_m7_Narsis_KeyIrwaen" 1
+				set controlQ to 1 ; if key is dropped set controlQ in order to skip other potential drop locations
+			endif
+		endif
+		set state to 22
+	endif
+elseif ( state == 22 )
+	set timer1 to ( timer1 + getsecondspassed )
+	if ( timer1 > 3 )
+		playgroup idle
+		aitravel 56579 -419706 140 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 23		
+		set timer1 to 0
+	endif
+elseif ( state == 23 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel16" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 56579 -419706 140 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel16" < 100 )
+		aiescort player 0 56235 -421142 91 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 24
+	endif
+elseif ( state == 24 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel17" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 56235 -421142 91 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel17" < 100 )
+		playgroup "Knockdown" 1
+		playsound3d "Body Fall Medium"
+		if ( controlQ == 0 )
+			if ( random 10 <= 5 ) ; random chance to drop the key in this location
+				drop "TR_m7_Narsis_KeyIrwaen" 1
+				set controlQ to 1 ; if key is dropped set controlQ in order to skip other potential drop locations
+			endif
+		endif
+		set state to 25
+	endif
+elseif ( state == 25 )
+	set timer1 to ( timer1 + getsecondspassed )
+	if ( timer1 > 3 )
+		playgroup idle
+		aiescort player 0 56081 -422189 277 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 26
+		set timer1 to 0
+	endif
+elseif ( state == 26 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel18" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 56081 -422189 277 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel18" < 100 )
+		aiescort player 0 55293 -422115 419 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 27
+	endif
+elseif ( state == 27 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel19" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 55293 -422115 419 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel19" < 100 )
+		aiescort player 0 54492 -422091 427 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 28
+	endif
+elseif ( state == 28 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel20" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 54492 -422091 427 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel20" < 100 )
+		playgroup "Knockdown" 1
+		playsound3d "Body Fall Medium"
+		if ( controlQ == 0 ) ; random chance to drop the key in this location
+			drop "TR_m7_Narsis_KeyIrwaen" 1
+			set controlQ to 1 ; last possible drop location
+		endif
+		set state to 29
+	endif
+elseif ( state == 29 )	
+	set timer1 to ( timer1 + getsecondspassed )
+	if ( timer1 > 3 )
+		playgroup idle	
+		aiescort player 0 53706 -422070 427 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 30
+		set timer1 to 0
+	endif
+elseif ( state == 30 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel21" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 53706 -422070 427 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel21" < 100 )
+		aitravel 53049 -422397 458 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set state to 31
+	endif
+elseif ( state == 31 )
+	if ( player->GetDistance "TR_m7_NS_Irwaen_travel22" < 300 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			Position 53049 -422397 458 0
+			set timer to 0
+		endif
+	else
+		set timer to 0
+	endif
+	if ( getdistance "TR_m7_NS_Irwaen_travel22" < 100 )
+		Aiwander 0 0 0 60 20 10
+		set state to 32
+	endif
+elseif ( state == 32 )
+	face 53090 -421497 ; this only works in OpenMW but it makes her face the player before forcegreeting
+	if ( getdistance player < 150 )
+		if ( doonce == 0 )
+			set islocked to ( "TR_m7_IrwaenDoor"->getlocked )
+			if ( islocked == 1 )
+				set state to 40 ; Door is still locked - asks for the key
+				forcegreeting
+			elseif ( islocked == 0 )
+				set state to 42 ; the player must have already unlocked the door! She will comment that this is strange
+				forcegreeting
+			endif
+			set doonce to 1
+		endif
+	endif
+elseif ( state == 41 ) ; state 41 if the player responds that they don't have the key
+	set islocked to ( "TR_m7_IrwaenDoor"->getlocked )
+	if ( islocked == 0 )
+		set state to 43 ; for dialogue to thank you for opening the door, presumably with a spell or lockpick
+	endif
+elseif ( state == 50 ) ; Door has been unlocked
+	if ( doonce1 == 0 )
+		face 53099 -422566
+		aitravel 53121 -422491 458 ; TR_m7_MARK_Irwaen
+		set timer to 0
+		set doonce1 to 1
+	endif
+	set timer to ( timer + getsecondspassed )
+	if ( timer > 1.5 )
+		"TR_m7_IrwaenDoor"->unlock ; may already be unlocked if a spell was used
+		playsound "Door Heavy Open"
+		disable
+		journal TR_m7_NS_Irwaen 40
+		sethello 30
+		set state to 51
+		positioncell 4135 3893 15627 0 "Narsis, Irwaen's Apartment" ; TR_m7_MARK_Irwaen
+		aiwander 0 0 0 60 20 10
+		enable
+	endif
+endif
+
+if ( TR_Map )
+	return
+endif
+
+set TR_Map to 7
+
+end

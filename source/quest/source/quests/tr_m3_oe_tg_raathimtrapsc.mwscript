@@ -1,0 +1,69 @@
+begin TR_m3_OE_TG_RaathimTrapSc
+
+float timer
+float Pos
+float height
+
+; global TR_m3_KatariahMaskPickedUp
+; 0 - mask not picked up
+; 1 - trap active
+; 2 - trap deactivated
+; 3 - trap skipped
+
+if ( MenuMode )
+	return
+endif
+
+if ( TR_m3_KatariahMaskPickedUp >= 3 )
+	if ( GetDisabled == 0 )
+		disable
+	endif
+	return
+elseif ( TR_m3_KatariahMaskPickedUp >= 1 )
+	if ( GetDisabled )
+		enable
+	endif
+elseif ( GetDisabled == 0 )
+	disable
+endif
+
+if ( TR_m3_KatariahMaskPickedUp == 0 )
+	if ( player->GetItemCount "T_Imp_UNI_KatariahsDeathMask" == 0 )
+		return
+	endif
+	if ( GetJournalIndex "TR_m3_TG_Moranie3" == 20 )
+		if ( TR_m3_OE_TG_AntioDead )
+			Journal "TR_m3_TG_Moranie3" 60
+			set TR_m3_KatariahMaskPickedUp to 3
+		else
+			Journal "TR_m3_TG_Moranie3" 25
+			"TR_m3_Antio Florane"->PositionCell 2732 4628 11882 5 "Raathim Ancestral Tomb, Burial of the Empress" ; TR_m3_MARK_Antio
+			"TR_m3_Antio Florane"->AiWander 0 0 0 0 0 0 0 0 0 0 0 0
+			set TR_m3_KatariahMaskPickedUp to 1
+		endif
+	else
+		set TR_m3_KatariahMaskPickedUp to 3
+	endif
+endif
+
+if ( TR_m3_KatariahMaskPickedUp == 1 )
+	if ( TR_m3_OE_TG_AntioDead )
+		set TR_m3_KatariahMaskPickedUp to 2
+	elseif ( GetJournalIndex "TR_m3_TG_Moranie3" >= 35 )
+		set TR_m3_KatariahMaskPickedUp to 2
+	endif
+endif
+
+if ( TR_m3_KatariahMaskPickedUp == 2 )
+	if ( timer >= 2 )
+		set TR_m3_KatariahMaskPickedUp to 3
+		return
+	endif
+	set Pos to ( GetPos Z )
+	set height to ( 240 * GetSecondsPassed )
+	set Pos to ( Pos - height )
+	SetPos Z Pos
+	set timer to ( timer + GetSecondsPassed )
+endif
+
+End

@@ -1,0 +1,89 @@
+begin TR_m2_q_38_s_Gilasmove
+
+; global script for moving Gilas out of and back into the Temple
+
+short controlvar
+short myday
+float timer
+
+; after talking to you, Gilas "teleports to his home" (= is disabled)
+; comes back the next day at dawn
+; if you're outside Akamora Temple, he just gets reenabled
+; if you're in the Temple there are fancy sounds effects and AITravel and so on to make it seem like he walked in the door
+
+if ( MenuMode == 1 )
+	return
+endif
+
+If ( controlvar == 0 )
+	; he casts Telekinesis for the effect
+	"TR_m2_Gilas Indalor"->Cast "Telekinesis" "TR_m2_Gilas Indalor"
+	set controlvar to 1
+elseif ( controlvar == 1 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 2.5 )
+		; once he's finished casting, he vanishes
+		"TR_m2_Gilas Indalor"->Disable
+		;check what day it is
+		set myday to Day
+		set controlvar to 2
+		set timer to 0
+	endif
+elseif ( controlvar == 2 )
+	; wait for a day to pass
+	if ( myDay != Day )
+		set controlvar to 3
+	endif
+elseif ( controlvar == 3 )
+	; then wait until dawn
+	if ( GameHour >= 6 )
+		set controlvar to 4
+	endif
+elseif ( controlvar == 4 )
+	;is the player in the Akamora Temple?
+	if ( GetPCCell "Akamora, Temple" == 0 )
+		; no - great, reactivate the guy
+		"TR_m2_Gilas Indalor"->Enable
+		journal TR_m2_Ak_Nameless 28
+		StopScript TR_m2_q_38_s_Gilasmove
+	else
+		; yes - okay, time to be fancy!
+		; chuck Gilas in the right spot (still disabled)
+		"TR_m2_Gilas Indalor"->PositionCell 4238 3573 11975 14000 "Akamora, Temple"	;TR_m2_MARK_Gilas
+		"TR_m2_Gilas Indalor"->AiWander 0 0 0 0 0 0 0 0 0 0 0 0
+		;door opening
+		"TR_m2_Gilas Indalor"->PlaySound3D, "Door Latched One Open"
+		set controlvar to 5
+	endif
+elseif ( controlvar == 5 )
+	if ( ( GetSoundPlaying, "Door Latched One Open" ) == 0 )
+			; once door is open, Gilas comes in
+			"TR_m2_Gilas Indalor"->Enable
+			; closes the door
+			"TR_m2_Gilas Indalor"->PlaySound3D "Door Latched One Close"
+			; zero hello to avoid being interrupted as he walks
+			"TR_m2_Gilas Indalor"->SetHello 0
+			; walks back to where he was before: first checkpoint
+			"TR_m2_Gilas Indalor"->AITravel 4482 3293 11971 1	;TR_m2_MARK_Gilas
+			journal TR_m2_Ak_Nameless 29
+			set controlvar to 6
+		endif
+elseif ( controlvar == 6 )
+	; has Gilas finished walking to checkpoint 1?
+	if ( ( "TR_m2_Gilas Indalor"->GetAIPackageDone ) == 1 )
+		; off to checkpoint 2
+		; at this point he can say hi again, I just didn't want him to get stuck right in front of the door
+		"TR_m2_Gilas Indalor"->SetHello 30
+		"TR_m2_Gilas Indalor"->AITravel 4481 2944 11971 1		;TR_m2_MARK_Gilas
+		set controlvar to 7
+	endif
+elseif ( controlvar == 7 )
+	; has Gilas finished walking to where he was before?
+	if ( ( "TR_m2_Gilas Indalor"->GetAIPackageDone ) == 1 )
+		; same wander/idle AI he has as default
+		"TR_M2_Gilas Indalor"->AIWander 200 5 0 60 20 10 0 0 0 0 0 0
+		StopScript TR_m2_q_38_s_Gilasmove
+	endif
+endif
+
+end

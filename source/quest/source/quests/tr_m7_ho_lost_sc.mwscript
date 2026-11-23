@@ -1,0 +1,23 @@
+Begin TR_M7_HO_Lost_Sc
+
+float timer
+short doonce
+
+if ( MenuMode == 1 )
+	return
+endif
+
+if ( GetJournalIndex TR_m7_HO_Lost == 20 )
+	if ( getdistance player <= 350 )
+		set timer to ( timer + getsecondspassed )
+	endif
+endif
+
+if ( doonce == 0 )
+	if ( timer > 0 )
+		Journal TR_m7_HO_Lost 25
+		set doonce to 1
+	endif
+endif
+
+End

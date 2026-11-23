@@ -1,0 +1,7 @@
+{
+  "source": "https://raw.githubusercontent.com/TES3MP/TES3MP/tes3mp-0.8.1/components/sceneutil/morphgeometry.cpp",
+  "sha256": "8c470fcbc0ed3562662e7494a35e135acb07e780f6171923388e69335e6b610a",
+  "tag": "tes3mp-0.8.1",
+  "retrieved": "2026-10-20",
+  "purpose": "native sourceVertices + offsets*weight and morph bounding-box verification"
+}

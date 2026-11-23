@@ -1,0 +1,236 @@
+begin tarenScript
+
+short walkstate
+short enabled
+float walktimer
+float timer
+short walked
+short distancecheck
+short tooclose
+short nolore
+short doonce
+
+if ( MenuMode == 1 )
+	Return
+endif
+
+if ( GetJournalIndex "MS_Adulterer" >= 150 )
+	disable
+endif
+
+if ( doonce = 0 )
+	disable
+	set doonce to 1
+endif
+
+if ( GetJournalIndex "MS_Adulterer" < 1 )
+	return
+endif
+
+if ( GetJournalIndex "MS_Adulterer" >= 1 )
+	if ( getdeadcount "velyna seran" >= 1 )
+		"taren andoren"->ClearForceSneak
+		startcombat player
+		setfight 100
+		setdisposition 0
+		set walkstate to 0
+	endif
+endif
+
+if ( enabled == 0 )
+	if ( GetJournalIndex "MS_Adulterer" == 10 )
+		Enable
+		set enabled to 1
+	endif
+endif
+
+if ( GetAttacked == 1 )
+	set walkstate to 12
+endif
+
+if ( OnDeath == 1 )
+	Journal "MS_Adulterer" 120
+endif
+
+if ( gethealth < 1 )
+	return
+endif
+
+if ( GetFatigue <= 0 )
+	Return
+endif
+if ( GetEffect sEffectParalyze == 1 )
+	Return
+endif
+if ( enabled == 1 )
+	if ( GetDistance Player > 500 )
+		if ( GetDistance Player < 1024 )
+			set walkstate to 1
+			set enabled to 2
+			Journal "MS_Adulterer" 20
+		endif
+	endif
+endif 
+
+if ( tooclose == 0 )
+	if ( walkstate > 0 )
+		if ( GetDistance Player <= 500 )
+			MessageBox, "Вы слишком близко! Отойдите, пока он не понял, что вы следите за ним!"
+			set tooclose to 1
+		endif
+	endif
+endif
+
+if ( tooclose == 1 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer >= 5 )
+		if ( GetDistance Player <= 500 )
+			set tooclose to 2
+			ForceGreeting
+		else 
+			if ( tooclose < 2 )
+			MessageBox, "Хорошо, он не заметил вас."
+			set timer to 0
+			set tooclose to 0
+			endif
+		endif
+	endif
+endif
+
+if ( walked == 2 )
+	set walktimer to ( walktimer + GetSecondsPassed )
+	if ( walktimer > 5 )
+		set walkstate to 8
+		set walked to 3
+	endif
+	Return
+endif
+	
+
+if ( walkstate == 1 )
+	"taren andoren"->ForceSneak
+	"taren andoren"->AiTravel -550, -1581, 218, 0
+	set walktimer to 0
+	set walkstate to 2
+elseif ( walkstate == 2 )
+	set walktimer to ( walktimer + GetSecondsPassed )
+	if ( GetAiPackageDone == 1 )
+		set walkstate to 3
+	elseif ( walktimer >= 20 )
+		if ( GetTarget Player == 0 )
+			if ( GetWeaponDrawn == 0 )
+				if ( GetSpellReadied == 0 )
+					Position -550 -1581 218 0
+					AiWander 0 0 0 0 0 0
+					set walkstate to 3
+				endif
+			endif
+		endif
+	endif
+
+
+elseif ( walkstate == 3 )
+	"taren andoren"->AiTravel -1462, -2607, 218, 90
+	set walktimer to 0
+	set walkstate to 4
+elseif ( walkstate == 4 )
+	set walktimer to ( walktimer + GetSecondsPassed )
+	if ( GetAiPackageDone == 1 )
+		set walkstate to 5
+	elseif ( walktimer >= 20 )
+		if ( GetTarget Player == 0 )
+			if ( GetWeaponDrawn == 0 )
+				if ( GetSpellReadied == 0 )
+					Position -1462 -2607 218 90
+					AiWander 0 0 0 0 0 0
+					set walkstate to 5
+				endif
+			endif
+		endif
+	endif
+
+
+elseif ( walkstate == 5 )
+	"taren andoren"->AiTravel -1359, -2832, 218, 0
+	set walktimer to 0
+	set walkstate to 6
+elseif ( walkstate == 6 )
+	set walktimer to ( walktimer + GetSecondsPassed )
+	if ( GetAiPackageDone == 1 )
+		set walkstate to 7
+	elseif ( walktimer >= 20 )
+		if ( GetTarget Player == 0 )
+			if ( GetWeaponDrawn == 0 )
+				if ( GetSpellReadied == 0 )
+					Position -1359 -2832 218 0
+					AiWander 0 0 0 0 0 0
+					set walkstate to 7
+				endif
+			endif
+		endif
+	endif
+
+
+elseif ( walkstate == 7 )
+	set walked to 2
+	set walktimer to 0
+	Return
+elseif ( walkstate == 8 )
+;	"taren andoren"->AiTravel 1153, -2610, -96, 270
+	"taren andoren"->AiTravel -866, -3052, 282, 0
+	set walktimer to 0
+	set walkstate to 10
+elseif ( walkstate == 9 )
+	if ( "taren andoren"->GetAiPackageDone == 1 )
+		"taren andoren"->ClearForceSneak
+		"taren andoren"->AiFollow "velyna seran" 0, 0, 0, 0
+		set walkstate to 0
+	endif
+elseif ( walkstate == 10 )
+	set walktimer to ( walktimer + GetSecondsPassed )
+	if ( GetAiPackageDone == 0 )
+		if ( walktimer < 20 )
+			Return
+		endif
+		if ( GetTarget Player == 1 )
+			Return
+		endif
+		if ( GetWeaponDrawn == 1 )
+			Return
+		endif
+		if ( GetSpellReadied == 1 )
+			Return
+		endif
+		Position -866 -3052 282 0
+		AiWander 0 0 0 0 0 0
+	endif
+	if ( GetDistance Player > 2000 )
+		Return
+	endif
+	Journal "MS_Adulterer" 30
+	"taren andoren"->ClearForceSneak
+	"taren andoren"->AiFollow "velyna seran" 0 0 0 0
+	set walkstate to 0
+
+
+
+
+
+
+
+
+elseif ( walkstate == 11 )
+		"taren andoren"->ClearForceSneak
+		"taren andoren"->AiFollow "velyna seran" 0, 0, 0, 0
+		set walkstate to 0
+elseif ( walkstate == 12 )
+	if ( walkstate == 12 )
+		"taren andoren"->ClearForceSneak
+		"taren andoren"->AiFollow "velyna seran" 0, 0, 0, 0
+		set walkstate to 0
+		StartCombat Player
+		setfight 100
+		setdisposition 0
+	endif
+endif
+End 

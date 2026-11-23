@@ -1,0 +1,224 @@
+{
+  "version": "0.2.0",
+  "target": "TES3MP 0.8.1 / OpenMW 0.47.0",
+  "dll": "client/BTWAuction.dll",
+  "abi": 2,
+  "protocol": "@BA2",
+  "dataSchema": 1,
+  "timedAuctions": true,
+  "requiresNativeGuiAdapterBuild": true,
+  "requiresNativeInventorySyncHook": true,
+  "ackChannels": [
+    "PLAYER",
+    "OBJECT",
+    "WORLDSTATE",
+    "SYSTEM"
+  ],
+  "minimumSyncSeconds": 2,
+  "auctionDurationsSeconds": [
+    900,
+    3600,
+    21600,
+    86400
+  ],
+  "engineSourceCommit": "49be5b6405d6ab427e06ed350cf76c715a1f3bdd",
+  "serverSourceCommit": "3e397a11eaf7d0d4ff08df4bb9925e67748b4db8",
+  "tests": "validation/test_results.json",
+  "files": [
+    {
+      "path": "README_RU.md",
+      "size": 17156,
+      "sha256": "17f86927755ab6e9f1e503620c801b1821927c7b5c094f11aa9382963c58540d"
+    },
+    {
+      "path": "client/BTWAuction.dll",
+      "size": 31744,
+      "sha256": "ad2c42b4415343d71876d0395226c39bbcb7654dab38fab086c97708d9060229"
+    },
+    {
+      "path": "client/BTWAuction.lib",
+      "size": 2914,
+      "sha256": "9d4fb14982ae28cd19bacb4f798d3d04aeb609521bc7db612eaf5458c92c2789"
+    },
+    {
+      "path": "client/Data Files/textures/btwauction/auction_button.png",
+      "size": 2557,
+      "sha256": "f73492138092def8b0371601ca8bf701f4b1ba8b58c1f2cb8e771e91ec567f79"
+    },
+    {
+      "path": "client/Data Files/textures/btwauction/bid_active.png",
+      "size": 2123,
+      "sha256": "6508c54e9d3b50afbd260a3bfc35619614633a4bfe0ccf842fd317a51a84c2ea"
+    },
+    {
+      "path": "docs/INTEGRATION_RU.md",
+      "size": 10584,
+      "sha256": "0bcd82b946874f93fe96fb92f029469c1b6643fc41bcc87d1de92dbb09f2b4f8"
+    },
+    {
+      "path": "docs/SOURCES.md",
+      "size": 3554,
+      "sha256": "a20f0c51f65fe864c50da5291315dc692b0588d027705fe585fc28d51705da18"
+    },
+    {
+      "path": "docs/TES3MP_LICENSE.txt",
+      "size": 35801,
+      "sha256": "98f242648272e2e02aa9cf2d907eff760d32d6201080edb752367c57cbbc46f8"
+    },
+    {
+      "path": "legacy/TradeHouse.original.lua",
+      "size": 54261,
+      "sha256": "7b2316f053586f25338e513156851ffaa338dff53dc05991ed7816180d23153f"
+    },
+    {
+      "path": "legacy/quests_items.original.json",
+      "size": 388127,
+      "sha256": "3e34b3b6783b86e0848f5cdeeccb128a75d474f245e88a365dd279ec3ade960f"
+    },
+    {
+      "path": "requirements-build.txt",
+      "size": 44,
+      "sha256": "837b6f7c9ad862f0fd339c9d7f1454910c40ac421e90489bb04c3f5e3c080e2b"
+    },
+    {
+      "path": "server/data/custom/MarketPlace/README.txt",
+      "size": 137,
+      "sha256": "89649fd559b18964e9fb659c422ba7f132fbb1d9f182868f40f09add0de9a96e"
+    },
+    {
+      "path": "server/data/custom/quests_items.json",
+      "size": 123695,
+      "sha256": "c2bdfb570a8b361c1781a9cc38208a3c688d12379145010e7f40a90001ec4fa9"
+    },
+    {
+      "path": "server/scripts/custom/TradeHouse.lua",
+      "size": 194,
+      "sha256": "ffb436a8a60f484a4bc6fa43cd2ace732c6996420c8feec9dede2c4abaa0f22a"
+    },
+    {
+      "path": "server/scripts/custom/btwAuction.lua",
+      "size": 23651,
+      "sha256": "8f4a61d46c09ec148da5d2b4f656b67a2d9bae6efedcfa4e9b4b991ff2516bd8"
+    },
+    {
+      "path": "server/scripts/custom/btwAuctionConfig.lua",
+      "size": 748,
+      "sha256": "168dcfdd14920b7d41855d30005159513fc641e2e94a78511248694c19621cd3"
+    },
+    {
+      "path": "server/scripts/custom/btwAuctionCore.lua",
+      "size": 20775,
+      "sha256": "e547c1e0a154c017182d5659210f4707a8e7e60a38c68626f7d39195bafe78dd"
+    },
+    {
+      "path": "source/client/BTWAuction.c",
+      "size": 16969,
+      "sha256": "2670c8c3cbcb7d6ec9538c93f19e35173837fdf710e8fbc221bedfcbc73e1c65"
+    },
+    {
+      "path": "source/client/BTWAuction.h",
+      "size": 2611,
+      "sha256": "4d312fd090a6fd0b04d85643d5f56dd1df647ebb996ce7d745ed34fbebe1b5aa"
+    },
+    {
+      "path": "source/client/build.py",
+      "size": 328,
+      "sha256": "3b61d3de05d424ee98f155c0769d63ce8c4bc2d1ab4e4ab99c10436a14d4403b"
+    },
+    {
+      "path": "source/integration/OpenMWAuctionBridge.cpp",
+      "size": 27996,
+      "sha256": "0dc64021fce54f1c081148986ad9651f91759a55247996b877e8e6d125fb6ddd"
+    },
+    {
+      "path": "source/integration/OpenMWAuctionBridge.hpp",
+      "size": 1092,
+      "sha256": "80aa44d0c352b07fa8ab0cdfa342c6b2677d5765d1e55567a6300d4e4b6c0809"
+    },
+    {
+      "path": "source/tools/integrate_client.py",
+      "size": 6920,
+      "sha256": "67542ba82be31005dafb06a7b1c9dbdcb2899f8cbd5e3ffbcdb9d6d2312885a2"
+    },
+    {
+      "path": "source/tools/migrate_legacy.py",
+      "size": 6282,
+      "sha256": "bfd7857276882777a517371892a5ddc8dc8eb65437d98fbd7f43b271590a7237"
+    },
+    {
+      "path": "source/tools/normalize_quests.py",
+      "size": 1101,
+      "sha256": "24d280dd177e7717175cfdfe18093c490e45ce25991319f9d395c2c78879155b"
+    },
+    {
+      "path": "tests/fixtures/PacketChatMessage.original.cpp",
+      "size": 421,
+      "sha256": "d9e6b601e1b0e599c567ce912511fe7154fabe1c4a86b2bd440c412db3b0375c"
+    },
+    {
+      "path": "tests/fixtures/ProcessorPlayerInventory.original.hpp",
+      "size": 1597,
+      "sha256": "d00128a0c6dc5a2bbffa1efa56d6b0396a30c72411b1f9e3371e89e4d0537fda"
+    },
+    {
+      "path": "tests/run.py",
+      "size": 3385,
+      "sha256": "888b10da20b66183596a3fc384179442746b3f10bb4daab63565e87e48a3011c"
+    },
+    {
+      "path": "tests/test_adapter.py",
+      "size": 11273,
+      "sha256": "337aeb77ddde1d14a72a39544cf58db9a5a692da08dfdcf4210d56a407060f2e"
+    },
+    {
+      "path": "tests/test_client.c",
+      "size": 9812,
+      "sha256": "aca1433067a0cf223a2cc924a62161a35433e64717162b49d6230c6e973e6c85"
+    },
+    {
+      "path": "tests/test_core.lua",
+      "size": 7532,
+      "sha256": "a1f95c6beab430e2c7f27ea25085c4b5ebbb557907326630f5c0ad151344573a"
+    },
+    {
+      "path": "tests/test_data.py",
+      "size": 3267,
+      "sha256": "8b996bbf11f67fcf48b71175d71fba9061d04f6ec7ebbcba27bf89a82a5b8571"
+    },
+    {
+      "path": "tests/test_native_integration.py",
+      "size": 6327,
+      "sha256": "11e4fccb18ad9b3d4c9d91ceceff414b49128f97372e87d16365ea030d58894d"
+    },
+    {
+      "path": "tests/test_server_sync.py",
+      "size": 19070,
+      "sha256": "213a77ea052b402c09f25cb6a7a28222bcebcf552e7327b499514ae2bf5840b4"
+    },
+    {
+      "path": "tests/test_timed_core.lua",
+      "size": 17178,
+      "sha256": "145902027eaa44244a41c07f073002bb44ea5a1bfc4055a6bff1f1b1ac813573"
+    },
+    {
+      "path": "validation/quest_items_normalization.json",
+      "size": 142,
+      "sha256": "acbec2342e4b5408ddfa0c4ec454769bf8cfd7be65a80322d7a56cc9c42fb40e"
+    },
+    {
+      "path": "validation/source_integration.json",
+      "size": 482,
+      "sha256": "a4791c7d2b202d6f9ead33520b5f424661305d24c9dff9d6c1e1441869eb45d9"
+    },
+    {
+      "path": "validation/test_output.txt",
+      "size": 7294,
+      "sha256": "4c35d793f8189bfc81d1465be217f826f532bcaf9231c54a0416f95516b7f276"
+    },
+    {
+      "path": "validation/test_results.json",
+      "size": 1644,
+      "sha256": "8edd8007e8d0e76a138074ca8dfd5baed1372dda942c21690e074824657bdc14"
+    }
+  ]
+}

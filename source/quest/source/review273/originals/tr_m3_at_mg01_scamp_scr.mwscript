@@ -1,0 +1,58 @@
+Begin TR_m3_AT_MG01_scamp_scr
+
+float time
+short doOnceActivator
+short doOnceCapture
+short doOnceDespawn
+short deathTimer
+short scampalive
+
+if ( GetEffect sEffectSoultrap == 1 )
+	If ( doOnceCapture == 0 )
+		journal TR_m3_AT_MG01 20
+		set doOnceCapture to 1
+		StopCombat
+	endif
+endif
+
+if ( OnDeath == 1 )
+	set TR_m3_Tynachos.scampkill to 1
+	set deathTimer to 1
+	set scampalive to 1
+endif
+
+if ( deathTimer == 1 )
+	set time to ( time + GetSecondsPassed )
+	if ( doOnceDespawn == 0 )
+		placeAtMe T_Glb_Var_SummonFX 1 1 1
+		set doOnceDespawn to 1
+	endif
+	if ( time > 0.9 )
+		set deathTimer to 0
+		set doOnceDespawn to 0
+		set time to 0
+		Disable
+		set TR_m3_Tynachos.scampalive to 0
+		setDelete 1
+	endif
+endif
+
+if ( MenuMode == 1 )
+	Return
+Else
+	if ( TR_m3_Tynachos.scampdispell == 1 )
+		set time to ( time + GetSecondsPassed )
+		if ( time > 1.5 )
+			if ( doOnceDespawn == 0 )
+				placeAtMe T_Glb_Var_SummonFX 1 1 1
+				set doOnceDespawn to 1
+			endif
+		endif
+		if ( time > 2.5 )
+			Disable
+			set TR_m3_Tynachos.scampalive to 0
+		endif
+	endif
+endif
+
+End

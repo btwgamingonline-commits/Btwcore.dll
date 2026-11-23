@@ -1,0 +1,133 @@
+Begin TR_m1_Q59_HaO_scpt_Brendu
+; Script on TR_m1_Q59_HaO_Brendu, controls his actions, includes TR M1 version of NoLore.
+
+short TR_Map
+short control
+short doonce
+short state
+short NoLore
+short flag
+float begintime
+float currtime
+float elaptime
+float timer
+short T_Local_NPC
+short T_Local_NoLore
+
+if ( state == 8 )
+	Return
+endif
+
+if ( state == -2 )
+	if ( timer < 3 )
+		set timer to ( timer + GetSecondsPassed )
+	else
+		SetDelete 1
+	endif
+	Return
+endif
+
+if ( OnDeath )
+	Journal TR_m1_PT_Ogrim 110
+	TR_m1_Q59_HaO_cr_Ogrm->SetFight 100
+	set state to 1
+endif
+
+if ( state == 0 )
+	set TR_Map to 1
+	set state to 1
+	disable
+	Return
+elseif ( state == 1 )
+	if ( GetDisabled )
+		if ( player->GetLevel >= 10 )
+			enable
+		endif
+	endif
+	Return
+elseif ( state == -1 )
+	if ( CellChanged )
+		if ( GetDistance player > 1024 )
+			Disable
+			set state to - 2
+		endif
+	endif
+	Return
+elseif ( state == 2 )
+	set begintime to ( DaysPassed * 24 )
+	set begintime to ( begintime + GameHour )
+	SetSpeed 100
+	SetAlarm 0
+	set state to 3
+	Return
+elseif ( state == 3 )
+	if ( timer >= 3 )
+		set timer to 0
+		set currtime to ( DaysPassed * 24 )
+		set currtime to ( currtime + GameHour )
+		set elaptime to ( currtime - begintime )
+		if ( GetLOS TR_m1_Q59_HaO_cr_Ogrm == 1 )
+			set timer to 0
+			set state to 5
+		endif
+		; No shared-clock expiry while escorting this actor.
+
+
+
+	endif
+	set timer to ( timer + GetSecondsPassed )
+	Return
+elseif ( state == 4 )
+	if ( GetDistance player < 1024 )
+		if ( doonce == 0 )
+			ForceGreeting
+			set doonce to 1
+		endif
+	endif
+	Return
+elseif ( state == 5 )
+	if ( GetDistance player < 1024 )
+		if ( doonce == 0 )
+			ForceGreeting
+			set doonce to 1
+			Return
+		elseif ( doonce == 1 )
+			if ( timer > 1 )
+				TR_m1_Q59_HaO_cr_Ogrm->StopCombat
+				StartCombat TR_m1_Q59_HaO_cr_Ogrm
+				TR_m1_Q59_HaO_cr_Ogrm->StartCombat TR_m1_Q59_HaO_Brendu
+				set doonce to 2
+				set timer to 0
+			endif
+			set timer to ( timer + GetSecondsPassed )
+		elseif ( doOnce == 2 )
+			; make sure the two are actually fighting
+			if ( timer > 2 )
+				set timer to 0
+				if ( GetTarget TR_m1_Q59_HaO_cr_Ogrm == 0 )
+					StartCombat TR_m1_Q59_HaO_cr_Ogrm
+					TR_m1_Q59_HaO_cr_Ogrm->StartCombat TR_m1_Q59_HaO_Brendu
+				endif
+			endif
+			set timer to ( timer + GetSecondsPassed )
+		endif
+	endif
+	Return
+elseif ( state == 6 )
+	if ( GetDistance player < 1024 )
+		if ( doonce < 3 )
+			AIWander 0 5 0 0 60 20 10 10 0 0 0 0
+			ForceGreeting
+			set doonce to 3
+		endif
+	endif
+	Return
+elseif ( state == 7 )
+	if ( CellChanged )
+		if ( GetDisabled == 0 )
+			Disable
+		endif
+	endif
+endif
+
+End

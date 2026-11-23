@@ -1,0 +1,81 @@
+Begin AO_Weather_scr_Stone
+
+	float fSkip
+	short sDoOnce
+	float fStartZ
+	short sWeather
+	float fPCPosX
+	float fPCPosY
+	float fPCPosZ
+	float fPosZ
+	DontSaveObject
+
+	if ( CellChanged == 1 )
+		set fSkip to 0
+		return
+	endif
+
+	if ( MenuMode == 1 )
+		return
+	endif
+
+	if ( fSkip < 0.5 )
+		set fSkip to ( fSkip + GetSecondsPassed )
+		return
+	endif
+
+	if ( sDoOnce == 0 ) ; true after reloading game and when the cell is visited for the first time
+			; set fStartZ to GetStartingPos Z
+		SetAtStart
+		set fStartZ to GetPos Z
+			; MessageBox "DEBUG: fStartZ == %G" fStartZ
+		set sDoOnce to 1
+		return
+	endif
+
+	if ( sWeather != GetCurrentWeather )
+		if ( GetSoundPlaying "AO_Weather_LoopRain01" == 1 )
+			StopSound "AO_Weather_LoopRain01"
+		elseif ( GetSoundPlaying "AO_Weather_LoopThunderstorm01" == 1 )
+			StopSound "AO_Weather_LoopThunderstorm01"
+		endif
+	endif
+
+	set sWeather to GetCurrentWeather
+	if ( sWeather <= 3 ) ; Clear, Cloudy, Foggy, Overcast
+		return
+	elseif ( sWeather == 8 ) ; Snow
+		return
+	endif
+
+	set fPCPosX to Player->GetPos X
+	set fPCPosY to Player->GetPos Y
+	set fPCPosZ to Player->GetPos Z
+	set fPCPosZ to ( fPCPosZ + 150 ) ; minimum activator's distance from player z pos
+
+	SetPos X fPCPosX
+	SetPos Y fPCPosY
+	if ( fPCPosZ > fStartZ )
+		set fPosZ to fPCPosZ
+	else
+		set fPosZ to fStartZ
+	endif
+	SetPos Z fPosZ
+
+	if ( sWeather == 4 ) ; Rain
+		if ( GetSoundPlaying "AO_Weather_LoopRain01" == 0 )
+			PlayLoopSound3DVP "AO_Weather_LoopRain01" 0.75 1.0
+		endif
+		return
+	elseif ( sWeather == 5 ) ; Thunderstorm
+		if ( GetSoundPlaying "AO_Weather_LoopThunderstorm01" == 0 )
+			set AO_Weather_PosZ to fStartZ
+			set AO_Weather_AddZ to 300 ; minimum thunder activator's distance from player's z pos
+			SetJournalIndex "AO_Weather_reload" 100
+			PlaceAtMe "AO_Weather_act_Thunder" 1 0 0
+			PlayLoopSound3DVP "AO_Weather_LoopThunderstorm01" 0.75 1.0
+		endif
+		return
+	endif
+
+End

@@ -1,0 +1,40 @@
+begin TR_m3_Kha_SY_hand_sc2
+
+;global script started by TR_m3_Kha_SY_hand_sc
+
+float timer
+
+if ( MenuMode )
+	return
+endif
+
+set timer to ( timer + GetSecondsPassed )
+
+if ( timer < 5 )
+	if ( CellChanged )
+		set timer to 5
+	endif
+	if ( player->GetItemCount "TR_m3_Kha_SY_hand" > 0 )
+		FadeIn 0.5
+		MessageBox "Восстановив руку, вы вновь обретаете четкое представление об окружающем мире." "Ладно"
+		PlaySound "Spell Failure Conjuration"
+		set timer to 0
+		StopScript TR_m3_Kha_SY_hand_sc2
+	endif
+
+	return
+endif
+
+if ( CellChanged )	;positioncell during some part of another cell load might cause issues
+	return
+endif
+
+SetJournalIndex "TR_m3_TT_SeeYou" 31	;will block hand dialogue
+PlaySound "mysticism area"
+MenuTest, 0	;force containers to close
+Player->PositionCell 3114, 2372, 15241, 280, "Drothril Ancestral Tomb"
+FadeIn 1.0
+set timer to 0
+StopScript TR_m3_Kha_SY_hand_sc2
+
+end

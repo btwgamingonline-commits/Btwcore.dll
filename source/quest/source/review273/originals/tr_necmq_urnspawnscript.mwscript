@@ -1,0 +1,85 @@
+Begin TR_NecMQ_UrnSpawnScript
+
+; this script goes on the urn used to carry a spirit to his ancestral tomb and spawn ghosts along the way
+; 6+
+
+Short controlQ
+Float timer
+
+if ( MenuMode == 1 )
+	Return
+endif
+
+if ( controlQ == 10 )
+	Return
+
+; if the ghost has been released, update the player's journal
+
+elseif ( controlQ == 2 )
+	Journal TR_NecMQ_Destroyer 85
+	Player->RemoveItem TR_NecMQ_UrnDestroyer 1
+	if ( GetJournalIndex TR_NecMQ_2Path == 10 )
+		Journal TR_NecMQ_Destroyer 90
+	elseif ( GetJournalIndex TR_NecMQ_2Path == 50 )
+		Journal TR_NecMQ_Destroyer 95
+	endif
+	Set controlQ to 10
+	Return
+
+; if the player wants to release the ghost, check their position & give a message when east of Necrom
+
+elseif ( controlQ == 1 )
+	if ( GetInterior == 0 )
+		if ( Player -> GetPos X > 375000 )
+			if ( Player -> GetPos X < 500000 )
+				if ( Player -> GetPos Y < -62500 )
+					if ( Player -> GetPos Y > -142500 )
+						MessageBox "Когда вы отпускаете призрака, он молча поворачивается к берегу и быстро направляется на юго-восток через воду. Вы чувствуете, как вас охватывает волна облегчения. Внезапно вы испытываете чужое воспоминание: вы видите себя входящим в родовую гробницу своей семьи. Вы находите урну на вершине богато украшенного алтаря у северо-западной стены центральной комнаты и помещаете в нее колечко." "Ладно"
+						Set controlQ to 2
+						Return
+					endif
+				endif
+			endif
+		endif
+	endif
+
+; if the spirit has been released already, stop doing anything
+
+elseif ( controlQ == 0 )
+	if ( GetJournalIndex TR_NecMQ_Destroyer == 70 )
+		Set controlQ to 1
+		Return
+	elseif ( GetJournalIndex TR_NecMQ_Destroyer > 80 )
+		Set controlQ to 10
+		Return
+	endif
+
+endif
+
+; don't spawn spirits if the PC is in Necrom or inside the ancestral tomb
+
+if ( GetPCCell "Necrom" == 1 )
+	Return
+elseif ( GetPCCell "Theras Ancestral Tomb" == 1 )
+	Return
+endif
+
+; add a short timer to slow down the spawning rate and not overwhelm and/or piss off the players
+
+if ( timer < 42 )
+	Set timer to ( timer + GetSecondsPassed )
+	Return
+endif
+
+; randomly spawn one ancestor ghost, reset the timer and add a journal entry (if this is the first spawn)
+
+if ( Random100 == 100 )
+	PlaySound "ancestor ghost moan"
+	PlaceAtPC ancestor_ghost 1 200 1
+	Set timer to 0
+	if ( GetJournalIndex TR_NecMQ_Destroyer == 60 )
+		Journal TR_NecMQ_Destroyer 65
+	endif
+endif
+
+End TR_NecMQ_UrnSpawnScript

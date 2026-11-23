@@ -1,0 +1,91 @@
+Begin TR_M1_Q68_PocRel_scpt
+
+short state
+short flag
+float myx
+float myy
+float myz
+float myang
+float timer
+
+if ( MenuMode )
+	Return
+endif
+
+if ( state == 0 )
+	set state to -1
+	Return
+elseif ( state == -1 )
+	player->PositionCell 2720 10528 9760 0 "Dral's Sanctum, Heaven's Abyss"		;TR_m1_MARK_Q68
+	PlaySound "mysticism cast"
+	DisableTeleporting
+	Set T_Glob_GetTeleportingDisabled to 1
+	DisableLevitation
+	set state to 1
+	Return
+elseif ( state == 1 )
+	player->SetPos z 9728
+	player->SetPos x 2720
+	player->SetPos y 10528
+	set state to 2
+	Return
+elseif ( state == 2 )
+	if ( timer >= 0 )
+		set state to 3
+		set timer to 0
+	endif
+	set timer to ( timer + GetSecondsPassed )
+	return
+elseif ( state == 3 )
+	EnableTeleporting
+	Set T_Glob_GetTeleportingDisabled to 0
+	EnableLevitation
+	Journal TR_m1_HT_Dr2 30
+	PlaySound "mysticism cast"
+	player->PositionCell 3168 5376 14784 100 "Port Telvannis, Tel Thenim: Archmagister's Chamber"	;TR_m1_MARK_Q68
+	disableplayercontrols
+	set state to -2
+	Return
+elseif ( state == -2 )
+	Player->SetAngle z 118
+	set state to 4
+	Return
+elseif ( state == 4 )
+	if ( timer >= 0 )
+		set state to 5
+		EnablePlayerControls
+		TR_m1_T_Rilvin_Dral->ForceGreeting
+	endif
+	set timer to ( timer + GetSecondsPassed )
+	Return
+elseif ( state == 5 )
+	StopScript TR_M1_Q68_PocRel_scpt
+	Return
+endif
+
+if ( flag == 1 )
+	set myang to ( myang * 60 )
+	player->PositionCell myx myy myz myang "Dral's Sanctum, Heaven's Abyss"
+	;CenterOnCell "Dral's Sanctum, Heaven's Abyss" ; positioncell does not work with variables /abot
+	MessageBox "Вы чувствуете, что вас тянет назад, к вашему первоначальному местоположению..."
+	set flag to 2
+	Return
+elseif ( flag == 2 )
+	player->SetPos z myz
+	player->SetPos x myx
+	player->SetPos y myy
+	set flag to 0
+	Return
+endif
+
+if ( GetPCCell "Dral's Sanctum, Heaven's Abyss" != 1 )
+	set flag to 1
+	Return
+endif
+
+set myx to ( player->GetPos x )
+set myy to ( player->GetPos y )
+set myz to ( player->GetPos z )
+set myang to ( player->GetAngle z )
+
+end

@@ -1,0 +1,41 @@
+Begin aspect3Script
+
+float xposi
+float yposi
+float zposi
+float zrotposi
+short doOnce
+float timer
+
+if ( OnDeath == 1 )
+	if ( GetJournalIndex BM_WildHunt < 92 )
+		Journal BM_WildHunt 94
+		set doOnce to 1
+	endif
+endif
+
+set xposi to ( GetPos X )
+set yposi to ( GetPos Y )
+set zposi to ( GetPos Z )
+set zrotposi to ( GetAngle Z )
+
+if ( MenuMode == 1 )
+	return
+endif
+
+if ( doOnce == 1 )
+	if ( Player->GetItemCount key_hircine3 > 0 )
+		PlaceItem "BM_wereeffect3" xposi yposi zposi zrotposi
+		set doOnce to 2
+	endif
+endif
+
+if ( doOnce == 2 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 1.5 )
+		Disable
+		set doOnce to 3
+	endif
+endif
+
+End aspect3Script

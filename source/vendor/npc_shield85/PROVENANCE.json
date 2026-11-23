@@ -1,0 +1,22 @@
+[
+  {
+    "path": "apps/openmw/mwmechanics/aisequence.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmechanics/aisequence.cpp",
+    "sha256": "93617e632d8b8c15cdf43b47501bec498cd6c366bc4dc8a0d4d744418516fa59"
+  },
+  {
+    "path": "apps/openmw/mwmechanics/aisequence.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmechanics/aisequence.hpp",
+    "sha256": "970a84a5a344e2a60713f43e8e8304133c54b595ab7c97d1b67452127a208642"
+  },
+  {
+    "path": "apps/openmw/mwmechanics/aipackage.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmechanics/aipackage.hpp",
+    "sha256": "ffe8a6183b6945fd310f339e9e4f0dd8cc0ef02b3b267be4f3baf043d406a045"
+  },
+  {
+    "path": "apps/openmw/mwmechanics/aicombat.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmechanics/aicombat.cpp",
+    "sha256": "1dc45d3f232c31d3ba19c128bbeab9afdf4dcca0c0a1413b0bcc1c42cb01f0b1"
+  }
+]

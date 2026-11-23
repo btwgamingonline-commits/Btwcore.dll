@@ -1,0 +1,70 @@
+Begin TR_m1_FW_SenillosTulnusMove
+
+short localhoursPassed
+float hourChanged
+float testHour
+short triggerFirstMove
+short triggerSecondMove
+short doonce ; set to 1 when Tulnus moves to the Beacon, set to 0 when he moves back to Ember Keep
+short done ; Sets the starting time, reset when Tulnus moves to Ember Keep
+
+; Usual timer stuff
+
+if ( done == 0 )
+	set hourChanged to GameHour
+	set done to 1
+endif
+
+set testHour to ( hourChanged - GameHour )
+if ( testHour > 1 )
+	set localhoursPassed to ( localhoursPassed + 1 )
+	set hourChanged to GameHour
+endif
+
+set testHour to ( GameHour - hourChanged )
+if ( testHour > 1 )
+	set localhoursPassed to ( localhoursPassed + 1 )
+	set hourChanged to GameHour
+endif
+
+If ( localhoursPassed >= 1 )
+	if ( GetJournalIndex "TR_m1_FW_OutOfOrder" < 15 )
+		Journal "TR_m1_FW_OutOfOrder" 15
+	endif
+	if ( triggerFirstMove == 0 )
+		set triggerFirstMove to 1
+	endif
+Endif
+
+If ( localhoursPassed >= 6 )
+	if ( triggerSecondMove == 0 )
+		set triggerSecondMove to 1
+	endif
+endif
+
+; Moves Tulnus to the top of Drakelight Beacon after an hour has passed. 
+; Also moves the guy already on the beacon.
+
+if ( CellChanged )
+	If ( triggerFirstMove == 1 )
+		TR_m1_Senillos_Tulnus->PositionCell, 141405, 128618, 4423, 16800, "Firewatch"							;TR_m1_MARK_Senillos
+		TR_m1_Miremos->PositionCell, 304, -717, -874, 0, "Firewatch, Drakelight Beacon"						;TR_m1_MARK_Miremos
+		set triggerFirstMove to 2
+	Endif
+
+; Moves Tulnus back to Ember Keep and resets so the script can run again.
+
+	If ( triggerSecondMove == 1 )
+		TR_m1_Senillos_Tulnus->PositionCell, 7652, 2720, 1604, 6900, "Firewatch, Ember Keep: Great Hall"		;TR_m1_MARK_Senillos
+		TR_m1_Miremos->PositionCell, 141552, 128512, 4435, 9000, "Firewatch"										;TR_m1_MARK_Miremos
+		set done to 0
+		set doonce to 0
+		set localhoursPassed to 0
+		set triggerFirstMove to 0
+		set triggerSecondMove to 0
+		set TR_m1_Senillos_Tulnus.controlQ to 0
+		StopScript TR_m1_FW_SenillosTulnusMove
+	Endif
+Endif
+
+End

@@ -1,0 +1,96 @@
+Begin wildhuntStartScript
+
+short doOnce
+short waking
+float timer
+
+if ( GetJournalIndex BM_WildHunt < 15 )
+	return
+endif
+
+if ( GetJournalIndex BM_WildHunt == 25 )
+	if ( waking < 5 )
+		;DisablePlayerControls
+		set waking to 5
+	endif
+endif
+
+if ( GetJournalIndex BM_WildHunt == 15 )
+	if ( GetPCCell "Skaal Village" == 0 )
+		Return
+	endif
+	if ( waking == 0 )
+		PlaceAtPc bm_werewolf_wildhunt 1 128 0
+		PlaceAtPc bm_werewolf_wildhunt2 1 128 1
+		PlaceAtPc bm_werewolf_wildhunt3 1 128 2
+		PlaceAtPc bm_werewolf_wildhunt4 1 128 3
+		set waking to 1
+		return
+	endif
+endif
+
+if ( waking == 1 )
+	DisablePlayerControls
+	WakeUpPC
+	set waking to 2
+	return
+endif
+
+if ( waking == 2 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 3 )
+		FadeOut 5
+		set waking to 3
+		set timer to 0
+	endif
+endif
+
+if ( waking == 3 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 5 )
+		set waking to 4
+	endif
+endif
+
+if ( waking == 4 )
+	Player->PositionCell -11.328 -134.609 -107.016 180 "Solstheim, Mortrag Glacier: Entry"
+	set waking to 5
+	set timer to 0
+	return
+endif
+
+if ( waking == 5 )
+	FadeIn 5
+	set waking to 6
+endif
+
+if ( waking == 6 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 5 )
+		set waking to 7
+	endif
+endif
+
+if ( waking == 7 )
+	if ( Player->IsWerewolf == 0 )
+		Journal BM_Wildhunt 20
+	endif
+	;MessageBox "HIRCINE WOULD TALK NOW"
+	set bm_hircine.speech to 1
+	set waking to 8
+endif
+		
+if ( waking == 8 )
+	if ( GetJournalIndex BM_WildHunt == 85 )
+		;BM_hircine->PositionCell 251.677 5708.083 -965.404 1 "Solstheim, Mortrag Glacier: Huntsman's Hall"
+		set waking to 9
+		StopScript wildhuntStartScript
+	endif
+endif		
+
+
+
+
+
+
+End wildhuntStartScript

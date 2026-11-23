@@ -1,0 +1,51 @@
+Begin TR_m1_q_VeroVerdict2
+
+short myHour
+short startingHour
+short localhoursPassed
+short doonce
+short done
+
+if ( GetPCCell "Port Telvannis, Telvanni Council House: Entrance" == 1 )
+	return
+endif
+
+if ( GetPCCell "Port Telvannis, Telvanni Council House: Chambers" == 1 )
+	return
+endif
+
+if ( GetPCCell "Port Telvannis, Telvanni Council House: Vaults" == 1 )
+	return
+endif
+
+; If anyone ever wants to make a timer based on hours, here's your nice simple base script
+
+if ( done == 0 )
+	set startingHour to GameHour
+	set done to 1
+endif
+
+If ( GameHour >= myHour + 1 )
+	set myHour to GameHour
+Endif
+
+If ( GameHour >= 0 )
+	If ( GameHour < 1 )
+		set myHour to 0
+	Endif
+Endif
+
+if ( startinghour != myHour )
+	set localhoursPassed to ( localhoursPassed + 1 )
+	set startinghour to myHour
+endif
+
+If ( localhoursPassed >= 0 )
+	If ( doonce == 0 )
+		Journal TR_m1_RR_MQ_7 30
+		set doonce to 1
+		StopScript TR_m1_q_VeroVerdict2
+	Endif
+Endif
+
+End

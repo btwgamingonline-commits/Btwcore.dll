@@ -1,0 +1,477 @@
+<?xml version='1.0' encoding='utf-8'?>
+<MyGUI type="Layout">
+  <Widget type="Widget" skin="MW_Box" name="BCCraftRoot186" position="0 0 768 528" layer="Popup">
+    <Widget type="ImageBox" skin="ImageBox" name="BCBacking186" position="2 2 764 524">
+      <Property key="NeedMouse" value="false" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="ImageTexture" value="textures/btwauction/popup_opaque126.png" />
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCTab1" position="284 12 108 30">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="Разбор" />
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCTab2" position="402 12 112 30">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="Создание" />
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCRefresh" position="524 12 110 30">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="Обновить" />
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCClose" position="644 12 108 30">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="Закрыть" />
+    </Widget>
+    <Widget type="TextBox" skin="SandText" name="BCLeftTitle" position="48 14 222 48">
+      <Property key="NeedMouse" value="false" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="TextAlign" value="Left Top" />
+      <Property key="TextColour" value="1 1 1" />
+      <Property key="Caption" value="Выберите предмет" />
+    </Widget>
+    <Widget type="ImageBox" skin="ImageBox" name="BCSelectedIcon" position="14 14 24 24">
+      <Property key="NeedMouse" value="false" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Visible" value="false" />
+    </Widget>
+    <Widget type="Widget" skin="" name="BCDescription" position="14 66 256 394">
+      <Property key="NeedMouse" value="false" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+    </Widget>
+    <Widget type="TextBox" skin="SandText" name="BCDetailsMeasure" position="0 0 4096 256">
+      <Property key="NeedMouse" value="false" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Visible" value="false" />
+      <Property key="TextAlign" value="Left Top" />
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCDetailsPrev" position="14 464 32 30">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="&lt;" />
+    </Widget>
+    <Widget type="TextBox" skin="SandText" name="BCDetailsPage" position="50 464 182 30">
+      <Property key="NeedMouse" value="false" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="TextAlign" value="Center" />
+      <Property key="Caption" value="" />
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCDetailsNext" position="236 464 34 30">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="&gt;" />
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCSlot0" position="284 60 60 60">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="" />
+      <Widget type="ImageBox" skin="ImageBox" name="BCIcon0" position="18 5 24 24">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCCount0" position="4 37 52 19">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="TextAlign" value="Center" />
+        <Property key="Caption" value="" />
+      </Widget>
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCSlot1" position="352 60 60 60">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="" />
+      <Widget type="ImageBox" skin="ImageBox" name="BCIcon1" position="18 5 24 24">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCCount1" position="4 37 52 19">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="TextAlign" value="Center" />
+        <Property key="Caption" value="" />
+      </Widget>
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCSlot2" position="420 60 60 60">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="" />
+      <Widget type="ImageBox" skin="ImageBox" name="BCIcon2" position="18 5 24 24">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCCount2" position="4 37 52 19">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="TextAlign" value="Center" />
+        <Property key="Caption" value="" />
+      </Widget>
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCSlot3" position="488 60 60 60">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="" />
+      <Widget type="ImageBox" skin="ImageBox" name="BCIcon3" position="18 5 24 24">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCCount3" position="4 37 52 19">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="TextAlign" value="Center" />
+        <Property key="Caption" value="" />
+      </Widget>
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCSlot4" position="556 60 60 60">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="" />
+      <Widget type="ImageBox" skin="ImageBox" name="BCIcon4" position="18 5 24 24">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCCount4" position="4 37 52 19">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="TextAlign" value="Center" />
+        <Property key="Caption" value="" />
+      </Widget>
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCSlot5" position="624 60 60 60">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="" />
+      <Widget type="ImageBox" skin="ImageBox" name="BCIcon5" position="18 5 24 24">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCCount5" position="4 37 52 19">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="TextAlign" value="Center" />
+        <Property key="Caption" value="" />
+      </Widget>
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCSlot6" position="692 60 60 60">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="" />
+      <Widget type="ImageBox" skin="ImageBox" name="BCIcon6" position="18 5 24 24">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCCount6" position="4 37 52 19">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="TextAlign" value="Center" />
+        <Property key="Caption" value="" />
+      </Widget>
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCSlot7" position="284 128 60 60">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="" />
+      <Widget type="ImageBox" skin="ImageBox" name="BCIcon7" position="18 5 24 24">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCCount7" position="4 37 52 19">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="TextAlign" value="Center" />
+        <Property key="Caption" value="" />
+      </Widget>
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCSlot8" position="352 128 60 60">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="" />
+      <Widget type="ImageBox" skin="ImageBox" name="BCIcon8" position="18 5 24 24">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCCount8" position="4 37 52 19">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="TextAlign" value="Center" />
+        <Property key="Caption" value="" />
+      </Widget>
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCSlot9" position="420 128 60 60">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="" />
+      <Widget type="ImageBox" skin="ImageBox" name="BCIcon9" position="18 5 24 24">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCCount9" position="4 37 52 19">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="TextAlign" value="Center" />
+        <Property key="Caption" value="" />
+      </Widget>
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCSlot10" position="488 128 60 60">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="" />
+      <Widget type="ImageBox" skin="ImageBox" name="BCIcon10" position="18 5 24 24">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCCount10" position="4 37 52 19">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="TextAlign" value="Center" />
+        <Property key="Caption" value="" />
+      </Widget>
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCSlot11" position="556 128 60 60">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="" />
+      <Widget type="ImageBox" skin="ImageBox" name="BCIcon11" position="18 5 24 24">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCCount11" position="4 37 52 19">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="TextAlign" value="Center" />
+        <Property key="Caption" value="" />
+      </Widget>
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCSlot12" position="624 128 60 60">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="" />
+      <Widget type="ImageBox" skin="ImageBox" name="BCIcon12" position="18 5 24 24">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCCount12" position="4 37 52 19">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="TextAlign" value="Center" />
+        <Property key="Caption" value="" />
+      </Widget>
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCSlot13" position="692 128 60 60">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="" />
+      <Widget type="ImageBox" skin="ImageBox" name="BCIcon13" position="18 5 24 24">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCCount13" position="4 37 52 19">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="TextAlign" value="Center" />
+        <Property key="Caption" value="" />
+      </Widget>
+    </Widget>
+    <Widget type="TextBox" skin="SandText" name="BCName" position="284 212 212 112">
+      <Property key="NeedMouse" value="false" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="TextAlign" value="Left Top" />
+      <Property key="TextColour" value="1 1 1" />
+      <Property key="Caption" value="" />
+    </Widget>
+    <Widget type="TextBox" skin="SandText" name="BCCost" position="506 212 246 28">
+      <Property key="NeedMouse" value="false" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="TextAlign" value="Left Top" />
+      <Property key="Caption" value="" />
+    </Widget>
+    <Widget type="Widget" skin="" name="BCCurrencyRows" position="506 244 246 184">
+      <Property key="NeedMouse" value="false" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+    </Widget>
+    <Widget type="TextBox" skin="SandText" name="BCCraftHint" position="284 294 468 60">
+      <Property key="NeedMouse" value="false" />
+      <Property key="NeedKey" value="false" />
+      <Property key="TextAlign" value="Left Top" />
+    </Widget>
+    <Widget type="TextBox" skin="SandText" name="BCDisassembleNote" position="284 328 468 28">
+      <Property key="NeedMouse" value="false" />
+      <Property key="NeedKey" value="false" />
+      <Property key="TextAlign" value="Left VCenter" />
+      <Property key="Caption" value="Разбирается одна единица." />
+    </Widget>
+    <Widget type="TextBox" skin="SandText" name="BCFailureNote" position="284 340 212 86">
+      <Property key="NeedMouse" value="false" />
+      <Property key="NeedKey" value="false" />
+      <Property key="TextAlign" value="Left Top" />
+    </Widget>
+    <Widget type="Widget" skin="" name="BCExchangeInfo" position="284 360 468 56">
+      <Property key="NeedMouse" value="false" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Widget type="TextBox" skin="SandText" name="BCExchangeTitle" position="0 0 468 28">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="TextAlign" value="Left VCenter" />
+        <Property key="Caption" value="Сферы навыков и атрибутов" />
+      </Widget>
+      <Widget type="Widget" skin="" name="BCExchangeRows" position="0 28 468 28">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+      </Widget>
+    </Widget>
+    <Widget type="Widget" skin="" name="BCFooter" position="284 432 468 62">
+      <Property key="NeedMouse" value="false" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Widget type="TextBox" skin="SandText" name="BCChance" position="222 0 246 28">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="TextAlign" value="Center" />
+      </Widget>
+      <Widget type="Button" skin="MW_Button" name="BCPrev" position="0 32 32 30">
+        <Property key="NeedMouse" value="true" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="Caption" value="&lt;" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCPage" position="36 32 182 30">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="TextAlign" value="Center" />
+      </Widget>
+      <Widget type="Button" skin="MW_Button" name="BCNext" position="222 32 34 30">
+        <Property key="NeedMouse" value="true" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="Caption" value="&gt;" />
+      </Widget>
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCAct" position="548 464 204 30">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="Выберите предмет" />
+    </Widget>
+    <Widget type="Button" skin="MW_Button" name="BCExchange" position="284 420 236 30">
+      <Property key="NeedMouse" value="true" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="Обменять сферы" />
+    </Widget>
+    <Widget type="TextBox" skin="SandText" name="BCStatus" position="14 498 738 28">
+      <Property key="NeedMouse" value="false" />
+      <Property key="NeedKey" value="false" />
+      <Property key="InheritsPick" value="false" />
+      <Property key="Caption" value="" />
+    </Widget>
+    <Widget type="Widget" skin="MW_Box" name="BCConfirmPanel" position="8 64 268 426">
+      <Property key="NeedMouse" value="false" />
+      <Property key="NeedKey" value="false" />
+      <Property key="Visible" value="false" />
+      <Widget type="ImageBox" skin="ImageBox" name="BCConfirmBack" position="2 2 264 422">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+        <Property key="ImageTexture" value="textures/btwauction/popup_opaque126.png" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCConfirmTitle" position="12 10 244 24">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="TextAlign" value="Left Top" />
+        <Property key="TextColour" value="1 1 1" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCConfirmItem" position="12 40 244 38">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="TextAlign" value="Left Top" />
+        <Property key="TextColour" value="1 1 1" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCConfirmPriceTitle" position="12 86 244 24">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="TextAlign" value="Left Top" />
+      </Widget>
+      <Widget type="Widget" skin="" name="BCConfirmCurrencyRows" position="12 114 244 140">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="InheritsPick" value="false" />
+      </Widget>
+      <Widget type="TextBox" skin="SandText" name="BCConfirmCost" position="12 258 244 60">
+        <Property key="NeedMouse" value="false" />
+        <Property key="NeedKey" value="false" />
+        <Property key="TextAlign" value="Left Top" />
+      </Widget>
+      <Widget type="Button" skin="MW_Button" name="BCConfirmAccept" position="12 324 118 30">
+        <Property key="NeedMouse" value="true" />
+        <Property key="NeedKey" value="false" />
+        <Property key="Caption" value="Подтвердить" />
+      </Widget>
+      <Widget type="Button" skin="MW_Button" name="BCConfirmCancel" position="138 324 118 30">
+        <Property key="NeedMouse" value="true" />
+        <Property key="NeedKey" value="false" />
+        <Property key="Caption" value="Отмена" />
+      </Widget>
+    </Widget>
+  </Widget>
+</MyGUI>

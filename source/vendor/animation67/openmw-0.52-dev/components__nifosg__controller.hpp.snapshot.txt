@@ -1,0 +1,156 @@
+Upstream source: https://github.com/OpenMW/openmw/blob/08bd6067c3b643953c457d865afc69c5f539556f/components/nifosg/controller.hpp
+Ref: master
+Commit: 08bd6067c3b643953c457d865afc69c5f539556f
+Git blob SHA: 8daf9545ae56cd4ee5db3883e0c45a11ae1c5d95
+The numbered lines below are excerpts; line numbers refer to the original file.
+
+--- original lines 40-187 ---
+40:     // interpolation of keyframes
+41:     template <typename MapT>
+42:     class ValueInterpolator
+43:     {
+44:         typename MapT::MapType::const_iterator retrieveKey(float time) const
+45:         {
+46:             // retrieve the current position in the map, optimized for the most common case
+47:             // where time moves linearly along the keyframe track
+48:             if (mLastHighKey != mKeys->mKeys.end())
+49:             {
+50:                 if (time > mLastHighKey->first)
+51:                 {
+52:                     // try if we're there by incrementing one
+53:                     ++mLastLowKey;
+54:                     ++mLastHighKey;
+55:                 }
+56:                 if (mLastHighKey != mKeys->mKeys.end() && time >= mLastLowKey->first && time <= mLastHighKey->first)
+57:                     return mLastHighKey;
+58:             }
+59: 
+60:             return std::lower_bound(mKeys->mKeys.begin(), mKeys->mKeys.end(), time,
+61:                 [](const typename MapT::MapType::value_type& key, float t) { return key.first < t; });
+62:         }
+63: 
+64:     public:
+65:         using ValueT = typename MapT::ValueType;
+66: 
+67:         ValueInterpolator() = default;
+68: 
+69:         template <class T,
+70:             typename = std::enable_if_t<
+71:                 std::conjunction_v<std::disjunction<std::is_same<ValueT, float>, std::is_same<ValueT, osg::Vec3f>,
+72:                                        std::is_same<ValueT, bool>, std::is_same<ValueT, osg::Vec4f>>,
+73:                     std::is_same<decltype(T::mDefaultValue), ValueT>>,
+74:                 T>>
+75:         ValueInterpolator(const T* interpolator)
+76:             : mDefaultVal(interpolator->mDefaultValue)
+77:         {
+78:             if (interpolator->mData.empty())
+79:                 return;
+80:             mKeys = interpolator->mData->mKeyList;
+81:             if (mKeys)
+82:             {
+83:                 mLastLowKey = mKeys->mKeys.end();
+84:                 mLastHighKey = mKeys->mKeys.end();
+85:             }
+86:         }
+87: 
+88:         ValueInterpolator(std::shared_ptr<const MapT> keys, ValueT defaultVal = ValueT())
+89:             : mKeys(keys)
+90:             , mDefaultVal(defaultVal)
+91:         {
+92:             if (keys)
+93:             {
+94:                 mLastLowKey = mKeys->mKeys.end();
+95:                 mLastHighKey = mKeys->mKeys.end();
+96:             }
+97:         }
+98: 
+99:         ValueT interpKey(float time) const
+100:         {
+101:             if (empty())
+102:                 return mDefaultVal;
+103: 
+104:             const typename MapT::MapType& keys = mKeys->mKeys;
+105: 
+106:             if (time <= keys.front().first)
+107:                 return keys.front().second.mValue;
+108: 
+109:             typename MapT::MapType::const_iterator it = retrieveKey(time);
+110: 
+111:             // now do the actual interpolation
+112:             if (it != keys.end())
+113:             {
+114:                 // cache for next time
+115:                 mLastHighKey = it;
+116:                 mLastLowKey = --it;
+117: 
+118:                 const float highTime = mLastHighKey->first;
+119:                 const float lowTime = mLastLowKey->first;
+120:                 if (highTime == lowTime)
+121:                     return mLastLowKey->second.mValue;
+122: 
+123:                 const float a = (time - lowTime) / (highTime - lowTime);
+124: 
+125:                 return interpolate(mLastLowKey->second, mLastHighKey->second, a, mKeys->mInterpolationType);
+126:             }
+127: 
+128:             return keys.back().second.mValue;
+129:         }
+130: 
+131:         bool empty() const { return !mKeys || mKeys->mKeys.empty(); }
+132: 
+133:     private:
+134:         template <typename ValueType>
+135:         ValueType interpolate(
+136:             const Nif::KeyT<ValueType>& a, const Nif::KeyT<ValueType>& b, float fraction, unsigned int type) const
+137:         {
+138:             switch (type)
+139:             {
+140:                 case Nif::InterpolationType_Constant:
+141:                     return fraction > 0.5f ? b.mValue : a.mValue;
+142:                 case Nif::InterpolationType_Quadratic:
+143:                 case Nif::InterpolationType_TCB:
+144:                 {
+145:                     // Using a cubic Hermite spline.
+146:                     // b1(t) = 2t^3  - 3t^2 + 1
+147:                     // b2(t) = -2t^3 + 3t^2
+148:                     // b3(t) = t^3 - 2t^2 + t
+149:                     // b4(t) = t^3 - t^2
+150:                     // f(t) = a.mValue * b1(t) + b.mValue * b2(t) + a.mOutTan * b3(t) + b.mInTan * b4(t)
+151:                     const float t = fraction;
+152:                     const float t2 = t * t;
+153:                     const float t3 = t2 * t;
+154:                     const float b1 = 2.f * t3 - 3.f * t2 + 1;
+155:                     const float b2 = -2.f * t3 + 3.f * t2;
+156:                     const float b3 = t3 - 2.f * t2 + t;
+157:                     const float b4 = t3 - t2;
+158:                     return a.mValue * b1 + b.mValue * b2 + a.mOutTan * b3 + b.mInTan * b4;
+159:                 }
+160:                 default:
+161:                     return a.mValue + ((b.mValue - a.mValue) * fraction);
+162:             }
+163:         }
+164:         osg::Quat interpolate(
+165:             const Nif::KeyT<osg::Quat>& a, const Nif::KeyT<osg::Quat>& b, float fraction, unsigned int type) const
+166:         {
+167:             switch (type)
+168:             {
+169:                 case Nif::InterpolationType_Constant:
+170:                     return fraction > 0.5f ? b.mValue : a.mValue;
+171:                 // TODO: Implement Quadratic and TBC interpolation
+172:                 default:
+173:                 {
+174:                     osg::Quat result;
+175:                     result.slerp(fraction, a.mValue, b.mValue);
+176:                     return result;
+177:                 }
+178:             }
+179:         }
+180: 
+181:         mutable typename MapT::MapType::const_iterator mLastLowKey;
+182:         mutable typename MapT::MapType::const_iterator mLastHighKey;
+183: 
+184:         std::shared_ptr<const MapT> mKeys;
+185: 
+186:         ValueT mDefaultVal = ValueT();
+187:     };
+

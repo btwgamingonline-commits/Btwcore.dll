@@ -1,0 +1,167 @@
+Begin TR_m2_q_29_2_SelariScript
+
+short TR_Map
+short control
+short controlQ
+short state			;=1 to 9: she paralyses the PC and runs behind whilst invisible
+						; =99: scriptery over and she just fights.
+short OnPCHitMe
+short checkParalysis
+float timer
+short T_Local_NPC
+short NoLore
+
+if ( OnDeath == 1 )
+	if ( GetJournalIndex "TR_m2_FG_Irano2" >= 10 )
+		if ( GetJournalIndex "TR_m2_FG_Irano2" == 80 )
+			Journal "TR_m2_FG_Irano2" 90
+			if ( player->GetSpell "TR_m2_q_29_2_paralyze" == 1 )
+				player->RemoveSpell "TR_m2_q_29_2_paralyze"
+			endif
+		elseif ( GetJournalIndex "TR_m2_FG_Irano2" < 80 )
+			Journal "TR_m2_FG_Irano2" 95
+			if ( player->GetSpell "TR_m2_q_29_2_paralyze" == 1 )
+				player->RemoveSpell "TR_m2_q_29_2_paralyze"
+			endif
+		endif
+	endif
+endif
+
+if ( GetJournalIndex "TR_m2_FG_Irano2" >= 105 )
+	if ( GetDisabled == 0 )
+		disable
+	endif
+endif
+
+if ( state <= 0 )
+	if ( OnPCHitMe == 1 )		;this counts on the fact that it will trigger when SHE attacks the PC, if the PC doesn't attack first
+		set state to 1
+	endif
+elseif ( state == 1 )
+	if ( player->GetEffect, sEffectResistParalysis == 1 )		; PC has any paralysis resistance: she just turns invisible and attacks
+		AddSpell "TR_m2_q_29_2_invisible"
+		PlaySound "illusion cast"
+		SetFight 100
+		set state to 99
+	elseif ( player->GetEffect, sEffectResistParalysis == 0 )	; PC has no paralysis resistance: she paralyses the PC and runs
+		AddSpell "TR_m2_q_29_2_invisible"
+		player->AddSpell "TR_m2_q_29_2_paralyze"
+		PlaySound "illusion cast"
+		ForceRun
+		AddItem "T_Imp_Silver_Dart_DirePoisonCl" 8
+		StopCombat				;otherwise AiTravel below would have no effect
+		set state to 2
+		sethello 0
+	endif
+endif
+
+if ( state >= 1 )															; if the PC is freed from paralysis while she's running: stop everything and just attack
+	if ( state <= 9 )
+		if ( player->GetEffect, sEffectCureParalyzation == 1 )
+			SetFight 100
+			StartCombat, player
+			set state to 99
+		elseif ( player->GetEffect, sEffectRemoveCurse == 1 )
+			SetFight 100
+			StartCombat, player
+			set state to 99
+		elseif ( player->GetParalysis <= 0 )		; in case of scripted items freeing from paralysis...? (more likely player cheating paralysis away)
+			if ( checkParalysis <= 2 )
+				set checkParalysis to ( checkParalysis + 1 )	; delay because the curse added above may take a frame to apply
+			else
+				player->RemoveSpell "TR_m2_q_29_2_paralyze"
+				player->SetParalysis 0
+				SetFight 100
+				StartCombat, player
+				set state to 99
+			endif
+		endif
+	endif
+endif
+
+if ( state == 2 )															; travel positions: she runs around the tower till she's behind her initial position
+
+	AiTravel -28 43 2176 0		;TR_m2_MARK_Selari
+	set state to 3
+
+elseif ( state == 3 )
+	if ( GetAiPackageDone == 1 )
+		set state to 4
+		set timer to 0
+	endif
+
+	; now comes a failsafe, as otherwise state wouldn't increase to 4 when the player would taunt Selari into fighting.
+	if ( MenuMode == 0 )
+		set timer to ( timer + GetSecondsPassed )
+	endif
+	if ( timer > 8 )
+		set state to 4
+		set timer to 0
+	endif
+
+elseif ( state == 4 )
+
+	AiTravel -786 113 2178 0		;TR_m2_MARK_Selari
+	set state to 5
+
+elseif ( state == 5 )
+	if ( GetAiPackageDone == 1 )
+		set state to 6
+	endif
+
+	; now comes a failsafe, as otherwise state wouldn't increase to 6 when the player would taunt Selari into fighting.
+	if ( MenuMode == 0 )
+		set timer to ( timer + GetSecondsPassed )
+	endif
+	if ( timer > 8 )
+		set state to 6
+		set timer to 0
+	endif
+
+elseif ( state == 6 )													; the paralysis spell on the PC fades mid-travel
+
+	AiTravel -532 -646 2178 0		;TR_m2_MARK_Selari
+	setFight 100
+	player->RemoveSpell "TR_m2_q_29_2_paralyze"
+	set state to 7
+		set timer to 0
+
+elseif ( state == 7 )
+	if ( MenuMode == 0 )
+		set timer to ( timer + GetSecondsPassed )
+	endif
+	if ( GetAiPackageDone == 1 )
+		set state to 8
+	endif
+	if ( timer > 8 )
+		set state to 8
+		set timer to 0
+	endif
+
+elseif ( state == 8 )
+
+	AiTravel 23 -292 2178 0		;TR_m2_MARK_Selari
+	set state to 9
+		set timer to 0
+
+elseif ( state == 9 )
+	if ( MenuMode == 0 )
+		set timer to ( timer + GetSecondsPassed )
+	endif
+	if ( GetAiPackageDone == 1 )
+		set state to 99
+		StartCombat, player
+	endif
+	if ( timer > 8 )
+		set state to 99
+		StartCombat Player
+	endif
+endif
+
+if ( TR_Map == 2 )
+	return
+endif
+
+set TR_Map to 2
+
+End

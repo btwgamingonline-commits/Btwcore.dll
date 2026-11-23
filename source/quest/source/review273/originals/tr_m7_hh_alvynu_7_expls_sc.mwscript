@@ -1,0 +1,73 @@
+Begin TR_m7_HH_Alvynu_7_Expls_sc
+
+float control
+short lastsec
+
+if ( MenuMode == 1 )
+	return
+endif
+
+set control to ( control + GetSecondsPassed )
+
+; use global to mark the exact frame of the explosion
+; TR_m7_HH_Alvynu_7_ShipExpls_sc uses this to determine whether to kill or positioncell
+if ( "TR_m7_HH_Alvynu_7_FlsgrtActive" == 2 )
+	set "TR_m7_HH_Alvynu_7_FlsgrtActive" to 0
+	stopscript "TR_m7_HH_Alvynu_7_Expls_sc"
+	return
+elseif ( "TR_m7_HH_Alvynu_7_FlsgrtActive" == 0 )
+	set "TR_m7_HH_Alvynu_7_FlsgrtActive" to 1
+endif
+
+if ( control > 10 )
+	Journal "TR_m7_HH_Alvynu_7BC" 50
+	set "TR_m7_HH_Alvynu_7_FlsgrtActive" to 2
+	startscript "TR_m7_HH_Alvynu_7_ShipSink_sc"
+elseif ( control > 9 ) ;countdown
+	if ( lastsec != 9 )
+		MessageBox "    1    "
+		set lastsec to 9
+	endif
+elseif ( control > 8 )
+	if ( lastsec != 8 )
+		MessageBox "    2    "
+		set lastsec to 8
+	endif
+elseif ( control > 7 )
+	if ( lastsec != 7 )
+		MessageBox "    3    "
+		set lastsec to 7
+	endif
+elseif ( control > 6 )
+	if ( lastsec != 6 )
+		MessageBox "    4    "
+		set lastsec to 6
+	endif
+elseif ( control > 5 )
+	if ( lastsec != 5 )
+		MessageBox "    5    "
+		set lastsec to 5
+	endif
+elseif ( control > 4 )
+	if ( lastsec != 4 )
+		MessageBox "    6    "
+		set lastsec to 4
+	endif
+elseif ( control > 3 )
+	if ( lastsec != 3 )
+		MessageBox "    7    "
+		set lastsec to 3
+	endif
+elseif ( control > 2 )
+	if ( lastsec != 2 )
+		MessageBox "    8    "
+		set lastsec to 2
+	endif
+elseif ( control > 1 )
+	if ( lastsec != 1 )
+		MessageBox "    9    "
+		set lastsec to 1
+	endif
+endif
+
+End

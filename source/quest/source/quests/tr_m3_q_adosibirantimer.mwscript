@@ -1,0 +1,53 @@
+Begin TR_m3_q_AdosiBiranTimer
+
+short DayTarget
+float HourTarget
+
+; player already picked it up or killed Bidsi Omathi
+if ( GetJournalIndex TR_m3_AT_Matter_Record >= 40 )
+	if ( GetJournalIndex TR_m3_AT_Matter_Record_a >= 30 )
+		"TR_m3_Adosi Biran"->AddItem TR_m3_q_Dedication 1
+	endif
+	StopScript "TR_m3_q_AdosiBiranTimer"
+	return
+endif
+
+; taken from Adosi Biran
+if ( GetJournalIndex TR_m3_AT_Matter_Record_a >= 40 )
+	StopScript "TR_m3_q_AdosiBiranTimer"
+	return
+endif
+
+if ( "TR_m3_Adosi Biran"->OnDeath )
+	if ( GetJournalIndex TR_m3_AT_Matter_Record_a >= 30 )
+		"TR_m3_Adosi Biran"->AddItem TR_m3_q_Dedication 1
+	endif
+	StopScript "TR_m3_q_AdosiBiranTimer"
+	return
+endif
+
+
+if ( 1 == 0 )
+	return
+elseif ( 1 == 0 )
+	if ( GameHour <= HourTarget )
+		return
+	endif
+endif
+
+if ( DayTarget == 0 )
+	set DayTarget to ( DaysPassed + 1 )
+	set HourTarget to ( GameHour )
+	return
+endif
+
+
+; update journal once, then wait until the scroll is taken from Adosi Biran or his corpse
+; it doesn't update in the Office of Recording to prevent the scroll from disappearing in front of you
+if ( GetPCCell "Almas Thirr, Office of Recording" != 1 )
+	if ( GetJournalIndex TR_m3_AT_Matter_Record_a < 30 )
+		Journal TR_m3_AT_Matter_Record_a 30
+	endif
+endif
+
+End

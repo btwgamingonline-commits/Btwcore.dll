@@ -1,0 +1,65 @@
+begin TR_m2_q_29_AkaStatScript
+
+short localdaysPassed
+short currentDay
+short failcounter
+short countonce
+
+;this script will go through the outcomes some of the Akamora FG quests
+;if a quest was failed it will add to the "failcounter"
+;with a high enough failure count the Guild is forced to leave Akamora
+;this script is launched via "TR_m2_Laalalvo_Irano"'s dialogue after the last of her quests
+;tr_m2_MARK_q_27_fgchest objectid for pos cell locations
+
+if ( countonce == 1 )
+
+	if ( failcounter < 6 )
+		StopScript "TR_m2_q_29_AkaStatScript"
+	else
+		if ( countonce == 1 )
+			set currentDay to Day
+			set localdaysPassed to localdaysPassed + 1
+			if ( localdaysPassed >= 0 )
+				if ( GetPCCell "Akamora, Guild of Fighters" == 0 )
+					Journal "TR_m2_FG_AkaStat" 50			;the player is notified of the Guild's departure
+					"TR_m2_Baren_Dralos"->disable
+					"TR_m2_Bradon Vinielle"->disable
+					"TR_m2_Amiro"->disable
+					"TR_m2_Laalalvo_Irano"->disable
+					"TR_m2_q_27_FGchest"->disable 
+					"TR_m2_q_27_FGchest"->positioncell 3440 4025 0 0 "Akamora, Guild of Fighters"		;tr_m2_MARK_q_27_fgchest
+					"TR_m2_q_29_FGchest"->disable 
+					"TR_m2_q_29_FGchest"->positioncell 3440 4025 0 0 "Akamora, Guild of Fighters"		;tr_m2_MARK_q_27_fgchest
+ 					StopScript TR_m2_q_29_AkaStatScript
+				endif
+			endif
+		endif
+	endif
+
+elseif ( countonce == 0 )
+
+	if ( GetJournalIndex "TR_m2_FG_Amiro3" >= 100 )
+		if ( GetJournalIndex "TR_m2_FG_Amiro3" <= 140 )
+			set failcounter to ( failcounter + 2 )		;if the player freed the slaves in the egg mine
+		endif
+	endif
+
+	if ( GetJournalIndex "TR_m2_FG_Irano1" == 110 )
+		set failcounter to ( failcounter + 1 )			;if the player killed Olmu Llendu the wrong way
+	elseif ( GetJournalIndex "TR_m2_FG_Irano1" == 120 )
+		set failcounter to ( failcounter + 2 )			;if the player didn't kill Olmu Llendu at all
+	endif
+
+	if ( GetJournalIndex "TR_m2_FG_Irano2" >= 120 )
+		set failcounter to ( failcounter + 4 )			;if the player royally screwed up the murder investigation
+	endif
+
+	if ( GetJournalIndex "TR_m2_FG_Irano4" >= 95 )
+		set failcounter to ( failcounter + 3 )			;if the player killed Surol Volayn instead of rescuing her
+	endif
+
+	set countonce to 1
+endif
+
+
+end

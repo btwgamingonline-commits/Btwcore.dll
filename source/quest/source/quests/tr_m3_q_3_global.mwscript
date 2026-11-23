@@ -1,0 +1,284 @@
+Begin TR_m3_q_3_global
+
+;global script that starts along with TR_m3_Bo_Burglar2
+	;keeps track of time (MUST obviously run during MenuMode)
+	;reminds the player to get into the vault
+	;spawns the thief inside at 7 PM
+	;spawns the captain questgiver inside at 10 PM if the quest went normally
+	;tells all guards in Bosmora to be gone at 5 PM and back at 10 PM
+
+;values for global TR_m3_q_3_thieving:
+	;=0 if burglary not going on yet, or over and the thief escaped
+	;=1 if burglary is in progress
+	;=2 if burglar was killed
+	;=3 if burglar was captured
+
+;values for global TR_m3_q_3_guardsGone:
+	;=1 the Indoril Vault guards are gone from that cell when the quest is started in the morning - day2
+	;=2 all guards are at Denaven Estate, day 2 from 5 PM to 10 PM
+	;=-1 all done and they're all back where they belonged
+
+short startday
+short passeddays
+short state
+short NoThief
+
+
+; BTWQuest: event-driven stakeout, one transition per frame.
+If ( MenuMode )
+	Return
+Endif
+If ( GetJournalIndex "TR_m3_Bo_Burglar2" >= 95 )
+	Set TR_m3_q_3_guardsGone to -1
+	set TR_m3_q_3_rumour to 0
+	StopScript "TR_m3_q_3_global"
+	Return
+Endif
+If ( GetJournalIndex "TR_m3_Bo_Burglar2" < 10 )
+	StopScript "TR_m3_q_3_global"
+	Return
+Endif
+If ( GetPCCell "Bosmora, Indoril Vault" )
+	If ( GetJournalIndex "TR_m3_Bo_Burglar2" >= 25 )
+		If ( GetJournalIndex "TR_m3_Bo_Burglar2" <= 27 )
+			SetJournalIndex "TR_m3_Bo_Burglar2" 20
+			set state to 1
+		Endif
+	Endif
+Endif
+If ( state == 0 )
+	set TR_m3_q_3_rumour to 1
+	Set TR_m3_q_3_guardsGone to 1
+	set state to 1
+	Return
+ElseIf ( state == 1 )
+	If ( GetPCCell "Bosmora, Indoril Vault" )
+		If ( GetJournalIndex "TR_m3_Bo_Burglar2" < 20 )
+			Journal "TR_m3_Bo_Burglar2" 20
+		Endif
+		set state to 2
+	Endif
+	Return
+ElseIf ( state == 2 )
+	If ( GetPCCell "Bosmora, Indoril Vault" == 0 )
+		Return
+	Endif
+	set NoThief to 0
+	If ( GetDeadCount "TR_m3_Ararvyne_Saram" > 0 )
+		set NoThief to 1
+	ElseIf ( "TR_m3_Ararvyne_Saram".getmoving >= 10 )
+		If ( GetJournalIndex "TR_m3_Bo_Burglar2" >= 21 )
+			set NoThief to 1
+		Endif
+	Endif
+	If ( NoThief == 1 )
+		set TR_m3_q_3_guardsGone to 2
+		If ( GetDeadCount "TR_m3_Balamus_Arthre" > 0 )
+			Journal "TR_m3_Bo_Burglar2" 43
+			set state to 4
+		Else
+			PlaceItemCell "TR_m3_q_3_Burglar" "Bosmora, Indoril Vault" 3800 3845 12350 15
+			set TR_m3_q_3_thieving to 1
+			set state to 3
+		Endif
+	Endif
+	Return
+ElseIf ( state == 3 )
+	If ( GetPCCell "Bosmora, Indoril Vault" == 0 )
+		Return
+	Endif
+	If ( GetJournalIndex "TR_m3_Bo_Burglar2" >= 40 )
+		set state to 4
+	ElseIf ( TR_m3_q_3_thieving == 0 )
+		Journal "TR_m3_Bo_Burglar2" 44
+		set state to 4
+	Endif
+	Return
+ElseIf ( state == 4 )
+	If ( GetPCCell "Bosmora, Indoril Vault" == 0 )
+		Return
+	Endif
+	PlaceItemCell "TR_m3_q_3_Captain" "Bosmora, Indoril Vault" 3800 3845 12350 15
+	set state to 5
+	Set TR_m3_q_3_guardsGone to -1
+	set TR_m3_q_3_rumour to 0
+	StopScript "TR_m3_q_3_global"
+	Return
+Endif
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+End TR_m3_q_3_global

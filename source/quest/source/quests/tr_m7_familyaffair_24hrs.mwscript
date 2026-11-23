@@ -1,0 +1,56 @@
+Begin TR_m7_FamilyAffair_24hrs
+
+short DayTarget
+float GameHourCheck
+float HourTarget
+
+if ( 1 == 0 )
+	return
+elseif ( 1 == 0 )
+	if ( GameHour <= HourTarget )
+		return
+	endif
+endif
+
+if ( DayTarget == 0 )
+	set DayTarget to ( DaysPassed + 1 )
+	set HourTarget to ( GameHour )
+	return
+endif
+
+if ( GetPCCell "Shipal-Sharai, Sedri Residence" == 0 )
+	;do not disable when crossing exterior cell borders
+	set GameHourCheck to ( ( GameHour - GameHourCheck ) * 30 / TimeScale )
+	if ( GameHourCheck < 0 )
+		set GameHourCheck to ( -1 * GameHourCheck )
+	endif
+	if ( GameHourCheck < 0.01 )
+		;max view distance
+		if ( "TR_m7_q_Ravos Goran"->GetDistance player < 7168 )
+			return
+		endif
+	endif
+	if ( "TR_m7_q_Ravos Goran"->GetDistance player < 7168 )
+		return
+	endif 
+	"TR_m7_q_Ravos Goran"->PositionCell 3742.8 3716.8 -55 10800 "Shipal-Sharai, Sedri Residence" ; TR_m7_MARK_ShiSha_Ravos
+	"TR_m7_q_Ravos Goran"->AIWander 0 0 0 20 20 10 10 0 30 0 20 0
+	"TR_m7_q_Ravos Goran"->RemoveItem common_pants_05 1
+	"TR_m7_q_Ravos Goran"->RemoveItem netch_leather_boots 1
+	"TR_m7_q_Ravos Goran"->AddItem T_De_CM_Shirt_15 1
+	"TR_m7_q_Ravos Goran"->AddItem common_pants_04 1
+	"TR_m7_q_Ravos Goran"->AddItem common_shoes_05 1
+	"TR_m7_q_Ravos Goran"->Equip T_De_CM_Shirt_15
+	"TR_m7_q_Ravos Goran"->Equip common_pants_04
+	"TR_m7_q_Ravos Goran"->Equip common_shoes_05
+	Set TR_m7_FamilyAffair_RavosReturn to 1
+	if ( GetJournalIndex TR_m7_ShiSha_FamilyAffair == 85 )
+		Journal TR_m7_ShiSha_FamilyAffair 90
+	endif
+endif
+
+if ( TR_m7_FamilyAffair_RavosReturn == 1 )
+	StopScript TR_m7_FamilyAffair_24hrs
+endif
+
+End

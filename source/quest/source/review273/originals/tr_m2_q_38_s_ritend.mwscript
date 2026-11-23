@@ -1,0 +1,37 @@
+begin TR_m2_q_38_s_ritend
+
+	; script controlling the end of the ritual
+	; logs it when you leave the Temple and returns all actors to their positions/disables Favryn if we need Favryn's clone
+	; then calls up the "counting off a week" script
+
+	short controlvar
+	short myday
+
+	
+	if ( controlvar == 0 )
+		;  Gilas can start idling so if you hang around in the Temple he isn't just standing there
+		"TR_m2_Gilas Indalor"->AIWander 0 0 0 60 20 10 0 0 0 0 0 0
+		set controlvar to 1
+	elseif ( controlvar == 1 )
+		; check whether the player has left the Temple
+		if ( GetPCCell "Akamora, Temple" == 0 )
+			if ( TR_m2_q_38_status != 140 )
+				; if you attended, switch status to show you left
+				set TR_m2_q_38_status to 100
+			endif
+			if ( TR_m2_q_38_sabotage <= 2 )
+				; disable Favryn - clone should have popped up already @ Laughing Goblin, and his local script will delete him
+				"TR_m2_q_38_Favryn"->Disable
+			endif
+			; Gilas gets back into original position and starts wandering
+			"TR_m2_Gilas Indalor"->PositionCell 4481 2944 12054 0 "Akamora, Temple"					;TR_m2_MARK_Gilas
+			"TR_m2_Gilas Indalor"->AIWander 200 5 0 60 20 10 0 0 0 0 0 0
+			; Ilmeni comes back upstairs
+			"TR_m2_Ilmeni Benamamat"->PositionCell 4090 3320 12055 10800 "Akamora, Temple"		;TR_m2_MARK_Ilmeni
+			"TR_m2_Ilmeni Benamamat"->AIWander 200 5 0 60 20 10 0 0 0 0 0 0
+			; counting off a week script begins
+			StartScript TR_m2_q_38_s_timer
+			StopScript TR_m2_q_38_s_ritend
+		endif		
+	endif
+end

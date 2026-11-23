@@ -1,0 +1,59 @@
+Begin ColonyServTimer
+
+short dayspassed
+short currentday
+short enabled
+
+
+if ( enabled == 0 )
+	if ( dayspassed == 0 )
+		set currentday to day
+		set dayspassed to 1
+	endif
+	if ( dayspassed < 2 )
+		if ( currentday != day )
+			set dayspassed to dayspassed + 1 
+			set currentday to day
+		endif
+	endif
+	if ( 1 == 1 )
+		set dayspassed to 0
+		set enabled to 1
+	endif
+endif
+
+if ( enabled == 1 )
+	if ( ColonyService == 1 )
+		set ColonyService to 3
+	elseif (  ColonyService == 2 )
+		set ColonyService to 4
+	endif
+	set enabled to 2
+endif
+
+if ( enabled == 2 )
+	if ( dayspassed == 0 )
+		set currentday to day
+		set dayspassed to 1
+	endif
+	if ( dayspassed < 2 )
+		if ( currentday != day )
+			set dayspassed to dayspassed + 1 
+			set currentday to day
+		endif
+	endif
+	if ( 1 == 1 )
+		set dayspassed to 0
+		set enabled to 3
+		if ( ColonyService == 3 )
+			Journal CO_4 80
+		elseif ( ColonyService == 4 )
+			Journal CO_4 90
+		StopScript ColonyServTimer
+		endif
+	endif
+endif
+
+
+
+End ColonyServTimer

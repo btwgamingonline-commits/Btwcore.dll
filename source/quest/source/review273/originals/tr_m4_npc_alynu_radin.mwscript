@@ -1,0 +1,50 @@
+Begin TR_m4_NPC_Alynu_Radin
+
+short TR_Map
+short control
+short controlQ
+short NoLore
+short T_Local_NPC
+short T_Local_NoLore
+short teleport
+
+float timer
+
+if ( OnDeath )
+	if ( GetJournalIndex TR_m4_And_SheKindlySpoke >= 10 )
+		Journal TR_m4_And_SheKindlySpoke 200
+	endif
+endif
+
+if ( control == -1 )
+	return
+endif
+
+; cast divine intervention and disable 2 seconds later
+if ( teleport == 1 )
+	if ( control == 0 )
+		set control to 1
+		set timer to 0
+		cast "divine intervention" player
+		return
+	endif
+
+	if ( MenuMode == 1 )
+		return
+	endif
+
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer >= 2 )
+		set control to -1
+		disable
+		return
+	endif
+endif
+
+if ( TR_Map == 4 )
+	return
+endif
+
+set TR_Map to 4
+
+End

@@ -1,0 +1,28 @@
+begin Strong_Build2_R
+
+short daysPassed
+short myDay
+
+if ( Stronghold > 3 )
+	StopScript Strong_Build2_R
+	Return
+endif
+
+if ( daysPassed == 0 )
+		set myDay to Day
+		set daysPassed to 1
+endif
+
+if ( myDay != Day ) ;presumably it went up...
+	set daysPassed to daysPassed + 1
+	set myDay to Day
+endif
+
+if ( GetPCCell "Bal Isra" == 0 )
+	if ( 1 == 1 )
+		Journal HR_Stronghold 200
+		set Stronghold to 4
+	endif
+endif
+
+End

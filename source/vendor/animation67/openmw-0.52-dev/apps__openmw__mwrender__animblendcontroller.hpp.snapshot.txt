@@ -1,0 +1,151 @@
+Upstream source: https://github.com/OpenMW/openmw/blob/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/animblendcontroller.hpp
+Ref: master
+Commit: 08bd6067c3b643953c457d865afc69c5f539556f
+Git blob SHA: 9d0ab26749cf18e82476311079908f30678fe379
+The numbered lines below are excerpts; line numbers refer to the original file.
+
+--- original lines 1-143 ---
+1: #ifndef OPENMW_MWRENDER_ANIMBLENDCONTROLLER_H
+2: #define OPENMW_MWRENDER_ANIMBLENDCONTROLLER_H
+3: 
+4: #include <map>
+5: #include <optional>
+6: #include <string>
+7: #include <unordered_map>
+8: 
+9: #include <osgAnimation/Bone>
+10: 
+11: #include <components/nifosg/matrixtransform.hpp>
+12: #include <components/sceneutil/animblendrules.hpp>
+13: #include <components/sceneutil/controller.hpp>
+14: #include <components/sceneutil/keyframe.hpp>
+15: #include <components/sceneutil/nodecallback.hpp>
+16: 
+17: namespace MWRender
+18: {
+19:     typedef float (*EasingFn)(float);
+20: 
+21:     struct AnimBlendStateData
+22:     {
+23:         std::string mGroupname;
+24:         std::string mStartKey;
+25:     };
+26: 
+27:     class AnimBlendController : public SceneUtil::Controller
+28:     {
+29:     public:
+30:         AnimBlendController(const osg::ref_ptr<SceneUtil::KeyframeController>& keyframeTrack,
+31:             const AnimBlendStateData& animState, const std::shared_ptr<const SceneUtil::AnimBlendRules>& blendRules);
+32: 
+33:         AnimBlendController();
+34: 
+35:         void setKeyframeTrack(const osg::ref_ptr<SceneUtil::KeyframeController>& kft,
+36:             const AnimBlendStateData& animState, const std::shared_ptr<const SceneUtil::AnimBlendRules>& blendRules);
+37: 
+38:         bool getBlendTrigger() const { return mBlendTrigger; }
+39: 
+40:     protected:
+41:         EasingFn mEasingFn;
+42:         float mBlendDuration = 0.0f;
+43:         float mBlendStartTime = 0.0f;
+44:         float mTimeFactor = 0.0f;
+45:         float mInterpFactor = 0.0f;
+46: 
+47:         bool mBlendTrigger = false;
+48:         bool mInterpActive = false;
+49: 
+50:         AnimBlendStateData mAnimState;
+51:         std::shared_ptr<const SceneUtil::AnimBlendRules> mAnimBlendRules;
+52:         osg::ref_ptr<SceneUtil::KeyframeController> mKeyframeTrack;
+53: 
+54:         std::unordered_map<osg::Node*, osg::Matrixf> mBlendBoneTransforms;
+55: 
+56:         inline void calculateInterpFactor(float time);
+57:     };
+58: 
+59:     class NifAnimBlendController : public SceneUtil::NodeCallback<NifAnimBlendController, NifOsg::MatrixTransform*>,
+60:                                    public AnimBlendController
+61:     {
+62:     public:
+63:         NifAnimBlendController(const osg::ref_ptr<SceneUtil::KeyframeController>& keyframeTrack,
+64:             const AnimBlendStateData& animState, const std::shared_ptr<const SceneUtil::AnimBlendRules>& blendRules);
+65: 
+66:         NifAnimBlendController() {}
+67: 
+68:         NifAnimBlendController(const NifAnimBlendController& other, const osg::CopyOp&)
+69:             : NifAnimBlendController(other.mKeyframeTrack, other.mAnimState, other.mAnimBlendRules)
+70:         {
+71:         }
+72: 
+73:         META_Object(MWRender, NifAnimBlendController)
+74: 
+75:         void operator()(NifOsg::MatrixTransform* node, osg::NodeVisitor* nv);
+76: 
+77:         osg::Callback* getAsCallback() { return this; }
+78: 
+79:     private:
+80:         osg::Quat mBlendStartRot;
+81:         osg::Vec3f mBlendStartTrans;
+82:         float mBlendStartScale = 0.0f;
+83:     };
+84: 
+85:     class BoneAnimBlendController : public SceneUtil::NodeCallback<BoneAnimBlendController, osgAnimation::Bone*>,
+86:                                     public AnimBlendController
+87:     {
+88:     public:
+89:         BoneAnimBlendController(const osg::ref_ptr<SceneUtil::KeyframeController>& keyframeTrack,
+90:             const AnimBlendStateData& animState, const std::shared_ptr<const SceneUtil::AnimBlendRules>& blendRules);
+91: 
+92:         BoneAnimBlendController() {}
+93: 
+94:         BoneAnimBlendController(const BoneAnimBlendController& other, const osg::CopyOp&)
+95:             : BoneAnimBlendController(other.mKeyframeTrack, other.mAnimState, other.mAnimBlendRules)
+96:         {
+97:         }
+98: 
+99:         void gatherRecursiveBoneTransforms(osgAnimation::Bone* parent, bool isRoot = true);
+100:         void applyBoneBlend(osgAnimation::Bone* parent);
+101: 
+102:         META_Object(MWRender, BoneAnimBlendController)
+103: 
+104:         void operator()(osgAnimation::Bone* node, osg::NodeVisitor* nv);
+105: 
+106:         osg::Callback* getAsCallback() { return this; }
+107:     };
+108: 
+109:     // Assigned to child bones with an instance of AnimBlendController
+110:     class BoneAnimBlendControllerWrapper : public osg::Callback
+111:     {
+112:     public:
+113:         BoneAnimBlendControllerWrapper(osg::ref_ptr<BoneAnimBlendController> rootCallback, osgAnimation::Bone* node)
+114:             : mRootCallback(std::move(rootCallback))
+115:             , mNode(node)
+116:         {
+117:         }
+118: 
+119:         BoneAnimBlendControllerWrapper() {}
+120: 
+121:         BoneAnimBlendControllerWrapper(const BoneAnimBlendControllerWrapper& copy, const osg::CopyOp&)
+122:             : mRootCallback(copy.mRootCallback)
+123:             , mNode(copy.mNode)
+124:         {
+125:         }
+126: 
+127:         META_Object(MWRender, BoneAnimBlendControllerWrapper)
+128: 
+129:         bool run(osg::Object* object, osg::Object* data) override
+130:         {
+131:             mRootCallback->applyBoneBlend(mNode);
+132:             traverse(object, data);
+133:             return true;
+134:         }
+135: 
+136:     private:
+137:         osg::ref_ptr<BoneAnimBlendController> mRootCallback;
+138:         osgAnimation::Bone* mNode{ nullptr };
+139:     };
+140: }
+141: 
+142: #endif
+143: 
+

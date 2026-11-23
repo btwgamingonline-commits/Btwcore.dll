@@ -1,0 +1,172 @@
+Begin TR_m1_q50_GO4_gritnol
+
+short TR_Map
+short NoLore
+short control
+short state
+short flag
+short doonce
+float timer
+float dangz
+short T_Local_NPC
+short T_Local_NoLore
+
+if ( doonce == 1 )
+	if ( GetDisabled == 0 )
+		if ( CellChanged )
+			disable
+		endif
+	endif
+endif
+
+if ( MenuMode )
+	Return
+elseif ( flag == 1 )
+	Return
+elseif ( state == -1 )
+	Return
+endif
+
+if ( flag == 2 )
+	if ( timer > 1 )
+		set state to 10
+		set flag to 0
+		set timer to 0
+	endif
+	set timer to ( timer + GetSecondsPassed )
+	Return
+endif 
+
+if ( state == -10 )
+	if ( CellChanged )
+		Disable
+		set state to -11
+	endif
+endif 
+
+if ( GetDisabled )
+	if ( timer > 3 )
+		SetDelete 1
+		Return
+	endif
+	set timer to ( timer + GetSecondsPassed )
+endif
+
+if ( state == 0 )
+	set TR_Map to 1
+	set state to 1
+	return
+elseif ( state == 1 )
+	if ( control == 2 )
+		set state to 2
+	endif
+	return
+elseif ( state == 2 )
+	SetHello 0
+	AITravel 3476 3712 8000 1				;TR_m1_MARK_Gritnol
+	set state to 3
+	return
+elseif ( state == 3 )
+	if ( GetAIPackageDone == 1 )
+		set state to 40
+	endif
+	return
+elseif ( state == 4 )
+	AITravel 3456 4480 7744 1				;TR_m1_MARK_Gritnol
+	set state to 5
+	return
+elseif ( state == 5 )
+	if ( GetAIPackageDone == 1 )
+		set state to 6
+		set TR_m1_Himnatis.state to 2
+		set flag to 1
+	endif
+	return
+elseif ( state == 6 )
+	TR_m1_Q50_GO4_door->Unlock
+	AITravel 3170 4500 7744 1				;TR_m1_MARK_Gritnol
+	set state to 7
+	return
+elseif ( state == 7 )
+	if ( GetAIPackageDone == 1 )
+		set state to 8
+	endif
+	return
+elseif ( state == 8 )
+	if ( TR_m1_Q50_GO4_door->GetAngle z == 180 )
+		AIActivate "TR_m1_Q50_GO4_door"
+	else
+		set state to 10
+		Return
+	endif
+	set state to 9
+	return
+elseif ( state == 9 )
+	if ( TR_m1_Q50_GO4_door->GetAngle z != 180 )
+		AIWander 0 0 0
+		set flag to 2
+	endif
+	return
+elseif ( state == 10 )
+	AITravel 3200 4800 7744 1				;TR_m1_MARK_Gritnol
+	set state to 11
+	set timer to 0
+	return
+elseif ( state == 11 )
+	if ( GetAIPackageDone == 1 )
+		set state to 12 
+		AIWander 0 0 0 10 10 10 0 0 0 0 0 0
+		set TR_m1_Himnatis.state to 3
+	else	; failsafe added by arvis 2020-02-25
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			AITravel 3200 4800 7744 1		;TR_m1_MARK_Gritnol
+			set timer to 0
+		endif
+	endif
+endif
+
+if ( state == 13 )
+	set control to 3
+	ForceGreeting
+	set state to 14
+	return
+elseif ( state == 14 )
+	if ( OnDeath )
+		Journal TR_m1_GO_4 102
+		set state to -1
+	elseif ( GetParalysis >= 1 )
+		set TR_m1_Himnatis.state to 7
+		set state to 15
+	endif
+	return
+elseif ( state == 15 )
+	if ( GetJournalIndex TR_m1_GO_4 == 100 )
+		set state to -10
+	elseif ( GetHealth <= 0 )
+		Journal TR_m1_GO_4 101
+		set TR_m1_Himnatis.control to 10
+		set TR_m1_Himnatis.state to -1
+		set state to -1
+	endif
+	return
+elseif ( state ==  40 )
+	AITravel 3456 3968 7872 1				;TR_m1_MARK_Gritnol
+	set state to 41
+	return
+elseif ( state == 41 )
+	if ( GetAIPackageDone == 1 )
+		set state to 42
+	endif
+	return
+elseif ( state ==  42 )
+	AITravel 3456 4224 7744 1				;TR_m1_MARK_Gritnol
+	set state to 43
+	return
+elseif ( state == 43 )
+	if ( GetAIPackageDone == 1 )
+		set state to 4
+	endif
+endif
+
+End

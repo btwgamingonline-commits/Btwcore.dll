@@ -1,0 +1,67 @@
+Begin OvisScript
+
+float timer
+short lockout
+short enabled
+short distancecheck
+short nolore
+short doonce
+
+if ( MenuMode == 1 )
+	Return
+endif
+
+if ( GetJournalIndex MS_Summoner >= 1 )
+	Return
+endif
+
+if ( "drathas reyas".change != 1 )
+	if ( doonce = 0 )
+		Disable
+		active_chimney_smoke02_ovis1->Disable
+		active_chimney_smoke02_ovis2->Disable
+		set doonce to 1
+	endif
+elseif ( "drathas reyas".change == 1 )
+	StopScript, VelasCellCheck
+
+	if ( GetDistance Player <= 750 )
+		if ( lockout == 0 )
+			set distancecheck to 1
+			set lockout to 1 
+		endif
+	endif
+
+	if ( distancecheck == 1 )
+		if ( enabled == 0  )
+			Enable
+			active_chimney_smoke02_ovis1->Enable
+			active_chimney_smoke02_ovis2->Enable
+			PlaySound, steam
+			set enabled to 1
+			set distancecheck to 2
+		endif
+	endif
+
+	if ( enabled == 1 )
+		set timer to timer + GetSecondsPassed
+		if ( timer >= 2 )
+			active_chimney_smoke02_ovis1->Disable
+			active_chimney_smoke02_ovis2->Disable
+			if ( lockout == 1 )
+					ForceGreeting
+					StartCombat Player
+					SetFight 90
+					SetDisposition 0
+					set lockout to 2
+					set enabled to 2
+			endif
+		endif
+	endif
+endif
+
+if ( OnDeath == 1 )
+	Journal "MS_Summoner" 1
+endif
+
+End

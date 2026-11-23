@@ -1,0 +1,66 @@
+Begin TR_m2_q_22_CursedShieldEx_sc
+
+short state
+short calacirenState
+float timer
+
+if ( CellChanged )
+	if ( calacirenState == 0 )
+		if ( GetJournalIndex TR_m2_IC_Haunting == 80 )
+			TR_m2_Calaciren->enable
+			if ( GetDeadCount "TR_m2_Tiunia Veltrus" == 0 )
+				"TR_m2_Tiunia Veltrus"->disable
+			endif
+			set calacirenState to 1
+		endif
+	endif
+endif
+
+if ( state == 5 )
+	return
+endif
+
+if ( OnActivate )
+endif
+
+if ( GetDisabled )
+	if ( GetJournalIndex TR_m2_IC_Haunting == 40 )
+		enable
+		TR_m2_q_22_IgnoreMarker->enable
+		set state to 2
+	endif
+endif
+
+if ( state == 0 )
+	set state to 1
+	TR_m2_Calaciren->disable
+	disable
+	TR_m2_q_22_IgnoreMarker->disable
+endif
+
+if ( MenuMode )
+	return
+endif
+
+if ( state == 2 )
+	"TR_m2_Cantorius Tramel"->Cast TR_m2_q_22_Effects TR_m2_q_22_IgnoreMarker
+	set state to 3
+elseif ( state == 3 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 2 )
+		TR_m2_q_22_IgnoreMarker->disable
+		cast TR_m2_q_22_Effects "TR_m2_Cantorius Tramel"
+		set state to 4
+		set timer to 0
+	endif
+elseif ( state == 4 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 1 )
+		PlaceAtMe TR_m2_q_22_CursedShieldEx2 1 0 0
+		disable
+		Journal TR_m2_IC_Haunting 50
+		set state to 5
+	endif
+endif
+
+End

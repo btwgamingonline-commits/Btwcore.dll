@@ -1,0 +1,131 @@
+[
+  {
+    "script": "tr_m4_tt_orcvivecbooksc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "86e08f4f843a2329bf8adf8fa4487226e1c47b8b92e5ba437e87872190dd596a",
+    "status": "patched",
+    "category": "book_readiness_after_real_delivery",
+    "reason_ru": "Транзитивная зависимость разговора Гараша и Равур: два нужных тома уже изымаются в INFO7278196022738122612, которая ставит20 и запускает этот SCPT. Сутки ожидания по Day заменены готовностью после закрытия диалога;30 ставится ровно один раз со StopScript, а повторный запуск на иной стадии немедленно останавливается. Отмена срока не добавляет книг и не даёт награды. Локальный currentDay сохранён по имени, типу и месту. Среди baseline69 и основных273 этого SCPT нет.",
+    "edits": [
+      {
+        "line": 8,
+        "before": "if ( currentDay == 0 )",
+        "after": "if ( MenuMode )\n\tReturn\nendif\nif ( GetJournalIndex TR_m4_TT_TroublesomeOrc_c != 20 )\n\tStopScript TR_m4_TT_OrcVivecBookSc\n\tReturn\nendif"
+      },
+      {
+        "line": 9,
+        "before": "\tset currentDay to Day",
+        "after": "; BTWQuest: the books were actually handed over; readiness does not use the shared Day."
+      },
+      {
+        "line": 10,
+        "before": "elseif ( currentDay != Day )",
+        "after": ""
+      },
+      {
+        "line": 14,
+        "before": "endif",
+        "after": ""
+      }
+    ],
+    "checks": [
+      {
+        "kind": "not_contains",
+        "text": "elseif ( currentDay != Day )"
+      },
+      {
+        "kind": "contains",
+        "text": "GetJournalIndex TR_m4_TT_TroublesomeOrc_c != 20"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_sc_statue1d",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "99fb466bc8e9287457acdac55c391b9b250ad9a93e4c32204d358bc8f8ec040c",
+    "status": "patched",
+    "category": "postquest_island_cleanup_event",
+    "reason_ru": "После уже полученной островной развязки110/130 Невуса и Инера раньше ещё сутки оставались на временных местах. Удалён DayTarget/DaysPassed-gate; перенос теперь по прежнему безопасному CellChanged в интерьере, после закрытия диалога и только на этих двух действительных итоговых стадиях. Каждый живой участник возвращается в собственные исходные PositionCell, умершие не перемещаются. Скрипт останавливается однократно, награды и журнал не добавлены. Этот отдельный завершающий SCPT необходим после ускоренных Statue2d/2w и отсутствует в baseline69/основных273.",
+    "edits": [
+      {
+        "line": 7,
+        "before": "if ( DayTarget > DaysPassed )",
+        "after": "; BTWQuest: move the quest participants after the actual completed-island conversation.\nif ( MenuMode )\n\tReturn\nendif\nif ( GetJournalIndex TR_m4_Om_Statue != 110 )\n\tif ( GetJournalIndex TR_m4_Om_Statue != 130 )\n\t\tStopScript TR_m4_sc_Statue1d\n\t\tReturn\n\tendif\nendif"
+      },
+      {
+        "line": 8,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 9,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 10,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 11,
+        "before": "if ( DayTarget == 0 )",
+        "after": ""
+      },
+      {
+        "line": 12,
+        "before": "\tset DayTarget to ( DaysPassed + 1 )",
+        "after": ""
+      },
+      {
+        "line": 13,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 14,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 24,
+        "before": "\"TR_m4_Nevusa_Lladri\"->PositionCell, 3783, 4345, 14482, 2220, \"Bal Foyen, Temple\"",
+        "after": "if ( GetDeadCount \"TR_m4_Nevusa_Lladri\" == 0 )\n\"TR_m4_Nevusa_Lladri\"->PositionCell, 3783, 4345, 14482, 2220, \"Bal Foyen, Temple\""
+      },
+      {
+        "line": 25,
+        "before": "\"TR_m4_Nevusa_Lladri\"->AiWander, 0, 0, 0, 60, 20, 10, 0, 0, 0, 0, 0",
+        "after": "\"TR_m4_Nevusa_Lladri\"->AiWander, 0, 0, 0, 60, 20, 10, 0, 0, 0, 0, 0\nendif"
+      },
+      {
+        "line": 26,
+        "before": "\"TR_m3_Inera_Therethi\"->PositionCell, 701, 1330, -622, 17460, \"Roa Dyr, Ilvi House: Statesmen's Hall\"",
+        "after": "if ( GetDeadCount \"TR_m3_Inera_Therethi\" == 0 )\n\"TR_m3_Inera_Therethi\"->PositionCell, 701, 1330, -622, 17460, \"Roa Dyr, Ilvi House: Statesmen's Hall\""
+      },
+      {
+        "line": 27,
+        "before": "\"TR_m3_Inera_Therethi\"->AiWander, 0, 0, 0, 60, 20, 10, 0, 0, 0, 0, 0",
+        "after": "\"TR_m3_Inera_Therethi\"->AiWander, 0, 0, 0, 60, 20, 10, 0, 0, 0, 0, 0\nendif"
+      },
+      {
+        "line": 28,
+        "before": "set DayTarget to ( DaysPassed + 13 )",
+        "after": "set DayTarget to 1 ; completed transfer marker, not a calendar deadline"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "not_contains",
+        "text": "if ( DayTarget > DaysPassed )"
+      },
+      {
+        "kind": "contains",
+        "text": "GetJournalIndex TR_m4_Om_Statue != 110"
+      },
+      {
+        "kind": "contains",
+        "text": "GetDeadCount \"TR_m4_Nevusa_Lladri\" == 0"
+      }
+    ]
+  }
+]

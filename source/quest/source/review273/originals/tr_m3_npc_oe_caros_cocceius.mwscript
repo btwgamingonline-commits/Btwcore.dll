@@ -1,0 +1,45 @@
+Begin TR_m3_NPC_OE_Caros_Cocceius
+
+; Script on NPC "TR_m3_Caros Cocceius" for quest TR_m3_OE_CourtWizard.
+
+short greetonce
+float timer
+
+short TR_Map
+short control
+short controlQ
+short T_Local_NPC
+short NoLore
+short T_Local_NoLore
+
+if ( MenuMode )
+	return
+endif
+
+if ( OnDeath )
+	if ( GetJournalIndex TR_m3_OE_CourtWizard >= 30 )
+		if ( GetJournalIndex TR_m3_OE_CourtWizard < 100 )
+			Journal TR_m3_OE_CourtWizard 310
+			StartScript TR_m3_OE_MageChallenge_End
+		endif
+	endif
+endif
+
+; greeting for each challenge
+; greetonce is set in "N-th challenge" topics
+if ( greetonce == 1 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer >= 2 )
+		set greetonce to 0
+		set timer to 0
+		ForceGreeting
+	endif
+endif
+
+if ( TR_Map )
+	return
+endif
+
+set TR_Map to 3
+
+end

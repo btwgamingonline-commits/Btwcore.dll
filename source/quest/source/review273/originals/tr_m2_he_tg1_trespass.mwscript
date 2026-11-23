@@ -1,0 +1,86 @@
+Begin TR_m2_He_TG1_Trespass
+
+short control
+short TR_Map
+short nolore
+short state
+short doonce
+float timer
+short T_Local_NPC
+
+if ( TR_Map == 0 )
+	set TR_Map to 2
+endif
+
+if ( state == 0 )
+	TR_m2_Hofmund_tg->disable
+	"TR_m2_Elia Marie_tg"->disable
+	"TR_m2_Mera Telalu_tg"->disable
+	set state to 1
+endif
+
+if ( state == 1 )
+	if ( GetJournalIndex TR_m2_He_TG4 == 100 )
+		TR_m2_Hofmund->disable
+		"TR_m2_Elia Marie"->disable
+		"TR_m2_Mera Telalu"->disable
+		TR_m2_Hofmund_tg->enable
+		"TR_m2_Elia Marie_tg"->enable
+		"TR_m2_Mera Telalu_tg"->enable
+		set state to 2
+	endif
+endif
+	
+if ( GetJournalIndex TR_m2_He_TG1 >= 90 )
+	return
+endif
+
+if ( MenuMode == 1 )
+	return
+endif
+
+if ( control == 0 )
+	return
+endif
+
+set timer to ( timer + GetSecondsPassed )
+
+if ( timer >= 0.25 )
+	if ( state == 1 )
+		"TR_m2_Elia Marie"->ModFight 1
+		"TR_m2_Mera Telalu"->ModFight 1
+		"TR_m2_Hofmund"->ModFight 1
+		set timer to 0
+	elseif ( state == 2 )
+		if ( "TR_m2_Elia Marie"->GetFight > 30 )
+			"TR_m2_Elia Marie"->ModFight -1
+		endif
+		if ( "TR_m2_Mera Telalu"->GetFight > 30 )
+			"TR_m2_Mera Telalu"->ModFight -1
+		endif
+		if ( "TR_m2_Hofmund"->GetFight > 30 )
+			"TR_m2_Hofmund"->ModFight -1
+		endif
+		set timer to 0
+	endif
+endif
+
+if ( control == 1 )
+	if ( player->getpos, z < 15450 )
+		if ( player->getpos, y >= 3780 )
+			set state to 1
+		else
+			set state to 2
+		endif
+	else
+		set state to 2
+	endif
+	if ( doonce == 0 )
+		if ( GetJournalIndex TR_m2_He_TG1 >= 10 )
+			Journal TR_m2_He_TG1 60
+			set doonce to 1
+		endif
+	endif
+endif
+
+End

@@ -1,0 +1,99 @@
+Begin mirpalFollow
+
+; follow script on Sinnammu Mirpal
+; Main quest B2_AhemmusaSafe
+; follow PC to Ald Daedroth to prove it is safe
+
+short followDone
+short noLore
+short followNow
+short distanceCheck
+float timer
+;global short NPCVoiceDistance
+
+if ( OnDeath == 1 )
+	Journal B2_AhemmusaKill 1
+	Journal B8_Failed_Nerevarine 1
+endif
+
+if ( GetHealth <= 0 )
+	return
+endif
+
+if ( MenuMode == 1 )
+	return
+endif
+
+if ( GetJournalIndex "B2_AhemmusaSafe" >= 40 )
+	return
+endif
+
+;don't check the rest if you don't have to
+;avoid adding AI packages over and over
+
+if ( GetCurrentAiPackage == 3 )
+	;if follow is the current package, set followNow and continue
+	set followNow to 1
+	SetHello 0
+
+	if ( GetAIPackageDone == 1 )
+		;if the follow is done, set followDone to 1, reset followNow to 0
+		set followDone to 1
+		set followNow to 0
+
+		;Give NPC new package to avoid dumb-looking behavior
+		AiWander 256 0 0 40 20 20 0 0 0 0 0 0
+
+		;And journal entry gives feedback to the player...
+		Journal, "B2_AhemmusaSafe", 40
+
+		;And increase PC Reputation...
+		Player->ModReputation 1
+
+		Say "Vo\D\F\Flw_DF003.mp3" "Благодарю."
+
+		ForceGreeting
+
+		SetHello 30
+		Return ; BTW: one completion per frame
+	 endif
+
+	if ( timer < 2 )
+		set timer to ( timer + GetSecondsPassed )
+		return
+	endif
+
+	if ( GetPCCell "Ald Daedroth, Inner Shrine" == 1 )
+		if ( GetDistance "active_dae_sheogorath_ad" < 400 )
+			;if she misses her point, guarantee it...
+			set followDone to 1
+			set followNow to 0
+			AiWander 256 0 0 40 20 20 0 0 0 0 0 0
+			Journal, "B2_AhemmusaSafe", 40
+			Player->ModReputation 1
+			Say "Vo\D\F\Flw_DF003.mp3" "Благодарю."
+			ForceGreeting
+			SetHello 30
+		Return ; BTW: one completion per frame
+		endif
+	endif
+
+	if ( GetDistance Player < NPCVoiceDistance )
+		if ( GetDistance Player < 500 )
+			set distanceCheck to 0
+		endif
+		set timer to 0
+		return
+	endif
+
+	if ( distanceCheck == 0 )
+		Say "Vo\D\F\Flw_DF004.mp3" "Эй! Подожди меня!"
+		set distanceCheck to 1
+	endif
+
+else
+	;if follow is NOT the current package, make sure followNow is zero
+		set followNow to 0
+endif
+
+End

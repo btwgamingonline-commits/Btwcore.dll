@@ -1,0 +1,37 @@
+Begin TR_m3_q_Kha_ThulSummon_sc
+
+;15 days after player accepts TR_m3_Kha_FlowersDark
+;Thul Nadaa appears when a Daedroth is summoned
+
+;if player never uses Summon Daedroth,
+;he appears in player's sleep after another 15 days and this stops
+
+short DayTarget
+
+if ( DaysPassed < DayTarget )
+	return
+endif
+
+if ( GetPCCell "Khalaan" )
+	return
+elseif ( GetPCCell "Vorthas Uldun" )
+	return
+endif
+
+if ( player->GetEffect sEffectSummonDaedroth )
+	StopScript "TR_m3_q_Kha_ThulSummon_sc"
+	player->RemoveEffects 104
+	PlaceAtPC "TR_m3_Kha_Daedroth_ThuS" 1 128 0
+	Journal "TR_m3_Kha_FlowersDark" 30
+elseif ( DaysPassed >= ( DayTarget + 15 ) )
+	if ( GetPCSleep )
+		StopScript "TR_m3_q_Kha_ThulSummon_sc"
+		WakeUpPC
+		PlaceAtPC "TR_m3_Kha_Daedroth_ThuS" 1 128 0
+		Journal "TR_m3_Kha_FlowersDark" 35
+	endif
+elseif ( DayTarget == 0 )
+	set DayTarget to ( DaysPassed + 15 )
+endif
+
+End

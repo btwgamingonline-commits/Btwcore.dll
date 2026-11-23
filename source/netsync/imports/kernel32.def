@@ -1,0 +1,21 @@
+LIBRARY kernel32.dll
+EXPORTS
+CloseHandle
+CreateFileW
+FlushInstructionCache
+GetCurrentProcess
+GetCurrentProcessId
+GetCurrentThreadId
+GetModuleFileNameW
+GetModuleHandleW
+GetPrivateProfileIntW
+GetProcessHeap
+GetTickCount64
+HeapAlloc
+HeapFree
+ReadFile
+VirtualAlloc
+VirtualProtect
+VirtualQuery
+WriteFile
+GetProcAddress

@@ -1,0 +1,25 @@
+{
+  "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+  "sources": [
+    {
+      "path": "apps/openmw/mwrender/weaponanimation.cpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/weaponanimation.cpp",
+      "sha256": "b798e9b561836e9d7177dddd38eb0fdf6f3377a16fcc10ca36c01229a5148376"
+    },
+    {
+      "path": "apps/openmw/mwinput/inputmanagerimp.cpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwinput/inputmanagerimp.cpp",
+      "sha256": "5f40a10974fc7c6970c51f786db4a8fcb4e7c28c610adf8f0c3fb52c8d33d615"
+    },
+    {
+      "path": "apps/openmw/mwmp/LocalPlayer.cpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwmp/LocalPlayer.cpp",
+      "sha256": "a3f720fa7f1e979eb2692e0a474bab18ed5daae6f79d0aa88e257f1bc8fbd26a"
+    },
+    {
+      "path": "apps/openmw/mwmechanics/character.cpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwmechanics/character.cpp",
+      "sha256": "e80cf46cc253989746f1237b495c966a35a95e1b6d985905741174d753b66067"
+    }
+  ]
+}

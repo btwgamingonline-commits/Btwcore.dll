@@ -1,0 +1,1179 @@
+<?xml version='1.0' encoding='utf-8'?>
+<MyGUI type="Layout">
+    <Widget type="Widget" skin="MW_Box" position="0 0 828 556" name="BAAuctionRoot80" layer="Popup">
+        <Property key="Visible" value="false" />
+        <Widget type="ImageBox" skin="ImageBox" position="2 2 824 552" name="BARootBacking135">
+            <Property key="NeedMouse" value="false" />
+            <Property key="NeedKey" value="false" />
+            <Property key="InheritsPick" value="false" />
+            <Property key="ImageTexture" value="textures/btwauction/popup_opaque126.png" />
+        </Widget>
+        <Widget type="TextBox" skin="SandText" position="616 427 184 76" name="BAOfferHelp119">
+            <Property key="Caption" value="1. ЛКМ на предмет&#10;2. Укажите цену/количество&#10;3. Выставите на продажу" />
+            <Property key="NeedMouse" value="false" />
+            <Property key="NeedKey" value="false" />
+            <Property key="Visible" value="true" />
+            <Property key="TextColour" value="0.38 0.68 1" />
+            <Property key="WordWrap" value="true" />
+            <Property key="TextAlign" value="Left Top" />
+        </Widget>
+        <Widget type="Widget" skin="MW_Box" position="0 0 0 0" name="BADescriptionBackground116">
+            <Property key="NeedMouse" value="false" />
+            <Property key="NeedKey" value="false" />
+            <Property key="Alpha" value="1" />
+            <Property key="Visible" value="false" />
+            <Property key="Enabled" value="false" />
+        </Widget>
+        <Widget type="TextBox" skin="SandText" position="0 0 0 0" name="BADetails80">
+            <Property key="Caption" value="" />
+            <Property key="NeedMouse" value="false" />
+            <Property key="NeedKey" value="false" />
+            <Property key="Visible" value="false" />
+        </Widget>
+        <Widget type="TextBox" skin="SandText" position="0 0 0 0" name="BABalances80">
+            <Property key="Caption" value="" />
+            <Property key="NeedMouse" value="false" />
+            <Property key="NeedKey" value="false" />
+            <Property key="Visible" value="false" />
+        </Widget>
+        <Widget type="ImageBox" skin="ImageBox" position="0 0 0 0" name="BAImage80_28">
+            <Property key="Visible" value="false" />
+            <Property key="NeedMouse" value="false" />
+        </Widget>
+        <Widget type="ImageBox" skin="ImageBox" position="0 0 0 0" name="BAIcon80_28">
+            <Property key="NeedMouse" value="false" />
+            <Property key="Visible" value="false" />
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="8 8 100 24" name="BACategory90_0">
+            <Property key="Caption" value="Все" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="108 8 100 24" name="BACategory90_1">
+            <Property key="Caption" value="Оружие" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="208 8 100 24" name="BACategory90_2">
+            <Property key="Caption" value="Одежда" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="308 8 100 24" name="BACategory90_3">
+            <Property key="Caption" value="Магия" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="408 8 100 24" name="BACategory90_4">
+            <Property key="Caption" value="Разное" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="596 8 100 24" name="BARefresh80">
+            <Property key="Caption" value="Обновить" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="700 8 100 24" name="BAClose80">
+            <Property key="Caption" value="Закрыть" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="Widget" skin="MW_Box" position="4 36 592 256" name="BAMarketDivider116">
+            <Property key="NeedMouse" value="false" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="Widget" skin="MW_Box" position="4 298 592 218" name="BAInventoryDivider116">
+            <Property key="NeedMouse" value="false" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="8 68 60 60" name="BASlot80_0">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_0">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_0">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_0">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_0">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_0">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="1 1 16 16" name="BABid80_0">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextColour" value="1 0.82 0.18" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="72 68 60 60" name="BASlot80_1">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_1">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_1">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_1">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_1">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_1">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="1 1 16 16" name="BABid80_1">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextColour" value="1 0.82 0.18" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="136 68 60 60" name="BASlot80_2">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_2">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_2">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_2">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_2">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_2">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="1 1 16 16" name="BABid80_2">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextColour" value="1 0.82 0.18" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="200 68 60 60" name="BASlot80_3">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_3">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_3">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_3">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_3">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_3">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="1 1 16 16" name="BABid80_3">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextColour" value="1 0.82 0.18" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="264 68 60 60" name="BASlot80_4">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_4">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_4">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_4">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_4">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_4">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="1 1 16 16" name="BABid80_4">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextColour" value="1 0.82 0.18" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="328 68 60 60" name="BASlot80_5">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_5">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_5">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_5">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_5">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_5">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="1 1 16 16" name="BABid80_5">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextColour" value="1 0.82 0.18" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="392 68 60 60" name="BASlot80_6">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_6">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_6">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_6">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_6">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_6">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="1 1 16 16" name="BABid80_6">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextColour" value="1 0.82 0.18" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="8 132 60 60" name="BASlot80_7">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_7">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_7">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_7">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_7">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_7">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="1 1 16 16" name="BABid80_7">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextColour" value="1 0.82 0.18" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="72 132 60 60" name="BASlot80_8">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_8">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_8">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_8">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_8">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_8">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="1 1 16 16" name="BABid80_8">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextColour" value="1 0.82 0.18" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="136 132 60 60" name="BASlot80_9">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_9">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_9">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_9">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_9">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_9">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="1 1 16 16" name="BABid80_9">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextColour" value="1 0.82 0.18" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="200 132 60 60" name="BASlot80_10">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_10">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_10">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_10">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_10">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_10">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="1 1 16 16" name="BABid80_10">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextColour" value="1 0.82 0.18" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="264 132 60 60" name="BASlot80_11">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_11">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_11">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_11">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_11">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_11">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="1 1 16 16" name="BABid80_11">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextColour" value="1 0.82 0.18" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="328 132 60 60" name="BASlot80_12">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_12">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_12">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_12">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_12">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_12">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="1 1 16 16" name="BABid80_12">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextColour" value="1 0.82 0.18" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="392 132 60 60" name="BASlot80_13">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_13">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_13">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_13">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_13">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_13">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="1 1 16 16" name="BABid80_13">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextColour" value="1 0.82 0.18" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="SandTextButtonC" position="484 260 24 24" name="BAMarketPrev80">
+            <Property key="Caption" value="&lt;" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="TextBox" skin="SandText" position="510 260 48 24" name="BAMarketPage80">
+            <Property key="Caption" value="" />
+            <Property key="NeedMouse" value="false" />
+            <Property key="NeedKey" value="false" />
+            <Property key="TextAlign" value="Center" />
+        </Widget>
+        <Widget type="Button" skin="SandTextButtonC" position="558 260 24 24" name="BAMarketNext80">
+            <Property key="Caption" value="&gt;" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="8 334 60 60" name="BASlot80_14">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_14">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_14">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_14">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_14">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_14">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="72 334 60 60" name="BASlot80_15">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_15">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_15">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_15">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_15">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_15">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="136 334 60 60" name="BASlot80_16">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_16">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_16">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_16">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_16">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_16">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="200 334 60 60" name="BASlot80_17">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_17">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_17">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_17">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_17">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_17">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="264 334 60 60" name="BASlot80_18">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_18">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_18">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_18">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_18">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_18">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="328 334 60 60" name="BASlot80_19">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_19">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_19">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_19">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_19">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_19">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="392 334 60 60" name="BASlot80_20">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_20">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_20">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_20">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_20">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_20">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="456 334 60 60" name="BASlot80_21">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_21">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_21">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_21">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_21">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_21">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="520 334 60 60" name="BASlot80_22">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_22">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_22">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_22">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_22">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_22">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="8 398 60 60" name="BASlot80_23">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_23">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_23">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_23">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_23">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_23">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="72 398 60 60" name="BASlot80_24">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_24">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_24">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_24">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_24">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_24">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="136 398 60 60" name="BASlot80_25">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_25">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_25">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_25">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_25">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_25">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="200 398 60 60" name="BASlot80_26">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_26">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_26">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_26">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_26">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_26">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="264 398 60 60" name="BASlot80_27">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="Widget" skin="MW_Box" position="0 0 60 60" name="BASelection89_27">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="2 2 1 1" name="BAImage80_27">
+                <Property key="Visible" value="false" />
+                <Property key="NeedMouse" value="false" />
+            </Widget>
+            <Widget type="ImageBox" skin="ImageBox" position="18 5 24 24" name="BAIcon80_27">
+                <Property key="NeedMouse" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/auction_button.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="2 36 56 20" name="BALabel80_27">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="TextAlign" value="Right VCenter" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="0 0 1 1" name="BAName80_27">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="Visible" value="false" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="SandTextButtonC" position="484 482 24 24" name="BAInventoryPrev80">
+            <Property key="Caption" value="&lt;" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="TextBox" skin="SandText" position="510 482 48 24" name="BAInventoryPage80">
+            <Property key="Caption" value="" />
+            <Property key="NeedMouse" value="false" />
+            <Property key="NeedKey" value="false" />
+            <Property key="TextAlign" value="Center" />
+        </Widget>
+        <Widget type="Button" skin="SandTextButtonC" position="558 482 24 24" name="BAInventoryNext80">
+            <Property key="Caption" value="&gt;" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="TextBox" skin="SandText" position="616 44 184 20" name="BAAmountCaption90">
+            <Property key="Caption" value="Количество:" />
+            <Property key="NeedMouse" value="false" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="EditBox" skin="MW_TextBoxEditWithBorder" position="616 66 184 26" name="BAAmount80">
+            <Property key="Caption" value="1" />
+            <Property key="MaxTextLength" value="10" />
+            <Property key="TextAlign" value="Center" />
+        </Widget>
+        <Widget type="TextBox" skin="SandText" position="616 100 184 20" name="BAPriceCaption80">
+            <Property key="Caption" value="Цена за лот:" />
+            <Property key="NeedMouse" value="false" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="EditBox" skin="MW_TextBoxEditWithBorder" position="616 122 184 26" name="BAPrice80">
+            <Property key="Caption" value="1" />
+            <Property key="MaxTextLength" value="10" />
+            <Property key="TextAlign" value="Center" />
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="616 158 88 26" name="BAFixed80">
+            <Property key="Caption" value="Продажа" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="712 158 88 26" name="BATimed80">
+            <Property key="Caption" value="Торги" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="616 194 184 26" name="BADuration80">
+            <Property key="Caption" value="Срок: 1 час" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="616 232 184 28" name="BAPrepare80">
+            <Property key="Caption" value="Выставить лот" />
+            <Property key="NeedKey" value="false" />
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="616 274 184 24" name="BACurrency80_0">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="ImageBox" skin="ImageBox" position="10 4 16 16" name="BACoinIcon135_0">
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="InheritsPick" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/tooltip130/currency_1.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="34 0 140 24" name="BACoinAmount135_0">
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="InheritsPick" value="false" />
+                <Property key="TextAlign" value="Left VCenter" />
+                <Property key="Caption" value="0" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="616 302 184 24" name="BACurrency80_1">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="ImageBox" skin="ImageBox" position="10 4 16 16" name="BACoinIcon135_1">
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="InheritsPick" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/tooltip130/currency_2.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="34 0 140 24" name="BACoinAmount135_1">
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="InheritsPick" value="false" />
+                <Property key="TextAlign" value="Left VCenter" />
+                <Property key="Caption" value="0" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="616 330 184 24" name="BACurrency80_2">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="ImageBox" skin="ImageBox" position="10 4 16 16" name="BACoinIcon135_2">
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="InheritsPick" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/tooltip130/currency_3.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="34 0 140 24" name="BACoinAmount135_2">
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="InheritsPick" value="false" />
+                <Property key="TextAlign" value="Left VCenter" />
+                <Property key="Caption" value="0" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="616 358 184 24" name="BACurrency80_3">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="ImageBox" skin="ImageBox" position="10 4 16 16" name="BACoinIcon135_3">
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="InheritsPick" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/tooltip130/currency_4.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="34 0 140 24" name="BACoinAmount135_3">
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="InheritsPick" value="false" />
+                <Property key="TextAlign" value="Left VCenter" />
+                <Property key="Caption" value="0" />
+            </Widget>
+        </Widget>
+        <Widget type="Button" skin="MW_Button" position="616 386 184 24" name="BACurrency80_4">
+            <Property key="Caption" value="" />
+            <Property key="NeedKey" value="false" />
+            <Widget type="ImageBox" skin="ImageBox" position="10 4 16 16" name="BACoinIcon135_4">
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="InheritsPick" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/tooltip130/currency_5.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="34 0 140 24" name="BACoinAmount135_4">
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="InheritsPick" value="false" />
+                <Property key="TextAlign" value="Left VCenter" />
+                <Property key="Caption" value="0" />
+            </Widget>
+        </Widget>
+        <Widget type="Widget" skin="MW_Box" position="614 120 188 30" name="BAPricePulse135">
+            <Property key="NeedMouse" value="false" />
+            <Property key="NeedKey" value="false" />
+            <Property key="InheritsPick" value="false" />
+            <Property key="Visible" value="false" />
+        </Widget>
+        <Widget type="Widget" skin="MW_Box" position="614 230 188 32" name="BAListPulse135">
+            <Property key="NeedMouse" value="false" />
+            <Property key="NeedKey" value="false" />
+            <Property key="InheritsPick" value="false" />
+            <Property key="Visible" value="false" />
+        </Widget>
+        <Widget type="TextBox" skin="SandText" position="12 42 420 24" name="BAMarketCaption90">
+            <Property key="Caption" value="Лоты аукциона" />
+            <Property key="NeedMouse" value="false" />
+            <Property key="NeedKey" value="false" />
+            <Property key="Visible" value="true" />
+        </Widget>
+        <Widget type="TextBox" skin="SandText" position="12 304 420 24" name="BAInventoryCaption90">
+            <Property key="Caption" value="Вещи в инвентаре" />
+            <Property key="NeedMouse" value="false" />
+            <Property key="NeedKey" value="false" />
+            <Property key="Visible" value="true" />
+        </Widget>
+        <Widget type="TextBox" skin="SandText" position="12 521 796 26" name="BAStatus80">
+            <Property key="Caption" value="" />
+            <Property key="NeedMouse" value="false" />
+            <Property key="NeedKey" value="false" />
+            <Property key="Visible" value="true" />
+            <Property key="TextAlign" value="Left VCenter" />
+        </Widget>
+        <Widget type="Widget" skin="MW_Box" position="210 167 408 188" name="BAQuote80">
+            <Property key="Visible" value="false" />
+            <Widget type="ImageBox" skin="ImageBox" name="BAQuoteBacking126" position="2 2 404 184">
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="InheritsPick" value="false" />
+                <Property key="ImageTexture" value="textures/btwauction/popup_opaque126.png" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="14 10 380 32" name="BAQuoteTitle135">
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="InheritsPick" value="false" />
+                <Property key="Caption" value="" />
+                <Property key="TextColour" value="1 1 1" />
+                <Property key="TextAlign" value="HCenter Top" />
+                <Property key="WordWrap" value="true" />
+            </Widget>
+            <Widget type="TextBox" skin="SandText" position="16 43 376 104" name="BAQuoteText80">
+                <Property key="Caption" value="" />
+                <Property key="NeedMouse" value="false" />
+                <Property key="NeedKey" value="false" />
+                <Property key="WordWrap" value="true" />
+                <Property key="TextAlign" value="Left Top" />
+            </Widget>
+            <Widget type="Button" skin="MW_Button" position="16 150 180 25" name="BAConfirm80">
+                <Property key="Caption" value="ОК" />
+                <Property key="NeedKey" value="false" />
+            </Widget>
+            <Widget type="Button" skin="MW_Button" position="212 150 180 25" name="BACancel80">
+                <Property key="Caption" value="Назад" />
+                <Property key="NeedKey" value="false" />
+            </Widget>
+        </Widget>
+    </Widget>
+</MyGUI>

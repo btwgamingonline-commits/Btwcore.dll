@@ -1,0 +1,24 @@
+Begin TR_m3_RD_q_EJP_TGT2SC
+
+; Global script for quest "TR_m3_RD_ExtPunish".
+; This handles Talen's absence after he has been reported to the guards.
+; More precisely, this handles the second part of his disappearance,
+; when he is on his pilgrimage.
+
+short DayTarget
+
+if ( DayTarget > DaysPassed )
+	return
+endif
+
+if ( DayTarget == 0 )
+	set DayTarget to ( DaysPassed + 7 )
+	return
+endif
+
+; quietly, we don't know if PC even cares
+SetJournalIndex "TR_m3_RD_ExtPunish" 300
+
+StopScript "TR_m3_RD_q_EJP_TGT2SC"
+
+End

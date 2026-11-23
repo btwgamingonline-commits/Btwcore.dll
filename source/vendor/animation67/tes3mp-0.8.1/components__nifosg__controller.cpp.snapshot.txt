@@ -1,0 +1,111 @@
+Upstream source: https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/components/nifosg/controller.cpp
+Ref: tes3mp-0.8.1
+Commit: 68954091c54d0596037c4fb54d2812313b7582a1
+Git blob SHA: d48c55ad7d68b4a57eb3c2ebd850c8da650e874e
+The numbered lines below are excerpts; line numbers refer to the original file.
+
+--- original lines 84-186 ---
+84: KeyframeController::KeyframeController(const Nif::NiKeyframeData *data)
+85:     : mRotations(data->mRotations)
+86:     , mXRotations(data->mXRotations, 0.f)
+87:     , mYRotations(data->mYRotations, 0.f)
+88:     , mZRotations(data->mZRotations, 0.f)
+89:     , mTranslations(data->mTranslations, osg::Vec3f())
+90:     , mScales(data->mScales, 1.f)
+91: {
+92: }
+93: 
+94: KeyframeController::KeyframeController(const Nif::NiTransformInterpolator* interpolator)
+95:     : mRotations(interpolator->data->mRotations, interpolator->defaultRot)
+96:     , mXRotations(interpolator->data->mXRotations, 0.f)
+97:     , mYRotations(interpolator->data->mYRotations, 0.f)
+98:     , mZRotations(interpolator->data->mZRotations, 0.f)
+99:     , mTranslations(interpolator->data->mTranslations, interpolator->defaultPos)
+100:     , mScales(interpolator->data->mScales, interpolator->defaultScale)
+101: {
+102: }
+103: 
+104: KeyframeController::KeyframeController(const float scale, const osg::Vec3f& pos, const osg::Quat& rot)
+105:     : mRotations(Nif::QuaternionKeyMapPtr(), rot)
+106:     , mXRotations(Nif::FloatKeyMapPtr(), 0.f)
+107:     , mYRotations(Nif::FloatKeyMapPtr(), 0.f)
+108:     , mZRotations(Nif::FloatKeyMapPtr(), 0.f)
+109:     , mTranslations(Nif::Vector3KeyMapPtr(), pos)
+110:     , mScales(Nif::FloatKeyMapPtr(), scale)
+111: {
+112: }
+113: 
+114: osg::Quat KeyframeController::getXYZRotation(float time) const
+115: {
+116:     float xrot = 0, yrot = 0, zrot = 0;
+117:     if (!mXRotations.empty())
+118:         xrot = mXRotations.interpKey(time);
+119:     if (!mYRotations.empty())
+120:         yrot = mYRotations.interpKey(time);
+121:     if (!mZRotations.empty())
+122:         zrot = mZRotations.interpKey(time);
+123:     osg::Quat xr(xrot, osg::Vec3f(1,0,0));
+124:     osg::Quat yr(yrot, osg::Vec3f(0,1,0));
+125:     osg::Quat zr(zrot, osg::Vec3f(0,0,1));
+126:     return (xr*yr*zr);
+127: }
+128: 
+129: osg::Vec3f KeyframeController::getTranslation(float time) const
+130: {
+131:     if(!mTranslations.empty())
+132:         return mTranslations.interpKey(time);
+133:     return osg::Vec3f();
+134: }
+135: 
+136: void KeyframeController::operator() (osg::Node* node, osg::NodeVisitor* nv)
+137: {
+138:     if (hasInput())
+139:     {
+140:         NifOsg::MatrixTransform* trans = static_cast<NifOsg::MatrixTransform*>(node);
+141:         osg::Matrix mat = trans->getMatrix();
+142: 
+143:         float time = getInputValue(nv);
+144: 
+145:         Nif::Matrix3& rot = trans->mRotationScale;
+146: 
+147:         bool setRot = false;
+148:         if(!mRotations.empty())
+149:         {
+150:             mat.setRotate(mRotations.interpKey(time));
+151:             setRot = true;
+152:         }
+153:         else if (!mXRotations.empty() || !mYRotations.empty() || !mZRotations.empty())
+154:         {
+155:             mat.setRotate(getXYZRotation(time));
+156:             setRot = true;
+157:         }
+158:         else
+159:         {
+160:             // no rotation specified, use the previous value
+161:             for (int i=0;i<3;++i)
+162:                 for (int j=0;j<3;++j)
+163:                     mat(j,i) = rot.mValues[i][j]; // NB column/row major difference
+164:         }
+165: 
+166:         if (setRot) // copy the new values back
+167:             for (int i=0;i<3;++i)
+168:                 for (int j=0;j<3;++j)
+169:                     rot.mValues[i][j] = mat(j,i); // NB column/row major difference
+170: 
+171:         float& scale = trans->mScale;
+172:         if(!mScales.empty())
+173:             scale = mScales.interpKey(time);
+174: 
+175:         for (int i=0;i<3;++i)
+176:             for (int j=0;j<3;++j)
+177:                 mat(i,j) *= scale;
+178: 
+179:         if(!mTranslations.empty())
+180:             mat.setTrans(mTranslations.interpKey(time));
+181: 
+182:         trans->setMatrix(mat);
+183:     }
+184: 
+185:     traverse(node, nv);
+186: }
+

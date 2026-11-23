@@ -1,0 +1,47 @@
+begin TR_m4_Cr_NirnboundSavior_scp
+
+short doOnce
+short disableOnce
+short timerOn
+float timer
+
+if ( MenuMode )
+	return
+endif
+
+if ( GetDisabled )
+	return
+endif
+
+if ( disableOnce == 1 )
+	disable
+	return
+endif
+if ( timerOn == 0 )
+	set timerOn to -1 ; delay one frame
+	return
+endif
+
+if ( GetDistance player <= 256 )
+	if ( doOnce == 0 )
+		ForceGreeting
+		set timer to 0
+		set timerOn to 1
+		Journal "TR_m4_wil_NirnBoundSaintC" 100
+	endif
+endif
+
+if ( timer >= 120 )
+	if ( GetHealth > 1 )
+		if ( doOnce == 1 )
+			ForceGreeting
+			PlaceAtMe "T_Glb_Var_SummonFX" 1 1 1
+		endif
+	endif
+endif
+
+if ( timerOn == 1 )
+	set timer to ( timer + GetSecondsPassed )
+endif
+
+end

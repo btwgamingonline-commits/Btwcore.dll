@@ -1,0 +1,44 @@
+Begin TR_m7_Ns_IL_4_DirtMover
+
+short doonce
+float timer
+
+if ( doonce >= 4 )
+	return
+elseif ( doonce == 0 )
+	disable
+	set doonce to 1
+elseif ( doonce == 1 )
+	if ( GetJournalIndex TR_m7_Ns_IL_4 >= 40 )
+		enable
+		TR_m7_Ns_IL_4_DirtStatic->disable
+		set doonce to 2
+	endif
+elseif ( doonce == 2 )
+	if ( OnActivate )
+		if ( player->GetItemCount "T_Com_Farm_Shovel_01" > 0 )
+		elseif ( player->GetItemCount "T_Com_FireplaceShovel_01" > 0 )
+		elseif ( player->GetItemCount "misc_de_muck_shovel_01" > 0 )
+		else
+			MessageBox "Чтобы копать здесь, нужна лопата."
+			return
+		endif
+
+		set doonce to 3
+		MessageBox "Вы копаете здесь своей лопатой."
+		PlaySound "T_SndObj_Shovel01"
+	endif
+elseif ( doonce == 3 )
+	set timer to ( timer + getsecondspassed )
+	if ( timer < 3 )
+		MoveWorld Z -20
+		TR_m7_Ns_IL_4_DirtStatic->MoveWorld Z -20
+	else
+		disable
+		TR_m7_Ns_IL_4_DirtStatic->enable
+		journal TR_m7_Ns_IL_4 45
+		set doonce to 4
+	endif
+endif
+
+End

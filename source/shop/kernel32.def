@@ -1,0 +1,19 @@
+LIBRARY KERNEL32.dll
+EXPORTS
+GetModuleHandleW
+GetProcAddress
+LoadLibraryW
+FreeLibrary
+CreateThread
+Sleep
+CloseHandle
+DisableThreadLibraryCalls
+GetModuleFileNameW
+GetPrivateProfileStringW
+CreateFileW
+WriteFile
+VirtualProtect
+GetCurrentThreadId
+GetTickCount64
+FlushInstructionCache
+GetCurrentProcess

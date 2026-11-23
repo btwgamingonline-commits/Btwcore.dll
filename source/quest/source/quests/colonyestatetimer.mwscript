@@ -1,0 +1,80 @@
+Begin ColonyEstateTimer
+
+;controls updates for ColonyState var. relating to values for Factor's Estate Construction
+
+short done
+short currentday
+short dayspassed
+float timer
+
+
+if ( done == 0 )
+	if ( dayspassed == 0 )
+		set currentday to day
+		set dayspassed to 1
+	endif
+	if ( dayspassed < 2 )
+		if ( currentday != day )
+			set dayspassed to dayspassed + 1 
+			set currentday to day
+		endif
+	endif
+	if ( 1 == 1 )
+		set dayspassed to 0
+		set done to 1
+	endif
+elseif ( done == 1 )
+	if ( GetPCCell "Raven Rock" == 0 )
+		if ( "Aldam Berendus".factorestate == 1 )		
+			set ColonyState to 31
+			set done to 2
+		endif
+		if ( "Aldam Berendus".factorestate == 2 )
+			set ColonyState to 32
+			set done to 2
+		endif
+		if ( "Aldam Berendus".factorestate == 3 )
+			set ColonyState to 33
+			set done to 2
+		endif
+	endif
+elseif ( done == 2 )
+	if ( dayspassed == 0 )
+		set currentday to day
+		set dayspassed to 1
+	endif
+	if ( dayspassed < 3 )
+		if ( currentday != day )
+			set dayspassed to dayspassed + 1
+			set currentday to day
+		endif
+	endif
+	if ( 1 == 1 )
+		set dayspassed to 0
+		set done to 3
+	endif
+elseif ( done == 3 )
+	if ( GetPCCell "Raven Rock" == 0 )
+		if ( ColonyState == 31 )
+			set ColonyState to 34
+			Journal CO_Estate 50
+			set done to 4
+			StopScript ColonyEstateTimer
+		elseif ( ColonyState == 32 )
+			set ColonyState to 35
+			Journal CO_Estate 50
+			set done to 4
+			StopScript ColonyEstateTimer
+		elseif ( ColonyState == 33 )
+			set ColonyState to 36
+			Journal CO_Estate 50
+			set done to 4
+			StopScript ColonyEstateTimer
+		endif
+	endif
+endif
+
+
+
+
+End ColonyEstateTimer

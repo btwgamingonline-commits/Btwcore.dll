@@ -1,0 +1,119 @@
+Windows DLL build
+/workspace/scratch/336707934db4/auction_work/BTWAuction_0.2.0/client/BTWAuction.dll
+
+
+PASS prepare never mutates inventory
+PASS exact state, split currency stacks, receipt replay
+PASS two buyers, one reservation and one item
+PASS expired reservation does not debit; disconnect releases
+PASS quest case blacklist and equipped item
+PASS negative fractional NaN invalid price and amount
+PASS offline seller receives deferred payout once
+PASS WAL write failure stops before debit
+PASS restart after buyer saved before ledger completion
+PASS price version invalidation and insufficient money
+PASS owner return preserves state and needs confirmation
+PASS large currency stacks are retained
+PASS new blacklist entry permits owner return but prevents buy
+PASS JSON float round-trip tolerance never merges distinct float32 charges
+TOTAL 14
+
+PASS timed sell stores fixed deadline and validates presets/mode
+PASS preparing bid does not debit or highlight; confirmed bid escrows exact amount
+PASS second bidder refunds former bidder once with notice
+PASS own raise debits only difference without self refund
+PASS minimum bid, seller bid, fixed buy and timed cancel constraints
+PASS owner removes accidental timed listing without bids after confirmation
+PASS two optimistic bidder previews compete by confirmed latest version
+PASS bid confirmation at deadline cannot debit even with quote
+PASS expiry with winner delivers exact item and pays seller once
+PASS expiry no bids returns seller item, including restart offline
+PASS offline outbid refund and chat delivered at next login once
+PASS offline winner leaves market immediately and receives after login
+PASS offline seller payout remains durable after winner delivery
+PASS bid token replay and disconnected quote cannot duplicate escrow
+PASS durable bid intent blocks lot and player if apply unresolved
+PASS predeadline accepted bid WAL settles only after recovery, never old bidder
+PASS WAL failure before bid debit freezes before any currency change
+PASS crash after first bid debit before leader checkpoint replays receipt
+PASS crash after outbid debit before new leader checkpoint conserves both bids
+PASS crash after outbid refund player save never refunds twice
+PASS crash after notification receipt never duplicates notice or refund
+PASS crash after winner item save before settlement checkpoint never duplicates item
+PASS crash after seller payout player save never pays seller twice
+PASS multiple outbids preserve currency through restart and deferred returns
+PASS max bid leaves no valid higher bid without overflowing integer fields
+PASS new forbidden timed record returns item and refunds reserved money
+PASS expiry cannot bypass older unresolved inventory transaction of winner
+PASS funds lost after bid quote fail before WAL without freezing owner
+PASS own higher bid needs only delta even when full bid exceeds wallet
+PASS unpaid last-second bid preview cannot reserve auction or block competitor
+TOTAL TIMED 30
+
+test_data.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.022s
+
+OK
+
+
+test_server_sync.py
+test_ack_and_minimum_time_both_required (__main__.SyncTests.test_ack_and_minimum_time_both_required) ... ok
+test_all_inventory_transfer_paths_are_fenced (__main__.SyncTests.test_all_inventory_transfer_paths_are_fenced) ... ok
+test_both_inventory_and_world_channel_ack_are_required (__main__.SyncTests.test_both_inventory_and_world_channel_ack_are_required) ... ok
+test_buy_then_immediate_resell_is_blocked_until_set_ack (__main__.SyncTests.test_buy_then_immediate_resell_is_blocked_until_set_ack) ... ok
+test_close_and_reconnect_cannot_evade_guard (__main__.SyncTests.test_close_and_reconnect_cannot_evade_guard) ... ok
+test_confiscation_of_another_guarded_player_is_blocked (__main__.SyncTests.test_confiscation_of_another_guarded_player_is_blocked) ... ok
+test_conflicting_request_is_rejected_without_cache_poisoning (__main__.SyncTests.test_conflicting_request_is_rejected_without_cache_poisoning) ... ok
+test_deferred_seller_credit_does_not_fence_before_delivery (__main__.SyncTests.test_deferred_seller_credit_does_not_fence_before_delivery) ... ok
+test_expiry_offline_winner_is_delivered_once_only_after_ready (__main__.SyncTests.test_expiry_offline_winner_is_delivered_once_only_after_ready) ... ok
+test_missing_wrong_and_foreign_ack_never_unlock (__main__.SyncTests.test_missing_wrong_and_foreign_ack_never_unlock) ... ok
+test_offline_outbid_refund_waits_for_native_ready_after_login (__main__.SyncTests.test_offline_outbid_refund_waits_for_native_ready_after_login) ... ok
+test_owner_can_cancel_only_before_first_bid (__main__.SyncTests.test_owner_can_cancel_only_before_first_bid) ... ok
+test_player_write_uncertainty_never_republishes_item (__main__.SyncTests.test_player_write_uncertainty_never_republishes_item) ... ok
+test_refund_updates_token_and_old_ack_does_not_release (__main__.SyncTests.test_refund_updates_token_and_old_ack_does_not_release) ... ok
+test_reserved_fence_marker_is_never_accepted_from_client (__main__.SyncTests.test_reserved_fence_marker_is_never_accepted_from_client) ... ok
+test_saved_fence_survives_adapter_restart (__main__.SyncTests.test_saved_fence_survives_adapter_restart) ... ok
+test_sync_clear_write_failure_stays_fenced (__main__.SyncTests.test_sync_clear_write_failure_stays_fenced) ... ok
+test_timer_settles_while_no_gui_is_open (__main__.SyncTests.test_timer_settles_while_no_gui_is_open) ... ok
+test_unresolved_wal_before_pin_fences_inventory_and_custom_writers (__main__.SyncTests.test_unresolved_wal_before_pin_fences_inventory_and_custom_writers) ... ok
+test_wire_v2_and_fixed_packet_contract (__main__.SyncTests.test_wire_v2_and_fixed_packet_contract) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.051s
+
+OK
+
+
+test_adapter.py
+test_fixed_buy_state_receipts_sync_and_competitor (__main__.Interop.test_fixed_buy_state_receipts_sync_and_competitor) ... ok
+test_generated_record_pin_and_native_ownership (__main__.Interop.test_generated_record_pin_and_native_ownership) ... ok
+test_timed_bid_refund_own_raise_and_settlement (__main__.Interop.test_timed_bid_refund_own_raise_and_settlement) ... ok
+test_timed_owner_cancel_and_no_bid_return (__main__.Interop.test_timed_owner_cancel_and_no_bid_return) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.663s
+
+OK
+
+
+test_native_integration.py
+PASS actual pinned processor: sentinel stripped before apply, missing-record retry, post-SET ACK, malformed token, ordinary inventory, all four ordered channels\ntest_actual_processor_and_packet_channel_logic (__main__.Native.test_actual_processor_and_packet_channel_logic) ... ok
+test_idempotent_upgrade_refresh_and_fail_before_write (__main__.Native.test_idempotent_upgrade_refresh_and_fail_before_write) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.486s
+
+OK
+
+
+C client ASan/UBSan build
+
+
+C client ASan/UBSan
+PASS client: ABI2, complete snapshots, fixed trades, bid confirmation, own raise, cancel restrictions, timers, authoritative sync gate, native inventory ACK isolation, capability handshake, stale sessions, retries, strict bounds
+
+
+MyGUI/OSG bridge against pinned TES3MP SDK
+

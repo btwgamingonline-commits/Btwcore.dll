@@ -1,0 +1,65 @@
+Begin TR_m4_MG_ShockballSc
+
+short State
+short Control
+short ControlQ
+short DoOnce
+float timer
+
+if ( MenuMode )
+	return
+endif
+
+if ( DoOnce )
+	return
+endif
+
+if ( GetJournalIndex TR_m4_MG_Ando_2 < 10 )
+	return
+endif
+
+Set Timer to ( Timer + GetSecondsPassed )
+
+if ( State == 0 )
+	if ( Player->GetPos X < 6850 )
+		set State to 1
+		set Timer to 0
+		set TR_m4_q_Samay.state to 1
+		TR_m4_q_Samay->Forcegreeting
+	endif
+endif
+
+if ( State == 1 )
+	if ( Player->GetPos X > 6950 )
+		set State to 0
+		if ( TR_m4_q_Samay->GetDistance Player < 500 )
+			set TR_m4_q_Samay.state to 5
+		else
+			set TR_m4_q_Samay.state to 6
+		endif
+		TR_m4_q_Samay->Forcegreeting
+	endif
+endif
+
+if ( State < 1 )
+	return
+endif
+
+if ( Control == 8 )
+	if ( Timer > 2.5 )
+		set DoOnce to 1
+		set TR_m4_q_Samay.state to 2
+		TR_m4_q_Samay->Forcegreeting
+		Journal TR_m4_MG_Ando_2 50
+		return
+	endif
+endif
+
+if ( Timer > 3 )
+	TR_m4_q_Samay->Cast "Shockball" Player
+	set Control to ( Control + 1 )
+	set Timer to 0
+	TR_m4_q_Samay->Modcurrentmagicka -7
+endif
+
+End

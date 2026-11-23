@@ -1,0 +1,2515 @@
+[
+  {
+    "script": "tr_m4_npc_fgmapcourier",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "d56f9931abcb8cbf8c663084e12321f06881ec00d3fc661d7815df7b4e428fed",
+    "status": "reviewed_preserved",
+    "category": "finite_courier_motion",
+    "reason_ru": "Курьер карты Гильдии Бойцов использует короткие интервалы0,1/0,3сек для постановочного отбрасывания. Календарной блокировки или ожидания AI нет. Исходное движение и конечные состояния сохранены: нулевой GetSecondsPassed изменил бы скорость физической сцены.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_npc_galesa_arethi",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "bfb8ffa5538ad33b691960448cded4446dfe0d17139f6ae7ad93004ff593db95",
+    "status": "reviewed_preserved",
+    "category": "finite_teleport_visual",
+    "reason_ru": "Галеса Арети ждёт2,2сек для завершения эффекта перемещения. Это конечная визуальная сцена, не срок задания. Сохранены исходные координаты и однократность; мгновенное переключение убрало бы эффект без улучшения квестовой готовности.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_npc_hh_redoranhead",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "4532304cbf70d9c25001fa8d9f1acc0ad4536f8fddd4f39b2028e552b3f49d2a",
+    "status": "reviewed_preserved",
+    "category": "existing_scene_arrival_fallback",
+    "reason_ru": "Глава редоранских рабочих уже завершает перемещения по CellChanged и дистанции независимо от потерянного GetAIPackageDone. Существующие резервные условия и реальные действия игрока сохранены; дополнительный безусловный перенос общего NPC не требуется.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_npc_hemmette_fauler",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "94bb477c8227df8d3f29df5354191f63f1e9891eb8a97d3a72f0e3c1abbe5425",
+    "status": "patched",
+    "category": "calendar_release",
+    "reason_ru": "Освобождение Хемметте раньше требовало наступления отдельного TR_m4_Ando_HemmetteArrestDay даже после выхода игрока из ячейки. Убрана только календарная преграда: состояние тюрьмы2 и реальный CellChanged остаются, затем ставится3, отпирается дверь и NPC возвращается в свой магазин. Смерть и сюжетные условия не заменены успехом.",
+    "edits": [
+      {
+        "line": 40,
+        "before": "\t\tif ( TR_m4_Ando_HemmetteArrestDay > DaysPassed )",
+        "after": "; BTWQuest: actual return after release, without a shared-calendar delay."
+      },
+      {
+        "line": 41,
+        "before": "\t\t\treturn",
+        "after": ""
+      },
+      {
+        "line": 42,
+        "before": "\t\tendif",
+        "after": ""
+      }
+    ],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_npc_immetarca_script",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "71a06af1027269c1e2d7035e17f8fbaada8669e32d85c62661346e2a78817e67",
+    "status": "patched",
+    "category": "ai_scene_destination",
+    "reason_ru": "Сцена Имметарки могла ждать GetAIPackageDone бесконечно на обрыве. После исходной стадии15 NPC ставится в уже указанную автором точку33000,-158032,3000, а снятие левитации определяется её фактической координатойY. Падение, трёхсекундный физический failsafe и смерть20 сохранены. Проверка действительной смерти теперь постоянная GetHealth<=0 под прежним deadOnce: пропущенный сетевой OnDeath не позволяет запускать новый перенос трупа. Журнал20 и исходный сброс коллизии при TimeToDie сохранены; после обработки смерти движение прекращается.",
+    "edits": [
+      {
+        "line": 29,
+        "before": "if ( OnDeath == 1 )",
+        "after": "if ( GetHealth <= 0 )"
+      },
+      {
+        "line": 40,
+        "before": "endif",
+        "after": "endif\nif ( GetHealth <= 0 )\n\treturn\nendif"
+      },
+      {
+        "line": 48,
+        "before": "            AITravel, 33000, -158032, 3000",
+        "after": "\t\t\tPosition 33000 -158032 3000 0\n\t\t\tAIWander 0 0 0"
+      },
+      {
+        "line": 55,
+        "before": "        if ( GetAIPackageDone == 1 )",
+        "after": "\t\tif ( GetPos Y <= -157410 )"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( GetHealth <= 0 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_npc_jokaar",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "468a7b4741bc52a44027becc65c3fb1fedb4114dc2fbe3fb0d1209dbd118ca87",
+    "status": "reviewed_preserved",
+    "category": "finite_settle_and_actual_escort",
+    "reason_ru": "У Джокаара короткая двухсекундная пауза согласует положение после переноса. Завершение зависит от реального освобождения и доставки к кораблю, а не от игровых дней. Сохранены исходная пауза, следование и фактическая точка прибытия.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_npc_llayno_erendi",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "edf48f58aa429307f499b1ff639a99e0844a496438fd30852affa652324fe981",
+    "status": "patched",
+    "category": "greeting_retry_throttle",
+    "reason_ru": "Ллайно уже имеет независимые от AI пути завершения переноса чаши: CellChanged и распознавание отдыха. При MoveProgress3 ForceGreeting раньше отправлялся каждый кадр после первой секунды. timer сбрасывается после попытки, сохраняя повтор после потерянной беседы без покадровой нагрузки. Соседний MoveProgress2 теперь тоже ограничивает потерянное приветствие одной попыткой в секунду через прежний timer; оно больше не отправляется на каждом кадре до смены журнала.",
+    "edits": [
+      {
+        "line": 28,
+        "before": "\t\t\tForcegreeting",
+        "after": "\t\t\tSet timer to ( timer + GetSecondsPassed )\n\t\t\tif ( timer >= 1 )\n\t\t\t\tForceGreeting\n\t\t\t\tSet timer to 0\n\t\t\tendif"
+      },
+      {
+        "line": 35,
+        "before": "\t\tForceGreeting",
+        "after": "\t\tForceGreeting\n\t\tSet timer to 0"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( timer >= 1 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_npc_soron_nadril",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "d765b5f0e7a85b88d6ecbcd39f413d8026ae9f8e637b6f2b2ddc8c48743d5663",
+    "status": "patched",
+    "category": "calendar_relocation_readiness",
+    "reason_ru": "Смерть Сорона на незавершённом Greef90 готовит переселение выжившей семьи, ранее откладывая его на12 игровых часов. Метка готовности теперь устанавливается на час раньше текущего GameHour; считывающий Nalvyna Balen запускает штатный SavrethiRelocate при том же дне. Общие Day/GameHour не меняются, проверка живых членов семьи и журнал90 остаются.",
+    "edits": [
+      {
+        "line": 25,
+        "before": "\t\t\t\tSet TR_m4_AndoHH_GreefHour to ( GameHour + 12 )",
+        "after": "\t\t\t\tSet TR_m4_AndoHH_GreefHour to ( GameHour - 1 )\n\t\t\t\tSet TR_m4_AndoHH_GreefDay to DaysPassed"
+      },
+      {
+        "line": 26,
+        "before": "\t\t\t\tif ( TR_m4_AndoHH_GreefHour >= 24 )",
+        "after": ""
+      },
+      {
+        "line": 27,
+        "before": "\t\t\t\t\tSet TR_m4_AndoHH_GreefHour to ( TR_m4_AndoHH_GreefHour - 24 )",
+        "after": ""
+      },
+      {
+        "line": 28,
+        "before": "\t\t\t\t\tSet TR_m4_AndoHH_GreefDay to ( DaysPassed + 1 )",
+        "after": ""
+      },
+      {
+        "line": 29,
+        "before": "\t\t\t\telse",
+        "after": ""
+      },
+      {
+        "line": 30,
+        "before": "\t\t\t\t\tSet TR_m4_AndoHH_GreefDay to DaysPassed",
+        "after": ""
+      },
+      {
+        "line": 31,
+        "before": "\t\t\t\tendif",
+        "after": ""
+      }
+    ],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_npc_terani_deroth",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "dde0bb23da7465d74b0396e3a1ba208eb9ba9c1f54a830daf27580479d232122",
+    "status": "reviewed_preserved",
+    "category": "finite_terani_visual",
+    "reason_ru": "Терани Дерот использует2,2сек для окончания телепортационного эффекта. Это ограниченная постановочная пауза с конечным состоянием, не календарное ожидание. Сохранены эффект, исходная точка и штатная однократность перемещения.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_npc_tola_serevam",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "02262d976a143801479ce2105f69e23ccbe68acf44f5af8e95d91963467c820a",
+    "status": "patched",
+    "category": "deadline_neutralized",
+    "reason_ru": "Тола: поздняя доставка каравана либо сетевой простой ранее меняли timeControl на2/-1 без действия игрока. Теперь фактический TR_m4_HH_CaravanReleaseDay>0 устанавливает успешную готовность1. До настоящего освобождения каравана бонус не выдаётся, мировой календарь не меняется.",
+    "edits": [
+      {
+        "line": 30,
+        "before": "\t\tif ( TR_m4_HH_CaravanReleaseDay <= dayTarget ) ; released on time",
+        "after": "\t\tSet timeControl to 1 ; BTW: successful release, no real-time deadline."
+      },
+      {
+        "line": 31,
+        "before": "\t\t\tSet timeControl to 1",
+        "after": ""
+      },
+      {
+        "line": 32,
+        "before": "\t\telse",
+        "after": ""
+      },
+      {
+        "line": 33,
+        "before": "\t\t\tSet timeControl to 2",
+        "after": ""
+      },
+      {
+        "line": 34,
+        "before": "\t\tendif",
+        "after": ""
+      },
+      {
+        "line": 36,
+        "before": "elseif ( DaysPassed > dayTarget )",
+        "after": ""
+      },
+      {
+        "line": 37,
+        "before": "\tif ( timeControl == 0 )",
+        "after": ""
+      },
+      {
+        "line": 38,
+        "before": "\t\tSet timeControl to -1",
+        "after": ""
+      },
+      {
+        "line": 39,
+        "before": "\tendif",
+        "after": ""
+      }
+    ],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_npc_tyrus_viducian",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "0781a1c32486ee5882aa828797cd425311a301608805c6d4bfc6f90a6645205a",
+    "status": "reviewed_preserved",
+    "category": "combat_potion_cadence",
+    "reason_ru": "Таймер Тируса Видучиана ограничивает применение боевых зелий одной секундой. Квестовый результат и его настоящая смерть не зависят от этого интервала; ускорение добавило бы частые эффекты и изменило бой. Секундная частота оставлена.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_npc_v_rels_uvalor",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "6cc23a1afc30e5dcd0e36ed6bf1212ef114361a13f86487861ad5414c3da5862",
+    "status": "reviewed_preserved",
+    "category": "vampire_weather_cadence",
+    "reason_ru": "Релс Увалор использует секундный цикл для реакции вампира на погоду. Это повторяемая проверка боевого/погодного состояния, не ожидание поручения. Её частота сохранена, чтобы не запускать эффекты и изменения характеристик на каждом кадре.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_npc_v_shinammu",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "411b1e9a6463307461ce24af848b934d5d7ac84ed6a379c8ceef8e492b019f24",
+    "status": "reviewed_preserved",
+    "category": "vampire_shinammu_weather",
+    "reason_ru": "У Шинамму секундный таймер обслуживает погоду и способности вампира. В нём нет сюжетной отсрочки на дни либо обязательного сетевого ACK. Сохранены исходные интервалы и условия, определяющие реакцию на погоду.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_npc_v_uvayn",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "60c61d06fa59e2070d1d09475dbf98f3bd557e0c7c6073e88d8356a2e72f7b1c",
+    "status": "reviewed_preserved",
+    "category": "vampire_uvayn_weather",
+    "reason_ru": "Увэйн проверяет погодные условия вампирских способностей раз в секунду. Это намеренное ограничение частоты повторяемых эффектов. Удаление таймера увеличило бы нагрузку без открытия новых квестовых стадий, поэтому cadence сохранена.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_npc_vodunius_nuccius",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "8af2caaca6edbbf3761b89fdc02282f664c6518ee38bbe73982abe9524650c9a",
+    "status": "patched",
+    "category": "calendar_departure_and_dialogue",
+    "reason_ru": "Водуниус: задержки2/7 дней заменены готовностью после уже выбранных переходов; проверки DaysPassed остаются сравнением с текущей меткой. Hello30 больше не ждёт AI ACK, а два движения после Almas-маркера не требуют повторного подтверждения уже установленной позиции. Предметы, оплата, смерть и реальные выборы сохранены.",
+    "edits": [
+      {
+        "line": 50,
+        "before": "\t\tif ( GetAIPackageDone == 1 )",
+        "after": "\t\t; BTW: dialogue remains available without a travel ACK."
+      },
+      {
+        "line": 52,
+        "before": "\t\tendif",
+        "after": ""
+      },
+      {
+        "line": 71,
+        "before": "\t\tif ( GetAIPackageDone == 1 )",
+        "after": "\t\t; BTW: the city marker already positioned Nuccius; no travel ACK is required."
+      },
+      {
+        "line": 74,
+        "before": "\t\tendif",
+        "after": ""
+      },
+      {
+        "line": 76,
+        "before": "\t\tif ( GetAIPackageDone == 1 )",
+        "after": "\t\t; BTW: the prison marker already positioned Nuccius."
+      },
+      {
+        "line": 79,
+        "before": "\t\tendif",
+        "after": ""
+      },
+      {
+        "line": 85,
+        "before": "\t\t\tset TR_m4_T_Nuccius_Delay to ( DaysPassed + 2 )",
+        "after": "\t\t\tset TR_m4_T_Nuccius_Delay to DaysPassed"
+      },
+      {
+        "line": 128,
+        "before": "\t\t\tset TR_m4_T_Nuccius_Delay to ( DaysPassed + 7 )",
+        "after": "\t\t\tset TR_m4_T_Nuccius_Delay to DaysPassed"
+      }
+    ],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_npc_vrashammu_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "54cde11af9429db3a29a1a49bdfe71a45cacc3a049f7750646ed98ac5c2c429c",
+    "status": "reviewed_preserved",
+    "category": "vampire_vrashammu_weather",
+    "reason_ru": "Врашамму использует секундное обновление погодной реакции вампира. Оно не задерживает диалог или награду и предотвращает покадровую обработку эффектов. Сохранены точные проверки погоды и исходная частота.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_nirnboundboulder_scp",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "3fdae3ee2655be293395f4cf1c6b5434027c93ea509416ca3a3565749a26a564",
+    "status": "reviewed_preserved",
+    "category": "finite_boulder_physics",
+    "reason_ru": "Нирнсвязанный валун использует1,5сек в конечной физической сцене. Ускорение без изменения траектории нарушило бы движение и визуальное завершение. Календарной блокировки здесь нет, поэтому исходный таймер и физические шаги сохранены.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_om_rere_teleport",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "4139785ea4ca55818cebc2d37289d9c1886955d80b25c4416840d4b26ea86d46",
+    "status": "reviewed_preserved",
+    "category": "finite_dream_fades",
+    "reason_ru": "Перемещение «Остатков Ресдайна» использует два конечных двухсекундных fade-перехода. Они синхронизируют затемнение и смену места; предметный и квестовый триггер находятся отдельно. Паузы сохранены, чтобы не убирать восстановление экрана.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_omaynisinnscript",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "1fbb454f5409c186bb907f7f091c3def77cc80598b6ea79beb868dacecacf2ba",
+    "status": "patched",
+    "category": "construction_event_readiness",
+    "reason_ru": "Строительство трактира Омайниса ранее ждало два семидневных периода. Инициализация теперь ставит фазовую метку1, следующие тики завершают уже заказанные работы. Проверка завершения150 останавливает повторный запуск; назначение трактирщика и переносы только живых NPC сохранены.",
+    "edits": [
+      {
+        "line": 7,
+        "before": "if ( dayTarget == 0 )",
+        "after": "if ( GetJournalIndex \"TR_m4_HH_AND_OmaynisInn\" >= 150 )\n\tStopScript \"TR_m4_OmaynisInnScript\"\n\treturn\nendif\n\nif ( dayTarget == 0 )"
+      },
+      {
+        "line": 8,
+        "before": "\tSet dayTarget to ( DaysPassed + 7 )",
+        "after": "\tSet dayTarget to 1"
+      },
+      {
+        "line": 9,
+        "before": "elseif ( dayTarget <= DaysPassed )",
+        "after": "elseif ( dayTarget == 1 )"
+      },
+      {
+        "line": 14,
+        "before": "\t\tSet dayTarget to ( dayTarget + 7 )",
+        "after": "\t\tSet dayTarget to 1"
+      }
+    ],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_ord_rite_spawn_scr",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "56a7ec31f58f4d2974e768feb5cd7a71847a79865f0724d4c74835f4b207bad9",
+    "status": "patched",
+    "category": "rite_resume_instead_of_network_failure",
+    "reason_ru": "Обряд Ординатора раньше навсегда проваливался на любом CellChanged до4 убийств, включая уход/сетевое повторное подключение. Теперь смена ячейки лишь обнуляет локальный интервал и приостанавливает этот тик. Четыре реальные смерти, последовательность волн и пятисекундная частота сохранены.",
+    "edits": [
+      {
+        "line": 21,
+        "before": "\t\tJournal \"TR_m4_Ord_Rite\" 200",
+        "after": "\t\tset TimePassed to 0"
+      },
+      {
+        "line": 22,
+        "before": "\t\tset TR_m4_Ord_Rite_state to 3 ; failure state",
+        "after": "\t\treturn"
+      }
+    ],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_tt_nalvs_andolin_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "a0cfd83ab648eb003bc0fe9a5c025b250893b24da6c4357d829af753b8c4e107",
+    "status": "patched",
+    "category": "escort_arrival_and_deadline",
+    "reason_ru": "Налвс: Escort в храме завершается по AI либо фактическому прибытию игрока в коробку±256XY/±384Z вокруг авторской точки4245,4200,14020 из INFO2530513172190014554. Удалена смерть после двух суток в Омайнисе: теперь реальный подход на300 даёт65. До этих действий журнал и награда не выдаются. Новый fallback сопровождения выполняется только у живого, не нацеленного на игрока и не находящегося в боевой стойке Налвса. Существующий OnDeath-исход позднего боя не перекрывается ранним return, а тело не переносится к месту церемонии.",
+    "edits": [
+      {
+        "line": 89,
+        "before": "\tif ( GetAIPackageDone )",
+        "after": "\tif ( GetHealth > 0 )\n\tif ( GetTarget player == 0 )\n\tif ( GetWeaponDrawn == 0 )\n\tif ( GetSpellReadied == 0 )\n\tSet timer to 0\n\tif ( GetAIPackageDone )\n\t\tSet timer to 1\n\tendif\n\tif ( GetPCCell \"Bal Foyen, Temple\" )\n\t\tif ( player->GetPos X > 3989 )\n\t\t\tif ( player->GetPos X < 4501 )\n\t\t\t\tif ( player->GetPos Y > 3944 )\n\t\t\t\t\tif ( player->GetPos Y < 4456 )\n\t\t\t\t\t\tif ( player->GetPos Z > 13636 )\n\t\t\t\t\t\t\tif ( player->GetPos Z < 14404 )\n\t\t\t\t\t\t\t\tSet timer to 1\n\t\t\t\t\t\t\tendif\n\t\t\t\t\t\tendif\n\t\t\t\t\tendif\n\t\t\t\tendif\n\t\t\tendif\n\t\tendif\n\tendif\n\tif ( timer == 1 )\n\t\tPosition 4245 4200 14020 0"
+      },
+      {
+        "line": 95,
+        "before": "\tendif",
+        "after": "\tendif\n\tendif\n\tendif\n\tendif\n\tendif"
+      },
+      {
+        "line": 113,
+        "before": "\t\tif ( TR_m4_TT_DepartDay < ( DaysPassed - 1 ) )",
+        "after": ""
+      },
+      {
+        "line": 114,
+        "before": "\t\t\tset controlQ to 100",
+        "after": ""
+      },
+      {
+        "line": 115,
+        "before": "\t\t\tset noHit to 0\t; go quietly now, my sweet prince",
+        "after": ""
+      },
+      {
+        "line": 116,
+        "before": "\t\t\tSetHealth 0",
+        "after": ""
+      },
+      {
+        "line": 117,
+        "before": "\t\t\tTR_m4_TT_Ravur_Othravel->PositionCell 4737 3807 15491 0 \"Omaynis, Ulmon Vathri's House\"",
+        "after": ""
+      },
+      {
+        "line": 118,
+        "before": "\t\t\tTR_m4_TT_Ravur_Othravel->AIWander 0, 0, 5, 0, 40, 0, 10, 0, 5, 5, 25, 5",
+        "after": ""
+      },
+      {
+        "line": 119,
+        "before": "\t\t\tset TR_m4_TT_Ravur_Othravel.controlQ to 34",
+        "after": ""
+      },
+      {
+        "line": 120,
+        "before": "\t\t\tJournal TR_m4_TT_LastWillAndTestament_b 66",
+        "after": ""
+      },
+      {
+        "line": 121,
+        "before": "\t\t\tReturn",
+        "after": ""
+      },
+      {
+        "line": 122,
+        "before": "\t\telseif ( GetDistance player < 300 )",
+        "after": "\t\tif ( GetDistance player < 300 )"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( GetHealth > 0 )\n\tif ( GetTarget player == 0 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_tt_orcvivecscript",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "ea53678d5552eb5cea7f33d466d37311d698a8424b827d7bb49a0249cfae714b",
+    "status": "patched",
+    "category": "bridge_scene_without_ai_stall",
+    "reason_ru": "Гараш: два AITravel-перехода на мосту13→14→15 заменены прямой установкой в те же авторские позиции(-102011/-102100,-147039,3361). Ожидания GetAIPackageDone убраны, но исходный ForceJump, падение, интервалы и дальнейшие результаты сцены сохранены. После исходного полного OnDeath-handler добавлен постоянный health guard: пропущенный OnDeath больше не передвигает мёртвого Гараша по мосту. Все его родные death-журналы выполняются выше guard и не заменяются успехом. Health guard стоит после родного OnActivate/Activate, чтобы обыск тела Гараша оставался доступен.",
+    "edits": [
+      {
+        "line": 109,
+        "before": "",
+        "after": "if ( GetHealth <= 0 )\n\treturn\nendif"
+      },
+      {
+        "line": 249,
+        "before": "\tAITravel -102011 -147039 3361",
+        "after": "\tPosition -102011 -147039 3361 0\n\tAIWander 0 0 0 0 0 0 0 0 0 0 0 0"
+      },
+      {
+        "line": 251,
+        "before": "\tif ( TR_m4_TT_OrcVivec->GetAIPackageDone )",
+        "after": "\t; BTW: the first authored bridge point is already reached."
+      },
+      {
+        "line": 253,
+        "before": "\t\tAITravel -102100 -147039 3361",
+        "after": "\t\tPosition -102100 -147039 3361 0\n\t\tAIWander 0 0 0 0 0 0 0 0 0 0 0 0"
+      },
+      {
+        "line": 255,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 257,
+        "before": "\tif ( TR_m4_TT_OrcVivec->GetAIPackageDone )",
+        "after": "\t; BTW: start the original jump after the second authored point."
+      },
+      {
+        "line": 263,
+        "before": "\tendif",
+        "after": ""
+      }
+    ],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( GetHealth <= 0 )\n\treturn\nendif"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_tt_ravur_othravel_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "6dcd3fe0a2bb12fdd81df274c4111945304c671e4c4d2b439dd4dd16a5f650e2",
+    "status": "patched",
+    "category": "evidence_search_deadline_and_scene_arrival",
+    "reason_ru": "Равур: отменён двухминутный срок обыска кабинета — state27 ждёт реальное предъявление доказательства через штатные диалоги, а не автопереход28. Сценические позиции25/29 взяты из исходных INFO24045167582886815384/32329274332054312562; после них больше не требуется ACK навигации. Двухсекундная телепортация и предметные условия сохранены. Оба новых прямых размещения Равур защищены её фактическим GetHealth>0; поздние исходные death-handlers остаются достижимыми, мёртвая жрица не получает фиктивного прибытия.",
+    "edits": [
+      {
+        "line": 214,
+        "before": "\tif ( GetAIPackageDone )",
+        "after": "\tif ( GetHealth > 0 )\n\tPosition 4068 4274 14481 0\n\tAIWander 0 0 5 0 40 0 10 0 5 5 25 5"
+      },
+      {
+        "line": 218,
+        "before": "\tendif",
+        "after": "\tendif"
+      },
+      {
+        "line": 226,
+        "before": "\t; 2-minute timer for the player to find proof in Nalvs's office.",
+        "after": "\t; BTW: evidence is advanced by dialogue, not a network-sensitive search deadline."
+      },
+      {
+        "line": 227,
+        "before": "\tif ( MenuMode == 0 )",
+        "after": ""
+      },
+      {
+        "line": 228,
+        "before": "\t\tset timer to ( timer + GetSecondsPassed )",
+        "after": ""
+      },
+      {
+        "line": 229,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 230,
+        "before": "\tif ( timer > 120 )",
+        "after": ""
+      },
+      {
+        "line": 231,
+        "before": "\t\tset controlQ to 28",
+        "after": ""
+      },
+      {
+        "line": 232,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 235,
+        "before": "\tif ( GetAIPackageDone )",
+        "after": "\tif ( GetHealth > 0 )\n\tPosition 4278 4888 13970 0\n\tAIWander 0 0 5 0 40 0 10 0 5 5 25 5"
+      },
+      {
+        "line": 238,
+        "before": "\tendif",
+        "after": "\tendif"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( GetHealth > 0 )\n\tPosition 4068 4274 14481 0"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_t_nuccius_mover_1_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "3a03e3e67eda9606e5ab76dbba3aa4326ca064a654246c5283557153f2262da6",
+    "status": "patched",
+    "category": "calendar_transfer_event",
+    "reason_ru": "Маркер Нуцциуса в Алмас Тирре: начало переноса больше не зависит от семидневной метки, создаваемой диалогом. Уже начатая стадия45..60, CellChanged и doOnce по-прежнему обязательны. Исходные позиции, переход в тюрьму и распознавание отсутствующего заключённого сохранены.",
+    "edits": [
+      {
+        "line": 22,
+        "before": "\t\t\tif ( TR_m4_T_Nuccius_Delay < DaysPassed )",
+        "after": "\t\t\t; BTW: the chosen departure is ready on the actual cell transition."
+      },
+      {
+        "line": 32,
+        "before": "\t\t\tendif",
+        "after": ""
+      }
+    ],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_va_varossc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "c972eae39973248d2401d2cbea1c24fdb1776a31343245417a7738fd08767bb9",
+    "status": "reviewed_preserved",
+    "category": "combat_regeneration_and_fade",
+    "reason_ru": "Варос использует0,5сек для порции восстановления здоровья и2сек для эффекта телепортации. Эти интервалы обслуживают бой и конечную визуальную сцену, а не готовность задания. Сохранены исходные дозы, условия здоровья и однократность перехода.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_v_etemmu_scr",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "f3f3d8c78dccc73cc45c22fff63a27929d18f5ed9e163742da57f615716ad0a0",
+    "status": "reviewed_preserved",
+    "category": "etemmu_weather_and_actual_death",
+    "reason_ru": "Этемму обновляет погодные способности раз в секунду; смерть отдельно увеличивает реальные квестовые счётчики. Нельзя ускорить этот цикл без изменения боя и частоты эффектов. Сохранены обе независимые обязанности скрипта.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_v_kashshaptu_scr",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "085c77fe61934e68b1fb8e6269930b5183f7f76b3878a0fa1874048661b60636",
+    "status": "reviewed_preserved",
+    "category": "kashshaptu_weather_and_optional_boon",
+    "reason_ru": "Кашшапту использует секундный погодный цикл и дневное ограничение необязательного благословения левитации. Проверена INFO211769: она лишь Cast, а не завершение задания. Сохранение cooldown предотвращает бесконечный бонус; сюжетных дней ожидания здесь нет.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_v_ofelia_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "eb2f94a713edc3fbb2ad175dff6d174bd6dfd9a5deb24466b0cb7a3f531d8314",
+    "status": "reviewed_preserved",
+    "category": "ofelia_vampire_weather",
+    "reason_ru": "Офелия реагирует на погоду в секундном цикле. Это повторяемая работа способностей вампира, не временное условие прохождения. Удаление интервала вызвало бы лишние вызовы эффектов, поэтому погодная логика сохранена.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_v_utukku_scr",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "682567b9717293d195be46cb4507c6e66f6e388a692558f242829bb45d1d1f7f",
+    "status": "reviewed_preserved",
+    "category": "utukku_weather_cadence",
+    "reason_ru": "Утукку использует секундный цикл погодных способностей. Таймер не выдаёт и не задерживает сюжетные награды, а ограничивает повторяемые эффекты. Сохранены состояние вампира, погодные проверки и частота обновления.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_q_aab_containerscript",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "9fc6511f53c60d8609629489a11c7d3305e84ce525faf44f1dd2277c46a1c2de",
+    "status": "patched",
+    "category": "bounded_container_cleanup",
+    "reason_ru": "Банковский контейнер AAB раньше удалял золото циклами while с тысячами/миллионами итераций при большом синхронизированном количестве. Они заменены31 двоичной порцией2^30..1: удаляется ровно исходное неотрицательное int32 количество за максимум31 мутацию. Проверены0,1,500,10000 и границы int32. Трёхсекундный контроль, возврат500 и флаги хищения сохранены.",
+    "edits": [
+      {
+        "line": 38,
+        "before": "\twhile ( GetItemCount gold_001 >= 10000 )",
+        "after": "\tif ( GetItemCount gold_001 >= 1073741824 )\n\t\tremoveitem gold_001 1073741824\n\tendif\n\tif ( GetItemCount gold_001 >= 536870912 )\n\t\tremoveitem gold_001 536870912\n\tendif\n\tif ( GetItemCount gold_001 >= 268435456 )\n\t\tremoveitem gold_001 268435456\n\tendif\n\tif ( GetItemCount gold_001 >= 134217728 )\n\t\tremoveitem gold_001 134217728\n\tendif\n\tif ( GetItemCount gold_001 >= 67108864 )\n\t\tremoveitem gold_001 67108864\n\tendif\n\tif ( GetItemCount gold_001 >= 33554432 )\n\t\tremoveitem gold_001 33554432\n\tendif\n\tif ( GetItemCount gold_001 >= 16777216 )\n\t\tremoveitem gold_001 16777216\n\tendif\n\tif ( GetItemCount gold_001 >= 8388608 )\n\t\tremoveitem gold_001 8388608\n\tendif\n\tif ( GetItemCount gold_001 >= 4194304 )\n\t\tremoveitem gold_001 4194304\n\tendif\n\tif ( GetItemCount gold_001 >= 2097152 )\n\t\tremoveitem gold_001 2097152\n\tendif\n\tif ( GetItemCount gold_001 >= 1048576 )\n\t\tremoveitem gold_001 1048576\n\tendif\n\tif ( GetItemCount gold_001 >= 524288 )\n\t\tremoveitem gold_001 524288\n\tendif\n\tif ( GetItemCount gold_001 >= 262144 )\n\t\tremoveitem gold_001 262144\n\tendif\n\tif ( GetItemCount gold_001 >= 131072 )\n\t\tremoveitem gold_001 131072\n\tendif\n\tif ( GetItemCount gold_001 >= 65536 )\n\t\tremoveitem gold_001 65536\n\tendif\n\tif ( GetItemCount gold_001 >= 32768 )\n\t\tremoveitem gold_001 32768\n\tendif\n\tif ( GetItemCount gold_001 >= 16384 )\n\t\tremoveitem gold_001 16384\n\tendif\n\tif ( GetItemCount gold_001 >= 8192 )\n\t\tremoveitem gold_001 8192\n\tendif\n\tif ( GetItemCount gold_001 >= 4096 )\n\t\tremoveitem gold_001 4096\n\tendif\n\tif ( GetItemCount gold_001 >= 2048 )\n\t\tremoveitem gold_001 2048\n\tendif\n\tif ( GetItemCount gold_001 >= 1024 )\n\t\tremoveitem gold_001 1024\n\tendif\n\tif ( GetItemCount gold_001 >= 512 )\n\t\tremoveitem gold_001 512\n\tendif\n\tif ( GetItemCount gold_001 >= 256 )\n\t\tremoveitem gold_001 256\n\tendif\n\tif ( GetItemCount gold_001 >= 128 )\n\t\tremoveitem gold_001 128\n\tendif\n\tif ( GetItemCount gold_001 >= 64 )\n\t\tremoveitem gold_001 64\n\tendif\n\tif ( GetItemCount gold_001 >= 32 )\n\t\tremoveitem gold_001 32\n\tendif\n\tif ( GetItemCount gold_001 >= 16 )\n\t\tremoveitem gold_001 16\n\tendif\n\tif ( GetItemCount gold_001 >= 8 )\n\t\tremoveitem gold_001 8\n\tendif\n\tif ( GetItemCount gold_001 >= 4 )\n\t\tremoveitem gold_001 4\n\tendif\n\tif ( GetItemCount gold_001 >= 2 )\n\t\tremoveitem gold_001 2\n\tendif\n\tif ( GetItemCount gold_001 >= 1 )\n\t\tremoveitem gold_001 1\n\tendif"
+      },
+      {
+        "line": 39,
+        "before": "\t\tremoveitem gold_001 10000",
+        "after": ""
+      },
+      {
+        "line": 40,
+        "before": "\tendwhile",
+        "after": ""
+      },
+      {
+        "line": 41,
+        "before": "\twhile ( GetItemCount gold_001 >= 1000 )",
+        "after": ""
+      },
+      {
+        "line": 42,
+        "before": "\t\tremoveitem gold_001 1000",
+        "after": ""
+      },
+      {
+        "line": 43,
+        "before": "\tendwhile",
+        "after": ""
+      },
+      {
+        "line": 44,
+        "before": "\twhile ( GetItemCount gold_001 >= 100 )",
+        "after": ""
+      },
+      {
+        "line": 45,
+        "before": "\t\tremoveitem gold_001 100",
+        "after": ""
+      },
+      {
+        "line": 46,
+        "before": "\tendwhile",
+        "after": ""
+      },
+      {
+        "line": 47,
+        "before": "\twhile ( GetItemCount gold_001 >= 10 )",
+        "after": ""
+      },
+      {
+        "line": 48,
+        "before": "\t\tremoveitem gold_001 10",
+        "after": ""
+      },
+      {
+        "line": 49,
+        "before": "\tendwhile",
+        "after": ""
+      },
+      {
+        "line": 50,
+        "before": "\twhile ( GetItemCount gold_001 >= 1 )",
+        "after": ""
+      },
+      {
+        "line": 51,
+        "before": "\t\tremoveitem gold_001 1",
+        "after": ""
+      },
+      {
+        "line": 52,
+        "before": "\tendwhile",
+        "after": ""
+      }
+    ],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_q_ag_massurdankill_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "4d992107f44c73184fbcf39e107b41e3b5356351b24b107c56766b7c83950c6f",
+    "status": "reviewed_preserved",
+    "category": "finite_massur_greeting",
+    "reason_ru": "Массур-Дан использует двухсекундную паузу для единственного приветствия после убийства. Его doOnce предотвращает повтор и не требует игровых суток. Сохранена короткая сцена, поскольку она не блокирует квест календарём или AI ACK.",
+    "edits": [],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_q_s_dur_juu_script",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "858e359da85ae4a30f3ad3f2ad3d583468aa9e6cf51398522bb4619d3108671a",
+    "status": "patched",
+    "category": "mission_response_after_return",
+    "reason_ru": "Дур-Джуу: ответ Аргонианской Миссии теперь готов при missionState3 — после уже совершённого выхода и повторного разговора. Убрано ошибочное сравнение трёх часов, но сохранены рабское следование, преступление, доставка в Миссию и реальные диалоговые выборы. У Дур-Джуу повтор приветствия в дистанции200 теперь также ограничен одной попыткой в секунду, используя исходный timer после отдельной ветви проверки преступления; прежние паузы0,3/5сек и показ Choice сохранены.",
+    "edits": [
+      {
+        "line": 122,
+        "before": "\t\tif ( missionDay != Day )",
+        "after": "\t\tset missionState to 4 ; BTW: returning to dialogue is the response trigger."
+      },
+      {
+        "line": 123,
+        "before": "\t\t\tset missionState to 4",
+        "after": ""
+      },
+      {
+        "line": 124,
+        "before": "\t\telseif ( ( missionHour + 3 ) >= GameHour )",
+        "after": ""
+      },
+      {
+        "line": 125,
+        "before": "\t\t\tset missionState to 4",
+        "after": ""
+      },
+      {
+        "line": 126,
+        "before": "\t\tendif",
+        "after": ""
+      },
+      {
+        "line": 175,
+        "before": "\tForceGreeting",
+        "after": "\tset timer to ( timer + GetSecondsPassed )\n\tif ( timer >= 1 )\n\t\tForceGreeting\n\t\tset timer to 0\n\tendif"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( timer >= 1 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_q_ttscorane_scrpt",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "53370c1cac8e3ded1be8d22d5fbe4c3d7f71cf82a60dfb556e928ed306a44a3f",
+    "status": "patched",
+    "category": "amulet_scene_and_abandonment",
+    "reason_ru": "Коран: перенос к амулету ставит NPC в тот же исходный узел(-257,618,-256) и продолжает по прежней высоте/журналу без GetAIPackageDone. Счётчик календарного оставления обнулён, поэтому сетевой простой не запускает провал через три дня. Для финального ForceGreeting DoOnce2 ставится до return, исключая недостижимое присваивание. Сохранены реальные предметные проверки и смерть. Приветствие Коран на25 отправляется сразу и затем не чаще1Гц. Для ожидания повторной попытки используется прежний GameHourCheck; освобождённый удалением календарного штрафа CurrentDay=-1 отмечает только этот режим. При выходе со стадии25 GameHourCheck ровно один раз возвращается к GameHour, чтобы прежняя проверка пересечения наружных ячеек не читала секунды как время суток. Внешних INFO-фильтров/записей CurrentDay и GameHourCheck у Корана нет. Реальная смерть Корана обрабатывается перед новым переносом к амулету: один раз ставятся его родные22/TTSCoraneDead/DeathCheck, затем тело не получает предмет и не продвигает30. Это также ловит полученный по сети health0 при пропущенном однокадровом OnDeath.",
+    "edits": [
+      {
+        "line": 28,
+        "before": "",
+        "after": "; A corpse cannot pick up the amulet or run a staged travel recovery.\nif ( GetHealth <= 0 )\n\tif ( DeathCheck == 0 )\n\t\tif ( GetJournalIndex TR_m4_wil_TribunalTS >= 10 )\n\t\t\tjournal TR_m4_wil_TribunalTS 22\n\t\t\tset TR_m4_q_TTSCoraneDead to 1\n\t\t\tset DeathCheck to 1\n\t\tendif\n\tendif\n\treturn\nendif"
+      },
+      {
+        "line": 73,
+        "before": "\t\t\t\tAItravel -257.000 618.000 -256.000 1",
+        "after": "\t\t\t\tPosition -257 618 -256 0\n\t\t\t\tAIWander 0 0 0 0 0 0 0 0 0 0 0 0"
+      },
+      {
+        "line": 82,
+        "before": "\tif ( GetAIPackageDone == 1 )",
+        "after": "\t; BTW: the original amulet point was reached directly."
+      },
+      {
+        "line": 98,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 101,
+        "before": "if ( GetJournalIndex \"TR_m4_wil_TribunalTS\" == 10 ) \t\t\t;Keeps track of days passed when you accept the quest but don't go in.",
+        "after": "Set LocalDaysPassed to 0 ; BTW: no abandonment penalty from offline/calendar time.\n; The old abandoned-calendar CurrentDay local marks only this temporary greeting timer.\nif ( CurrentDay == -1 )\n\tif ( GetJournalIndex \"TR_m4_wil_TribunalTS\" != 25 )\n\t\tset CurrentDay to 0\n\t\tset GameHourCheck to GameHour\n\tendif\nendif"
+      },
+      {
+        "line": 102,
+        "before": "\tif ( currentDay != Day ) ",
+        "after": ""
+      },
+      {
+        "line": 103,
+        "before": "\t\tset currentDay to Day",
+        "after": ""
+      },
+      {
+        "line": 104,
+        "before": "\t\tset LocalDaysPassed to LocalDaysPassed + 1",
+        "after": ""
+      },
+      {
+        "line": 105,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 106,
+        "before": "elseif ( GetJournalIndex \"TR_m4_wil_TribunalTS\" == 17 ) \t\t\t",
+        "after": ""
+      },
+      {
+        "line": 107,
+        "before": "\tif ( currentDay != Day ) ",
+        "after": ""
+      },
+      {
+        "line": 108,
+        "before": "\t\tset currentDay to Day",
+        "after": ""
+      },
+      {
+        "line": 109,
+        "before": "\t\tset LocalDaysPassed to LocalDaysPassed + 1",
+        "after": ""
+      },
+      {
+        "line": 110,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 111,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 115,
+        "before": "\t\tforcegreeting",
+        "after": "\t\tif ( CurrentDay != -1 )\n\t\t\tset CurrentDay to -1\n\t\t\tset GameHourCheck to 1\n\t\tendif\n\t\tset GameHourCheck to ( GameHourCheck + GetSecondsPassed )\n\t\tif ( GameHourCheck >= 1 )\n\t\t\tforcegreeting\n\t\t\tset GameHourCheck to 0\n\t\tendif"
+      },
+      {
+        "line": 137,
+        "before": "\t\t\t\t\t\treturn",
+        "after": "\t\t\t\t\t\tset DoOnce2 to 10"
+      },
+      {
+        "line": 138,
+        "before": "\t\t\t\t\t\tset DoOnce2 to 10",
+        "after": "\t\t\t\t\t\treturn"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( GameHourCheck >= 1 )"
+      },
+      {
+        "kind": "contains",
+        "text": "set GameHourCheck to GameHour"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( GetHealth <= 0 )\n\tif ( DeathCheck == 0 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_q_ttsjournal",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "3b79a178f22eed3949d9c358b16da140a9810e49eed844eff38a93f2bd0eda3e",
+    "status": "patched",
+    "category": "tomb_entry_and_disconnect_resume",
+    "reason_ru": "Глобальный TribunalTS: посещение гробницы заменяет30сек ожидания; после выхода оба спутника должны быть живы, но не обязаны успеть получить новое расстояние600 в том же сетевом кадре. Выход/загрузка приостанавливают сцену вместо автоматического убийства спутников, провала130/131 и переноса амулета призраку. Настоящие смерти, битва и предметные выборы остаются.",
+    "edits": [
+      {
+        "line": 16,
+        "before": "        set DwellTime to ( DwellTime + GetSecondsPassed )",
+        "after": "        set DwellTime to 30 ; BTW: actual tomb entry is the visit trigger."
+      },
+      {
+        "line": 46,
+        "before": "            if ( TR_m4_q_Corane_Morianne->GetDistance Player < 600 )",
+        "after": "            if ( TR_m4_q_Corane_Morianne->GetHealth > 0 )"
+      },
+      {
+        "line": 47,
+        "before": "                if ( TR_m4_q_Fran_Morianne->GetDistance Player < 600 )",
+        "after": "                if ( TR_m4_q_Fran_Morianne->GetHealth > 0 )"
+      },
+      {
+        "line": 121,
+        "before": "\t\tif ( GetInterior == 0 )",
+        "after": "\t\tif ( GetPCCell \"Olthan Ancestral Tomb\" == 0 )"
+      },
+      {
+        "line": 122,
+        "before": "\t\t\tjournal TR_m4_wil_TribunalTS 130",
+        "after": "\t\t\treturn ; BTW: resume the encounter on return; a reload does not kill companions."
+      },
+      {
+        "line": 123,
+        "before": "\t\t\tTR_m4_q_Fran_Morianne->SetHealth 0",
+        "after": ""
+      },
+      {
+        "line": 124,
+        "before": "\t\t\tTR_m4_q_Corane_Morianne->SetHealth 0",
+        "after": ""
+      },
+      {
+        "line": 125,
+        "before": "\t\t\tTR_m4_q_TTSAncestral_Gh->AddItem \"TR_m4_q_TTSAncestral_Amulet\" 1",
+        "after": ""
+      },
+      {
+        "line": 126,
+        "before": "\t\t\tTR_m4_q_Corane_Morianne->Removeitem \"TR_m4_q_TTSAncestral_Amulet\" 1",
+        "after": ""
+      },
+      {
+        "line": 127,
+        "before": "\t\t\tset DoOnce to 15",
+        "after": ""
+      },
+      {
+        "line": 138,
+        "before": "\t\t\t\tTR_m4_q_Fran_Morianne->AIWander 0 0 0 0 0 0 0 0 0 0 0 0",
+        "after": "\t\t\t\treturn ; BTW: suspend the ongoing tomb scene outside its cell."
+      },
+      {
+        "line": 139,
+        "before": "\t\t\t\tTR_m4_q_Corane_Morianne->AIWander 0 0 0 0 0 0 0 0 0 0 0 0  ",
+        "after": ""
+      },
+      {
+        "line": 140,
+        "before": "\t\t\t\tjournal TR_m4_wil_TribunalTS 130",
+        "after": ""
+      },
+      {
+        "line": 141,
+        "before": "\t\t\t\tTR_m4_q_Fran_Morianne->SetHealth 0",
+        "after": ""
+      },
+      {
+        "line": 142,
+        "before": "\t\t\t\tTR_m4_q_Corane_Morianne->SetHealth 0",
+        "after": ""
+      },
+      {
+        "line": 143,
+        "before": "\t\t\t\tTR_m4_q_TTSAncestral_Gh->AddItem \"TR_m4_q_TTSAncestral_Amulet\" 1",
+        "after": ""
+      },
+      {
+        "line": 144,
+        "before": "\t\t\t\tTR_m4_q_Corane_Morianne->Removeitem \"TR_m4_q_TTSAncestral_Amulet\" 1",
+        "after": ""
+      },
+      {
+        "line": 145,
+        "before": "\t\t\t\tset DoOnce to 20",
+        "after": ""
+      },
+      {
+        "line": 151,
+        "before": "\t\tjournal TR_m4_wil_TribunalTS 131",
+        "after": "\t\treturn ; BTW: the solitary branch resumes inside the tomb."
+      },
+      {
+        "line": 152,
+        "before": "\t\tset DoOnce to 20",
+        "after": ""
+      }
+    ],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_q_uvisea",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "3cd199bda2d0ee118a066261705169123aaa71e41652d7b8f5e2e3415eb254e4",
+    "status": "patched",
+    "category": "escort_deadline_and_greeting_once",
+    "reason_ru": "Увисея: сутки сопровождения больше не вызывают TimeOut, потерю follow и принудительный провальный разговор. На активной стадии40 TimeOut сбрасывается, а встреча Фьоррода определяется реальным расстоянием и FoundFjorrod0. Это также исключает повтор приветствия на каждом кадре до синхронизации стадии.",
+    "edits": [
+      {
+        "line": 54,
+        "before": "\tIf ( Day > MyDay )",
+        "after": "\tSet TimeOut to 0 ; BTW: actual escort has no shared-calendar expiry."
+      },
+      {
+        "line": 55,
+        "before": "\t\tIf (GameHour > MyHour )",
+        "after": ""
+      },
+      {
+        "line": 56,
+        "before": "\t\t\tIf  (GetDistance TR_m4_Fjorrod > 2048 )\t\t; if the PC hasn't led Uvisea to Fjorrod within 24 hours, quest ends",
+        "after": ""
+      },
+      {
+        "line": 57,
+        "before": "\t\t\t\tIf ( GetDistance Player < 512 )",
+        "after": ""
+      },
+      {
+        "line": 58,
+        "before": "\t\t\t\t\tset TimeOut to 1",
+        "after": ""
+      },
+      {
+        "line": 59,
+        "before": "\t\t\t\t\tAiWander 512 0 0 0 0 0 0 0 0 0 0 0",
+        "after": ""
+      },
+      {
+        "line": 60,
+        "before": "\t\t\t\t\tForceGreeting",
+        "after": ""
+      },
+      {
+        "line": 61,
+        "before": "\t\t\t\tEndIf",
+        "after": ""
+      },
+      {
+        "line": 62,
+        "before": "\t\t\tEndIf",
+        "after": ""
+      },
+      {
+        "line": 63,
+        "before": "\t\tEndIf",
+        "after": ""
+      },
+      {
+        "line": 64,
+        "before": "\tEndIf",
+        "after": ""
+      },
+      {
+        "line": 66,
+        "before": "\t\tIf ( TimeOut == 0 )",
+        "after": "\t\tIf ( FoundFjorrod == 0 )"
+      }
+    ],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_q_mm_ashvucursesc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "4b05b48df2663e462c87bc7edfc6a1bb1711b4d0700643e47dbe26bd007ffa66",
+    "status": "patched",
+    "category": "curse_ready_on_next_sleep",
+    "reason_ru": "Проклятие Ашву раньше требовало семь суток перед следующим сном. Календарная преграда убрана: запущенный после сюжетного действия скрипт ждёт настоящий следующий сон, будит игрока и единожды ставит110. Последующие50сек длительности проклятия сохранены; сон и мировое время не форсируются.",
+    "edits": [
+      {
+        "line": 7,
+        "before": "if ( DayTarget > DaysPassed )",
+        "after": "; BTWQuest: the next actual sleep, rather than seven shared days, triggers the curse."
+      },
+      {
+        "line": 8,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 9,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 10,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 11,
+        "before": "if ( DayTarget == 0 )",
+        "after": ""
+      },
+      {
+        "line": 12,
+        "before": "\tset DayTarget to ( DaysPassed + 7  )  ",
+        "after": ""
+      },
+      {
+        "line": 13,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 14,
+        "before": "endif",
+        "after": ""
+      }
+    ],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_q_mm_atribugsc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "dea6a003b863f7a265688781d8ee6824bfc159a49db194a2dc317738937ae460",
+    "status": "patched",
+    "category": "postquest_departure_event",
+    "reason_ru": "Атрибуг после завершённого Metamorphosis100 исчезает при CellChanged, вместо суток с часовой отсечкой. Настоящая смерть90, остальные стадии превращения и проверка смерти Ашву сохранены; календарь не продвигается и награда не выдаётся.",
+    "edits": [
+      {
+        "line": 12,
+        "before": "\tif ( DayTarget > DaysPassed )",
+        "after": "\t; BTWQuest: departure follows the actual completed quest and cell transition."
+      },
+      {
+        "line": 13,
+        "before": "\t\treturn",
+        "after": ""
+      },
+      {
+        "line": 14,
+        "before": "\telseif ( DayTarget == DaysPassed )",
+        "after": ""
+      },
+      {
+        "line": 15,
+        "before": "\t\tif ( GameHour <= HourTarget )",
+        "after": ""
+      },
+      {
+        "line": 16,
+        "before": "\t\t\treturn",
+        "after": ""
+      },
+      {
+        "line": 17,
+        "before": "\t\tendif",
+        "after": ""
+      },
+      {
+        "line": 18,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 19,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 20,
+        "before": "\tif ( DayTarget == 0 )",
+        "after": ""
+      },
+      {
+        "line": 21,
+        "before": "\t\tset DayTarget to ( DaysPassed + 1 )",
+        "after": ""
+      },
+      {
+        "line": 22,
+        "before": "\t\tset HourTarget to ( GameHour )",
+        "after": ""
+      },
+      {
+        "line": 23,
+        "before": "\t\treturn",
+        "after": ""
+      },
+      {
+        "line": 24,
+        "before": "\tendif",
+        "after": ""
+      }
+    ],
+    "checks": []
+  },
+  {
+    "script": "tr_m4_sc_statue2d",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "cf542f33853a1fefeacd14f1bb88608ace08627c7ce8687ffc48b8529b05268e",
+    "status": "patched",
+    "category": "statue_transport_event",
+    "reason_ru": "Ветка кражи статуи больше не ждёт1/2 игровых дня: фазы следуют реальному CellChanged и doOnce, завершённый скрипт останавливается. Исходные статуя, грузчики, координаты и журнал100 сохранены. До согласованной ветки кражи скрипт не запускается. Защита от видимого исчезновения в самом Омайнисе сохранена, но вход в посторонний интерьер больше не обязателен: подготовка проходит и при наружных переходах на прямом пути к острову. GetPCCell проверяет фактическое место игрока, переноса на каждом кадре нет.",
+    "edits": [
+      {
+        "line": 10,
+        "before": "if ( DayTarget1 == 0 )",
+        "after": "if ( doOnce >= 2 )\n\tStopScript \"TR_m4_sc_Statue2d\"\n\treturn\nendif\n\nif ( DayTarget1 == 0 )"
+      },
+      {
+        "line": 11,
+        "before": "\tset DayTarget1 to ( DaysPassed + 1 )",
+        "after": "\tset DayTarget1 to 1"
+      },
+      {
+        "line": 12,
+        "before": "\tset DayTarget2 to ( DaysPassed + 2 )",
+        "after": "\tset DayTarget2 to 1"
+      },
+      {
+        "line": 18,
+        "before": "elseif ( GetInterior == 0 )",
+        "after": "elseif ( GetPCCell \"Omaynis\" == 1 )"
+      },
+      {
+        "line": 22,
+        "before": "if ( DayTarget1 <= DaysPassed )",
+        "after": "if ( doOnce == 0 )"
+      },
+      {
+        "line": 40,
+        "before": "if ( DayTarget2 <= DaysPassed )",
+        "after": "if ( doOnce == 1 )"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "elseif ( GetPCCell \"Omaynis\" == 1 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_sc_statue2w",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "38a98c3c1deb167b5c220f92c92e611c765cf1f3a34eff613045e172fac84cb2",
+    "status": "patched",
+    "category": "statue_copy_event_and_receipt",
+    "reason_ru": "Копия статуи больше не требует двух недель: инициированный заказ проходит две фазы при безопасных сменах ячейки. Воспроизводятся исходные координаты и настоящая установка копии; terminal control2 перед StopScript не даёт повторно создать статую после перезапуска. Защита от видимого исчезновения в самом Омайнисе сохранена, но вход в посторонний интерьер больше не обязателен: подготовка проходит и при наружных переходах на прямом пути к острову. GetPCCell проверяет фактическое место игрока, переноса на каждом кадре нет.",
+    "edits": [
+      {
+        "line": 8,
+        "before": "if ( DayTarget > DaysPassed )",
+        "after": "if ( control >= 2 )\n\tStopScript \"TR_m4_sc_Statue2w\""
+      },
+      {
+        "line": 13,
+        "before": "\tset DayTarget to ( DaysPassed + 1 )",
+        "after": "\tset DayTarget to 1"
+      },
+      {
+        "line": 20,
+        "before": "elseif ( GetInterior == 0 )",
+        "after": "elseif ( GetPCCell \"Omaynis\" == 1 )"
+      },
+      {
+        "line": 32,
+        "before": "\tset DayTarget to ( DaysPassed + 13 )",
+        "after": "\tset DayTarget to 1"
+      },
+      {
+        "line": 38,
+        "before": "if ( control >= 1 )",
+        "after": "if ( control == 1 )"
+      },
+      {
+        "line": 43,
+        "before": "\tStopScript \"TR_m4_sc_Statue2w\"",
+        "after": "\tset control to 2\n\tStopScript \"TR_m4_sc_Statue2w\""
+      }
+    ],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "elseif ( GetPCCell \"Omaynis\" == 1 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_teyn_ilvaalmu_script",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "d5a6312eb5a698c70e7c80e5f8f0346c29c0dfa2b1d71f60c448dffdd794d560",
+    "status": "patched",
+    "category": "night_event_on_approach",
+    "reason_ru": "Нападение Ильваалму теперь запускается по исходной стадии20 и настоящему приближению к Тейну на1200, в любое игровое время. Убрано окно22..5, остальные способности и авторские координаты NPC не изменены; журнал25 делает нападение одноразовым. Дневная уязвимость вампира остаётся свойством оригинального NPC.",
+    "edits": [
+      {
+        "line": 12,
+        "before": "\t\tif ( gamehour < 5 )",
+        "after": "\t\tif ( GetPCCell \"Teyn\" == 1 )"
+      },
+      {
+        "line": 22,
+        "before": "\t\telseif ( gamehour > 22 )",
+        "after": "\t\telseif ( GetPCCell \"Teyn\" == 1 )"
+      }
+    ],
+    "checks": []
+  },
+  {
+    "script": "tr_m7_beldros_rethelius_scr",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "882d07083fe53cfe977ccf859a1eb525d1765e8d670ede2ef378085e82e6bae9",
+    "status": "reviewed_preserved",
+    "category": "combat_reaction_and_real_death",
+    "reason_ru": "Белдрос вступает в бой после реального удара и через одну секунду зовёт Лисению. Это короткое согласование реакции супругов, а не календарное ожидание экскурсии; провал110 привязан к OnDeath, исчезновение возможно только после завершения экскурсии100 и CellChanged. Сохраняются секундная реакция, проверка смерти и окончание тура; уничтожение общего NPC другим игроком требует персонального экземпляра/серверной политики, а подмена OnDeath успешным журналом скрыла бы реальное событие.",
+    "edits": [],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( timer >= 1 )"
+      },
+      {
+        "kind": "contains",
+        "text": "Journal TR_m7_HO_Guide 110"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_hh_alvynu_7_expls_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "98a35aa6d464248fe15ca06fc8722960a40349d81c655ad28402e86bc25a4738",
+    "status": "reviewed_preserved",
+    "category": "finite_explosion_countdown",
+    "reason_ru": "У Алвину этот глобальный скрипт отсчитывает десять реальных секунд до взрыва корабля, а FlsgrtActive=2 сообщает скриптам пассажиров точный кадр взрыва. Это время для эвакуации и часть механизма отличия спасённых от оставшихся на борту; обнуление отсчёта убило бы NPC раньше, а автоматический журнал50 при входе пропустил бы действие игрока. Сохраняются10 секунд, сообщения по одному разу через lastsec и штатная остановка на следующем кадре.",
+    "edits": [],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( control > 10 )"
+      },
+      {
+        "kind": "contains",
+        "text": "stopscript \"TR_m7_HH_Alvynu_7_Expls_sc\""
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_ho_tt_npc_ulsheranoscp",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "4a066af58f0e3c47574d13d78d57fbf9c96e20a81b27cce6c3a514e55490d63b",
+    "status": "reviewed_preserved",
+    "category": "injured_patient_and_combat_cadence",
+    "reason_ru": "Ульс Херано обрабатывает лечение реальным эффектом RestoreHealth: после подготовки Храма80 выдаётся90, преждевременное лечение запускает конфликт50. timer используется лишь для секундной реакции двух целителей на удар; календарного запрета здесь нет. Принудительное размещение лежачего пациента и сброс паралича обеспечивают исходную сцену и действительную смерть. Для независимого лечения одного общего NPC несколькими игроками необходим персональный экземпляр пациента и его двух целителей; безопасный локальный fallback — исходный диалог через активацию тела, который здесь сохранён.",
+    "edits": [],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( GetEffect sEffectRestoreHealth == 1 )"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( timer >= 1 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_lysenia_rethelius_scr",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "5065c9d7b6218a87d0c064fa4dde340ff21201d1329fe51019278b6cf2c25029",
+    "status": "reviewed_preserved",
+    "category": "spouse_defence_and_real_death",
+    "reason_ru": "Лисения зовёт Белдроса через одну секунду после удара, а не ждёт сюжетные дни. Её собственная смерть даёт отдельный исход экскурсии111; скрытие после100 требует смены ячейки и не блокирует получение задания. Удаление секундного интервала меняло бы боевую реакцию, а снятие OnDeath делало бы запись экскурсии недостоверной. Для защиты экскурсии от убийства NPC посторонним игроком нужны отдельные экземпляры супругов; в этом SCPT нет информации об убийце для честного локального исправления.",
+    "edits": [],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "\"TR_m7_Beldros Rethelius\"->StartCombat, Player"
+      },
+      {
+        "kind": "contains",
+        "text": "Journal TR_m7_HO_Guide 111"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_npc_dorlenemusette",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "5f3479aeead7ce80ad54ebeff30f890937eda2f3b40a403d0ce7ef91c76cd7b8",
+    "status": "patched",
+    "category": "calendar_brewing_after_hand_in",
+    "reason_ru": "У Дорлен Мюзетт стадия Намиры85 ставится диалогом18613289072870929292 только после завершения четырёх подзаданий с кровью, костями, перегонным кубом и чашей (все100). Удалён счётчик переходов Day и порог трёх дней: после фактической сдачи готовится зелье90 и ровно один раз расходуется прежний набор ингредиентов у NPC. Не затронуты бой, смерть, конфликт с поручением Орвейн и последующая выдача чаши через диалог; глобальные Day/DaysPassed не изменяются. Имена, типы и порядок даже ставших неиспользуемыми локальных daysPassed/dacurrentDay сохранены.",
+    "edits": [
+      {
+        "line": 52,
+        "before": "if ( dacurrentDay == Day )",
+        "after": "if ( MenuMode == 1 )"
+      },
+      {
+        "line": 56,
+        "before": "Set dacurrentDay to Day",
+        "after": ""
+      },
+      {
+        "line": 57,
+        "before": "Set daysPassed to ( daysPassed + 1 )",
+        "after": ""
+      },
+      {
+        "line": 59,
+        "before": "\t\tif ( daysPassed > 2 )",
+        "after": "\t\t; The dialogue has already verified all four ingredient subquests."
+      },
+      {
+        "line": 74,
+        "before": "\tendif",
+        "after": ""
+      }
+    ],
+    "checks": [
+      {
+        "kind": "not_contains",
+        "text": "if ( dacurrentDay == Day )"
+      },
+      {
+        "kind": "not_contains",
+        "text": "if ( daysPassed > 2 )"
+      },
+      {
+        "kind": "contains",
+        "text": "If ( GetJournalIndex Tr_m7_DA_Namira == 85 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_npc_dorlu_helan_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "3d987f0fbede1cc368bb4e3dbe1ff1600b0d7fa287f942956ae437c564267adb",
+    "status": "patched",
+    "category": "calendar_nuccius_followup",
+    "reason_ru": "Дорлу Хелан должен появиться после фактического завершения истории Нуцциуса (журнал не ниже99). Убрана только зависимость его включения от общего TR_m4_T_Nuccius_Delay/DaysPassed, включая задержку из старого сохранения и внешних INFO. CellChanged, doOnce и последующая проверка начала задания о гуаре сохранены, поэтому NPC не создаёт повторных слухов и не включает Нуцциуса до выбора следующего задания. Смерть Дорлу по-прежнему обрабатывается отдельным реальным событием.",
+    "edits": [
+      {
+        "line": 18,
+        "before": "\t\t\tif ( TR_m4_T_Nuccius_Delay <= DaysPassed )",
+        "after": "\t\t\t; BTWQuest: reveal the follow-up NPC on return after quest completion."
+      },
+      {
+        "line": 22,
+        "before": "\t\t\tendif",
+        "after": ""
+      }
+    ],
+    "checks": [
+      {
+        "kind": "not_contains",
+        "text": "TR_m4_T_Nuccius_Delay <= DaysPassed"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( GetJournalIndex TR_m4_T_Nuccius >= 99 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_npc_estoril",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "fe1d9484109234d34da2fcad0ad834a674b86e4136e7be8f70645c982016156a",
+    "status": "patched",
+    "category": "proximity_greeting_not_lost",
+    "reason_ru": "Эсторил раньше мог потратить единственное окно timer=2..3, пока локальный игрок находился дальше10000: ни крик, ни стартовые записи60/65 не выполнялись, а на седьмой секунде timer навсегда становился-1. Теперь отсчёт его первого обращения приостановлен, пока игрок вне исходной слышимой дистанции. Две реплики и интервалы2/7 секунд сохранены, журнал появляется только при реальном приближении, а смерть и переселение после100 остаются штатными. Одноразовый первый крик вынесен из узкого окна2..3 в самостоятельную проверку timer>=2 с имеющимся control=1: скачок длительности кадра сразу за3 или7 секунд больше не теряет начало задания. В INFO Эсторила control не используется.",
+    "edits": [
+      {
+        "line": 25,
+        "before": "if ( timer >= 0 )",
+        "after": "if ( timer >= 0 )\n\tif ( GetDistance player > 10000 )\n\t\tReturn\n\tendif"
+      },
+      {
+        "line": 31,
+        "before": "if ( timer >= 7 )",
+        "after": "if ( timer >= 2 )\n\tif ( control == 0 )\n\t\tsay \"vo\\h\\f\\Fle_HF001.mp3\" \"Кто-нибудь! На помощь!\"\n\t\tif ( GetJournalIndex \"TR_m7_HO_HouseForSale\" == 0 )\n\t\t\tJournal \"TR_m7_HO_HouseForSale_a\" 65\n\t\telse\n\t\t\tJournal \"TR_m7_HO_HouseForSale_a\" 60\n\t\tendif\n\t\tset control to 1\n\tendif\nendif\n\nif ( timer >= 7 )"
+      },
+      {
+        "line": 34,
+        "before": "elseif ( timer >= 3 )",
+        "after": ""
+      },
+      {
+        "line": 35,
+        "before": "elseif ( timer >= 2 )",
+        "after": ""
+      },
+      {
+        "line": 36,
+        "before": "\tif ( GetDistance player <= 10000 )",
+        "after": ""
+      },
+      {
+        "line": 37,
+        "before": "\t\tsay \"vo\\h\\f\\Fle_HF001.mp3\" \"Кто-нибудь! На помощь!\"",
+        "after": ""
+      },
+      {
+        "line": 38,
+        "before": "\t\tif ( GetJournalIndex \"TR_m7_HO_HouseForSale\" == 0 )",
+        "after": ""
+      },
+      {
+        "line": 39,
+        "before": "\t\t\tJournal \"TR_m7_HO_HouseForSale_a\" 65",
+        "after": ""
+      },
+      {
+        "line": 40,
+        "before": "\t\telse",
+        "after": ""
+      },
+      {
+        "line": 41,
+        "before": "\t\t\tJournal \"TR_m7_HO_HouseForSale_a\" 60",
+        "after": ""
+      },
+      {
+        "line": 42,
+        "before": "\t\tendif",
+        "after": ""
+      },
+      {
+        "line": 43,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 44,
+        "before": "    set timer to ( timer + 1 )",
+        "after": ""
+      }
+    ],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( GetDistance player > 10000 )"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( timer >= 7 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_npc_geronsalaren",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "9065899d303da3d5257e1f219e07d0f7e41d568fe1409097adab68ef55c07580",
+    "status": "patched",
+    "category": "bounded_ai_travel_recovery",
+    "reason_ru": "У Герона Саларена семь последовательных AITravel навсегда ждали расстояния до служебных маркеров. Каждый участок теперь имеет восстановление через20 реальных секунд: NPC помещается ровно в исходную конечную точку этого AITravel, затем проходит прежнюю проверку расстояния и запускает следующий участок. Пауза восемь секунд перед слежкой, обнаружение игрока ближе2000, реакция на удар и счёт реальных смертей контрабандистов сохранены. Существующий timer переиспользован с обнулением на начале каждого перехода; новые locals и сторонние координаты не добавлены. При одновременной слежке нескольких игроков требуется серверная принадлежность NPC одному эпизоду, иначе общий actor всё ещё разделяется между наблюдателями. Счёт реальных смертей контрабандистов остаётся в исходном OnDeath выше нового persistent health guard; пропущенный OnDeath не перемещает труп и не добавляет фиктивного убийства. Readied combat stance/цель игрока приостанавливают watchdog со сбросом timer, но родная проверка обнаружения близкого игрока выполняется раньше.",
+    "edits": [
+      {
+        "line": 23,
+        "before": "if ( OnPCHitMe )",
+        "after": "if ( GetHealth <= 0 )\n\tset controlQ to -1\n\treturn\nendif\n\nif ( OnPCHitMe )"
+      },
+      {
+        "line": 46,
+        "before": "if ( controlQ == 1 ) ;this block checks to see if the player is looking at the NPC",
+        "after": "if ( GetTarget player == 1 )\n\tset timer to 0\n\treturn\nendif\nif ( GetWeaponDrawn == 1 )\n\tset timer to 0\n\treturn\nendif\nif ( GetSpellReadied == 1 )\n\tset timer to 0\n\treturn\nendif\n\nif ( controlQ == 1 ) ;this block checks to see if the player is looking at the NPC"
+      },
+      {
+        "line": 59,
+        "before": "\t\tAITravel -643 -331919 197 1 ; TR_m7_MARK_AI_JNS_Geron",
+        "after": "\t\tAITravel -643 -331919 197 1 ; TR_m7_MARK_AI_JNS_Geron\n\t\tset timer to 0"
+      },
+      {
+        "line": 62,
+        "before": "\tif ( GetDistance TR_m7_AI_JNS_5_NPCTrav1 < 100 )",
+        "after": "\tset timer to ( timer + GetSecondsPassed )\n\tif ( timer >= 20 )\n\t\tPosition -643 -331919 197 0\n\t\tset timer to 0\n\tendif\n\tif ( GetDistance TR_m7_AI_JNS_5_NPCTrav1 < 100 )"
+      },
+      {
+        "line": 68,
+        "before": "\t\tAITravel -607 -330993 165 1 ; TR_m7_MARK_AI_JNS_Geron",
+        "after": "\t\tAITravel -607 -330993 165 1 ; TR_m7_MARK_AI_JNS_Geron\n\t\tset timer to 0"
+      },
+      {
+        "line": 71,
+        "before": "\tif ( GetDistance TR_m7_AI_JNS_5_NPCTrav2 < 100 )",
+        "after": "\tset timer to ( timer + GetSecondsPassed )\n\tif ( timer >= 20 )\n\t\tPosition -607 -330993 165 0\n\t\tset timer to 0\n\tendif\n\tif ( GetDistance TR_m7_AI_JNS_5_NPCTrav2 < 100 )"
+      },
+      {
+        "line": 77,
+        "before": "\t\tAITravel -707 -329885 40 1 ; TR_m7_MARK_AI_JNS_Geron",
+        "after": "\t\tAITravel -707 -329885 40 1 ; TR_m7_MARK_AI_JNS_Geron\n\t\tset timer to 0"
+      },
+      {
+        "line": 80,
+        "before": "\tif ( GetDistance TR_m7_AI_JNS_5_NPCTrav3 < 100 )",
+        "after": "\tset timer to ( timer + GetSecondsPassed )\n\tif ( timer >= 20 )\n\t\tPosition -707 -329885 40 0\n\t\tset timer to 0\n\tendif\n\tif ( GetDistance TR_m7_AI_JNS_5_NPCTrav3 < 100 )"
+      },
+      {
+        "line": 86,
+        "before": "\t\tAITravel -368 -329331 40 1 ; TR_m7_MARK_AI_JNS_Geron",
+        "after": "\t\tAITravel -368 -329331 40 1 ; TR_m7_MARK_AI_JNS_Geron\n\t\tset timer to 0"
+      },
+      {
+        "line": 89,
+        "before": "\tif ( GetDistance TR_m7_AI_JNS_5_NPCTrav4 < 100 )",
+        "after": "\tset timer to ( timer + GetSecondsPassed )\n\tif ( timer >= 20 )\n\t\tPosition -368 -329331 40 0\n\t\tset timer to 0\n\tendif\n\tif ( GetDistance TR_m7_AI_JNS_5_NPCTrav4 < 100 )"
+      },
+      {
+        "line": 95,
+        "before": "\t\tAITravel -821 -326512 446 1 ; TR_m7_MARK_AI_JNS_Geron",
+        "after": "\t\tAITravel -821 -326512 446 1 ; TR_m7_MARK_AI_JNS_Geron\n\t\tset timer to 0"
+      },
+      {
+        "line": 98,
+        "before": "\tif ( GetDistance TR_m7_AI_JNS_5_NPCTrav5 < 100 )",
+        "after": "\tset timer to ( timer + GetSecondsPassed )\n\tif ( timer >= 20 )\n\t\tPosition -821 -326512 446 0\n\t\tset timer to 0\n\tendif\n\tif ( GetDistance TR_m7_AI_JNS_5_NPCTrav5 < 100 )"
+      },
+      {
+        "line": 104,
+        "before": "\t\tAITravel -1951 -326101 436 1 ; TR_m7_MARK_AI_JNS_Geron",
+        "after": "\t\tAITravel -1951 -326101 436 1 ; TR_m7_MARK_AI_JNS_Geron\n\t\tset timer to 0"
+      },
+      {
+        "line": 107,
+        "before": "\tif ( GetDistance TR_m7_AI_JNS_5_NPCTrav6 < 100 )",
+        "after": "\tset timer to ( timer + GetSecondsPassed )\n\tif ( timer >= 20 )\n\t\tPosition -1951 -326101 436 0\n\t\tset timer to 0\n\tendif\n\tif ( GetDistance TR_m7_AI_JNS_5_NPCTrav6 < 100 )"
+      },
+      {
+        "line": 113,
+        "before": "\t\tAITravel -4379 -325883 211 1 ; TR_m7_MARK_AI_JNS_Geron",
+        "after": "\t\tAITravel -4379 -325883 211 1 ; TR_m7_MARK_AI_JNS_Geron\n\t\tset timer to 0"
+      },
+      {
+        "line": 116,
+        "before": "\tif ( GetDistance TR_m7_AI_JNS_5_NPCTrav7 < 100 )",
+        "after": "\tset timer to ( timer + GetSecondsPassed )\n\tif ( timer >= 20 )\n\t\tPosition -4379 -325883 211 0\n\t\tset timer to 0\n\tendif\n\tif ( GetDistance TR_m7_AI_JNS_5_NPCTrav7 < 100 )"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( timer >= 20 )"
+      },
+      {
+        "kind": "contains",
+        "text": "Position -4379 -325883 211 0"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( GetDistance player < 2000 )"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( GetHealth <= 0 )\n\tset controlQ to -1\n\treturn\nendif"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_npc_mervisllarel",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "c59d1503beec7c10853c62745e3dad590f62f1e1a47a9560116d6e632a71a8b8",
+    "status": "reviewed_preserved",
+    "category": "finite_authored_death_motion",
+    "reason_ru": "Мервис Лларел сдаётся по фактическому падению здоровья ниже30%, а на стадии EndOfLine=50 исполняет конечную сцену отбрасывания и смерти. Здесь timer ограничивает анимацию3,5 секунды; это не квестовый дедлайн и не ожидание ответа AI. Сохранены реальная сдача, ForceGreeting один раз, отключение после100 и исходные направления MoveWorld; мгновенное обнуление таймера убрало бы сцену и меняло исход NPC. Для персональной сценической смерти общего NPC необходима изоляция ссылки на сервере, а локальная подмена чужой смерти успехом недостоверна.",
+    "edits": [],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( timer > 3.5 )"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( GetHealthGetRatio < 0.3 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_ns_irwaen_npcsc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "898e68397df48abcc81cb9ac799603d594d0c36f12373f80855a3958277960c6",
+    "status": "patched",
+    "category": "escort_player_arrival_recovery",
+    "reason_ru": "У Ирваэн22 участка пути зависели от точного прибытия AI к служебному маркеру. Теперь игрок должен сам дойти до соответствующего исходного маркера ближе300 и оставаться рядом две секунды; только тогда застрявшая Ирваэн перемещается ровно в координаты исходного AIEscort/AITravel данного участка. Нормальный маршрут продолжает работать без ожидания watchdog; общий timer сбрасывается при каждом новом AI-пакете и перед финальной сценой. Падения, их отдельные трёхсекундные timer1, случайные потери единственного ключа, проверка замка, варианты Command Humanoid и выдача результата через домашний диалог сохранены. Простое нахождение в игре не проходит маршрут и не открывает дверь. Для двух одновременных сопровождений одной общей Ирваэн всё ещё нужна серверная персонализация actor: этот SCPT не имеет идентификатора владельца эпизода. Добавлен ранний выход при GetHealth<=0: труп не переносится, не теряет ключ и не завершает маршрут. Watchdog и сюжетное движение приостанавливаются со сбросом timer при боевой цели player либо вытащенном оружии/приготовленном заклинании NPC; GetCurrentAIPackage==5 намеренно не используется, поскольку TES3MP0.8.1 скрывает Combat из результата этой функции. Собственного штатного OnDeath-журнала у оригинала нет, поэтому никакой исход смерти не замещён успехом. При активации умершей Ирваэн выполняется штатный Activate до return, поэтому новый guard не запрещает обыск тела.",
+    "edits": [
+      {
+        "line": 30,
+        "before": "if ( Menumode == 1 )",
+        "after": "; BTWQuest: a dead actor cannot complete an escort or drop the quest key.\nif ( GetHealth <= 0 )\n\tif ( OnActivate )\n\t\tActivate\n\tendif\n\treturn\nendif\n; Combat packages are hidden by GetCurrentAIPackage in TES3MP 0.8.1.\n; Use the native combat target and actual readied combat stance instead.\nif ( GetTarget player == 1 )\n\tset timer to 0\n\treturn\nendif\nif ( GetWeaponDrawn == 1 )\n\tset timer to 0\n\treturn\nendif\nif ( GetSpellReadied == 1 )\n\tset timer to 0\n\treturn\nendif\nif ( Menumode == 1 )"
+      },
+      {
+        "line": 85,
+        "before": "\t\taiescort player 0 622 -71 -78 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taiescort player 0 622 -71 -78 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 91,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel01\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel01\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 622 -71 -78 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel01\" < 100 )"
+      },
+      {
+        "line": 104,
+        "before": "\taiescort player 0 64037 -407728\t118 ; TR_m7_MARK_Irwaen",
+        "after": "\taiescort player 0 64037 -407728\t118 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 107,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel02\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel02\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 64037 -407728 118 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel02\" < 100 )"
+      },
+      {
+        "line": 120,
+        "before": "\t\taiescort player 0 64128 -408793 118 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taiescort player 0 64128 -408793 118 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 125,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel03\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel03\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 64128 -408793 118 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel03\" < 100 )"
+      },
+      {
+        "line": 126,
+        "before": "\t\taiescort player 0 63825 -408100 647 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taiescort player 0 63825 -408100 647 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 130,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel04\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel04\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 63825 -408100 647 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel04\" < 100 )"
+      },
+      {
+        "line": 131,
+        "before": "\t\taiescort player 0 64118 -408810 647 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taiescort player 0 64118 -408810 647 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 135,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel05\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel05\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 64118 -408810 647 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel05\" < 100 )"
+      },
+      {
+        "line": 150,
+        "before": "\t\taiescort player 0 63940 -409393 680 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taiescort player 0 63940 -409393 680 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 155,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel06\" < 100 )\t",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel06\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 63940 -409393 680 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel06\" < 100 )\t"
+      },
+      {
+        "line": 156,
+        "before": "\t\taitravel 63610 -409760 680 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taitravel 63610 -409760 680 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 160,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel07\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel07\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 63610 -409760 680 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel07\" < 100 )"
+      },
+      {
+        "line": 161,
+        "before": "\t\taiescort player 0 62936 -413508 619 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taiescort player 0 62936 -413508 619 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 165,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel08\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel08\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 62936 -413508 619 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel08\" < 100 )"
+      },
+      {
+        "line": 180,
+        "before": "\t\taiescort player 0 62504 -415198 680 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taiescort player 0 62504 -415198 680 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 185,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel09\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel09\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 62504 -415198 680 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel09\" < 100 )"
+      },
+      {
+        "line": 186,
+        "before": "\t\taiescort player 0 62287 -417504 19 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taiescort player 0 62287 -417504 19 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 190,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel10\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel10\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 62287 -417504 19 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel10\" < 100 )"
+      },
+      {
+        "line": 191,
+        "before": "\t\taitravel 62606 -418023 19 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taitravel 62606 -418023 19 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 195,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel11\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel11\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 62606 -418023 19 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel11\" < 100 )"
+      },
+      {
+        "line": 210,
+        "before": "\t\taiescort player 0 62236 -418631 19 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taiescort player 0 62236 -418631 19 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 215,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel12\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel12\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 62236 -418631 19 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel12\" < 100 )"
+      },
+      {
+        "line": 216,
+        "before": "\t\taiescort player 0 59887 -419276 109 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taiescort player 0 59887 -419276 109 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 220,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel13\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel13\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 59887 -419276 109 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel13\" < 100 )"
+      },
+      {
+        "line": 221,
+        "before": "\t\taiescort player 0 57730 -419595 135 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taiescort player 0 57730 -419595 135 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 225,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel14\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel14\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 57730 -419595 135 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel14\" < 100 )"
+      },
+      {
+        "line": 226,
+        "before": "\t\taitravel 57160 -419556 147 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taitravel 57160 -419556 147 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 230,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel15\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel15\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 57160 -419556 147 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel15\" < 100 )"
+      },
+      {
+        "line": 245,
+        "before": "\t\taitravel 56579 -419706 140 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taitravel 56579 -419706 140 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 250,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel16\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel16\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 56579 -419706 140 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel16\" < 100 )"
+      },
+      {
+        "line": 251,
+        "before": "\t\taiescort player 0 56235 -421142 91 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taiescort player 0 56235 -421142 91 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 255,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel17\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel17\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 56235 -421142 91 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel17\" < 100 )"
+      },
+      {
+        "line": 270,
+        "before": "\t\taiescort player 0 56081 -422189 277 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taiescort player 0 56081 -422189 277 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 275,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel18\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel18\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 56081 -422189 277 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel18\" < 100 )"
+      },
+      {
+        "line": 276,
+        "before": "\t\taiescort player 0 55293 -422115 419 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taiescort player 0 55293 -422115 419 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 280,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel19\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel19\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 55293 -422115 419 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel19\" < 100 )"
+      },
+      {
+        "line": 281,
+        "before": "\t\taiescort player 0 54492 -422091 427 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taiescort player 0 54492 -422091 427 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 285,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel20\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel20\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 54492 -422091 427 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel20\" < 100 )"
+      },
+      {
+        "line": 298,
+        "before": "\t\taiescort player 0 53706 -422070 427 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taiescort player 0 53706 -422070 427 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 303,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel21\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel21\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 53706 -422070 427 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel21\" < 100 )"
+      },
+      {
+        "line": 304,
+        "before": "\t\taitravel 53049 -422397 458 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taitravel 53049 -422397 458 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      },
+      {
+        "line": 308,
+        "before": "\tif ( getdistance \"TR_m7_NS_Irwaen_travel22\" < 100 )",
+        "after": "\tif ( player->GetDistance \"TR_m7_NS_Irwaen_travel22\" < 300 )\n\t\tset timer to ( timer + GetSecondsPassed )\n\t\tif ( timer >= 2 )\n\t\t\tPosition 53049 -422397 458 0\n\t\t\tset timer to 0\n\t\tendif\n\telse\n\t\tset timer to 0\n\tendif\n\tif ( getdistance \"TR_m7_NS_Irwaen_travel22\" < 100 )"
+      },
+      {
+        "line": 335,
+        "before": "\t\taitravel 53121 -422491 458 ; TR_m7_MARK_Irwaen",
+        "after": "\t\taitravel 53121 -422491 458 ; TR_m7_MARK_Irwaen\n\t\tset timer to 0"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "player->GetDistance \"TR_m7_NS_Irwaen_travel22\" < 300"
+      },
+      {
+        "kind": "contains",
+        "text": "Position 53049 -422397 458 0"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( timer1 > 3 )"
+      },
+      {
+        "kind": "contains",
+        "text": "set islocked to ( \"TR_m7_IrwaenDoor\"->getlocked )"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( GetHealth <= 0 )\n\tif ( OnActivate )\n\t\tActivate"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( GetTarget player == 1 )\n\tset timer to 0\n\treturn\nendif"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( GetWeaponDrawn == 1 )"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( GetSpellReadied == 1 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_ns_ic8_rock_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "d0f2be95efbb3bf341d4cf3c63be4b1090edf94418c277f200ab310357e96962",
+    "status": "reviewed_preserved",
+    "category": "finite_altar_cutscene_with_native_reentry",
+    "reason_ru": "Камень чуда запускается только после реального выкладывания квестового камня на алтарь: журнал20, отсутствие предмета в инвентаре и тесные XYZ-границы алтаря. timer вращает и поднимает камень, timer2 по очереди раскрывает девять самоцветов за19 секунд; это конечная сцена, а не дни ожидания. Уже встроен безопасный выход при CellChanged: все девять самоцветов ставятся на исходные Z и записывается30, поэтому уход/загрузка не требуют ожидать предыдущие кадры. Эти условия и анимационная частота оставлены; общий мир алтаря требует серверной изоляции при параллельных персональных прохождениях.",
+    "edits": [],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( CellChanged == 1 )"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( timer2 > 19 )"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( player->GetItemCount TR_m7_q_Ns_IC8_strangeRock == 0 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_ns_il_2_ernasireadysc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "dce35f12ba36defbc1bd4ef6408eba1ff0bab21f1ae0f8d4a1fdb8cb4d4ca7df",
+    "status": "patched",
+    "category": "calendar_ernasi_after_briefing_exit",
+    "reason_ru": "Сценарий Эрнаси запускается INFO259157916256156345 после инструктажа и журнала20. Исключено ожидание GameHour+1 с отдельной обработкой полуночи: готовность25 наступает после фактического выхода из её квартиры и окончания диалога, если Эрнаси жива. Добавлен выход со StopScript при журнале вне20, чтобы старый запущенный скрипт не возвращал поздние этапы к подготовке. Все локальные DayTarget/HourTarget остаются на исходных местах в таблице locals; календарь мира не меняется и квартира не выдаёт готовность до выхода.",
+    "edits": [
+      {
+        "line": 8,
+        "before": "if ( DayTarget == 0 )",
+        "after": "; BTWQuest: the briefing is complete; readiness follows the real exit from the apartment.\nif ( GetJournalIndex TR_m7_Ns_IL_2 != 20 )\n\tStopScript TR_m7_Ns_IL_2_ErnasiReadySc\n\treturn\nendif\nif ( MenuMode == 1 )\n\treturn\nendif"
+      },
+      {
+        "line": 9,
+        "before": "\tset DayTarget to ( DaysPassed + 1 )",
+        "after": ""
+      },
+      {
+        "line": 10,
+        "before": "\tset HourTarget to ( GameHour + 1 )",
+        "after": ""
+      },
+      {
+        "line": 11,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 12,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 13,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 14,
+        "before": "if ( HourTarget >= 24 )",
+        "after": ""
+      },
+      {
+        "line": 15,
+        "before": "\tif ( DaysPassed < DayTarget ) ; wait until next day",
+        "after": ""
+      },
+      {
+        "line": 16,
+        "before": "\t\treturn",
+        "after": ""
+      },
+      {
+        "line": 17,
+        "before": "\telseif ( DaysPassed > DayTarget ) ; more than 1 day passed -> exact hour doesn't matter",
+        "after": ""
+      },
+      {
+        "line": 18,
+        "before": "\t\tset HourTarget to 0",
+        "after": ""
+      },
+      {
+        "line": 19,
+        "before": "\telse ; 1 day passed -> start waiting for specific hour",
+        "after": ""
+      },
+      {
+        "line": 20,
+        "before": "\t\tset HourTarget to ( HourTarget - 24 )",
+        "after": ""
+      },
+      {
+        "line": 21,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 22,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 23,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 24,
+        "before": "if ( GameHour < HourTarget )",
+        "after": ""
+      },
+      {
+        "line": 25,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 26,
+        "before": "endif",
+        "after": ""
+      }
+    ],
+    "checks": [
+      {
+        "kind": "not_contains",
+        "text": "if ( GameHour < HourTarget )"
+      },
+      {
+        "kind": "contains",
+        "text": "GetJournalIndex TR_m7_Ns_IL_2 != 20"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( GetPCCell \"Narsis, Ernasi Viran's Apartment\" )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_ns_il_4_dirtmover",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "d3d84004dec66f14ec266bee625e8ccb3ae0ef53c0d927ac0cd3e5f48b78d19e",
+    "status": "reviewed_preserved",
+    "category": "finite_digging_after_tool_activation",
+    "reason_ru": "Куча земли из задания Имперского легиона запускается только реальной активацией на стадии не ниже40 и наличием одной из трёх разрешённых лопат. Три секунды опускают две исходные модели, затем единожды ставится45 и doonce=4 прекращает работу. Условий календаря или ожидания AI здесь нет; удаление GetSecondsPassed изменило бы скорость копания, а автоматическая готовность убрала бы требование инструмента. Исходная конечная анимация и проверка предмета сохранены.",
+    "edits": [],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( timer < 3 )"
+      },
+      {
+        "kind": "contains",
+        "text": "player->GetItemCount \"T_Com_Farm_Shovel_01\" > 0"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_ns_mg_mhasrevive_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "2fda39c17a4cb9827c367978d3883d071daa9b3d77af8ac345d2d65219d693ce",
+    "status": "reviewed_preserved",
+    "category": "finite_resurrection_inventory_guard",
+    "reason_ru": "Воскрешение лорда Мхаса выполняется после секундного эффекта sprigganup, сначала сохраняет два факта изъятия уникальных перчаток, затем после Resurrect удаляет только уже взятые экземпляры. Этот интервал обеспечивает сцену и штатную проверку инвентаря, а не многодневную блокировку. Перемещение из святилища в Alta Vathor привязано к CellChanged с однократным StopScript и использует исходные координаты. Сохранено, поскольку ускорение или повторный запуск без серверного владельца общего Мхаса мог бы размножить уникальные предметы.",
+    "edits": [],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( timer >= 1 )"
+      },
+      {
+        "kind": "contains",
+        "text": "TR_m7_TV4_Lord_Mhas->resurrect"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( TR_m7_GauntletPoorL_Taken_glb == 1 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_ns_mg_mys_act_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "06ed9219fbe99aca296425683e82d40601d290792fc1efceebaa3b95492a49b5",
+    "status": "patched",
+    "category": "cutscene_controls_terminal_recovery",
+    "reason_ru": "Телепортатор мистицизма выключает управление на три секунды. Ранняя ветвь Arch03>=70 могла прекратить SCPT до enableplayercontrols, если стадия изменилась/восстановилась во время эффекта: движение осталось бы заблокировано навсегда. Перед этим ранним выходом теперь возвращается управление и сбрасывается только активная сцена control=1. Исходные три призывных эффекта,3-секундный интервал, проверка прохода через портал и все авторские координаты четырёх/условных направлений сохранены; завершённая стадия не телепортирует игрока повторно.",
+    "edits": [
+      {
+        "line": 28,
+        "before": "\treturn",
+        "after": "\tif ( control == 1 )\n\t\tenableplayercontrols\n\t\tset control to 0\n\t\tset doonce to 0\n\t\tset timer to 0\n\tendif\n\treturn"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( getjournalindex TR_m7_Ns_MG_Arch03 >= 70 )\n\tif ( control == 1 )\n\t\tenableplayercontrols"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( timer < 3 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_ns_mg_reactor_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "db1e5b1a28ae03755906f2f0a84678719fabc342c7feded37c8f1a58d7a69e2b",
+    "status": "reviewed_preserved",
+    "category": "reactor_combat_hazard_cadence",
+    "reason_ru": "Реактор использует отдельную секундную выдачу магии рядом с работающей/заглушённой установкой и видимый15-секундный аварийный отсчёт после поднятия стержней. Это активная головоломка и область урона, а не провал задания из-за общих Day/GameHour: осмотр проржавевших стержней по OnActivate на Ench=40 по-прежнему даёт50. Сохранены секундные порции магии, время на реакцию, однократный взрыв через doOnce=2 и анимации стержней; превращение timer в ноль изменило бы баланс и выключило бы аварию.",
+    "edits": [],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( timePassed  > 1 )"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( timer > 15 )"
+      },
+      {
+        "kind": "contains",
+        "text": "set doOnce to 2"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_ns_stagefright_scghost",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "4ca6759af08a59906a507638b11af7f0a02022f8286fdc430c2077a4843fdf1b",
+    "status": "reviewed_preserved",
+    "category": "ghost_dialogue_delay_and_explicit_outcomes",
+    "reason_ru": "Призрак театра включается по явным актовым состояниям2/5/7, а двухсекундный timer нужен только для одного ForceGreeting после материализации. Уход со сцены в состоянии2 является штатным исходом ActState=3, который поддерживается последующими диалогами Медерила и маршрутом Говорящего, а не таймерным провалом. Сохранены отдельные ветви примирения, убийства и захвата души, а также TimerStart=-1, запрещающий покадровый повтор приветствия. Нельзя сделать общий ActState персональным простой заменой секунд: для одновременных репетиций требуется отдельный экземпляр призрака и актёров.",
+    "edits": [],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( timer >= 2 )"
+      },
+      {
+        "kind": "contains",
+        "text": "Set TimerStart to -1"
+      },
+      {
+        "kind": "contains",
+        "text": "player->HasSoulGem \"TR_m7_Ns_DarathesGhost\" > 0"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_ocrulun_scr",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "b788adfa44c41ead9c45685ca20949b615f3a676355974fe854dcdc976e6bc46",
+    "status": "patched",
+    "category": "calendar_ocrulun_scene_transfer",
+    "reason_ru": "Окрулун после принятого исхода проклятия переходил через controlQ=1..4, снимал прежнюю одежду и затем зависел от следующего DaysPassed. Ожидание следующего дня заменено окончанием текущего диалога: запускается исходный TR_m7_q_Ocrulun_teleport_sc, который сам ждёт CellChanged и переносит NPC в Садратим с восстановлением ровно снятой одежды. Стадии, реальная смерть Базарка/решение диалога, однократный controlQ=5 и существующий маршрут сохранены; календарь не продвигается и предметы игроку не выдаются.",
+    "edits": [
+      {
+        "line": 53,
+        "before": "   if ( control < DaysPassed )",
+        "after": "   if ( MenuMode == 0 )"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "not_contains",
+        "text": "if ( control < DaysPassed )"
+      },
+      {
+        "kind": "contains",
+        "text": "StartScript TR_m7_q_Ocrulun_teleport_sc"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_oth_bugtest2_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "62443123bfa3733c5258621573aa83be0457112285f9ec9ced5a4d25c3bdc675",
+    "status": "reviewed_preserved",
+    "category": "finite_experiment_subject_lifetime",
+    "reason_ru": "Второй подопытный Беры Фамори по сюжету должен прожить снаружи25 секунд и умереть: это даёт журнал30 и открывает третий эксперимент, а не проигрыш по сроку. Преждевременная настоящая смерть отдельно разрешена INFO22281246052634710501 через GetDeadCount второго подопытного, поэтому отсутствие записи30 в этой ветви не блокирует следующий разговор. Сохранены наружная проверка GetInterior, конечная смерть и отдельная агрессия за удар по существу в доме; удаление таймера уничтожило бы сюжетный результат опыта.",
+    "edits": [],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( timer >= 25 )"
+      },
+      {
+        "kind": "contains",
+        "text": "journal TR_m7_Oth_Bugtracker 30"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_pauperandprince_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "141636f2e81d4519cdb3d121914ec4064ba3c3d9b4ab2a70244ac2cc1ca17cd7",
+    "status": "reviewed_preserved",
+    "category": "finite_intervention_scene",
+    "reason_ru": "В «Нищем и принце» после действительного выбора телепортации на стадии60 NPC произносит Almsivi Intervention, ждёт две секунды эффекта и затем перемещается в храм Хлеринхула по уже заданным координатам. control=-1 делает это одноразовым, а реальная смерть до100 остаётся отдельным исходом110. Здесь нет ожидания календаря или потерянного GetAIPackageDone; сохранён двухсекундный визуальный переход и его явный выход.",
+    "edits": [],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( timer >= 2 )"
+      },
+      {
+        "kind": "contains",
+        "text": "Positioncell 4177 4965 15680 19860 \"Hlerynhul, Temple\""
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_rothis_uvalas_scr",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "0a0dc6057de944a0161cf3916d5f2a7a69e4896e6ad2cdd1e1698cf51798c4a8",
+    "status": "reviewed_preserved",
+    "category": "finite_rothis_intervention_scene",
+    "reason_ru": "Ротис Увалас телепортируется только когда диалог установил teleport=1: после двухсекундного каста переносится в собственную квартиру, получает обычное AiWander и Alarm=100. Это конечная сцена без ожидания серверного ответа AI; control=-1 предотвращает повторные переносы. Настоящая смерть во время Traipsing=10..60 корректно отмечает200. Сохраняются эффект, исходные координаты квартиры и секундная задержка, чтобы реплика и заклинание успевали проиграться.",
+    "edits": [],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( timer >= 2 )"
+      },
+      {
+        "kind": "contains",
+        "text": "Positioncell 4000 4229 15621 7000 \"Narsis, Rothis Uvalas' Apartment\""
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_shisha_haunt_ghst_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "04cee18b2f92a05a3adc1ce90eb0a91f9f2680d312451f842744965b13d88c05",
+    "status": "reviewed_preserved",
+    "category": "finite_peaceful_ghost_retirement",
+    "reason_ru": "Призрак Шипал-Шарая при мирном исходе controlQ=-1 ждёт лишь секунду после закрытия диалога, чтобы завершилась его анимация, и выключается с doonce=1. Преждевременная реальная гибель отмечает журнал70; после>=110 призрак уже безусловно скрыт. Это однократное завершение сцены и защита от ограбления мирно ушедшего духа, а не сложное время ожидания. Сохранены секундная анимация, условие MenuMode и различие мирного/боевого исхода.",
+    "edits": [],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "elseif ( controlQ == -1 )"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( timer > 1 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_q_joinctbervaso",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "18cf167a009e6e7b515e3d858fb88ee38f5fd55133323623c4188bf1cf8c50e5",
+    "status": "patched",
+    "category": "calendar_post_rescue_dialogue",
+    "reason_ru": "Бервасо Дрорим уже награждает игрока за действительное спасение сына в INFO51381304357223454 (журнал100), но его завершающий разговор о паломничестве ещё сутки блокировался control=0 и DayTarget/HourTarget. Удалены только сутки ожидания; control=1 ставится после закрытия диалога при исходном условии журнала>=100. До спасения сына тема готовности не открывается, золото не добавлено и смерть отца до завершения по-прежнему даёт200. Все локальные объявления сохранены.",
+    "edits": [
+      {
+        "line": 31,
+        "before": "if ( DayTarget > DaysPassed )",
+        "after": "; BTWQuest: the father can discuss the completed rescue after the actual dialogue closes.\nif ( MenuMode == 1 )\n\treturn\nendif"
+      },
+      {
+        "line": 32,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 33,
+        "before": "elseif ( DayTarget == DaysPassed )",
+        "after": ""
+      },
+      {
+        "line": 34,
+        "before": "\tif ( GameHour <= HourTarget )",
+        "after": ""
+      },
+      {
+        "line": 35,
+        "before": "\t\treturn",
+        "after": ""
+      },
+      {
+        "line": 36,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 37,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 38,
+        "before": "",
+        "after": ""
+      },
+      {
+        "line": 39,
+        "before": "if ( DayTarget == 0 )",
+        "after": ""
+      },
+      {
+        "line": 40,
+        "before": "\tset DayTarget to ( DaysPassed + 1 )",
+        "after": ""
+      },
+      {
+        "line": 41,
+        "before": "\tset HourTarget to ( GameHour )",
+        "after": ""
+      },
+      {
+        "line": 42,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 43,
+        "before": "endif",
+        "after": ""
+      }
+    ],
+    "checks": [
+      {
+        "kind": "not_contains",
+        "text": "if ( DayTarget > DaysPassed )"
+      },
+      {
+        "kind": "not_contains",
+        "text": "set DayTarget to ( DaysPassed + 1 )"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( GetJournalIndex TR_m7_Ns_JoinCamonnaTong < 100 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_q_maphix_ovimus_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "c84992b2df209be1411f9903f8a96c2c728915599fb332c2d2b1b76c843ff3a4",
+    "status": "patched",
+    "category": "bounded_legitimate_dividend_catchup",
+    "reason_ru": "У Мафихса Овимуса два while начисляли всю накопленную прибыль рудника за месяцы/недели за один кадр меню, что при большом разрыве DaysPassed могло подвесить клиент. Оба цикла заменены на if: за кадр обрабатывается не более одной30-дневной и одной7-дневной порции, а остальные долги догоняются следующими кадрами. Сохранены реальные сроки дохода, Random, коэффициент EggMineStage, исходная стадия владения120 и контроль перемещения на40. Это не удаление времени из экономики и не награда по входу. Штатный локальный short day имеет прежний предел диапазона; сервер должен удерживать календарь в поддерживаемом диапазоне либо отдельно мигрировать сохранения при его переполнении, что нельзя исправить сменой типа local без нарушения совместимости.",
+    "edits": [
+      {
+        "line": 28,
+        "before": "\t\twhile ( ( day + 30 ) < DaysPassed )",
+        "after": "\t\tif ( ( day + 30 ) < DaysPassed )"
+      },
+      {
+        "line": 33,
+        "before": "\t\tendwhile",
+        "after": "\t\tendif"
+      },
+      {
+        "line": 34,
+        "before": "\t\twhile ( ( day + 7 ) < DaysPassed )",
+        "after": "\t\tif ( ( day + 7 ) < DaysPassed )"
+      },
+      {
+        "line": 39,
+        "before": "\t\tendwhile",
+        "after": "\t\tendif"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "not_contains",
+        "text": "while ( ( day + 30 ) < DaysPassed )"
+      },
+      {
+        "kind": "not_contains",
+        "text": "while ( ( day + 7 ) < DaysPassed )"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( ( day + 30 ) < DaysPassed )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m7_sc_bridgetroll",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "8621d6b72957ce953261251bbe85a44bfe10a2230d63fdb322fccc6ee8a51f38",
+    "status": "reviewed_preserved",
+    "category": "combat_regeneration_fire_cadence",
+    "reason_ru": "У тролля под мостом пятисекундный timer возвращает регенерацию только после прекращения огненного урона; пока огонь действует, способность снимается. Это ключевая боевая уязвимость монстра, а не ожидание завершения поручения. Обнаружение в радиусе2000 и настоящий OnDeath отдельно продвигают «Обитателя мангровых зарослей» до20/40. Сохранены пять секунд восстановления, одноразовые hasregen/burning и проверка реальной смерти; мгновенная регенерация изменила бы бой и ухудшила бы достижимость задания.",
+    "edits": [],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( timer > 5 )"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( GetEffect sEffectFireDamage )"
+      },
+      {
+        "kind": "contains",
+        "text": "Journal \"TR_m7_wil_LurkerInTheMangrove\" 40"
+      }
+    ]
+  }
+]

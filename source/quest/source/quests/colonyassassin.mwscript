@@ -1,0 +1,243 @@
+Begin ColonyAssassin
+
+
+;controls NPC actions and Journal Updates for quest CO_12a
+;controls NPC actions, timer, and Journal Updates for quest CO_12
+
+
+
+short falcoguard
+short initialized
+float timer
+
+
+if ( MenuMode == 1 )
+	return
+endif
+
+if ( initialized == 0 )
+	if ( GetJournalIndex "CO_12a" >= 10 )
+		if ( GetJournalIndex "CO_12a" >= 40 )
+			Return
+		endif
+		"Falco Galenus"->Position -199788.719 160287.656 995.345 90
+		"Falco Galenus"->AiWander 0 0 0 0 0 0
+		if ( GetDeadCount "Afer Flaccus_guard" < 1 )
+			if ( aferguard == 1 )
+				"Afer Flaccus_guard"->Position -199694.875 160428.859 929.144 270
+				"Afer Flaccus_guard"->AIWander 0 0 0 0 0 0
+			endif
+		endif
+		if ( GetDeadCount "Garnas Uvalen_guard" < 1 )
+			if ( garnasguard == 1 )
+				"Garnas Uvalen_guard"->Position -199844.016 160130.328 929.144 270
+				"Garnas Uvalen_guard"->AiWander 0 0 0 0 0 0
+			endif
+		endif
+		if ( GetDeadCount "Gratian Caerellius_guar" < 1 )
+			if ( gratianguard == 1 )	
+				"Gratian Caerellius_guar"->AiWander 0 0 0 0 0 0
+			endif
+		endif
+		if ( GetDeadCount "Gidar Verothan" < 1 )
+			"Gidar Verothan"->PositionCell -195.465 -9.815 137.121 0 "Raven Rock, Gidar Verothan's House"
+		endif
+		if ( GetDeadCount "Sabinus Oranius" < 1 )
+			"Sabinus Oranius"->PositionCell -91.973 -66.313 164.140 0 "Raven Rock, Sabinus Oranius' House"
+		endif
+		if ( GetDeadCount "Gamin Girith" < 1 )
+			"Gamin Girith"->PositionCell 327.068 -25 135.6 0 "Raven Rock, Mine Entrance"
+		endif
+		if ( GetDeadCount "Apronia Alfena" < 1 )
+			"Apronia Alfena"->PositionCell 846.221 486.647 179.991 0 "Raven Rock, Bar"
+		endif
+		set initialized to 1
+	endif
+endif
+if ( initialized == 1 )
+	if ( "ac_furn_rug_colony2"->GetStandingPC == 1 )
+		if ( player->GetWeaponDrawn == 1 )
+			if (  player->HasItemEquipped "steel longbow_carnius" == 1 )
+				Journal CO_12a 20
+				set initialized to 2
+			endif
+		endif
+	endif
+endif
+
+if ( initialized == 2 )
+	"Falco Galenus"->setagility 5
+	"Falco Galenus"->setwillpower 40
+	"Baslod"->Enable
+	"Baslod"->StartCombat "Falco Galenus"
+	set initialized to 3
+	set timer to 0
+endif
+
+if ( GetJournalIndex "CO_12a" == 20 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( "Falco Galenus"->GetTarget "Baslod" == 0 )
+		if ( timer < 3 )
+			Return
+		endif
+	endif
+	if ( initialized == 3 )
+		"Falco Galenus"->StopCombat
+		"Afer Flaccus_guard"->StopCombat
+		"Garnas Uvalen_guard"->StopCombat
+		"Gratian Caerellius_guar"->StopCombat
+		"Falco Galenus"->SetFight 0
+		Journal CO_12a 30
+		set timer to 0
+	endif
+endif 
+
+if ( GetJournalIndex "CO_12a" == 30 )
+	if ( initialized == 3 )
+		"Baslod"->StopCombat
+		"Baslod"->ForceRun
+		"Baslod"->AiTravel -197897.141 160923.078 952.194 0
+
+		set initialized to 4
+	endif
+endif
+
+if ( GetJournalIndex "CO_12a" == 30 )
+	if ( initialized >= 3 )
+		if ( "Falco Galenus"->GetDistance Player < 512 )
+			Journal CO_12a 150
+		endif
+	endif
+endif
+
+if ( initialized == 4 )
+	if ( timer < 2 )
+		set timer to ( timer + GetSecondsPassed )
+	else
+		set initialized to 6
+	endif
+endif
+
+if ( initialized ==  6 )
+	"Garnas Uvalen_guard"->StartCombat "Baslod"
+	"Afer Flaccus_guard"->StartCombat "Baslod"
+	"Gratian Caerellius_guar"->StartCombat "Baslod"
+	set initialized to 7
+endif
+
+if ( initialized == 7 )
+	if ( GetDeadCount "Baslod" > 0 )
+		"Afer Flaccus_guard"->AiTravel -199694.875 160428.859 929.144 0
+		"Garnas Uvalen_guard"->AiTravel -199844.016 160130.328 929.144 0
+		set initialized to 8
+	endif
+endif
+
+if ( initialized == 8 )
+	if ( initialized == 8 ) ; actual Baslod death already committed
+		if ( GetJournalIndex "CO_12a" < 40 )
+			Journal CO_12a 100
+			set initialized to 9
+			StopScript ColonyAssassin
+		endif
+	endif
+endif
+
+if ( GetJournalIndex "CO_12a" == 40 )
+	StopScript ColonyAssassin
+endif
+
+;The following covers quest CO_12
+
+
+
+if ( falcoguard == 0 )
+	if ( GetJournalIndex "CO_12" >= 10 )
+		if ( timer < 10 )
+			set timer to ( timer + GetSecondsPassed )
+		else
+			"Baslod"->Enable
+			"Baslod"->additem "bonemold long bow" 1
+			"Baslod"->additem "dire viperarrow" 5
+			"Baslod"->StartCombat "Falco Galenus"
+			set timer to 0
+			set falcoguard to 1
+		endif
+	endif
+endif
+
+if ( GetJournalIndex "CO_12" == 10 )
+	if ( "Falco Galenus"->GetTarget "Baslod" == 1 )
+		"Falco Galenus"->StopCombat
+		"Afer Flaccus_guard"->StopCombat
+		"Garnas Uvalen_guard"->StopCombat
+		"Gratian Caerellius_guar"->StopCombat
+		"Falco Galenus"->SetFight 0
+		Journal CO_12 20
+	elseif ( timer > 3 )
+		if ( falcoguard == 1 )
+			Journal CO_12 20
+			set timer to 0
+		endif
+	else
+		set timer to ( timer + GetSecondsPassed )
+	endif
+endif 
+		
+if ( GetJournalIndex "CO_12" == 20 )
+	if ( falcoguard == 1 )
+		"Baslod"->StopCombat
+		"Baslod"->ForceRun
+		"Baslod"->AiTravel -197936.141 161803.359 952.194 0
+		set falcoguard to 2
+	endif
+endif
+
+if ( falcoguard == 2 )
+	if ( timer < 2 )
+		set timer to ( timer + GetSecondsPassed )
+	else
+		set falcoguard to 3
+	endif
+elseif ( falcoguard ==  3 )
+	"Garnas Uvalen_guard"->StartCombat "Baslod"
+	"Afer Flaccus_guard"->StartCombat "Baslod"
+	"Gratian Caerellius_guar"->StartCombat "Baslod"
+	set falcoguard to 4
+elseif ( falcoguard == 4 )
+	"Capiton Popillius"->Enable
+	"Capiton Popillius"->StartCombat "Falco Galenus"
+	"Cimber Valerius"->Enable
+	"Cimber Valerius"->StartCombat "Falco Galenus"
+	set falcoguard to 5
+endif
+
+if ( GetJournalIndex "CO_12" >= 20 )
+	if ( falcoguard >= 4 )
+		if ( GetDeadCount "Baslod" > 0 )
+			if ( initialized != -1 )
+			set "Falco Galenus".guarded to 10
+			"Garnas Uvalen_guard"->AiWander 0 0 0 0 0 0
+			"Afer Flaccus_guard"->AiWander 0 0 0 0 0 0
+			"Gratian Caerellius_guar"->AiWander 0 0 0 0 0 0
+			set initialized to -1
+			endif
+		endif
+	endif
+endif
+
+
+if ( falcoguard == 5 )
+	if ( GetDeadCount "Capiton Popillius" > 0 )
+		if ( GetDeadCount "Cimber Valerius" > 0 )
+			Journal CO_12 100
+			set falcoguard to 6
+			StopScript ColonyAssassin
+		endif
+	endif
+endif
+
+
+
+End
+	

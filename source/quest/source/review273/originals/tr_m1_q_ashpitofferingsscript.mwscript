@@ -1,0 +1,77 @@
+Begin TR_m1_Q_AshPitOfferingsScript
+
+Short State
+Short HasItems
+Short Done
+Float Timer
+Short DoOnce
+
+If ( DoOnce == 0 )
+	"TR_m1_Q_BlackRose_Stationary"->Disable
+	"TR_m1_Q_NobleSedge_Stationary"->Disable
+	"TR_m1_Q_Topaz_Stationary"->Disable
+	Set DoOnce to 1
+Endif
+
+If ( TR_m1_Q_UneleasRangirth.RangirthOfferingsSet == 0 )
+	return
+endif
+
+If ( TR_m1_Q_UneleasRangirth.RangirthOfferingsSet == 2 )
+	return
+endif
+
+If ( TR_m1_Q_UneleasRangirth.RangirthOfferingsSet == 3 )
+	return
+endif
+
+Set HasItems to 0
+If ( Player->GetItemCount "TR_m1_Q_Ingred_BlackRose" > 0 )
+	If ( Player->GetItemCount "TR_m1_Q_Ingred_NobleSedge" > 0 )
+		If ( Player->GetItemCount "TR_m1_Q_Ingred_Topaz" > 0 )
+			Set HasItems to 1
+		Endif
+	Endif
+Endif
+
+
+If ( Done == 1 )
+	Return
+Endif
+
+If ( State == 1 )
+	If ( Timer < 0.1 )
+		Set Timer to ( Timer + GetSecondsPassed )
+		return
+	endif
+	PlaySound "Item Misc Down"
+	Player->RemoveItem "TR_m1_Q_Ingred_BlackRose" 1
+	Player->RemoveItem "TR_m1_Q_Ingred_NobleSedge" 1
+	Player->RemoveItem "TR_m1_Q_Ingred_Topaz" 1
+	"TR_m1_Q_BlackRose_Stationary"->Enable
+	"TR_m1_Q_NobleSedge_Stationary"->Enable
+	"TR_m1_Q_Topaz_Stationary"->Enable
+	Set State to 7
+	return
+elseIf ( State == 7 )
+	If ( Timer < 0.2 )
+		Set Timer to ( Timer + GetSecondsPassed )
+		return
+	endif
+	set timer to 0
+	Journal TR_m1_Wil_Coward 28
+	Set TR_m1_Q_UneleasRangirth.RangirthOfferingsSet to 2
+	Set Done to 1
+	Set State to 10
+	return
+Endif
+
+If ( OnActivate )
+	If ( HasItems == 0 )
+		Messagebox "У вас нет нужных предложений."
+	Else
+		set State to 1
+	Endif
+Endif
+
+End

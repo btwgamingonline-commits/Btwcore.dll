@@ -1,0 +1,37 @@
+Begin TR_m3_q_A9_pilgrimmove
+
+short status
+float timer
+
+; this script moves Lleros Drothan only
+
+If ( MenuMode == 0 )
+	If ( status == 0 )
+		FadeOut, 2
+		DisablePlayerControls
+		set status to 1
+	Endif
+	If ( status == 1 )
+		Set timer to ( timer + GetSecondsPassed )
+		If ( timer >= 2 )
+			Journal "TR_m3_stranded" 61
+			TR_m3_PilgrimStranded->PositionCell, 4368.202, 4459.818, 12496.067, 10800, "Sailen, Temple"
+			TR_m3_PilgrimStranded->AiWander 0 0 0 0 0 0 0 0 0 0 0 0
+			set status to 2
+		Endif
+	Endif
+	If ( status == 2 )
+		FadeIn, 2
+		set timer to 0
+		set status to 3
+	Endif
+	If ( status == 3 )
+		Set timer to ( timer + GetSecondsPassed )
+		If ( timer >= 2 )
+			EnablePlayerControls
+			StopScript "TR_m3_q_A9_pilgrimmove"
+		Endif
+	Endif
+Endif	
+
+End

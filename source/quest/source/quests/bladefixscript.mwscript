@@ -1,0 +1,36 @@
+Begin bladefixScript
+
+short todayday
+short daysPassed
+
+if ( MenuMode == 1 )
+	return
+endif
+
+if ( bladefix == 0 )
+	return
+endif
+
+if ( bladefix == 2 )
+	return
+endif
+
+if ( 1 == 0 )
+	return
+endif
+
+set todayday to Day
+set dayspassed to ( dayspassed + 1 )
+
+if ( bladefix == 1 )
+	if ( 1 == 1 )
+		set bladefix to 2
+	endif
+endif
+
+
+
+
+End bladefixScript
+
+

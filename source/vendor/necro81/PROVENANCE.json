@@ -1,0 +1,60 @@
+{
+  "engine": "TES3MP 0.8.1",
+  "files": [
+    {
+      "path": "apps__openmw__mwmechanics__aicombat.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/apps/openmw/mwmechanics/aicombat.cpp",
+      "sha256": "1dc45d3f232c31d3ba19c128bbeab9afdf4dcca0c0a1413b0bcc1c42cb01f0b1"
+    },
+    {
+      "path": "apps__openmw__mwmechanics__aicombat.hpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/apps/openmw/mwmechanics/aicombat.hpp",
+      "sha256": "75d292f4825f82bae3491422328a564eceeef35e9ca5e0d26b1bf038221ea577"
+    },
+    {
+      "path": "apps__openmw__mwmechanics__aicombataction.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/apps/openmw/mwmechanics/aicombataction.cpp",
+      "sha256": "93eb534ac83c6df468d92fd37999b6b9d164ac8005b5fd3c46e33851b2b17edf"
+    },
+    {
+      "path": "apps__openmw__mwmechanics__aicombataction.hpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/apps/openmw/mwmechanics/aicombataction.hpp",
+      "sha256": "44700d434b2abc512fda07a5a073e674f6f01115d3eddc0e4465241feff624be"
+    },
+    {
+      "path": "apps__openmw__mwmp__ActorList.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/apps/openmw/mwmp/ActorList.cpp",
+      "sha256": "1877bb26416e348ce67e1d39815643aa8a82ee4875bcbd2f1e8032a07963a9a4"
+    },
+    {
+      "path": "apps__openmw__mwmp__CellController.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/apps/openmw/mwmp/CellController.cpp",
+      "sha256": "1f4bc9ef6fd1c8dc1c4903a693a26403cdf1e1bf34ce89324f83b75b10171578"
+    },
+    {
+      "path": "apps__openmw__mwmp__LocalActor.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/apps/openmw/mwmp/LocalActor.cpp",
+      "sha256": "00c7c3fd1757dc17608e6eb983b4e3f531c3583ed27a809dbc47905520fac2fd"
+    },
+    {
+      "path": "apps__openmw__mwmp__MechanicsHelper.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/apps/openmw/mwmp/MechanicsHelper.cpp",
+      "sha256": "4627a437b62e9fd28a9836389359bf9837ee5656035d5ba26cd8396df5598937"
+    },
+    {
+      "path": "apps__openmw__mwrender__animation.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/apps/openmw/mwrender/animation.cpp",
+      "sha256": "38f5b40d650029e30358f9500bb73f769000fd22981c524649f82eea50cf533c"
+    },
+    {
+      "path": "apps__openmw__mwrender__creatureanimation.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/apps/openmw/mwrender/creatureanimation.cpp",
+      "sha256": "15cee5d77721752bd0790f44aea2155d36ee962a6f9bdb3a37ec563d4cb701c8"
+    },
+    {
+      "path": "apps__openmw__mwrender__creatureanimation.hpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/apps/openmw/mwrender/creatureanimation.hpp",
+      "sha256": "d953f20d68d028fb20cc9356e1c1b0f75d9836e732cf79ab689443b32ff3fb35"
+    }
+  ]
+}

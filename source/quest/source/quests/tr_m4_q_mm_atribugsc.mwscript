@@ -1,0 +1,42 @@
+Begin TR_m4_q_mm_AtribugSC
+
+short control
+short DayTarget
+float HourTarget
+
+if ( OnDeath )
+	Journal TR_m4_Arv_Metamorphosis 90
+endif
+
+if ( GetJournalIndex "TR_m4_Arv_Metamorphosis" == 100 )			;Removes the shalk after it decides to leave the city
+	; BTWQuest: departure follows the actual completed quest and cell transition.
+
+
+
+
+
+
+
+
+
+
+
+
+
+	if ( CellChanged )
+		Disable
+	endif
+
+endif
+
+
+if ( GetJournalIndex TR_m4_Arv_Metamorphosis >= 50 )
+	if ( GetJournalIndex TR_m4_Arv_Metamorphosis <= 70 )
+		Disable
+	endif
+elseif ( TR_m4_q_mm_AshvuDead )
+	Disable
+endif
+
+
+End

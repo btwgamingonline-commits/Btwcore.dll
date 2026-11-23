@@ -1,0 +1,117 @@
+Begin TR_m1_Q59_MaI_Script_3
+
+;This is the standard "detect script" used in the Redram Oran Investigation 
+;quest for Tinera and Varrac..
+
+short looking
+short DoOnce
+short testvar
+short TR_Map
+float timer
+short state
+short daycount
+short dday
+short T_Local_NPC
+short NoLore
+
+If ( MenuMode )
+	Return
+endif
+
+if ( state == -1 )
+	Return
+endif
+
+if ( TR_Map != 1 )
+	set TR_Map to 1
+endif
+
+if ( GetJournalIndex "TR_m1_PT_MaI_4" >= 402 )
+	if ( GetJournalIndex "TR_m1_PT_MaI_4" <= 404 )
+		SetFight 100
+		SetDisposition 0
+		set state to -1
+	endif
+endif
+
+
+if ( state == 0 )
+	if ( GetJournalIndex "TR_m1_PT_MaI_4" == 122 )
+		set state to 1
+		set daycount to DaysPassed
+	endif
+endif
+
+if ( state == 1 )
+	set dday to 2
+	if ( dday >= 2 )
+		set state to -1
+	endif
+endif
+
+if ( GetJournalIndex "TR_m1_PT_MaI_3" == 30 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 1 )
+		if ( getLOS Player )
+			set DoOnce to -3
+			ForceGreeting
+			set timer to 0
+		endif
+	endif
+endif
+
+if ( DoOnce >= -2 )
+	if ( GetJournalIndex "TR_m1_PT_MaI_3" == 35 )
+		SetFight 100
+		SetDisposition 0
+		set DoOnce to -3
+	endif
+endif
+
+if ( GetJournalIndex "TR_m1_PT_MaI_3" < 10 )
+	Return
+elseif ( GetJournalIndex "TR_m1_PT_MaI_3" >= 30 )
+	Return
+endif
+
+set timer to ( timer + GetSecondsPassed )
+set testvar to ( Player->GetArmorType 5 )
+
+if ( GetJournalIndex "TR_m1_PT_MaI_3" < 20 )
+	if ( GetDistance Player <= 256 )
+		if ( getLOS Player )
+			if ( testvar != -1 )
+				set DoOnce to -1
+				ForceGreeting
+			elseif ( GetPCSneaking != 1 )
+				set DoOnce to -1
+				ForceGreeting
+			endif
+		endif
+	endif
+endif
+
+if ( timer < 3 )
+	Return
+endif
+
+set timer to 0
+set looking to 1
+
+if ( Player->GetInvisible )
+	set looking to 0
+elseif ( Player->GetChameleon >= 85 )
+	set looking to 0
+elseif ( GetLOS Player == 0 )
+	set looking to 0
+endif
+
+if ( looking == 1 )
+	if ( GetDetected Player )
+		set DoOnce to -2
+		set timer to 0
+		ForceGreeting
+	endif
+endif
+
+end

@@ -1,0 +1,242 @@
+Begin barAssScript
+
+;this script is on the active_assassin_unique activator in Bs chambers. will need lots o' tweaking. - Mark
+ 
+float timer
+short creepstate
+short distancecheck
+short doorcheck
+short door2check
+short doOnce
+short dayCheck
+
+if ( MenuMode == 1 )
+	return
+endif
+
+if ( doOnce == 1 )
+	if ( GetJournalIndex TR_Assassins >= 100 )
+		light_bar1_OUT_unique->Disable
+		light_bar2_OUT_unique->Disable
+		light_bar3_OUT_unique->Disable
+		light_bar4_OUT_unique->Disable
+		light_bar5_OUT_unique->Disable
+		light_bar6_OUT_unique->Disable
+		light_bar7_OUT_unique->Disable
+		light_bar8_OUT_unique->Disable
+		light_bar1_unique->Enable
+		light_bar2_unique->Enable
+		light_bar3_unique->Enable
+		light_bar4_unique->Enable
+		light_bar5_unique->Enable
+		light_bar6_unique->Enable
+		light_bar7_unique->Enable
+		light_bar8_unique->Enable
+		set doOnce to 2
+	endif
+endif		
+
+if ( creepstate == 0 )
+	if ( doOnce == 0 )
+		light_bar1_OUT_unique->Disable
+		light_bar2_OUT_unique->Disable
+		light_bar3_OUT_unique->Disable
+		light_bar4_OUT_unique->Disable
+		light_bar5_OUT_unique->Disable
+		light_bar6_OUT_unique->Disable
+		light_bar7_OUT_unique->Disable
+		light_bar8_OUT_unique->Disable
+		set doOnce to 1
+	endif
+endif
+
+if ( GetJournalIndex TR_Assassins < 80 )
+	;MessageBox "RETURNING FOR JOURNAL < 80"
+	return
+endif
+
+if ( GetJournalIndex TR_Assassins >= 100 )
+	;MessageBox "RETURNING FOR JOURNAL >= 100"
+	return
+endif
+
+if ( distancecheck == 0 )
+	if ( GetDistance Player > 192 )
+		;MessageBox "RETURNING FOR DISTANCE > 192"
+		return
+	endif
+endif
+
+if ( doorcheck == 1 )
+	if ( GetJournalIndex TR_Assassins < 85 )
+		;MessageBox "RETURNING FOR DOORCHECK=1 AND JOURNAL < 85"
+		return
+	endif
+endif
+
+if ( door2check == 1 )
+	if ( GetJournalIndex TR_Assassins < 85 )
+		;MessageBox "RETURNING FOR DOORCHECK=1 AND JOURNAL < 85"
+		return
+	endif
+endif
+
+if ( dayCheck == 0 )
+	if ( 1 == 1 )
+		set dayCheck to 1
+	endif
+endif
+
+;this part clears sneak and starts combat if player moves from behind screens. avoids silly dialogue from assassins
+
+if ( creepstate >= 1 )
+	if ( GetDistance Player >= 400 )
+		hels_assassin1->ClearForceSneak
+		hels_assassin2->ClearForceSneak
+		hels_assassin3->ClearForceSneak
+		hels_assassin1->ClearForceSneak		
+		hels_assassin1->StartCombat Player
+		hels_assassin2->StartCombat Player
+		hels_assassin3->StartCombat Player
+		hels_assassin1->StartCombat Player
+		set creepstate to 17
+	endif
+endif
+
+if ( dayCheck == 0 )
+	return
+endif
+
+if ( creepstate == 0 )
+	if ( 1 == 0 )
+		if ( GameHour > 4 )
+			;MessageBox "RETURNING FOR CREEPSTATE=0, GAMEHOUR <20 GAMEHOUR > 4"
+			return
+		endif
+	endif
+
+	set distancecheck to 1
+	set creepstate to 1
+	;set doorcheck to 0
+	Journal TR_Assassins 85
+
+elseif ( creepstate == 1 )
+	hels_assassin1->ForceSneak
+	hels_assassin2->ForceSneak
+	hels_assassin3->ForceSneak
+	hels_assassin1->Position 738 -228 -128 0
+	hels_assassin1->AiWander 0 0 0
+	set creepstate to 2
+
+elseif ( creepstate == 2 )
+	if ( 1 == 1 )
+		PlaySound3D, "Torch Out"
+		light_bar1_unique->Disable
+		light_bar2_unique->Disable
+		light_bar3_unique->Disable
+		light_bar4_unique->Disable
+		light_bar5_unique->Disable
+		light_bar6_unique->Disable
+		light_bar7_unique->Disable
+		light_bar8_unique->Disable
+		light_bar1_OUT_unique->Enable
+		light_bar2_OUT_unique->Enable
+		light_bar3_OUT_unique->Enable
+		light_bar4_OUT_unique->Enable
+		light_bar5_OUT_unique->Enable
+		light_bar6_OUT_unique->Enable
+		light_bar7_OUT_unique->Enable
+		light_bar8_OUT_unique->Enable
+		set creepstate to 3
+	endif
+
+elseif ( creepstate == 3 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( 1 == 1 )
+		hels_assassin1->Say "Vo\Misc\helsass1.wav", "...должен быть где-то здесь..."
+		hels_assassin1->Position 516 -100 -128 0
+		hels_assassin1->AiWander 0 0 0
+		set timer to 0		
+		set creepstate to 4
+	endif		
+
+elseif ( creepstate == 4 )
+	if ( 1 == 1 )
+		set creepstate to 5
+	endif
+
+elseif ( creepstate == 5 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( 1 == 1 )
+		hels_assassin1->Say "Vo\Misc\helsass2.wav", "...он сказал, в покоях Королевы-Матери..."
+		hels_assassin1->Position 816 -2 -128 0
+		hels_assassin1->AiWander 0 0 0
+		set timer to 0
+		set creepstate to 6
+	endif
+
+elseif ( creepstate == 6 )
+	if ( 1 == 1 )
+		set creepstate to 7
+	endif
+
+elseif ( creepstate == 7 )
+	hels_assassin1->Say "Vo\Misc\helsass3.wav", "...за ширмой..."
+	hels_assassin1->Position 786 128 -128 0
+	hels_assassin1->AiWander 0 0 0
+	set creepstate to 8
+		
+elseif ( creepstate == 8 )
+	if ( 1 == 1 )
+		set creepstate to 9
+	endif
+
+elseif ( creepstate == 9 )
+	hels_assassin1->Position 748 292 -128 0
+	hels_assassin1->AiWander 0 0 0
+	set creepstate to 10		
+
+elseif ( creepstate == 10 )
+	if ( 1 == 1 )
+		set creepstate to 11
+	endif
+
+elseif ( creepstate == 11 )
+	hels_assassin1->Position 553 282 -128 0
+	hels_assassin1->AiWander 0 0 0
+	set creepstate to 12
+
+elseif ( creepstate == 12 )
+	if ( 1 == 1 )
+		set creepstate to 13
+	endif
+
+elseif ( creepstate == 13 )
+	hels_assassin1->Position 371 268 -128 0
+	hels_assassin1->AiWander 0 0 0
+	set creepstate to 14
+
+elseif ( creepstate == 14 )
+	if ( 1 == 1 )
+		set creepstate to 15
+	endif
+
+elseif ( creepstate == 15 )
+	hels_assassin1->Position 243 164 -128 0
+	hels_assassin1->AiWander 0 0 0
+	set creepstate to 16
+
+elseif ( creepstate == 16 )
+	hels_assassin1->ClearForceSneak
+	hels_assassin2->ClearForceSneak
+	hels_assassin3->ClearForceSneak
+	hels_assassin1->StartCombat Player
+	hels_assassin2->StartCombat Player
+	hels_assassin3->StartCombat Player
+	set creepstate to 17
+endif
+
+
+
+; BTWQuest: removed unmatched endif
+End barAssScript

@@ -1,0 +1,12 @@
+THIS IS THE RETAINED QUEST0.7.4 SOURCE/CONTENT PACKAGE.
+Production instructions are in ../../BTW_MODULES_RU.md and ../../WORKFLOW_RU.md.
+Only the main client/BTWCore.dll is built/installed. No standalone Quest DLL,
+test Core, or Quest INI belongs in the installed client. Main tools/build_zig.py compiles source/native/quest.c with BTW_QUEST_EMBEDDED72.
+All game assets and BTWQuest.esp are installed in main client/Data Files.
+Main BTWCore.ini contains QuestMap/QuestHead/QuestItems. Main server/*.lua
+and server/data are the installable server files. Historical package documents,
+checksums, references, fixtures and authoring tools below describe their original
+standalone package; they are retained as source/provenance, not a second release.
+Changes are enumerated in main docs/QUEST_IMPORT_RC12_72.json.
+The main GUI/Oblivion exclusively owns count-gated item drops. Quest commits
+personal-copy destruction only after that GUI confirms the server count.

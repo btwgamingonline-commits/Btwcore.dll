@@ -1,0 +1,147 @@
+[
+  {
+    "path": "apps/openmw/mwworld/store.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwworld/store.hpp",
+    "sha256": "2c1aa288ddc59339ce86056301a77b325c00541b7daa931896efb22416b8eb8b"
+  },
+  {
+    "path": "apps/openmw/mwworld/esmstore.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwworld/esmstore.hpp",
+    "sha256": "7c32059f7ff7189c9a5d56334ef4055ce3d830a5172f0a5bb9ad211bd9ca1f8f"
+  },
+  {
+    "path": "apps/openmw/mwsound/openal_output.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwsound/openal_output.cpp",
+    "sha256": "4faafcda50c5aa51f0b297d6805983c2514c1a6f1d7f4f01f1c9e6e7ae05ba6c"
+  },
+  {
+    "path": "apps/openmw/mwsound/soundmanagerimp.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwsound/soundmanagerimp.cpp",
+    "sha256": "3dd03e18d077eb01323f7c86bf0dfc76fd92369dd5bdd75d1defa7598cfc5d8a"
+  },
+  {
+    "path": "apps/openmw/mwsound/soundmanagerimp.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwsound/soundmanagerimp.hpp",
+    "sha256": "e0456e2bf5a0c1c46e05808cbb4d767b2767de53f3981872119498824625c484"
+  },
+  {
+    "path": "apps/openmw/mwworld/manualref.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwworld/manualref.cpp",
+    "sha256": "754ac0f653930e2f638d45e843b8de002d352554e23355de493c932fe890712f"
+  },
+  {
+    "path": "apps/openmw/mwworld/manualref.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwworld/manualref.hpp",
+    "sha256": "fb568c533a755dcd6f6c3db1301be897213ac45c4cdd8a7d7c1e062475977a50"
+  },
+  {
+    "path": "apps/openmw/mwclass/weapon.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwclass/weapon.cpp",
+    "sha256": "931ae8f3212afc1c0c51fc5ccbdd5ba905739cf7bf9d7d36a420b2a741e7607b"
+  },
+  {
+    "path": "apps/openmw/mwclass/armor.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwclass/armor.cpp",
+    "sha256": "ffcd1b273f16a8e93f5cd9bf13190c83219197053dadcdaf7d1c0a44bb9bc7b8"
+  },
+  {
+    "path": "apps/openmw/mwclass/clothing.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwclass/clothing.cpp",
+    "sha256": "5a1b62e415e6c2fb7178a0e62ddc0f5d28c06f8b9759168ad84561e532cf0ef1"
+  },
+  {
+    "path": "components/esm/loadweap.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/loadweap.hpp",
+    "sha256": "82541b7ac0d800cb680ccdafa462427b3faa7273c197703701ea48f417e7ae8d"
+  },
+  {
+    "path": "components/esm/loadarmo.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/loadarmo.hpp",
+    "sha256": "f8f31e16a80c788ad14280285af86be7c4a584f56ea94b15a72501818594929c"
+  },
+  {
+    "path": "components/esm/loadclot.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/loadclot.hpp",
+    "sha256": "e4cffc70c4f4aa381a52664320fdeba616d5922eda2d157b1c41a278169f4632"
+  },
+  {
+    "path": "components/esm/loadench.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/loadench.hpp",
+    "sha256": "74d79343d85e5a724cd02ed3fcfbea95299e699aafff317f24abc41634151ad2"
+  },
+  {
+    "path": "components/esm/loadalch.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/loadalch.hpp",
+    "sha256": "5878ee19d8077adc4841445d05530c56258130913809b6fa29d6c9a0f44aad34"
+  },
+  {
+    "path": "components/esm/loadappa.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/loadappa.hpp",
+    "sha256": "62c91c38dd788f1b37e3893534c3794b062a50b3e16bde93442ad19f4736c7a0"
+  },
+  {
+    "path": "components/esm/loadingr.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/loadingr.hpp",
+    "sha256": "959cf9f96a7db1f9d3b2564a90d496f36397e20e0ddda2cd2f7886b2e9269e71"
+  },
+  {
+    "path": "components/esm/loadmisc.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/loadmisc.hpp",
+    "sha256": "d131965c56945c8567a7e2ca42516dbeae9665efa1c6a6b5159fd20c070499ee"
+  },
+  {
+    "path": "components/esm/loadbook.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/loadbook.hpp",
+    "sha256": "7e755fa268a3ca4e18b3e29acf04b28bb06c1b51e97b3f9cb8a10cd91a874892"
+  },
+  {
+    "path": "components/esm/loadligh.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/loadligh.hpp",
+    "sha256": "72247025933eaee9816e7522916e8acc5534e2a602d81c567d041c1e18689fe6"
+  },
+  {
+    "path": "components/esm/loadlock.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/loadlock.hpp",
+    "sha256": "76f889e722a4507c9c3218ec0454e26384073369f27485ef2af2dbedc9cba0e1"
+  },
+  {
+    "path": "components/esm/loadprob.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/loadprob.hpp",
+    "sha256": "bc78c8cbc63ff4fc3206c7d43ddcdb4a5d3e19f76be95fe53c295f7b9670f75b"
+  },
+  {
+    "path": "components/esm/loadrepa.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/loadrepa.hpp",
+    "sha256": "b1b4c5a52d154f43c016b574aaa7ac274aeab346891ce3932c0139d8847a59da"
+  },
+  {
+    "path": "components/esm/loadmgef.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/loadmgef.cpp",
+    "sha256": "048db12605fe6821841a2519aff071c7dc3153a2129a61e4c4caf611f4c58c62"
+  },
+  {
+    "path": "components/esm/loadmgef.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/loadmgef.hpp",
+    "sha256": "c5316a8837fe291dd92043e6c65edf15a4aee9774cd3222eb61b0af2dcea7874"
+  },
+  {
+    "path": "components/esm/effectlist.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/effectlist.hpp",
+    "sha256": "881f263cafaacad6a072a2afbebf6d8a8f9ebd149622aa33ea5915bd75498041"
+  },
+  {
+    "path": "components/esm/loadskil.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/loadskil.hpp",
+    "sha256": "ed064760bdd218f5bfbfb9a60d6334c021a31837b59f1b697b5d6c560b38dc50"
+  },
+  {
+    "path": "LICENSE",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/LICENSE",
+    "sha256": "98f242648272e2e02aa9cf2d907eff760d32d6201080edb752367c57cbbc46f8"
+  },
+  {
+    "path": "components/esm/defs.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/components/esm/defs.hpp",
+    "sha256": "8c3076f40096b3083ced916f9908fee183077b0092a389fdd6748ae1a8603e58"
+  }
+]

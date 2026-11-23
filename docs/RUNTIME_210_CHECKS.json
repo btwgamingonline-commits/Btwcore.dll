@@ -1,0 +1,286 @@
+{
+  "baseline_sha256": "c9425397999b83b1ec61098b18899f266c1b33760b7d262447797dc36daa57d1",
+  "baseline_payloads": 2082,
+  "core_sha256": "c4074abed0d713c067a8695b28714e2392aa210887b5cbfb11020ca16bc01f3d",
+  "inputs": {
+    "BTW.exe (3)": "46d88c7f332bec2bb65dc6254db5bb2f117ed44c4edca294f91f1cd9831cfa0c",
+    "settings.cfg": "078d553d6cfbffc32c71ada9be5c487a193f12b087784a36fb5bc3c4ae437568",
+    "openmw_settings_window.layout (1).xml": "34b1c15c695dcef9c53b7b5ff4c6dd82756ae4ad71d0b05b8b86af5cf4439417"
+  },
+  "client": {
+    "expected_game_exe_sha256": "763b09f94b4c78c3a5c5a972233733b2efc61ea39309275419167f8612cfc985",
+    "wrapper_supplied": true,
+    "public_exports": 2,
+    "private_entries": 133,
+    "system_imports": 91,
+    "osg_lookups": 52,
+    "mygui_skills_exports": 44,
+    "settings_bindings": 57,
+    "cfg_full_reads_60s_before": 172,
+    "cfg_full_reads_60s_after": 2,
+    "mygui_3_4_2_parsed_before_and_after": true,
+    "native_gui_live_on_win64": "unverified"
+  },
+  "udp_position_loopback": [
+    {
+      "case": "idle",
+      "seconds": 6.0,
+      "player_messages": 0,
+      "actor_batches": 0,
+      "datagrams": 4,
+      "udp_payload_bytes": 57,
+      "largest_datagram_bytes": 24
+    },
+    {
+      "case": "walking",
+      "seconds": 6.0,
+      "player_messages": 360,
+      "actor_batches": 0,
+      "datagrams": 362,
+      "udp_payload_bytes": 22228,
+      "largest_datagram_bytes": 62
+    },
+    {
+      "case": "authority_12",
+      "seconds": 6.0,
+      "player_messages": 360,
+      "actor_batches": 180,
+      "datagrams": 363,
+      "udp_payload_bytes": 140909,
+      "largest_datagram_bytes": 721
+    },
+    {
+      "case": "authority_32",
+      "seconds": 6.0,
+      "player_messages": 360,
+      "actor_batches": 180,
+      "datagrams": 546,
+      "udp_payload_bytes": 336904,
+      "largest_datagram_bytes": 1456
+    },
+    {
+      "case": "authority_4x32",
+      "seconds": 6.0,
+      "player_messages": 360,
+      "actor_batches": 720,
+      "datagrams": 1621,
+      "udp_payload_bytes": 1294647,
+      "largest_datagram_bytes": 1456
+    }
+  ],
+  "client_movement_replay": {
+    "replay": {
+      "clean_60": {
+        "median_positional_lag_ms": 74.0,
+        "p95_positional_lag_ms": 74.02,
+        "p95_speed_error_units_per_second": 0.14,
+        "max_backwards_step_during_forward_run": 0.0,
+        "rest_error_units": 0.0,
+        "speculative_steps": 0
+      },
+      "clean_30": {
+        "median_positional_lag_ms": 66.5,
+        "p95_positional_lag_ms": 66.5,
+        "p95_speed_error_units_per_second": 0.02,
+        "max_backwards_step_during_forward_run": 0.0,
+        "rest_error_units": 0.0,
+        "speculative_steps": 0
+      },
+      "jitter_100rtt": {
+        "median_positional_lag_ms": 135.81,
+        "p95_positional_lag_ms": 147.48,
+        "p95_speed_error_units_per_second": 78.12,
+        "max_backwards_step_during_forward_run": 0.0,
+        "rest_error_units": 0.0,
+        "speculative_steps": 23
+      },
+      "jitter_200rtt": {
+        "median_positional_lag_ms": 219.55,
+        "p95_positional_lag_ms": 289.48,
+        "p95_speed_error_units_per_second": 172.46,
+        "max_backwards_step_during_forward_run": 0.0,
+        "rest_error_units": 0.0,
+        "speculative_steps": 17
+      },
+      "burst_pause": {
+        "median_positional_lag_ms": 191.08,
+        "p95_positional_lag_ms": 242.84,
+        "p95_speed_error_units_per_second": 239.64,
+        "max_backwards_step_during_forward_run": 0.0,
+        "rest_error_units": 0.0,
+        "speculative_steps": 68
+      }
+    },
+    "sweep": {
+      "clean_60": {
+        "median_positional_lag_ms": 74.0,
+        "p95_positional_lag_ms": 74.02,
+        "p95_speed_error_units_per_second": 0.14,
+        "max_backwards_step_during_forward_run": 0.0,
+        "rest_error_units": 0.0,
+        "speculative_steps": 0
+      },
+      "clean_30": {
+        "median_positional_lag_ms": 66.5,
+        "p95_positional_lag_ms": 66.5,
+        "p95_speed_error_units_per_second": 0.02,
+        "max_backwards_step_during_forward_run": 0.0,
+        "rest_error_units": 0.0,
+        "speculative_steps": 0
+      },
+      "jitter_100rtt": {
+        "median_positional_lag_ms": 134.27,
+        "p95_positional_lag_ms": 159.17,
+        "p95_speed_error_units_per_second": 90.33,
+        "max_backwards_step_during_forward_run": 0.0,
+        "rest_error_units": 0.0,
+        "speculative_steps": 24
+      },
+      "jitter_200rtt": {
+        "median_positional_lag_ms": 255.03,
+        "p95_positional_lag_ms": 289.48,
+        "p95_speed_error_units_per_second": 133.49,
+        "max_backwards_step_during_forward_run": 0.0,
+        "rest_error_units": 0.0,
+        "speculative_steps": 17
+      },
+      "burst_pause": {
+        "median_positional_lag_ms": 189.78,
+        "p95_positional_lag_ms": 283.07,
+        "p95_speed_error_units_per_second": 285.98,
+        "max_backwards_step_during_forward_run": 0.0,
+        "rest_error_units": 0.0,
+        "speculative_steps": 93
+      }
+    },
+    "bytes_per_player_state": 1048,
+    "median_ns_per_player_update": 89.2
+  },
+  "client_movement_asan_ubsan": true,
+  "leak_sanitizer_enabled": false,
+  "fx_cell_load_repeats": 100,
+  "fx_sends_before": 100,
+  "fx_sends_after": 0,
+  "fx_80_updates_timers": 1,
+  "water_surface_driver": {
+    "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "width": 256,
+    "height": 144,
+    "native_links": 12,
+    "driver": {
+      "uv_checks": 8,
+      "absorption_samples_rgb": [
+        [
+          204,
+          178,
+          153
+        ],
+        [
+          180,
+          164,
+          144
+        ],
+        [
+          110,
+          118,
+          114
+        ],
+        [
+          32,
+          47,
+          59
+        ],
+        [
+          20,
+          26,
+          31
+        ]
+      ]
+    },
+    "real_surface": {
+      "native_shader_shore_mean_rgb_before": [
+        232.796875,
+        48.13715277777778,
+        18.84027777777778
+      ],
+      "native_shader_shore_mean_rgb_after": [
+        106.11284722222223,
+        145.31597222222223,
+        115.36284722222223
+      ],
+      "refraction_off_identical_draws": 4,
+      "submerged_identical_draws": 1,
+      "median_ms_per_draw": [
+        0.24698,
+        0.23705
+      ],
+      "timing_groups_per_shader": 12,
+      "draws_per_group": 6
+    }
+  },
+  "water_underwater_driver": {
+    "links": 6,
+    "underwater": {
+      "changed_pixels": 12005,
+      "gates": [
+        "dry",
+        "deep",
+        "above water",
+        "shadow",
+        "distant",
+        "refraction fog",
+        "phase wrap"
+      ]
+    }
+  },
+  "boosty": {
+    "historical_python_tests": 29,
+    "lua_game_hosts": [
+      "5.1",
+      "LuaJIT 2.1"
+    ],
+    "completed_local_delivery_and_box_open": true,
+    "income_pagination_tracemalloc_bytes": {
+      "old": 7965532,
+      "spool": 535425
+    },
+    "history_fixture_receipts": 12000,
+    "live_owner_income_and_smtp": "unverified"
+  },
+  "archived_luajit_tests": {
+    "pass": 34,
+    "total": 45,
+    "nonpassing": [
+      "test_ash77",
+      "test_boosty_entitlements",
+      "test_five_level_mastery",
+      "test_forge49",
+      "test_homing127",
+      "test_inventory_guard",
+      "test_quest_drop90",
+      "test_quest_personal100",
+      "test_reanimate73",
+      "test_spellforge125",
+      "test_world_boss97"
+    ]
+  },
+  "targeted_lua": {
+    "pass": 38,
+    "total": 40,
+    "nonpassing": [
+      "lua51_auction_test_timed_core.lua",
+      "luajit_auction_test_timed_core.lua"
+    ]
+  },
+  "timed_auction_upstream": {
+    "passed": 28,
+    "mismatches": 2
+  },
+  "excluded_game_metrics": [
+    "live server peer count/CPU",
+    "GPU frame time on Windows",
+    "cross-client projectile rendering",
+    "process memory soak",
+    "production purchases"
+  ]
+}

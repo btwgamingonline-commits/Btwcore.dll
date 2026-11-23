@@ -1,0 +1,94 @@
+Begin hidesFootScript
+
+short noLore
+short followNow
+short distanceCheck
+float timer
+;global NPCVoiceDistance
+
+float xPos
+float yPos
+
+if ( MenuMode == 1 )
+	return
+endif
+
+if ( GetJournalIndex HH_TwinLamps3 >= 70 )
+	return
+endif
+
+if ( GetJournalIndex HH_TwinLamps3 < 50 )
+	return
+endif
+
+if ( GetHealth <= 0 )
+	return
+endif
+
+if ( GetCurrentAiPackage == 3 )
+;if follow is the current package, set followNow and continue...
+
+	set followNow to 1
+	SetHello 0
+
+	if ( GetAIPackageDone == 1 )
+		;original conditions, and in case something funky happens...
+		Journal HH_TwinLamps3 70
+		set followNow to 0
+		AiWander 256 0 0 40 20 20 0 0 0 0 0 0
+		Say "Vo\A\M\Flw_AM003.mp3" "Благодарю."
+		SetHello 30
+	endif
+
+	if ( timer < 2 )
+		set timer to ( timer + GetSecondsPassed )
+		return
+	endif
+
+	Set xPos to GetPos X
+	Set yPos to GetPos Y
+
+	if ( xPos > 34770 )
+		Set xPos to 1
+	else
+		Set xPos to 0
+	endif
+
+	if ( yPos > -38050 )
+		Set yPos to 1
+	else
+		Set yPos to 0
+	endif
+
+	if ( GetPCCell "Sterdecan's Farmhouse" == 1 )
+		;since the above method may not actually work...
+		Journal HH_TwinLamps3 70
+		set followNow to 0
+		AiWander 256 0 0 40 20 20 0 0 0 0 0 0
+		Say "Vo\A\M\Flw_AM003.mp3" "Благодарю."
+		SetHello 30
+	endif
+
+	if ( GetDistance Player < NPCVoiceDistance )
+		if ( GetDistance Player < 500 )
+			set distanceCheck to 0
+		endif
+		set timer to 0
+		return
+	endif
+
+	if ( distanceCheck == 0 )
+		if ( SayDone == 1 )
+			Say "Vo\A\M\Flw_AM001.mp3" "Куда вы направляетесь?"
+		endif
+		set distanceCheck to 1
+	endif
+
+else
+	;if follow is NOT the current package, make sure followNow is zero
+	set followNow to 0
+endif
+
+
+
+End

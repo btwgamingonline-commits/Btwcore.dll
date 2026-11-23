@@ -1,0 +1,62 @@
+Begin TR_m4_sc_Statue2d
+
+; Script for "The Statue", a quest in Omaynis. Path B: steal the statue.
+; Waits two days to move a statue and an NPC from Omaynis.
+
+short DayTarget1
+short DayTarget2
+short doOnce
+
+if ( DayTarget1 == 0 )
+	set DayTarget1 to ( DaysPassed + 1 )
+	set DayTarget2 to ( DaysPassed + 2 )
+endif
+
+; do not run if cell isn't changing in interiors, to avoid popping in if the player is observing relevant exterior locations
+if ( CellChanged == 0 )
+	Return
+elseif ( GetInterior == 0 )
+	Return
+endif
+
+if ( DayTarget1 <= DaysPassed )
+	if ( doOnce == 0 )
+		set doOnce to 1
+		if ( GetJournalIndex "TR_m4_HH_AND_OmaynisInn" == 150 )
+			if ( GetJournalIndex "TR_m4_HH_AND_OmaynisInn3" == 80 )
+				; don't move them if Nalvos runs the new inn
+				return
+			endif
+		endif
+		set TR_m4_Sulis_Faveran.controlQ to 1
+		TR_m4_Sulis_Faveran->PositionCell -52963, -124095, 1460, 9900, "Omaynis"
+		TR_m4_Sulis_Faveran->AiWander, 0, 0, 0, 0, 60, 20, 10, 0, 0, 0, 0, 0
+		set TR_m4_Vagoth.controlQ to 1
+		TR_m4_Vagoth->PositionCell -52838, -124079, 1480, -10440, "Omaynis"
+		TR_m4_Vagoth->AiWander, 0, 0, 0, 0, 60, 20, 10, 0, 0, 0, 0, 0
+	endif
+endif
+
+if ( DayTarget2 <= DaysPassed )
+; 2 days have passed
+	if ( doOnce == 1 )
+		set doOnce to 2
+		"TR_m4_Om_FelmsStatue"->disable
+		PlaceItemCell, "TR_m4_Om_FelmsStatue2", "Aanthirin Region", 33699.965, -137081.109, 1126.658, 15756
+		"TR_m4_Nevusa_Lladri"->PositionCell, 33139.551, -137139.813, 221.818, 20910, "Aanthirin Region"
+		"TR_m4_Nevusa_Lladri"->AiWander, 0, 0, 0, 0, 60, 20, 10, 0, 0, 0, 0, 0
+		if ( GetJournalIndex "TR_m4_HH_AND_OmaynisInn" < 150 )
+			TR_m4_Sulis_Faveran->PositionCell 2302, -1212, 1181, 8250, "Omaynis, Egg Mine"
+			TR_m4_Vagoth->PositionCell 2371, -1139, 1167, 12300, "Omaynis, Egg Mine"
+		else
+			TR_m4_Sulis_Faveran->PositionCell 3792 3735 13196 20580 "Omaynis, The Kwama's Scuttle"
+			TR_m4_Vagoth->PositionCell 3736 3827 13200 6900 "Omaynis, The Kwama's Scuttle"
+		endif
+		TR_m4_Sulis_Faveran->AiWander, 0, 0, 0, 0, 60, 20, 10, 10, 0, 0, 0, 0
+		TR_m4_Vagoth->AiWander, 0, 0, 0, 0, 60, 20, 10, 10, 0, 0, 0, 0
+		Journal "TR_m4_Om_Statue" 100
+		StopScript "TR_m4_sc_Statue2d"
+	endif
+endif
+
+End

@@ -1,0 +1,35 @@
+begin TR_m7_HR_AldIuval_q5Timer
+
+short controlQ
+Short DayTarget
+Float HourTarget
+
+if ( DayTarget == 0 )
+	set DayTarget to ( DaysPassed + 1 )
+	set HourTarget to GameHour
+endif
+
+If ( controlQ >= 1 )
+ElseIf ( 1 == 1 )
+    If ( 1 == 1 )
+        set controlQ to 1
+    Endif
+ElseIf ( DaysPassed > DayTarget )
+    set controlQ to 1
+Endif
+
+if ( controlQ == 1 )
+	if ( GetPCCell "Narsis, Raran Manor" != 1 )
+		if ( TR_m7_Ns_ArenaDuelActive == 0 )
+			if ( GetDeadCount "TR_m7_Dalvus Raran" == 0 )
+				Journal "TR_m7_HR_AldIuval_q5" 80
+				"TR_m7_Dalvus Raran"->PositionCell 3900 3296 14758 0 "Narsis, Arena" ; TR_m7_MARK_AI_HR_Dalvus
+				"TR_m7_Dalvus Raran"->AiWander 0 0 0 60 20 0 0 5
+				Set TR_m7_Ns_ArenaDuelActive to 1
+			endif
+   		StopScript TR_m7_HR_AldIuval_q5Timer
+		endif
+	endif
+endif
+
+end

@@ -1,0 +1,95 @@
+{
+  "repository": "TES3MP/TES3MP",
+  "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+  "ref": "tes3mp-0.8.1",
+  "files": [
+    {
+      "path": "PacketClientScriptGlobal.cpp",
+      "upstream_path": "components/openmw-mp/Packets/Worldstate/PacketClientScriptGlobal.cpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/components/openmw-mp/Packets/Worldstate/PacketClientScriptGlobal.cpp",
+      "sha256": "5737803c59c96f376ffb598705310f3b97cc285082c85a080e6dc2a843d65ceb"
+    },
+    {
+      "path": "PacketPlayerResurrect.cpp",
+      "upstream_path": "components/openmw-mp/Packets/Player/PacketPlayerResurrect.cpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/components/openmw-mp/Packets/Player/PacketPlayerResurrect.cpp",
+      "sha256": "a6917938c4cb7de0add638979e5bbfea352ea09aa8226bb22e216b6050d61120"
+    },
+    {
+      "path": "PacketPlayerStatsDynamic.cpp",
+      "upstream_path": "components/openmw-mp/Packets/Player/PacketPlayerStatsDynamic.cpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/components/openmw-mp/Packets/Player/PacketPlayerStatsDynamic.cpp",
+      "sha256": "1a9a70fa2f5ba9d01f2cdd5276762fdf5e139f2437be9189290136f63d85164b"
+    },
+    {
+      "path": "PlayerPacket.cpp",
+      "upstream_path": "components/openmw-mp/Packets/Player/PlayerPacket.cpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/components/openmw-mp/Packets/Player/PlayerPacket.cpp",
+      "sha256": "f8d825dd30ad7de9fb3d2ff77dae2fa7174d8b9ba3bbbd06438cdc24c9201111"
+    },
+    {
+      "path": "Stats.cpp",
+      "upstream_path": "apps/openmw-mp/Script/Functions/Stats.cpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw-mp/Script/Functions/Stats.cpp",
+      "sha256": "3f0a9324363edd18a321d0e0be84f12fff7f55bcd1ed07af19f47f4b63763c1f"
+    },
+    {
+      "path": "Mechanics.cpp",
+      "upstream_path": "apps/openmw-mp/Script/Functions/Mechanics.cpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw-mp/Script/Functions/Mechanics.cpp",
+      "sha256": "ae8628827c3d9755e12f7d60058f374af312b1f6f1826f938b56eca9d455f573"
+    },
+    {
+      "path": "ProcessorPlayerStatsDynamic.hpp",
+      "upstream_path": "apps/openmw-mp/processors/player/ProcessorPlayerStatsDynamic.hpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw-mp/processors/player/ProcessorPlayerStatsDynamic.hpp",
+      "sha256": "569e370112f679b79305da4bef1cd289406f7da6eb0d35ff5e26049d1ca7dc79"
+    },
+    {
+      "path": "ProcessorPlayerResurrect.hpp",
+      "upstream_path": "apps/openmw-mp/processors/player/ProcessorPlayerResurrect.hpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw-mp/processors/player/ProcessorPlayerResurrect.hpp",
+      "sha256": "ade5921042fddb3b2a88d9f5ee1baa95842e8ba2f1c3b065e1c8e6d89c4bd54f"
+    },
+    {
+      "path": "Timer.cpp",
+      "upstream_path": "apps/openmw-mp/Script/Functions/Timer.cpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw-mp/Script/Functions/Timer.cpp",
+      "sha256": "e31ee350d18279ab545bc425737165ed1b5db5a44f17d9d5ee94e8b9eefcccb4"
+    },
+    {
+      "path": "TimerAPI.cpp",
+      "upstream_path": "apps/openmw-mp/Script/API/TimerAPI.cpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw-mp/Script/API/TimerAPI.cpp",
+      "sha256": "84cde34b55f029ee797e8e725a43b026898313cf7a4b8439471cd54d62883810"
+    },
+    {
+      "path": "TimerAPI.hpp",
+      "upstream_path": "apps/openmw-mp/Script/API/TimerAPI.hpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw-mp/Script/API/TimerAPI.hpp",
+      "sha256": "049d1dfa1b006f938248ecd3c464e3daf12b71b6cc11aa23022d0731a1436dd9"
+    }
+  ],
+  "existing_packaged_evidence": [
+    {
+      "path": "source/vendor/tes3mp_0_8_1/rc56_security/serverCore.lua",
+      "sha256": "7878adcc87eebb695db3d0028b9f2df97920581acd94ab0481e0bfca14d88537"
+    },
+    {
+      "path": "source/vendor/tes3mp_0_8_1/rc56_security/eventHandler.lua",
+      "sha256": "f1f9b0473badeef3200e6b88587d9aea795fdf5423907f55288e1e2da3e6fe3d"
+    },
+    {
+      "path": "source/vendor/tes3mp_0_8_1/rc48_security/player/base.lua",
+      "sha256": "008d9e39d95d68b8cc189a0479438b3e70f653cafb1bcd77213492edcb85c46d"
+    },
+    {
+      "path": "source/vendor/tes3mp_0_8_1/rc33_engine/apps__openmw__mwmp__LocalPlayer.cpp",
+      "sha256": "a3f720fa7f1e979eb2692e0a474bab18ed5daae6f79d0aa88e257f1bc8fbd26a"
+    },
+    {
+      "path": "source/vendor/tes3mp_0_8_1/rc42_engine/apps__openmw__mwmechanics__creaturestats.cpp",
+      "sha256": "5303e33fd917c2995503799b66c648cc80a4da37b40da0817bee4c26744507b0"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+Begin TR_m4_Om_ReRe_Teleport
+
+; Teleports you to the dream sequence in Remnants of Resdayn quest after you pick up the cursed bowl
+; Based on TR_m3_Kha_SY_Ritual, also disables teleporting
+
+short control
+float timer
+
+if ( MenuMode )
+	return
+endif
+
+set timer to ( timer + GetSecondsPassed )
+
+if ( control == 0 )
+	if ( timer < 2 )
+		return
+	endif
+	FadeOut 2.0
+	set timer to 0
+	set control to 1
+elseif ( control == 1 )
+	if ( timer < 2 )
+		return
+	endif
+	Player->PositionCell, 6534, -3224, 13611, 132, "Dusara"
+	DisableTeleporting
+	Set T_Glob_GetTeleportingDisabled to 1
+	Journal, "TR_m4_Om_RemnantsPath3", 20
+	set control to 2
+	return
+elseif ( control == 2 )
+	FadeIn, 2.0
+	StopScript TR_m4_Om_ReRe_Teleport
+endif
+
+End

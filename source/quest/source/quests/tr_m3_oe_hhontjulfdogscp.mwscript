@@ -1,0 +1,93 @@
+begin TR_m3_OE_HhontjulfDogSCP
+
+;a script for "TR_m3_OE_HhontjulfDog", a dog guarding Hhontjulf Fire-Mane's house
+
+short Friend
+short Enemy
+short check
+short eatcheck
+short lastsec
+short eating
+short eatmax
+short stanceOnce
+short gotDead
+float timer
+float eattimer
+
+if ( MenuMode == 1 )
+	return
+endif
+
+if ( OnDeath == 1 )
+	set gotDead to 1
+	if ( GetJournalIndex "TR_m3_TG_Fentus3d" >= 10 )
+		if ( GetJournalIndex "TR_m3_TG_Fentus3d" < 30 )
+			Journal "TR_m3_TG_Fentus3d" 30
+		endif
+	endif
+endif
+
+if ( gotDead == 1 )
+	return
+endif
+
+if ( eating == 1 )
+	if ( eatcheck == 0 )
+			set eattimer to eattimer + GetSecondsPassed
+				if ( eattimer > 20 )
+					set eatcheck to 1
+					set eating to 0
+					MessageBox, "Волчий пес закончил есть. Он снова обращает на вас внимание."
+					set timer to 0
+					set check to 0
+					set lastsec to 0
+				endif
+	endif
+endif
+
+if ( CellChanged == 1 )
+	set timer to 0
+endif
+
+if ( GetJournalIndex "TR_m3_TG_Fentus3d" < 60 )
+	if ( GetAttacked == 0 )
+		if ( eating == 0 )
+			if ( Enemy == 0 )
+				if ( Friend < 3 )
+					if ( GetDistance, player <= 666 )
+						if ( check == 0 )
+							set timer to timer + GetSecondsPassed
+							if ( timer > 12 )
+								set Enemy to 1
+								set check to 1
+								set lastsec to 0
+							elseif ( timer > 8 )
+								if ( lastsec != 2 )
+									MessageBox "Волчий пес вот-вот нападет..."
+									PlaySoundVP "wolf roar" 0.5 1.0
+									set lastsec to 2
+								endif
+							elseif ( timer > 1 )
+								if ( lastsec != 1 )
+									MessageBox "Волчий пес рычит... Вы ему не нравитесь."
+									PlaySoundVP "wolf moan" 0.5 1.0
+									set lastsec to 1
+								endif
+							endif
+						endif
+					endif
+				endif
+			endif
+		endif	
+	endif
+endif
+
+if ( Enemy == 1 )
+	if ( stanceOnce == 0 )
+		SetFight 100
+		startcombat, player
+		set stanceOnce to 1
+	endif
+endif
+
+end

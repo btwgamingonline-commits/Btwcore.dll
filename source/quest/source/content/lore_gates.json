@@ -1,0 +1,827 @@
+{
+  "version": 1,
+  "purpose": "Research allowlists; implementation must independently validate server journal and source identity. These gates do not grant rewards.",
+  "source_profile": [
+    {
+      "file": "Morrowind.esm",
+      "sha256": "d5dd7556e2840db8c33207df7cc658dcdf8123f576be7560af47fda77a3c8e1c"
+    },
+    {
+      "file": "Tribunal.esm",
+      "sha256": "c32f2d7859b2e92b215ebcf5e63808d2281b856006abd41d222e8dd1042df0a5"
+    },
+    {
+      "file": "Bloodmoon.esm",
+      "sha256": "65c49b0072da2225265862f3ae091d9e46acb37c53d1acfa881b860e515717c3"
+    }
+  ],
+  "initial_globals": {
+    "gamehour": {
+      "value": 9.0,
+      "plugin": "Morrowind.esm",
+      "offset": 86829
+    },
+    "month": {
+      "value": 7.0,
+      "plugin": "Morrowind.esm",
+      "offset": 86938
+    },
+    "day": {
+      "value": 16.0,
+      "plugin": "Morrowind.esm",
+      "offset": 86989
+    },
+    "year": {
+      "value": 427.0,
+      "plugin": "Morrowind.esm",
+      "offset": 87038
+    }
+  },
+  "gates": {
+    "incarnate_revelation": {
+      "journal": "A2_6_Incarnate",
+      "operator": "index_in",
+      "indices": [
+        50,
+        52,
+        54,
+        60,
+        62,
+        64,
+        66,
+        70,
+        72,
+        74,
+        76,
+        78,
+        80
+      ],
+      "note_ru": "Азура и Луна-и-Звезда; не означает признания всех Домов и племён.",
+      "evidence": [
+        {
+          "index": 50,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9509290,
+          "text_sha256": "b521aa36612d963c9456f72381cacf6f468042b773febaf75d292b57b4326551"
+        },
+        {
+          "index": 52,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9508907,
+          "text_sha256": "5912a1f6aa0e27f257f4abfe0a1102fb8261dd6070d14f1158c7dec4d2a756d0"
+        },
+        {
+          "index": 54,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9508294,
+          "text_sha256": "0f9ca6addc8aeb4586c91a82458ee0a915de80dc6ab4e7a32d561621719e009f"
+        },
+        {
+          "index": 60,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9507836,
+          "text_sha256": "c19a591aa4198b8a17011be3d578f1c47b5c9591dbce1d1af06e1b7c9adf4218"
+        },
+        {
+          "index": 62,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9507238,
+          "text_sha256": "06eadf04ee2e302ee9b68ed60cf5ffa1be00ca888bf3ee8d6772a794b98333db"
+        },
+        {
+          "index": 64,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9506689,
+          "text_sha256": "ed491302b5c0abf2f54baa05bd07408e413b443e72ffd2cfda98e7beffbe443d"
+        },
+        {
+          "index": 66,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9506067,
+          "text_sha256": "da11a3cc197681cbfb1778df0bfa83700c4f4079f49b1befd0a966d23fa1f534"
+        },
+        {
+          "index": 70,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9505889,
+          "text_sha256": "785bcab133784eb7c1e8a3dcffecb3706ebcfcf6c68ba3c0f1c37cd89786f8ca"
+        },
+        {
+          "index": 72,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9505711,
+          "text_sha256": "0ceb4d60a23c58ec1ea20efeec08385cff5c92ca61f43efdc60d13e04bd0d62a"
+        },
+        {
+          "index": 74,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9505531,
+          "text_sha256": "d300cdf8364554f2978508ab86082dfd4e8058f53b1956fa08090771dfe21985"
+        },
+        {
+          "index": 76,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9505349,
+          "text_sha256": "20cf9f8556bca621d3572107512a613e0c284f6a6dfcaa4fb314260cb3174fac"
+        },
+        {
+          "index": 78,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9505168,
+          "text_sha256": "c40bcffa35f8034a3187ce820ab1c208bb8bb30571521b1e978cd47169a80a0d"
+        },
+        {
+          "index": 80,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9504979,
+          "text_sha256": "38921c0b6c335f6e1b45de2b4c0e9eea36d76946d6d3ac92f13f4651c59210f8"
+        }
+      ]
+    },
+    "all_house_hortator": {
+      "journal": "B8_All_Hortator",
+      "operator": "index_in",
+      "indices": [
+        50
+      ],
+      "note_ru": "Военный титул; не членство в трёх Домах.",
+      "evidence": [
+        {
+          "index": 50,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9440741,
+          "text_sha256": "8e1fee807428a4f0a15c0ee545dff29e3bbbe948c0f3af86fa644960e862db74"
+        }
+      ]
+    },
+    "all_tribe_nerevarine": {
+      "journal": "B8_All_Nerevarine",
+      "operator": "index_in",
+      "indices": [
+        50
+      ],
+      "note_ru": "Признание четырёх племён Вварденфелла в данных плагинах.",
+      "evidence": [
+        {
+          "index": 50,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9371188,
+          "text_sha256": "fce616568ab9d07fed5a11614072a2dac7d9e1d2c185d8fe137ddc6cd03eb2ee"
+        }
+      ]
+    },
+    "vivec_explained_plan": {
+      "journal": "B8_MeetVivec",
+      "operator": "index_in",
+      "indices": [
+        55
+      ],
+      "note_ru": "Прямое объяснение плана; получение Стража на50 само по себе не доказывает беседу55.",
+      "evidence": [
+        {
+          "index": 55,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9648163,
+          "text_sha256": "6740368895d37bd64832fd67ce021fe6b16fb9600f8144d547a9219ba67f2fa3"
+        }
+      ]
+    },
+    "dagoth_defeated": {
+      "journal": "C3_DestroyDagoth",
+      "operator": "index_in",
+      "indices": [
+        20,
+        50
+      ],
+      "note_ru": "Чары Сердца разрушены;20 — уже событие,50 — последующее откровение Азуры. Не называться уничтожением самого Сердца.",
+      "evidence": [
+        {
+          "index": 20,
+          "plugin": "Morrowind.esm",
+          "offset": 70834826,
+          "text_sha256": "7a6f75b459a22f8c59c83be6e572f841af8475e7577ab85930a3a4c44139c3bd"
+        },
+        {
+          "index": 50,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9394593,
+          "text_sha256": "286a924ab648697a47b1f628332fda2cdec1d40720da21b00321a8fa4b8452b7"
+        }
+      ]
+    },
+    "mournhold_access_known": {
+      "journal": "TR_DBAttack",
+      "operator": "index_in",
+      "indices": [
+        60,
+        100
+      ],
+      "note_ru": "Разрешена транспортировка; не доказывает посещения ячейки.",
+      "evidence": [
+        {
+          "index": 60,
+          "plugin": "Tribunal.esm",
+          "offset": 11197725,
+          "text_sha256": "e19382c68220854004562727caa881eb3fc92b07ccfd6f00eac0e8c06e6f9cf9"
+        },
+        {
+          "index": 100,
+          "plugin": "Tribunal.esm",
+          "offset": 11198149,
+          "text_sha256": "b1c9980a2902c2482613392b5086b454735af0ed199e56b74527c354acc6001c"
+        }
+      ]
+    },
+    "mournhold_attack_witnessed": {
+      "journal": "TR_MHAttack",
+      "operator": "index_in",
+      "indices": [
+        10,
+        20,
+        25,
+        30,
+        100,
+        105,
+        110,
+        115
+      ],
+      "note_ru": "Атака началась; физическое состояние Плазы в мультиплеере проверять отдельно.",
+      "evidence": [
+        {
+          "index": 10,
+          "plugin": "Tribunal.esm",
+          "offset": 11219243,
+          "text_sha256": "30c9504c4132871c59a448c57c0365cc3e75416bf83cb5e28b3f497fd0567310"
+        },
+        {
+          "index": 20,
+          "plugin": "Tribunal.esm",
+          "offset": 11219502,
+          "text_sha256": "b6081c8c584eb806ba2e483459aabb63c536d485ca04ba0e36ee9c88530c1c85"
+        },
+        {
+          "index": 25,
+          "plugin": "Tribunal.esm",
+          "offset": 11219715,
+          "text_sha256": "3713feb4ba627142fe0e45fe71fdab185ae9fb5001bac5394cc07e8e4387077e"
+        },
+        {
+          "index": 30,
+          "plugin": "Tribunal.esm",
+          "offset": 11219925,
+          "text_sha256": "84e074137f54b108bf98554a61a18225d6520ed809fe780452dcc2e560b2fff6"
+        },
+        {
+          "index": 100,
+          "plugin": "Tribunal.esm",
+          "offset": 11220117,
+          "text_sha256": "e120df8f2951e6d7601ba7479bf561b5e34bad5c4b41c942c5f15d73b115d6fd"
+        },
+        {
+          "index": 105,
+          "plugin": "Tribunal.esm",
+          "offset": 11220355,
+          "text_sha256": "a76aa778be2cd48701ebc77b90df58727dfbac9d99602fea14a267c15fc1033f"
+        },
+        {
+          "index": 110,
+          "plugin": "Tribunal.esm",
+          "offset": 11220576,
+          "text_sha256": "064e0cf3524b8757f256ac045e714a9f8be6309f0d64c3986bffa6bfef3f4e4f"
+        },
+        {
+          "index": 115,
+          "plugin": "Tribunal.esm",
+          "offset": 11220760,
+          "text_sha256": "03a349bbcab3f2aac9cbfb88d2910e10851673151b8a32c8be38cececdc30f8b"
+        }
+      ]
+    },
+    "sotha_sil_body_known": {
+      "journal": "TR_SothaSil",
+      "operator": "index_in",
+      "indices": [
+        50,
+        70,
+        100,
+        110
+      ],
+      "note_ru": "Персонаж видел тело Сота Сила, но до70 не знает признания Альмалексии.",
+      "evidence": [
+        {
+          "index": 50,
+          "plugin": "Tribunal.esm",
+          "offset": 11217429,
+          "text_sha256": "bdbf315d52c3eb830db7c3031eedbd8568efcf2daceed595f572806501e81955"
+        },
+        {
+          "index": 70,
+          "plugin": "Tribunal.esm",
+          "offset": 11217626,
+          "text_sha256": "53925dd9a039ec0c39c6db34effc84fd1ea340a8462dd91d064f24c9a03bd6ff"
+        },
+        {
+          "index": 100,
+          "plugin": "Tribunal.esm",
+          "offset": 11218240,
+          "text_sha256": "25e72b7a7bbf6652a7c995b84a1ddb9357ef8c153aa9e31434ff77782a23fc75"
+        },
+        {
+          "index": 110,
+          "plugin": "Tribunal.esm",
+          "offset": 11218618,
+          "text_sha256": "9c1da83fbc19de28d68b19c854ba81db1668bab35ae1e7c4cc096e00fb015ba8"
+        }
+      ]
+    },
+    "almalexia_confession_known": {
+      "journal": "TR_SothaSil",
+      "operator": "index_in",
+      "indices": [
+        70,
+        100,
+        110
+      ],
+      "note_ru": "Услышал признание; до100 не утверждать, что Альмалексия убита.",
+      "evidence": [
+        {
+          "index": 70,
+          "plugin": "Tribunal.esm",
+          "offset": 11217626,
+          "text_sha256": "53925dd9a039ec0c39c6db34effc84fd1ea340a8462dd91d064f24c9a03bd6ff"
+        },
+        {
+          "index": 100,
+          "plugin": "Tribunal.esm",
+          "offset": 11218240,
+          "text_sha256": "25e72b7a7bbf6652a7c995b84a1ddb9357ef8c153aa9e31434ff77782a23fc75"
+        },
+        {
+          "index": 110,
+          "plugin": "Tribunal.esm",
+          "offset": 11218618,
+          "text_sha256": "9c1da83fbc19de28d68b19c854ba81db1668bab35ae1e7c4cc096e00fb015ba8"
+        }
+      ]
+    },
+    "tribunal_late_truth": {
+      "journal": "TR_SothaSil",
+      "operator": "index_in",
+      "indices": [
+        100,
+        110
+      ],
+      "note_ru": "Финал конфликта; остальные NPC не становятся всеведущими.",
+      "evidence": [
+        {
+          "index": 100,
+          "plugin": "Tribunal.esm",
+          "offset": 11218240,
+          "text_sha256": "25e72b7a7bbf6652a7c995b84a1ddb9357ef8c153aa9e31434ff77782a23fc75"
+        },
+        {
+          "index": 110,
+          "plugin": "Tribunal.esm",
+          "offset": 11218618,
+          "text_sha256": "9c1da83fbc19de28d68b19c854ba81db1668bab35ae1e7c4cc096e00fb015ba8"
+        }
+      ]
+    },
+    "ravenrock_workers_arrived": {
+      "journal": "CO_1",
+      "operator": "index_in",
+      "indices": [
+        30,
+        40,
+        50
+      ],
+      "note_ru": "Можно работать у раннего поселения; ещё не все здания.",
+      "evidence": [
+        {
+          "index": 30,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9905109,
+          "text_sha256": "5482474d65dbb15522b7fa546f56e391b4717773eedf7c327b8cc151defebac2"
+        },
+        {
+          "index": 40,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9904818,
+          "text_sha256": "1e261639828754ed5ab7d0f839d52169e69b45849cde774277e72e3d9eda23ee"
+        },
+        {
+          "index": 50,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9904544,
+          "text_sha256": "4c2979ddcd3b8094fbe74a4c4c454ee8b9e647d5087cd9fc21767dc7d7655110"
+        }
+      ]
+    },
+    "ravenrock_initial_contract_succeeded": {
+      "journal": "CO_1",
+      "operator": "index_in",
+      "indices": [
+        50
+      ],
+      "note_ru": "Только50:300/310 — провал/увольнение.",
+      "evidence": [
+        {
+          "index": 50,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9904544,
+          "text_sha256": "4c2979ddcd3b8094fbe74a4c4c454ee8b9e647d5087cd9fc21767dc7d7655110"
+        }
+      ]
+    },
+    "ravenrock_forge_built": {
+      "journal": "CO_4",
+      "operator": "index_in",
+      "indices": [
+        100
+      ],
+      "note_ru": "Только100 — кузница.110 относится к торговому аванпосту.",
+      "evidence": [
+        {
+          "index": 100,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9911025,
+          "text_sha256": "93ac1c0c3b62fdcb2c112be82cb02eb7ec080fef1fd1e95ea56a7913fa457841"
+        }
+      ]
+    },
+    "ravenrock_tradepost_built": {
+      "journal": "CO_4",
+      "operator": "index_in",
+      "indices": [
+        110
+      ],
+      "note_ru": "Только110 — торговый аванпост.100 относится к кузнице.",
+      "evidence": [
+        {
+          "index": 110,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9910821,
+          "text_sha256": "9a99112b06fbe89a1ee445e108963a9acfc444a80046321b8f4e097ef39019fb"
+        }
+      ]
+    },
+    "eec_falco_choice": {
+      "journal": "CO_Choice",
+      "operator": "index_in",
+      "indices": [
+        40
+      ],
+      "note_ru": "Личная поддержка Фалько, а не гарантия его текущей жизни.",
+      "evidence": [
+        {
+          "index": 40,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9855047,
+          "text_sha256": "698c896aa60c088a5f5ad3b32bb17d6a8d30352cacfced873fdb024b7357767b"
+        }
+      ]
+    },
+    "eec_carnius_choice": {
+      "journal": "CO_Choice",
+      "operator": "index_in",
+      "indices": [
+        50
+      ],
+      "note_ru": "Личная поддержка Карниуса; не означает его бессмертия.",
+      "evidence": [
+        {
+          "index": 50,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9854801,
+          "text_sha256": "f04b0f710cf54b39ed865a806341377d8c38c9efec8c444a94b0650d18124145"
+        }
+      ]
+    },
+    "eec_factor_falco_path": {
+      "journal": "CO_13",
+      "operator": "index_in",
+      "indices": [
+        70
+      ],
+      "note_ru": "Финальный титул Фактора на пути Фалько.",
+      "evidence": [
+        {
+          "index": 70,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9902108,
+          "text_sha256": "380af7e1abd610b555cd0d5e553d3caee8c48ad5351b648dcaf26ff3e8c4f84f"
+        }
+      ]
+    },
+    "eec_factor_carnius_path": {
+      "journal": "CO_13a",
+      "operator": "index_in",
+      "indices": [
+        60
+      ],
+      "note_ru": "Финальный титул Фактора альтернативного пути.",
+      "evidence": [
+        {
+          "index": 60,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9886901,
+          "text_sha256": "bd0ffd3aa2be3833e533eda711197450e69d92e853dde9dc19df144a36fd316c"
+        }
+      ]
+    },
+    "skaal_loyalty_succeeded": {
+      "journal": "BM_Stones",
+      "operator": "index_in",
+      "indices": [
+        100
+      ],
+      "note_ru": "Завершены все шесть даров, не один отдельный камень.",
+      "evidence": [
+        {
+          "index": 100,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9848084,
+          "text_sha256": "a85aa57d4008d9ca206d8a8c2d90603af118836cddf9b0f35f57471a5468bd5e"
+        }
+      ]
+    },
+    "skaal_wisdom_succeeded": {
+      "journal": "BM_Trial",
+      "operator": "index_in",
+      "indices": [
+        100,
+        105
+      ],
+      "note_ru": "Два успешных исхода.200 — другой исход; его нельзя считать успехом по >=100.",
+      "evidence": [
+        {
+          "index": 100,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9870251,
+          "text_sha256": "c623148aa42123f99f7814467508f073999191beab40f70b9ecd13cefb94a7fd"
+        },
+        {
+          "index": 105,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9870521,
+          "text_sha256": "abd2a7b8755892f1aecbbccca59709731e4c80e5c37cd10f510cf395d2883473"
+        }
+      ]
+    },
+    "skaal_bloodfriend": {
+      "journal": "BM_SkaalAttack",
+      "operator": "index_in",
+      "indices": [
+        100,
+        105
+      ],
+      "note_ru": "Скаалы приняли исцелённого персонажа.95 — противоположное состояние.",
+      "evidence": [
+        {
+          "index": 100,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9549519,
+          "text_sha256": "b218666b336a7130792997d9a9cdce601695664dc025cfd6ac18278adc62414a"
+        },
+        {
+          "index": 105,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9549845,
+          "text_sha256": "2afa479639ab0c06b56e38f6ab1b5601ac0019630548d10d9e1018906df8fda6"
+        }
+      ]
+    },
+    "bloodmoon_hunt_finished": {
+      "journal": "BM_WildHunt",
+      "operator": "index_in",
+      "indices": [
+        100
+      ],
+      "note_ru": "Нельзя раскрывать финал Охоты по одному визиту на остров.",
+      "evidence": [
+        {
+          "index": 100,
+          "plugin": "Bloodmoon.esm",
+          "offset": 9775842,
+          "text_sha256": "585fc47e332c9dd3663d1d4d1273432748bb57dbdbda9f4605821c22d55bb384"
+        }
+      ]
+    }
+  },
+  "books": [
+    {
+      "id": "bk_PilgrimsPath",
+      "name": "Путь Паломника",
+      "source": "Bloodmoon.esm",
+      "offset": 1526741,
+      "text_sha256": "2a98488c7408d13c4d6fef8a891f7a6e3597591066d54a69bd1fe1760431b9f0"
+    },
+    {
+      "id": "bk_truenoblescode",
+      "name": "Благор. сословия Честн. Зерцало",
+      "source": "Bloodmoon.esm",
+      "offset": 2111080,
+      "text_sha256": "1d821f4e4dd81ce4c60d24fb3760dc95592106677c22d3e04a0f9af3d555a828"
+    },
+    {
+      "id": "bk_graspingfortune",
+      "name": "Хватая Удачу за руку",
+      "source": "Bloodmoon.esm",
+      "offset": 1784367,
+      "text_sha256": "ea2e6c4c4beb7089c4f605a9c4b668c2363754aed439210fa81e7d205d8ef68d"
+    },
+    {
+      "id": "bk_Anticipations",
+      "name": "Предтечи",
+      "source": "Bloodmoon.esm",
+      "offset": 1327165,
+      "text_sha256": "f313fd9d55126c17f08bca7a9d3d941468bb1f6b0e4243a1b74c9a129b76dab5"
+    },
+    {
+      "id": "bk_AncestorsAndTheDunmer",
+      "name": "Предки и Данмеры",
+      "source": "Bloodmoon.esm",
+      "offset": 1314450,
+      "text_sha256": "14dcacf325b0d2c0a0d31d6bcd80aea0b16ce03c909084f7f8a0784b1293a579"
+    },
+    {
+      "id": "bk_great_houses",
+      "name": "Великие Дома Морроувинда",
+      "source": "Bloodmoon.esm",
+      "offset": 1786979,
+      "text_sha256": "f96835dd4f3ae6e882046210cc2e42e26c2f0c4a91d5dc9b3d00bcb5ca7a3ef9"
+    },
+    {
+      "id": "bk_WaroftheFirstCouncil",
+      "name": "Война Первого Совета",
+      "source": "Bloodmoon.esm",
+      "offset": 1658053,
+      "text_sha256": "2ed8acfc3cd01f633cc291e84a89ff9c624f86d81188ac4833de24300601471c"
+    },
+    {
+      "id": "bk_RealNerevar",
+      "name": "Настоящий Неревар",
+      "source": "Bloodmoon.esm",
+      "offset": 1597833,
+      "text_sha256": "ec99a9b8816e193e4d4530d60cfe08e1f70952844477a89c2e225e121a0c2fc5"
+    },
+    {
+      "id": "bk_NerevarMoonandStar",
+      "name": "Неревар Луна-и-Звезда",
+      "source": "Bloodmoon.esm",
+      "offset": 1507035,
+      "text_sha256": "c73c6be6da2024eded475c907926481f38b5cf79e030fbece1efb6bc15cf5de6"
+    },
+    {
+      "id": "bk_SaintNerevar",
+      "name": "Святой Неревар",
+      "source": "Bloodmoon.esm",
+      "offset": 1599954,
+      "text_sha256": "df72acfcda26695a059cabe6109e46ee570a5c8570df4e017412cf3d57faa180"
+    },
+    {
+      "id": "bk_BM_Aevar",
+      "name": "Сказ об Аэваре каменном певце",
+      "source": "Bloodmoon.esm",
+      "offset": 1342906,
+      "text_sha256": "bc0859e90c6cf831ff1d8889d5ca768907886a68bf84280923abfce16fc39796"
+    }
+  ],
+  "composite_recommendations": {
+    "public_recognition": {
+      "all": [
+        "all_house_hortator",
+        "all_tribe_nerevarine"
+      ],
+      "note_ru": "Альтернативный путь основной истории не терять; победивший Дагот Ура может пройти по отдельномуdagoth_defeated."
+    },
+    "eec_factor": {
+      "any": [
+        "eec_factor_falco_path",
+        "eec_factor_carnius_path"
+      ]
+    },
+    "ravenrock_late_building": {
+      "any": [
+        "ravenrock_forge_built",
+        "ravenrock_tradepost_built"
+      ]
+    }
+  },
+  "giver_states": {
+    "ravenrock_service": {
+      "any": [
+        "ravenrock_forge_built",
+        "ravenrock_tradepost_built"
+      ],
+      "aliases": [
+        {
+          "npc": "Sabrina Vitellia",
+          "cell": "Raven Rock, Smith",
+          "gate": "ravenrock_forge_built",
+          "native_global": {
+            "ColonyService": 5
+          },
+          "entrance_id": "Ex_colony_door04_2b",
+          "script_evidence": {
+            "id": "ColonyServSmith",
+            "plugin": "Bloodmoon.esm",
+            "offset": 86774,
+            "text_sha256": "1f3ee2127486e9975e6032cc95c74902e260dacbc022a54cb073811e48a669a3"
+          }
+        },
+        {
+          "npc": "Sathyn Andrano",
+          "cell": "Raven Rock, Trader",
+          "gate": "ravenrock_tradepost_built",
+          "native_global": {
+            "ColonyService": 6
+          },
+          "entrance_id": "Ex_colony_door02_2",
+          "script_evidence": {
+            "id": "ColonyServTrader",
+            "plugin": "Bloodmoon.esm",
+            "offset": 89980,
+            "text_sha256": "e02e5aa248bcefcb4f48ddcdf35fc726bb8da28d98a9f8a639ca821a3d61d38c"
+          }
+        }
+      ],
+      "result_info_evidence": [
+        {
+          "id": "26627217472575114922",
+          "offset": 10789912,
+          "sets": "ColonyService=5; Journal CO_4 100"
+        },
+        {
+          "id": "10322196102108324547",
+          "offset": 11207618,
+          "sets": "ColonyService=5; Journal CO_4 100"
+        },
+        {
+          "id": "891623256999511413",
+          "offset": 10789560,
+          "sets": "ColonyService=6; Journal CO_4 110"
+        },
+        {
+          "id": "30476321962405714204",
+          "offset": 11207225,
+          "sets": "ColonyService=6; Journal CO_4 110"
+        }
+      ],
+      "note_ru": "Отфильтровать точного собеседника по собственному состоянию; CO_4 80/90 означает почти готово, дверь ещё закрыта."
+    },
+    "thirsk_bereditte": {
+      "aliases": [
+        {
+          "npc": "bereditte jastal",
+          "cell": "Solstheim, Thirsk",
+          "journal": "BM_MeadHall",
+          "index_in": [
+            0,
+            10,
+            20,
+            30,
+            70,
+            100,
+            110,
+            120
+          ],
+          "script_evidence": {
+            "id": "JastalThirsk",
+            "plugin": "Bloodmoon.esm",
+            "offset": 168588,
+            "text_sha256": "a6196769bc6322f0ccf27e574e9e3529b83afa1a206c1ca910d44ffc4ea980b0"
+          }
+        },
+        {
+          "npc": "bereditte jastal_out",
+          "cell": "-19,23",
+          "journal": "BM_MeadHall",
+          "index_in": [
+            40,
+            50,
+            60
+          ],
+          "script_evidence": {
+            "id": "JastalOutside",
+            "plugin": "Bloodmoon.esm",
+            "offset": 167791,
+            "text_sha256": "87132cb7badab3ee899074197636134780b65bc9aa826e260fc1e17e766af215"
+          }
+        }
+      ],
+      "note_ru": "Это два видимых варианта одного Бередитта, а не разные личности. Проверка здоровья/наличия обязательна; journal отсутствует до квеста — нативныйindex0."
+    },
+    "frostmoth_jeleen": {
+      "npc": "jeleen",
+      "cell": "Fort Frostmoth, Imperial Cult Shrine",
+      "script_evidence": {
+        "id": "nolore",
+        "plugin": "Morrowind.esm",
+        "offset": 593255,
+        "text_sha256": "a5dca4e9d3c6e701363a23c5e074f485833c95f4019f68a78f0d1ebf4722c11c"
+      },
+      "note_ru": "Не перемещается штатнымскриптом; смертность не отменена."
+    }
+  }
+}

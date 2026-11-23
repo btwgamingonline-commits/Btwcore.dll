@@ -1,0 +1,72 @@
+Begin tenyeminweFollow
+
+short noLore
+short followNow
+short distanceCheck
+float timer
+;global short NPCVoiceDistance
+
+if ( MenuMode == 1 )
+	Return
+endif
+
+if ( GetJournalIndex MG_EscortScholar1 >= 70 )
+	Return
+endif
+
+if ( GetJournalIndex MG_EscortScholar1 < 10 )
+	Return
+endif
+
+if ( GetHealth <= 0 )
+	return
+endif
+
+if ( GetCurrentAiPackage == 3 )
+	;if follow is the current package, set followNow and continue
+	set followNow to 1
+	SetHello 0
+
+	if ( GetAiPackageDone == 1 )
+		set followNow to 0
+		AiWander 256 0 0 40 20 20 0 0 0 0 0 0
+		Journal MG_EscortScholar1 70
+		Say "Vo\H\F\Flw_HF003.mp3" "Благодарю."
+		SetHello 30
+		Return ; BTW: one completion per frame
+	endif
+
+	if ( timer < 2 )
+		set timer to ( timer + GetSecondsPassed )
+		return
+	endif
+
+	if ( GetDistance "Gals Arethi" < 600 )
+		set followNow to 0
+		AiWander 256 0 0 40 20 20 0 0 0 0 0 0
+		Journal MG_EscortScholar1 70
+		Say "Vo\H\F\Flw_HF003.mp3" "Благодарю."
+		SetHello 30
+		Return ; BTW: one completion per frame
+	endif
+
+	if ( GetDistance Player < NPCVoiceDistance )
+		if ( GetDistance Player < 500 )
+			set distanceCheck to 0
+		endif
+		set timer to 0
+		return
+	endif
+
+	if ( distanceCheck == 0 )
+		Say "Vo\H\F\Flw_HF004.mp3" "Эй! Подожди меня!"
+		set distanceCheck to 1
+	endif
+
+else
+	;if follow is NOT the current package, make sure followNow is zero
+	set followNow to 0
+endif
+
+
+End

@@ -1,0 +1,9 @@
+{
+  "version": "0.7.3-test",
+  "dllSHA256": "0111767dfc37090710dc1f4a0e7793d6dcb4fb8e45476aef8935b2de87c5cfbd",
+  "exports": 27,
+  "getVersionRVA": "0x1010",
+  "getVersionMachineCode": "b803070000c3",
+  "expectedDLLVersion": "0x00000703",
+  "scope": "version constant + preceding PE/host checks; no Windows process execution"
+}

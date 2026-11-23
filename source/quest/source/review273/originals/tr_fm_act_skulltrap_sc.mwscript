@@ -1,0 +1,97 @@
+Begin TR_FM_Act_SkullTrap_sc
+
+float posZ
+float current
+float speedX
+float speedY
+float speedZ
+float timer
+short state
+
+if ( state == 2 )
+	Return
+endif
+
+if ( OnActivate )
+	Journal TR_m3_IL_FiremothRebuilt_Trap 100
+	PlaySound3D "BoneLord Scream"
+	ExplodeSpell TR_FM_Sp_Crackle
+	Disable
+	set state to 2
+	Return
+endif
+
+if ( TR_FM_Glob_State < 5 )
+	if ( GetDisabled == 0 )
+		Disable
+	endif
+	Return
+elseif ( GetDisabled )
+	Enable
+endif
+
+if ( MenuMode )
+	Return
+endif
+
+if ( state == 0 )
+	set posZ to ( GetPos Z )
+	set state to 1
+	set timer to ( Random 30 )
+	set timer to ( 1 + ( timer / 10 ) )
+	set speedX to ( 20 + ( Random 60 ) )
+	set speedY to ( 20 + ( Random 60 ) )
+	set speedZ to ( 20 + ( Random 60 ) )
+endif
+
+set current to ( GetPos Z )
+
+if ( state != 3 )
+	RotateWorld X speedX
+	RotateWorld Y speedY
+	RotateWorld Z speedZ
+endif
+
+if ( GetDistance player > 1000 )
+	if ( state == 3 )
+		Return
+	elseif ( state == 4 )
+		set state to 1
+	endif
+	if ( current > posZ )
+		MoveWorld Z -10
+	else
+		ExplodeSpell TR_FM_Sp_Crackle
+		SetAtStart
+		set state to 3
+	endif
+	Return
+endif
+
+set timer to ( timer - GetSecondsPassed )
+if ( timer < 0 )
+	set timer to ( Random 30 )
+	set timer to ( 1 + ( timer / 10 ) )
+	Cast shockbloom player
+	set speedX to ( 20 + ( Random 60 ) )
+	set speedY to ( 20 + ( Random 60 ) )
+	set speedZ to ( 20 + ( Random 60 ) )
+	if ( speedX > 50 )
+		ExplodeSpell TR_FM_Sp_Crackle
+	endif
+endif
+
+if ( state == 4 )
+	Return
+elseif ( state == 3 )
+	set state to 1
+endif
+set current to ( current - 200 )
+if ( current < posZ )
+	MoveWorld Z 10
+else
+	set state to 4
+	ExplodeSpell TR_FM_Sp_Crackle
+endif
+
+End

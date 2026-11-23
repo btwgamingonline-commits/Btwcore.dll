@@ -1,0 +1,76 @@
+Begin krishScript
+
+short doOnce 
+short openDoor
+short followreset
+float timer
+
+if ( GetJournalIndex BM_FrostGiant1 < 10 )
+	if ( GetJournalIndex BM_FrostGiant2 < 10 )
+		return
+	endif
+endif
+
+if ( GetJournalIndex BM_FrostGiant1 == 80 ) ;this section makes sure that his follow gets reset if Krish gets lost and confused
+	if ( followreset == 0 )
+		if ( MenuMode == 0 )
+			AiWander 128 0 0 0 0 0
+			set followreset to 1
+		endif
+	elseif ( followreset == 1 )
+		if ( MenuMode == 0 )
+			set timer to ( timer + GetSecondsPassed )
+			if ( timer > 2 )
+				AiFollow Player 0 0 0 0 0 0
+				set followreset to 2
+			endif
+		endif
+	endif
+endif
+
+if ( doOnce == 0 )
+	if ( GetJournalIndex BM_FrostGiant1 >= 10 )
+		setfight 30
+		set doOnce to 1
+	elseif ( GetJournalIndex BM_FrostGiant2 >= 10 )
+		setfight 90
+		set doOnce to 1
+	endif
+endif
+
+if ( doOnce == 1 )
+	if ( GetJournalIndex BM_FrostGiant1 >= 30 )
+		if ( GetDistance Player <= 512 )
+			ForceGreeting
+			set doOnce to 2
+		endif
+	endif
+endif
+
+if ( OnDeath == 1 )
+	if ( GetJournalIndex BM_FrostGiant1 >= 75 )
+		if ( GetJournalIndex BM_FrostGiant1 < 90 )
+			Journal BM_FrostGiant1 85
+		endif
+	elseif ( GetJournalIndex BM_FrostGiant2 == 50 )
+		set krishcount to ( krishcount + 1 )
+	endif
+endif
+
+if ( trollsdead >= 8 )
+	if ( openDoor == 0 )
+		if ( GetDistance Player <= 512 )
+			if ( GetJournalIndex BM_FrostGiant1 > 0 )
+				;Journal BM_FrostGiant1 80
+				ForceGreeting
+				set openDoor to 1
+			endif
+		endif
+	endif
+endif
+
+
+
+
+
+End krishScript

@@ -1,0 +1,132 @@
+begin Sotha_Alma
+
+;script on Alamexia who appears and talks
+
+short state
+float timer
+short OnPCHitMe
+
+if ( menuMode == 1 )
+	return
+endif
+
+if ( OnDeath ==1 )
+	Journal TR_SothaSil 100
+endif
+
+if ( GetJournalIndex TR_SothaSil >= 70 )
+	if ( state >= 10 )
+		if ( state <= 100 )
+			EnablePlayerControls
+			set state to -1
+		endif
+	endif
+	return
+endif
+
+if ( "in_sotha_sil00".state == 0 )
+	disable
+	"sotha alma appear effect"->disable
+	return
+endif
+
+if ( state < 100 )
+	if ( OnPCHitMe == 1 )
+		StopCombat Player
+		set OnPCHitMe to 0
+	endif
+endif
+
+if ( state == 0 )
+	if ( GetDistance, Player < 240 )
+		DisablePlayerControls
+		enable
+		PlaySound "conjuration hit"
+		"sotha alma appear effect"->enable
+		set state to 10
+	endif
+
+elseif ( state == 10 )
+	if ( timer < 3 )
+		set timer to ( timer + getsecondspassed )
+	else
+		"sotha alma appear effect"->disable
+		if ( SayDone == 1)
+			Say "vo\misc\tr_almaend_1.mp3", "Нереварин. Здесь все закончится. Часовой Город должен бы быть местом твоей смерти. Ты должен был стать моим величайшим мучеником! Героический Нереварин, пожертвовавший всем, чтобы защитить Морровинд от безумного Сота Сила. Но ты жив! Ты жив!"
+		endif
+		set timer to 0
+		SetHealth 3000
+		set state to 20
+	endif
+
+elseif ( state == 20 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( SayDone == 0 )
+		if ( timer < 90 )
+			return
+		endif
+	endif
+	if ( 1 == 1 ) ; bounded missing voice event
+		Say "vo\misc\tr_almaend_2.mp3", " Не бойся. Я сама расскажу легенду, когда все закончится. Я расскажу моим людям, как с последним вздохом ты поклялся мне в своей верности, единственному истинному богу. Твоя смерть завершит пророчество и объединит моих людей под знаменем одного бога, одной веры, моего единоличного божественного правления. Марионетка-король сложит оружие и склонится к моим ногам. Те же, кто не подчинится, будут уничтожены."
+		SetHealth 3000
+		set state to 30
+		set timer to 0
+	endif
+
+
+elseif ( state == 30 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( SayDone == 0 )
+		if ( timer < 90 )
+			return
+		endif
+	endif
+	if ( 1 == 1 ) ; bounded missing voice event
+		Say "vo\misc\tr_almaend_3.mp3", "Кольцо Барилзара позволило мне перенестись в это место. Здесь, я убила Сота Сила. Здесь, я вызвала фабрикантов, которые напали на Морнхолд. Я стану спасителем моего народа! Я в одиночку спасу их!"
+		SetHealth 3001
+		set state to 40
+		set timer to 0
+	endif
+
+elseif ( state == 40 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( SayDone == 0 )
+		if ( timer < 90 )
+			return
+		endif
+	endif
+	if ( 1 == 1 ) ; bounded missing voice event
+
+		if ( GetDeadCount, vivec_god > 0 )
+			Say "vo\misc\tr_almaend_4a.mp3", "Но я вижу кровь богов на твоих руках, Нереварин. Вивек был глупцом. Как жаль, что я не была там и не видела его смерти. Но Сота Сил... он всегда был очень осторожным, он избегал нас, и даже заперся в этой дыре. Он не проронил ни слова, когда умирал. Ни одного. Даже после смерти, он насмехается надо мной своим молчанием! Но, я думаю, ты, смертный, будешь кричать. Теперь ты стоишь перед лицом истинного бога."
+		else
+			Say "vo\misc\tr_almaend_4b.mp3", "Ничто не остановит меня на моем пути. Ни ты, и, уж определенно, не Вивек. Он поэт, глупец. Я разберусь с ним, как только покончу с тобой. А Сота Сил...он всегда был очень осторожным, он избегал нас, и даже заперся в этой дыре. Он не проронил ни слова, когда умирал. Ни одного. Даже после смерти, он насмехается надо мной своим молчанием! Но, я думаю, ты, смертный, будешь кричать. Теперь ты стоишь перед лицом истинного бога."
+		endif
+		SetHealth 3000
+		set state to 100
+		set timer to 0
+
+	endif
+
+elseif ( state == 100 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( SayDone == 0 )
+		if ( timer < 90 )
+			return
+		endif
+	endif
+	if ( 1 == 1 ) ; bounded missing voice event
+		if ( timer < 1 )
+			set timer to ( timer + getsecondspassed )
+		else
+			EnablePlayerControls
+			SetHealth 3000
+			setfight 100
+			set timer to 0
+			set state to -1
+			Journal TR_SothaSil 70
+		endif
+	endif
+endif
+
+end

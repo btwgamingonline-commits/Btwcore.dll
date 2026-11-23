@@ -1,0 +1,5 @@
+PASS serialized FK btw_shield_movement55.kf max seam 0.0011207651370945017 max velocity gap 0.05746913402989021
+PASS serialized FK btw_shield_sneak_movement55.kf max seam 0.0022530157931804694 max velocity gap 0.12186878341686522
+PASS serialized FK btw_solo_t_movement.kf max seam 0.0 max velocity gap 0.030819252262943235
+PASS serialized FK btw_solo_t_sneak_movement.kf max seam 0.0 max velocity gap 0.002354834997176857
+PASS actual native parser,4 canonical files/12 install targets; main archive and all source inputs unchanged

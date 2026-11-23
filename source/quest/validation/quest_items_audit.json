@@ -1,0 +1,241 @@
+{
+  "imported": 65,
+  "knownItems": 1348,
+  "addedKnownItems": 1283,
+  "unresolvedImports": [],
+  "importPlacementMismatches": [
+    {
+      "refId": "misc_Skull_Llevule",
+      "importedUniqueIndex": "68421-0",
+      "verifiedLooseIndices": [
+        "376620-0"
+      ]
+    },
+    {
+      "refId": "misc_lw_bowl_chapel",
+      "importedUniqueIndex": "32153-0",
+      "verifiedLooseIndices": [
+        "4170-0"
+      ]
+    },
+    {
+      "refId": "silver staff of shaming",
+      "importedUniqueIndex": "7907-0",
+      "verifiedLooseIndices": [
+        "1490770-0",
+        "1605129-0",
+        "381421-0",
+        "381854-0",
+        "688122-0"
+      ]
+    },
+    {
+      "refId": "bonebiter_bow_unique",
+      "importedUniqueIndex": "42903-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "bk_Ajira1",
+      "importedUniqueIndex": "44478-0",
+      "verifiedLooseIndices": [
+        "390615-0"
+      ]
+    },
+    {
+      "refId": "bk_sharnslegionsofthedead",
+      "importedUniqueIndex": "24289-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "bk_DivineMetaphysics",
+      "importedUniqueIndex": "298979-0",
+      "verifiedLooseIndices": [
+        "481186-0"
+      ]
+    },
+    {
+      "refId": "bk_EggOfTime",
+      "importedUniqueIndex": "38574-0",
+      "verifiedLooseIndices": [
+        "468310-0"
+      ]
+    },
+    {
+      "refId": "BookSkill_Heavy Armor3",
+      "importedUniqueIndex": "43038-0",
+      "verifiedLooseIndices": [
+        "1554907-0",
+        "403425-0",
+        "483858-0",
+        "678850-0"
+      ]
+    },
+    {
+      "refId": "bk_seniliasreport",
+      "importedUniqueIndex": "39726-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "misc_dwrv_ark_cube00",
+      "importedUniqueIndex": "23745-0",
+      "verifiedLooseIndices": [
+        "369136-0"
+      ]
+    },
+    {
+      "refId": "bk_sottildescodebook",
+      "importedUniqueIndex": "24177-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "bk_BoethiahPillowBook",
+      "importedUniqueIndex": "22873-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "bookskill_restoration1",
+      "importedUniqueIndex": "35922-0",
+      "verifiedLooseIndices": [
+        "330384-0",
+        "391466-0",
+        "483303-0",
+        "1472352-0",
+        "345033-0",
+        "345493-0",
+        "996249-0"
+      ]
+    },
+    {
+      "refId": "bk_dispelrecipe_tgca",
+      "importedUniqueIndex": "40042-0",
+      "verifiedLooseIndices": [
+        "1561431-0"
+      ]
+    },
+    {
+      "refId": "bk_redorancookingsecrets",
+      "importedUniqueIndex": "22883-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "key_tgbt",
+      "importedUniqueIndex": "43471-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "Julielle_Aumines_Amulet",
+      "importedUniqueIndex": "43506-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "bk_talostreason",
+      "importedUniqueIndex": "32155-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "bk_CalderaRecordBook2",
+      "importedUniqueIndex": "27014-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "bk_AuraneFrernis1",
+      "importedUniqueIndex": "43028-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "bk_auranefrernis3",
+      "importedUniqueIndex": "43029-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "bk_drenblackmail",
+      "importedUniqueIndex": "30732-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "amuletfleshmadewhole_uniq",
+      "importedUniqueIndex": "40044-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "Rusty_Dagger_UNIQUE",
+      "importedUniqueIndex": "22293-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "p_quarrablood_UNIQUE",
+      "importedUniqueIndex": "31299-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "amulet_Agustas_unique",
+      "importedUniqueIndex": "23629-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "common_ring_danar",
+      "importedUniqueIndex": "43483-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "ingred_eyeball_unique",
+      "importedUniqueIndex": "43829-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "Linus_Iulus_Stendarran_Belt",
+      "importedUniqueIndex": "7910-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "Linus_Iulus_Maran Amulet",
+      "importedUniqueIndex": "7909-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "devil_tanto_tgamg",
+      "importedUniqueIndex": "22881-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "ring_keley",
+      "importedUniqueIndex": "15197-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "expensive_shirt_hair",
+      "importedUniqueIndex": "12812-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "Misc_BM_ClawFang_UNIQUE",
+      "importedUniqueIndex": "90301-0",
+      "verifiedLooseIndices": []
+    },
+    {
+      "refId": "Sheogorath's Signet Ring",
+      "importedUniqueIndex": "10237-0",
+      "verifiedLooseIndices": []
+    }
+  ],
+  "locations": 115591,
+  "locationKinds": {
+    "item": 75272,
+    "container": 26001,
+    "npc": 14318
+  },
+  "stageRules": 6300,
+  "itemsWithStageRules": 1198,
+  "questsWithStageRules": 920,
+  "auditInputs": {
+    "entities.json": "d4ceca27b27e7c3b459419b6f2736513d7ceb9811f7c858c0054fac9eb73b6d3",
+    "placements.json": "4ca5dc262b1111ce32d9eb56d11f4f1bc781c727bbaa6c0d82540f085c4e095d",
+    "dialogues.json": "1906a31b5af131a9e9fa6f4e498a2e8b2ee0560aa21ccc2bd137dd6c6b03cc10",
+    "quests.json": "d2670e14a8b91d2a5a6741b51cf3d7b159a688efb670ffb04954bbe5c770f4da",
+    "scripts.json": "774ec506f3dc8b51ff71a7abb282b2484a888f086738759b6583284f1a3d7157",
+    "cells.json": "4ee2df95434c51038963825ace0014870c6a4a116d1649aea530bb99c39ae443",
+    "quest_markers.json": "c1034535a67e5d797314afd5f03109ce3ed1eea79a9f205a0eeb57c5dea44b45"
+  },
+  "runtimeLocations": 115591,
+  "fullMastersRead": true
+}

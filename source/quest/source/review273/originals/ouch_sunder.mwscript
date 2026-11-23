@@ -1,0 +1,53 @@
+Begin ouch_sunder
+
+;hurt PC as long as it is equipped, and wraithguard or wraithguard_jury_rig are not equipped
+;add a journal first time player picks it up
+
+short extraDamage
+short OnPCEquip
+short doOnce
+float timer
+short messageOnce
+;global short wraithguardEquipped
+
+if ( MenuMode == 1 )
+	return
+endif
+
+if ( Player->GetHealth <= 0 )
+	return
+endif
+
+if ( OnPCEquip == 1 )
+
+	if ( timer < 1 )
+		set timer to ( timer + GetSecondsPassed )
+		return
+	endif
+
+	set timer to 0
+
+     if ( wraithguardEquipped == 0 )
+          Set extraDamage to Random 75
+          Set extraDamage to ( 0 - extraDamage )
+		Set extraDamage to ( extraDamage - 50 )
+          player->ModCurrentHealth extraDamage
+		if ( messageOnce == 0 )
+			Set messageOnce to 1
+			MessageBox "Разделитель нанес вам смертельное ранение."
+		endif
+     endif
+endif
+
+if ( doOnce == 1 )
+	return
+endif
+
+if ( Player->GetItemCount "sunder" == 0 )
+	return
+endif
+
+Journal C0_Act_C 15
+Set doOnce to 1
+
+End

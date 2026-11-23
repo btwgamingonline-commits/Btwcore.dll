@@ -1,0 +1,52 @@
+{
+  "repository": "https://github.com/TES3MP/TES3MP",
+  "tag": "tes3mp-0.8.1",
+  "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+  "files": {
+    "LICENSE": {
+      "upstream_path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/LICENSE",
+      "sha256": "98f242648272e2e02aa9cf2d907eff760d32d6201080edb752367c57cbbc46f8"
+    },
+    "apps__openmw__mwrender__animation.cpp": {
+      "upstream_path": "apps/openmw/mwrender/animation.cpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/animation.cpp",
+      "sha256": "38f5b40d650029e30358f9500bb73f769000fd22981c524649f82eea50cf533c"
+    },
+    "apps__openmw__mwrender__animation.hpp": {
+      "upstream_path": "apps/openmw/mwrender/animation.hpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/animation.hpp",
+      "sha256": "b89dc369dcb7beb041269c7399292301c7f3a49fee4b6e9eb11fd4a009606d66"
+    },
+    "apps__openmw__mwrender__npcanimation.cpp": {
+      "upstream_path": "apps/openmw/mwrender/npcanimation.cpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/npcanimation.cpp",
+      "sha256": "5337316aa994337573948d4ccb5c05c5e3d318e7841f99f529ef40eb37dfe843"
+    },
+    "apps__openmw__mwrender__npcanimation.hpp": {
+      "upstream_path": "apps/openmw/mwrender/npcanimation.hpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/npcanimation.hpp",
+      "sha256": "3065a90d627a424e497272cba8c43223173101db8c8076480db5cfcd65ff7fdc"
+    },
+    "apps__openmw__mwmechanics__character.cpp": {
+      "upstream_path": "apps/openmw/mwmechanics/character.cpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwmechanics/character.cpp",
+      "sha256": "e80cf46cc253989746f1237b495c966a35a95e1b6d985905741174d753b66067"
+    },
+    "apps__openmw__mwmechanics__creaturestats.cpp": {
+      "upstream_path": "apps/openmw/mwmechanics/creaturestats.cpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwmechanics/creaturestats.cpp",
+      "sha256": "eb0f97c7641464f6667ad1701ff80b6c2a392521c63e6f292bb240d1977fe0bb"
+    },
+    "apps__openmw__mwmechanics__creaturestats.hpp": {
+      "upstream_path": "apps/openmw/mwmechanics/creaturestats.hpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwmechanics/creaturestats.hpp",
+      "sha256": "418bd55306cf7d5bd912b3eda78b02287547983f02833804ca1faa3cd4d110c2"
+    },
+    "components__esm__loadmgef.hpp": {
+      "upstream_path": "components/esm/loadmgef.hpp",
+      "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/components/esm/loadmgef.hpp",
+      "sha256": "c5316a8837fe291dd92043e6c65edf15a4aee9774cd3222eb61b0af2dcea7874"
+    }
+  }
+}

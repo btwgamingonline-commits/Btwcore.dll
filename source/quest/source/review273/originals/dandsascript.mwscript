@@ -1,0 +1,73 @@
+Begin dandsaScript
+
+short noLore
+short followNow
+short distanceCheck
+float timer
+
+if ( MenuMode == 1 )
+	Return
+endif
+
+if ( GetJournalIndex IL_Damsel >= 70 )
+	Return
+endif
+
+if ( GetJournalIndex IL_Damsel < 50 )
+	Return
+endif
+
+if ( GetHealth <= 0 )
+	return
+endif
+
+if ( GetCurrentAiPackage == 3 )
+;if follow is the current package, set followNow and continue...
+
+	set followNow to 1
+	SetHello 0
+
+	if (GetAIPackageDone == 1)
+		;if follow is done, NPC has arrived...
+		Journal IL_Damsel 70
+		set followNow to 0
+		AiWander 256 0 0 40 20 20 0 0 0 0 0 0
+		Say "Vo\R\F\Flw_RF003.mp3" "Благодарю."
+		ForceGreeting
+		SetHello 30
+	endif
+
+	if ( GetPCCell "Abernanit" == 0 )
+		;if she's outside, NPC has also arrived...
+		Journal IL_Damsel 70
+		set followNow to 0
+		AiWander 256 0 0 40 20 20 0 0 0 0 0 0
+		Say "Vo\R\F\Flw_RF003.mp3" "Благодарю."
+		ForceGreeting
+		SetHello 30
+	endif
+
+	if ( timer < 3 )
+		set timer to ( timer + GetSecondsPassed )
+		return
+	endif
+
+	if ( GetDistance Player < NPCVoiceDistance )
+		if ( GetDistance Player < 500 )
+			set distanceCheck to 0
+		endif
+		set timer to 0
+		return
+	endif
+
+	if ( distanceCheck == 0 )
+		Say "Vo\R\F\Flw_RF004.mp3" "Эй! Подожди меня!"
+		set distanceCheck to 1
+	endif
+
+	else
+		;if follow is NOT the current package, make sure followNow is zero
+		set followNow to 0
+	endif
+
+End

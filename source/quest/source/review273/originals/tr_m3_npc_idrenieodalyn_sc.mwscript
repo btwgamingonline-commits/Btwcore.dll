@@ -1,0 +1,69 @@
+Begin TR_m3_NPC_IdrenieOdalyn_sc
+; Combo of base script and logic to set journal if TR_m2_Ak_CantKill started and Idrenie dies
+
+short TR_Map
+short control
+short controlQ
+short T_Local_NPC
+short NoLore
+short endDay
+
+if ( onDeath )
+	set TR_m3_Sa_IdrenieDead to 1
+	; update journal if killed during quest
+	if ( GetJournalIndex "TR_m2_Ak_CantKill" > 0 )
+		if ( GetJournalIndex "TR_m2_Ak_CantKill" < 100 )
+			Journal "TR_m2_Ak_CantKill" 40
+		endif
+	endif
+	; set treram to forcegreet/attack if you leave through the door
+	set TR_m3_Sa_TreramAlert to 1
+endif
+
+if ( TR_m3_Sa_IdrenieDead > 0 )
+	return
+endif
+
+; if she's in hiding, update her days gone
+if ( GetDisabled == 1 )
+	; unhide her if time has passed and...
+	if ( daysPassed >= endDay )
+		; Hrothdor is gone...
+		if ( "TR_m2_Hrothdor"->GetDisabled == 1 )
+			Set TR_m2_Ak_HrothdorMad to 2
+		; OR Hrothdor is dead
+		elseif ( TR_m2_Ak_HrothdorDead > 0 )
+			Set TR_m2_Ak_HrothdorMad to 2
+		endif
+	endif
+endif
+
+if ( CellChanged == 1 )
+	; disable her on cell change if you warn her about the writ
+	if ( TR_m2_Ak_HrothdorMad < 2 )
+		if ( GetJournalIndex "TR_m2_Ak_CantKill" == 110 )
+			if ( GetDisabled == 0 )
+				Disable
+			endif
+		endif
+	; enable her when TR_m2_Ak_HrothdorMad == 2
+	; a week has passed and hrothdor is gone/dead
+	elseif ( GetDisabled == 1 )
+		Enable
+	endif
+endif
+
+;set day she plans to return from hiding the first frame it's needed
+if ( endDay == 0 )
+	if ( GetJournalIndex "TR_m2_Ak_CantKill" == 110 )
+		set endDay to ( daysPassed + 7 )
+	endif
+endif
+
+if ( TR_Map )
+	return
+endif
+
+set TR_Map to 3
+
+End
