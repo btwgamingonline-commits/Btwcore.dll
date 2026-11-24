@@ -6,6 +6,20 @@ local byId={};for i,id in ipairs(profile.itemIds)do if items.isQuestItem(id)then
 local cache,age,tick,masks={},{},0,{}
 local repairedCells=setmetatable({},{__mode='k'})
 local missingWarnings={}
+local ringDiagnostics={}
+local fargothRingCell,fargothRingUid,fargothRingId='-2, -9','2481058-0','ring_keley'
+local function isFargothRing(cell,uid,refId)
+ return uid==fargothRingUid and key(cell)==fargothRingCell and key(refId)==fargothRingId
+end
+local function logFargothPickup(pid,reason)
+ if not tes3mp.LogAppend or not enumerations.log then return end
+ local seen=ringDiagnostics[pid]
+ if not seen then seen={};ringDiagnostics[pid]=seen end
+ if seen[reason]then return end
+ seen[reason]=true
+ tes3mp.LogAppend(enumerations.log.INFO or enumerations.log.WARN,
+  'BTWQuest: ring_keley 2481058-0, PID '..pid..': '..reason)
+end
 local function decline()return customEventHooks.makeEventStatus(false,false)end
 local function shard(uid)
  -- A global CRC check gates journal/script integration. An exact placed
@@ -135,7 +149,13 @@ local function plan(pid,cell,uid,source,requests,inv,claims,delta)
  return total
 end
 function M.activate(status,pid,cell,objects,players)
- if status and status.validDefaultHandler==false then return end
+ if status and status.validDefaultHandler==false then
+  local ring=objects and objects[fargothRingUid]
+  if ring and isFargothRing(cell,fargothRingUid,ring.refId)then
+   logFargothPickup(pid,status.btwSecurityBlocked and 'blocked before pickup by inventory guard' or 'blocked by an earlier activation validator')
+  end
+  return
+ end
  if tes3mp.GetObjectListOrigin and tes3mp.GetObjectListOrigin()~=enumerations.packetOrigin.CLIENT_GAMEPLAY then return end
  local targets=BTWQuest and BTWQuest.targets100;local live=targets and targets.live or{}
  local candidate,unlisted;local count=0
@@ -161,9 +181,13 @@ function M.activate(status,pid,cell,objects,players)
  if not source or source.kind~=0 or o.activatingPid~=pid then return decline()end
  local p=Players and Players[pid];if not p or not p.data then return decline()end
  local iid=byId[key(o.refId)]
+ local isRing=isFargothRing(cell,candidate.uid,o.refId)
  local drop=rawget(_G,'BTWDropConfirm')
  if drop and drop.RetryQuestCorrection and near(pid,cell,candidate.uid,source)
-  and not drop.RetryQuestCorrection(pid,o.refId)then return decline()end
+  and not drop.RetryQuestCorrection(pid,o.refId)then
+  if isRing then logFargothPickup(pid,'inventory correction is pending')end
+  return decline()
+ end
  if source.activateScript then
   if targets and targets.activateScripted then targets.activateScripted(pid,cell,candidate.uid,source,iid)end
   return decline()
@@ -172,11 +196,16 @@ function M.activate(status,pid,cell,objects,players)
  local amount=source.items[tostring(iid)]
  local delta={};local n=plan(pid,cell,candidate.uid,source,{{id=o.refId,count=amount}},inv,claims,delta)
  if n and n>0 and BTWQuest and BTWQuest.commitInventoryChange then
-  if not BTWQuest.commitInventoryChange(pid,inv,claims,delta) and tes3mp.LogAppend and enumerations.log then
+  if BTWQuest.commitInventoryChange(pid,inv,claims,delta)then
+   if isRing then logFargothPickup(pid,'saved and sent to inventory')end
+  elseif tes3mp.LogAppend and enumerations.log then
    tes3mp.LogAppend(enumerations.log.WARN,'BTWQuest: could not save a quest pickup for PID '..pid)
   end
  elseif n==0 then
+  if isRing then logFargothPickup(pid,'already owned according to server inventory')end
   if drop and drop.Resync then drop.Resync(pid,false,{refId=o.refId})end
+ elseif isRing then
+  logFargothPickup(pid,near(pid,cell,candidate.uid,source) and 'invalid pickup data' or 'server position does not match the pickup cell or range')
  end
  return decline() -- no vanilla ActionTake, ADD or ObjectDelete; source stays
 end
@@ -269,6 +298,20 @@ local function clearDeletes(cell,removed)
   end
  end
 end
+local function restoreFargothRing(cell)
+ if key(cell.description)~=fargothRingCell then return false end
+ local data=cell.data;local object=data.objectData[fargothRingUid]
+ if not object or not isFargothRing(cell.description,fargothRingUid,object.refId)
+  or (object.state~=false and object.count~=0) or not deletedSource(cell,fargothRingUid,object.refId)then return false end
+ -- CoreScripts stores Enable/Disable separately from Delete. Replay Enable
+ -- to visitors whose local cell still has a disabled copy of this reference.
+ if object.count==0 then object.count=nil end
+ object.state=true
+ local rows=data.packets.state or {};data.packets.state=rows
+ for _,uid in pairs(rows)do if uid==fargothRingUid then return true end end
+ rows[#rows+1]=fargothRingUid
+ return true
+end
 function M.restoreActivatedSource(cell,uid,refId,pid)
  if not byId[key(refId)] or not uid:match('^%d+%-0$')then return end
  for _,deleted in pairs((cell.data.packets or{}).delete or{})do
@@ -336,7 +379,8 @@ function M.wrapCellClass(base)
     for _,uid in pairs((self.data.packets or{}).delete or{})do
      if deletedSource(self,uid)then stale[uid]=true end
     end
-    local restored=restoreContainerStock(self)
+    local restored=restoreFargothRing(self)
+    if restoreContainerStock(self)then restored=true end
     if next(stale)then clearDeletes(self,stale);restored=true end
     if restored and self.QuicksaveToDrive then self:QuicksaveToDrive()end
     repairedCells[self]=true
@@ -347,14 +391,22 @@ function M.wrapCellClass(base)
  M.wrapped=true
 end
 function M.rejectDisabled(status,pid,cell,objects)
- if status and status.validDefaultHandler==false then return end
- if tes3mp.GetObjectListOrigin()~=enumerations.packetOrigin.CLIENT_GAMEPLAY then return end
+ local gameplay=not(status and status.validDefaultHandler==false)
+  and tes3mp.GetObjectListOrigin()==enumerations.packetOrigin.CLIENT_GAMEPLAY
+ local removed,blocked=false,false
  for uid,o in pairs(objects or{})do
-  if o.state==false and byId[key(o.refId)]then
-   local source=M.find(cell,uid,o.refId)
-   if (source and source.kind==0)or uid:match('^%d+%-0$')then return decline()end
+  if o.state==false then
+   if isFargothRing(cell,uid,o.refId)then
+    -- Rejected ObjectState packets still reach the stock state-spam handler.
+    -- Remove this row so that handler cannot delete it for this visitor.
+    objects[uid]=nil;removed=true
+   elseif gameplay and not blocked and byId[key(o.refId)]then
+    local source=M.find(cell,uid,o.refId)
+    blocked=(source and source.kind==0)or uid:match('^%d+%-0$')
+   end
   end
  end
+ if blocked or (removed and not next(objects))then return decline()end
 end
 function M.delete(status,pid,cell,objects)
  if status and status.validDefaultHandler==false then return end
@@ -362,7 +414,8 @@ function M.delete(status,pid,cell,objects)
  for uid,o in pairs(objects or{})do
   if byId[key(o.refId)]then
    local source=M.find(cell,uid,o.refId)
-   if (source and source.kind==0 and (gameplay or not source.scripted))or(gameplay and uid:match('^%d+%-0$'))then return decline()end
+   if (source and source.kind==0 and (gameplay or not source.scripted or isFargothRing(cell,uid,o.refId)))
+    or(gameplay and uid:match('^%d+%-0$'))then return decline()end
   end
  end
 end
@@ -372,7 +425,7 @@ if customEventHooks then
  customEventHooks.registerHandler('OnContainer',function(_,pid)masks[pid]=nil end)
  customEventHooks.registerValidator('OnObjectDelete',M.delete)
  customEventHooks.registerValidator('OnObjectState',M.rejectDisabled)
- customEventHooks.registerHandler('OnPlayerDisconnect',function(_,pid)masks[pid]=nil;missingWarnings[pid]=nil end)
+ customEventHooks.registerHandler('OnPlayerDisconnect',function(_,pid)masks[pid]=nil;missingWarnings[pid]=nil;ringDiagnostics[pid]=nil end)
  customEventHooks.registerHandler('OnServerPostInit',function()
   M.wrapCellClass(require('cell.base'))
   -- WeaponMastery can load the ash authority before this module.

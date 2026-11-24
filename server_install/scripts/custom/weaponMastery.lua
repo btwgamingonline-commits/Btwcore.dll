@@ -287,21 +287,16 @@ end
 -- ============================================================
 --  ПРОВЕРКА СПЕЦПРЕДМЕТОВ (нельзя выбрасывать/удалять)
 -- ============================================================
+local specialItemIds = {}
+for _, weaponType in ipairs({"bow", "crossbow", "thrown"}) do
+    for _, id in ipairs(ammunitionTypes[weaponType]) do specialItemIds[id:lower()] = true end
+end
+for _, row in ipairs(ammunitionTypes.btwArrow) do specialItemIds[row[1]:lower()] = true end
+for _, strengthTable in pairs(trapStrengthRefs) do
+    for _, id in pairs(strengthTable) do specialItemIds[id:lower()] = true end
+end
 local function isSpecialItem(refId)
-    if type(refId)=="string" and ammunitionTypes.isArrow(refId:lower()) then return true end
-    -- снаряды
-    for _, typeTable in pairs(ammunitionTypes) do
-        for _, id in pairs(typeTable) do
-            if id == refId then return true end
-        end
-    end
-    -- ловушки
-    for _, strengthTable in pairs(trapStrengthRefs) do
-        for _, id in pairs(strengthTable) do
-            if id == refId then return true end
-        end
-    end
-    return false
+    return type(refId) == "string" and specialItemIds[refId:lower()] == true
 end
 
 -- ============================================================

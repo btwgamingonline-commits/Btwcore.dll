@@ -9,7 +9,8 @@ table.insert(package.loaders or package.searchers,1,function(name)
 end)
 package.preload["cell.base"]=function()return {RequestContainers=function()end}end
 local function register(t,name,fn)t[name]=t[name] or {};table.insert(t[name],fn)end
-customEventHooks={registerHandler=function(n,f)register(handlers,n,f)end,registerValidator=function(n,f)register(validators,n,f)end}
+customEventHooks={registerHandler=function(n,f)register(handlers,n,f)end,registerValidator=function(n,f)register(validators,n,f)end,
+ makeEventStatus=function(default,custom)return {validDefaultHandler=default,validCustomHandlers=custom}end}
 customCommandHooks={registerCommand=function(n,f)commands[n]=f end}
 enumerations={equipment={CARRIED_RIGHT=16,CARRIED_LEFT=17},spellbook={ADD=1,REMOVE=2},log={INFO=1,ERROR=2},inventory={ADD=1,REMOVE=2}}
 local class,shieldRank=8,0
@@ -101,6 +102,24 @@ local function find(fn,wanted,seen)
  end
 end
 local enforce=assert(find(WeaponMasteryPoll,'rc12EnforceLeftHandGate'))
+local notices=0
+tes3mp.MessageBox=function()notices=notices+1 end
+for _,name in ipairs({'OnObjectPlace','OnObjectDelete'})do
+ local guard
+ for _,validator in ipairs(validators[name])do
+  if find(validator,'isSpecialItem')then guard=validator;break end
+ end
+ assert(guard,name)
+ local allowed={validDefaultHandler=true}
+ for _,id in ipairs({'ring_keley','misc_com_bottle_09','potion_local_brew_01'})do
+  assert(guard(allowed,0,cell,{{refId=id}})==allowed,id)
+ end
+ for _,id in ipairs({'00 arrow cruel flame','dire flame bolt','o_marksman_magic_1','BTW_AMMO215_SILVER','trap_physical_9','trap_poison_3'})do
+  assert(guard(allowed,0,cell,{{refId=id}}).validDefaultHandler==false,id)
+ end
+end
+assert(notices==12)
+print('PASS WeaponMastery: ordinary and quest items reach other validators; class ammo and traps stay protected')
 local function pair(right,left,valid)
  p.data.equipment={[16]={refId=right},[17]={refId=left}}
  local inventory=p.data.inventory;local before=equipmentLoads
