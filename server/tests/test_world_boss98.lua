@@ -2,7 +2,7 @@ local root=assert(arg[1]);local handlers,commands={},{}
 table.insert(package.loaders,1,function(n)if n:sub(1,7)=='custom.'then return loadfile(root..'/server/'..n:sub(8)..'.lua')end end)
 local clock,ids,creates,deletes,writes,saves,rewards=100000,0,0,0,0,0,0
 local nativeTimers={};local packets={};local packet={};local messages={};local ledger
-local failLedger,failPlayer=false,false
+local failLedger,failPlayer,failCell=false,false,false
 local reads,globalBuilds=0,0
 local nativeActors={}
 local function copy(t)if type(t)~='table'then return t end;local o={};for k,v in pairs(t)do o[k]=copy(v)end;return o end
@@ -37,6 +37,7 @@ tes3mp=setmetatable({
  ReadReceivedActorList=function()sampled=nil end,
  GetActorListSize=function()return sampled and #sampled or 0 end,
  GetActorRefNum=function(i)return sampled[i+1].ref end,GetActorMpNum=function(i)return sampled[i+1].mp end,
+ GetActorRefId=function(i)return sampled[i+1].id end,
  DoesActorHavePosition=function(i)return sampled[i+1].x~=nil end,
  GetActorPosX=function(i)return sampled[i+1].x end,GetActorPosY=function(i)return sampled[i+1].y end,
  GetActorPosZ=function(i)return sampled[i+1].z end,
@@ -53,7 +54,7 @@ end}
 package.loaded['cell.base']=Cell
 logicHandler={LoadCell=function(name)if not LoadedCells[name]then LoadedCells[name]=setmetatable({
  description=name,authority=1,visitors={1,2},data={objectData={}},SaveActorPositions=function()error("full-cell write")end,
- DeleteObjectData=function(self,uid)self.data.objectData[uid]=nil end,QuicksaveToDrive=function()end},{__index=Cell})end end,
+ DeleteObjectData=function(self,uid)self.data.objectData[uid]=nil end,QuicksaveToDrive=function()return not failCell end},{__index=Cell})end end,
  CreateObjectAtLocation=function(cell,loc,obj,kind)assert(kind=='spawn'or kind=='place');creates=creates+1;local uid='0-'..(100000+creates);LoadedCells[cell].data.objectData[uid]={refId=obj.refId,location=copy(loc)};return uid end,
  DeleteObjectForEveryone=function(cell,uid)assert(LoadedCells[cell].data.objectData[uid]);LoadedCells[cell].data.objectData[uid]=nil;deletes=deletes+1 end}
 local function fireEvent(name,...)for _,f in ipairs(handlers[name]or{})do f({validDefaultHandler=true,validCustomHandlers=true},...)end end
@@ -166,12 +167,68 @@ W.StopAll()
 assert(W.ForceSpawn(C.variants[2]))
 l=copy(assert(W._test.state().live))
 local mp=tonumber(l.uid:match('%-(%d+)$'))
-nativeActors[l.cell]={{ref=0,mp=mp,x=8190,y=0,z=0,hp=1,base=1000}}
+nativeActors[l.cell]={{ref=0,mp=mp,id=l.refId,x=8190,y=0,z=0,hp=1,base=1000}}
 beforeRewards=rewards;advance(1);assert(W.IsActive() and rewards==beforeRewards)
 nativeActors[l.cell][1].hp=0
 advance(1)
 assert(not W.IsActive() and not nativeActors[l.cell][1].dead and packets[2].btw_wb97_n==0 and rewards==beforeRewards+15)
 math.random=oldRandom
+W.StopAll()
+
+local function wins()
+ local n=0
+ for _,line in ipairs(messages)do if line=='<gold>Герои одержали победу!\n' then n=n+1 end end
+ return n
+end
+-- Lethal Spellforge damage changes the Lua cell ledger. The native health
+-- cache can still show the previous positive health and no ActorDeath arrives.
+assert(W.ForceSpawn(C.variants[2]))
+l=copy(assert(W._test.state().live))
+local currentCell=LoadedCells[l.cell]
+local liveObject=currentCell.data.objectData[l.uid]
+local staleCache={ref=0,mp=tonumber(l.uid:match('%-(%d+)$')),id=l.refId,x=8190,y=0,z=0,hp=250,base=1000}
+nativeActors[l.cell]={staleCache}
+liveObject.stats={healthCurrent=0,healthBase=0,healthModified=0}
+advance(1);assert(W.IsActive(),'placeholder stats must not kill a live boss')
+liveObject.stats={healthCurrent=0,healthBase=1000}
+local beforeWins,beforeDeletes=wins(),deletes
+beforeRewards=rewards;math.random=function(a,b)return b and a or 1 end
+advance(1)
+assert(not W.IsActive() and packets[1].btw_wb97_n==0 and not currentCell.data.objectData[l.uid], 'Lua-only lethal damage was ignored')
+assert(rewards==beforeRewards+15 and deletes==beforeDeletes+1 and wins()==beforeWins+4)
+fireEvent('OnActorDeath',1,l.cell,{[l.uid]={refId=l.refId,deathState=0}})
+assert(rewards==beforeRewards+15 and wins()==beforeWins+4 and deletes==beforeDeletes+1)
+W.StopAll()
+
+-- A native authority change can leave CoreScripts' Lua authority one event
+-- behind. CoreScripts has already persisted the exact actor's death state.
+assert(W.ForceSpawn(C.variants[1]))
+l=copy(assert(W._test.state().live))
+currentCell=LoadedCells[l.cell];currentCell.data.objectData[l.uid].deathState=0
+beforeWins,beforeDeletes,beforeRewards=wins(),deletes,rewards
+fireEvent('OnActorDeath',2,l.cell,{[l.uid]={refId=l.refId,deathState=0}})
+assert(not W.IsActive() and not currentCell.data.objectData[l.uid] and packets[1].btw_wb97_n==0, 'deathState 0 was ignored')
+assert(wins()==beforeWins+4 and deletes==beforeDeletes+1 and rewards==beforeRewards+15)
+W.StopAll()
+
+-- The boss's exact native identity can outlive its Lua object row. Cleanup
+-- must still reach visitors even if the cell save needs a retry.
+assert(W.ForceSpawn(C.variants[2]))
+l=copy(assert(W._test.state().live));currentCell=LoadedCells[l.cell]
+local native={ref=0,mp=tonumber(l.uid:match('%-(%d+)$')),id='other_actor',x=8190,y=0,z=0,hp=0,base=1000}
+nativeActors[l.cell]={native};currentCell.data.objectData[l.uid]=nil
+advance(1);assert(W.IsActive(),'foreign actor in native cache')
+native.id=l.refId:upper()
+local remove=logicHandler.DeleteObjectForEveryone
+logicHandler.DeleteObjectForEveryone=function(cell,uid)
+ assert(cell==l.cell and uid==l.uid);deletes=deletes+1
+end
+beforeWins,beforeRewards,beforeDeletes=wins(),rewards,deletes
+failCell=true;advance(1)
+assert(not W.IsActive() and W._test.state().pendingDelete and packets[1].btw_wb97_n==0)
+failCell=false;advance(5)
+assert(not W._test.state().pendingDelete and rewards==beforeRewards+15 and wins()==beforeWins+4 and deletes==beforeDeletes+1)
+logicHandler.DeleteObjectForEveryone=remove;math.random=oldRandom
 W.StopAll()
 local red=0;for _,msg in ipairs(messages)do if msg:find('<Red>[Мировой босс]',1,true)then red=red+1 end end;assert(red>0)
 messages={}
@@ -186,4 +243,5 @@ assert(not next(W._test.timers))
 local Clock=require('custom.btwEventClock98');local queuedJobs=Clock.Stats();assert(queuedJobs==0 and ids==1 and not Clock.errors)
 print('PASS WorldBoss98: schedule, actual events and manual variants, 1000 cycles, one timer, one marker payload per broadcast')
 print('PASS moved boss, missing coordinates, adjacent players, failed writes retry, 0 HP without ActorDeath, no duplicate reward')
+print('PASS Lua-only lethal damage, deathState 0, native identity without Lua row, cleanup retry, one gold announcement')
 print(string.format('PASS after 1000 additional spawn/remove cycles Lua heap delta %.2f KiB',collectgarbage("count")-memoryBefore))

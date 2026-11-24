@@ -22,7 +22,7 @@ if type(C.variants)~='table'or #C.variants==0 then C.variants={'tier_3_1','tier_
 local M={Config=C};local reward,broadcast,announce
 local state={version=1,serial=0,phase='idle'}
 local published={};local timers={};local seq=0;local revision=0;local poll=nil;local installed=false;local blocked=false
-local pendingVictory,commitVictory,missingSince
+local pendingVictory,commitVictory,missingSince,cleanupSent
 local PATH='custom/world_boss97.json'
 local function finite(n)n=tonumber(n);return n and n==n and math.abs(n)<=8000000 and n end
 local function refKey(id)
@@ -94,6 +94,20 @@ local function pos(o,l)
  return finite(l.posX),finite(l.posY),finite(l.posZ)
 end
 local function exterior(cell)return type(cell)=='string' and cell:match('^%-?%d+,%s*%-?%d+$')~=nil end
+local function deathState(value)
+ -- CoreScripts writes this field only for an ActorDeath. Zero is a valid
+ -- death animation state in TES3MP, including an instant death.
+ return type(value)=='number' and value>=0 and value<=4294967295 and value%1==0
+end
+local function zeroHealth(current,base,modified)
+ local hp=finite(current);base=finite(base);modified=finite(modified)
+ return hp~=nil and hp<=0 and ((base and base>0) or (modified and modified>0)) or false
+end
+local function deadInCellData(object)
+ if not object then return false end
+ local stats=object.stats
+ return deathState(object.deathState) or (stats and zeroHealth(stats.healthCurrent,stats.healthBase,stats.healthModified))
+end
 -- The engine updates this cache only from the cell authority. Read the tracked
 -- actor once, without writing positions for every actor in the cell.
 local function sampleActor(l)
@@ -112,15 +126,17 @@ local function sampleActor(l)
    end
   end
   if index<0 then return end
+  local refId=tes3mp.GetActorRefId and tes3mp.GetActorRefId(index)
+  if refId and not sameRef(refId,l.refId) then return end
   poll={cell=l.cell,index=index}
   local x,y,z
   if tes3mp.DoesActorHavePosition(index)==true then
    x,y,z=finite(tes3mp.GetActorPosX(index)),finite(tes3mp.GetActorPosY(index)),finite(tes3mp.GetActorPosZ(index))
   end
   local dead=false
-  if tes3mp.DoesActorHaveStatsDynamic(index)==true then
-   local base,hp=finite(tes3mp.GetActorHealthBase(index)),finite(tes3mp.GetActorHealthCurrent(index))
-   dead=(base and base>0 and hp and hp<=0) or false
+  if refId and tes3mp.DoesActorHaveStatsDynamic(index)==true then
+   local modified=tes3mp.GetActorHealthModified and tes3mp.GetActorHealthModified(index)
+   dead=zeroHealth(tes3mp.GetActorHealthCurrent(index),tes3mp.GetActorHealthBase(index),modified)
   end
   return x,y,z,dead
  end
@@ -166,17 +182,32 @@ function M.Publish(pid,force)if pid~=nil then publish(pid,force) end end
 local function publishAll()publish()end
 function M.Remove(reason)
  if pendingVictory then return false end
- local l=state.live;state.live=nil;state.reason=reason;cancel('poll');poll=nil;missingSince=nil
+ local l=state.live;state.live=nil
+ if reason~='retry'then state.reason=reason end
+ cancel('poll');poll=nil;missingSince=nil
  if l then state.pendingDelete=l;if not save()then state.live=l;state.pendingDelete=nil;return false end end
  publishAll();l=state.pendingDelete;if not l then return true end
- local c,o=cellObject(l,true)
- if o then
-  local ok,v=pcall(logicHandler.DeleteObjectForEveryone,l.cell,l.uid)
-  if not ok or v==false then schedule('cleanup',5);return false end
+ local loaded,c,o=pcall(cellObject,l,true)
+ if not loaded then schedule('cleanup',5);return false end
+ c=c or LoadedCells[l.cell]
+ if not c then schedule('cleanup',5);return false end
+ -- The confirmed actor can still be in clients' scenes after its Lua row
+ -- disappears. The persisted lease carries its unique server mpNum.
+ if o or (l.token~=nil and state.resolved==l.token and not c.data.objectData[l.uid])then
+  if cleanupSent~=l and next(Players or {})then
+   local ok,v=pcall(logicHandler.DeleteObjectForEveryone,l.cell,l.uid)
+   if not ok or v==false then schedule('cleanup',5);return false end
+   cleanupSent=l
+  end
   if c.data.objectData[l.uid]and c.DeleteObjectData then c:DeleteObjectData(l.uid)end
-  if c.QuicksaveToDrive then pcall(c.QuicksaveToDrive,c)end
- elseif not c and not LoadedCells[l.cell]then schedule('cleanup',5);return false end
- state.pendingDelete=nil;return save()
+ end
+ if c.QuicksaveToDrive then
+  local ok,result=pcall(c.QuicksaveToDrive,c)
+  if not ok or result==false then schedule('cleanup',5);return false end
+ end
+ state.pendingDelete=nil
+ if not save()then state.pendingDelete=l;schedule('cleanup',5);return false end
+ cleanupSent=nil;blocked=false;return true
 end
 local function pollLater()if state.live and not timers.poll then schedule('poll',1)end end
 local function flushRewards()
@@ -223,7 +254,7 @@ commitVictory=function()
  flushRewards()
  M.Remove('defeated')
 end
-local function defeat(l,c,x,y,z)
+local function defeat(l,c,x,y,z,source)
  if pendingVictory then return end
  local recipients={}
  local outside=c and c.isExterior or exterior(l.cell)
@@ -236,6 +267,9 @@ local function defeat(l,c,x,y,z)
   end
  end
  pendingVictory={lease=l,recipients=recipients}
+ if tes3mp.LogAppend and enumerations.log and enumerations.log.INFO then
+  pcall(tes3mp.LogAppend,enumerations.log.INFO,'[BTWWorldBoss] Defeat confirmed for '..l.refId..' '..l.uid..' in '..l.cell..' via '..source)
+ end
  cancel('poll');poll=nil;missingSince=nil
  publishAll()
  commitVictory()
@@ -317,13 +351,14 @@ function M.Timer(token)
  elseif name=='poll'and state.live and not pendingVictory then
   local l=state.live;local c,o=cellObject(l,false)
   local x,y,z,dead=sampleActor(l)
-  if o or x or not LoadedCells[l.cell] then missingSince=nil
+  if o or x or dead or not LoadedCells[l.cell] then missingSince=nil
   elseif not missingSince then missingSince=os.time()
   elseif os.time()-missingSince>=5 then M.Remove('missing');return end
   if not (x and y and z) then x,y,z=pos(o,l) end
   if x and y and z then
    l.posX,l.posY,l.posZ=x,y,z
-   if o and (dead or (tonumber(o.deathState) or 0)>0) then defeat(l,c,x,y,z);return end
+   if o and deadInCellData(o) then defeat(l,c,x,y,z,'saved cell data');return end
+   if dead then defeat(l,c,x,y,z,'actor health cache');return end
   end
   -- A temporarily unloaded actor may reappear in the neighbouring cell.
   -- Keep the last confirmed location until expiry or the authoritative move.
@@ -369,10 +404,10 @@ local function death(status,pid,cell,actors)
  local authority=c.GetAuthority and c:GetAuthority() or c.authority
  -- The native server already checked the sender; CoreScripts may have
  -- recorded the death before its Lua authority field catches up.
- if authority~=pid and not (o and (tonumber(a.deathState) or 0)>0 and o.deathState==a.deathState) then return end
+ if authority~=pid and not (o and deathState(a.deathState) and o.deathState==a.deathState) then return end
  l.cell=cell
  local x,y,z=sampleActor(l);if not (x and y and z) then x,y,z=pos(o,l) end
- if x and y and z then defeat(l,c,x,y,z) end
+ if x and y and z then defeat(l,c,x,y,z,'ActorDeath') end
 end
 local function trackMoves()
  local ok,base=pcall(require,'cell.base')
