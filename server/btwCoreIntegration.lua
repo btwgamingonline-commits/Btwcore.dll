@@ -19,6 +19,11 @@ require("custom.btwActorRespawn98")
 local npcSales=require("custom.btwNpcSalePurge90")
 local entitySync=require("custom.BTWEntitySync")
 local syncManager=require("custom.btwSyncManager")
+-- Existing customScripts.lua may already have loaded this module via require.
+local instancesReady, instancesResult=pcall(require,"custom.instances")
+if not instancesReady and tes3mp.LogMessage then
+    tes3mp.LogMessage(enumerations.log.ERROR,"[BTWCore] instances.lua: "..tostring(instancesResult))
+end
 customEventHooks.registerHandler("OnServerPostInit",function(status)
     if not status or (status.validDefaultHandler~=false and status.validCustomHandlers~=false) then
         syncManager.Initialize()

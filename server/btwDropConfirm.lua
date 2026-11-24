@@ -676,7 +676,7 @@ local function showWait(pid, request) return publishState(pid, request) end
 local function showConfirm(pid, request) return publishState(pid, request) end
 local function storageRetry(pid, request, why)
     request.phase, request.lastError = "confirm", why
-    message(pid, why)
+    if not request.destroy then message(pid, why) end
     resync(pid, true)
     showConfirm(pid, request)
     return false
@@ -849,12 +849,10 @@ destroyConfirmed103 = function(pid, state, request, result)
                 state.questCorrection = { sequence = request.sequence, item = result.item }
             end
             if quest and quest.items then quest.items.refresh(pid) end
-            local notice = "Уничтожен квестовый предмет: " .. quantity .. " × " .. result.item.refId .. "."
             if state.questCorrection then
                 M.pending[pid] = nil
-                message(pid, notice)
             else
-                terminal(pid, request.sequence, notice)
+                terminal(pid, request.sequence)
             end
         else
             storageRetry(pid, request, "Не удалось сохранить уничтожение; предмет сохранён. Ожидание повторного сохранения.")
@@ -943,7 +941,10 @@ function M.Gui(pid, guiId, button)
     if not state or not request or request.player ~= state.player or request.epoch ~= state.epoch then return false end
     if guiId == request.waitGui and (request.phase == "waiting" or request.phase == "confirm")
         and journal(state.player) == nil then
-        if tostring(button) == "0" then resync(pid, true); terminal(pid, request.sequence, "Выброс отменён.") end
+        if tostring(button) == "0" then
+            resync(pid, true)
+            terminal(pid, request.sequence, not request.destroy and "Выброс отменён." or nil)
+        end
         return true
     end
     if guiId ~= request.confirmGui or request.phase ~= "confirm" then return false end
@@ -954,7 +955,7 @@ function M.Gui(pid, guiId, button)
         if not ok then
             log("commit error: " .. tostring(why))
             if request.phase == "committed" then
-                terminal(pid, request.sequence, "Выброс сохранён; отображение обновится при синхронизации ячейки.")
+                terminal(pid, request.sequence, not request.destroy and "Выброс сохранён; отображение обновится при синхронизации ячейки." or nil)
             else storageRetry(pid, request, "Операция ожидает восстановления серверного хранилища.") end
         end
     elseif tostring(button) == "1" or tostring(button) == "-1" then
@@ -963,7 +964,8 @@ function M.Gui(pid, guiId, button)
             -- dialog cannot restore it or erase its recovery receipt.
             message(pid, "Выброс уже подтверждён и сохранён в журнале; его завершение будет восстановлено.")
         end
-        resync(pid, true); terminal(pid, request.sequence, "Окно выброса закрыто.")
+        resync(pid, true)
+        terminal(pid, request.sequence, not request.destroy and "Окно выброса закрыто." or nil)
     end
     return true
 end

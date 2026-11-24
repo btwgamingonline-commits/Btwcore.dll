@@ -29,7 +29,8 @@ LUA
 
 for runtime in "${BTW_TEST_LUA51:-lua5.1}" "${BTW_TEST_LUAJIT:-luajit}"; do
     for group in combat_perks68 combat_balance193 skill_update205 auction_reservation210 \
-        craft_confirmation192 spellbook_ranks194 quest_drop103 necromancer75 traps96 smith102 second_life68; do
+        craft_confirmation192 spellbook_ranks194 quest_drop103 quest_personal100 \
+        instances217 necromancer75 traps96 smith102 second_life68; do
         "$runtime" "server/tests/test_$group.lua" "$root"
     done
     "$runtime" server/tests/test_rc42_stealth_loadout.lua "$root/server/weaponMastery.lua"

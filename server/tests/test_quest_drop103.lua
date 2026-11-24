@@ -29,6 +29,9 @@ local function setup()
  e.quest=q
  return e,p
 end
+local function assertNoChat(e)
+ for _,event in ipairs(e.events)do assert(event:sub(1,8)~='message:',event)end
+end
 local selected={refId='misc_skull_llevule',charge=-1,enchantmentCharge=-1,soul=''}
 local e,p=setup()
 assert(e:request(1,56,selected));local request=e.module.pending[1]
@@ -44,6 +47,7 @@ local current=e.db['player/Tester.json']
 assert(current and #current.inventory==0 and next(current.equipment)==nil)
 assert(require('custom.btwQuestStore').restore==nil)
 p.data=deep(current);assert(#p.data.inventory==0 and p.data.equipment[16]==nil)
+assertNoChat(e)
 print('PASS forged56/real5 destroys5 once after confirmation; current account inventory/equipment/claims persist without backups')
 e,p=setup();assert(e:request(1,2,selected));e:ready()
 e.failPath='player/Tester.json';e:yes()
@@ -54,6 +58,7 @@ p.data=deep(e.db['player/Tester.json'])
 p.data.equipment[16]=p.data.equipment['16'];p.data.equipment['16']=nil
 assert(require('custom.btwQuestStore').restore==nil)
 assert(p.data.inventory[1].count==3 and p.data.equipment[16].count==3 and p.data.equipment['16']==nil)
+assertNoChat(e)
 print('PASS failed current-account save retains all5; retry destroys only confirmed2')
 e,p=setup();e.quest.sessions[1].ready=false
 assert(e:request(1,2,selected));assert(e.globals.btw_ob_dropkind==1);e:ready();e:yes()
@@ -70,13 +75,14 @@ assert(not e.module.Status(1,last.sequence)and e.writes==1)
 e.failSendInventory=false;assert(e.module.Status(1,last.sequence))
 assert(e.clientInventory[1].count==3 and e.globals.btw_ob_dropdone==last.sequence)
 assert(p.data.inventory[1].count==3 and e.broadcasts==0 and e.writes==1)
+assertNoChat(e)
 print('PASS lost postcommit inventory correction is retried before done, without a second debit')
 
 -- Use the actual Fargoth-ring placement shard and quest inventory commit.
 e,p=setup();BTWQuest=e.quest;BTWQuest.mergedMaster=true
 local ring={refId='ring_keley',charge=-1,enchantmentCharge=-1,soul=''}
 local uid,cell='2481058-0','-2, -9'
-local file=assert(io.open(root..'/server/data/custom/btwquest_pickups/'..string.format('%02x',2481058%256)..'.json','rb'))
+local file=assert(io.open(root..'/server_install/data/custom/btwquest_pickups/'..string.format('%02x',2481058%256)..'.json','rb'))
 local shard=assert(dofile(root..'/source/quest/source/tests/vendor/dkjson.lua').decode(file:read('*a')));file:close()
 local load=jsonInterface.load
 jsonInterface.load=function(path)if path:find('btwquest_pickups/',1,true)then return shard end;return load(path)end
@@ -96,7 +102,15 @@ assert(#p.data.inventory==0 and #e.clientInventory==1 and #Players[2].data.inven
 e.failSendInventory=false
 assert(pick(1)and #p.data.inventory==1 and e.clientInventory[1].count==1)
 assert(not next(e.cell.data.objectData)and #e.cell.data.packets.delete==0 and e.broadcasts==0)
+
 assert(pick(1)and p.data.inventory[1].count==1 and #Players[2].data.inventory==1)
+assert(e:request(2,1,ring));e:ready();e:yes()
+e.cell.data.packets.delete={uid}
+e.cell.data.objectData[uid]={refId=ring.refId,count=0}
+m.restoreActivatedSource(e.cell,uid,ring.refId,1)
+assert(#e.cell.data.packets.delete==0)
+assert(pick(1)and p.data.inventory[1].count==1 and e.clientInventory[1].count==1)
+assertNoChat(e)
 print('PASS real ring source: two accounts, confirmed destruction, immediate reacquisition in the same session, no world mutation')
 -- Ordinary items keep the complete pre-existing world-drop implementation.
 e=fresh();assert(e:request(1,2));e:ready();e:yes()
@@ -186,6 +200,7 @@ assert(e.writes==0 and p.data.inventory[1].count==5 and p.data.equipment[16].cou
 assert(q.sessions[1].ack==1 and e.module.pending[1]==nil)
 q.command(1,'/btwquest event 9 1 D 1 56 '..hex..' '..q.profile.digest)
 assert(e.writes==0 and p.data.inventory[1].count==5)
+assertNoChat(e)
 print('PASS obsolete Quest D transport is ACKed without debit, full-account save, inventory SET or replay')
 
 e,p=setup()
@@ -197,3 +212,27 @@ end
 assert(e.writes==1000 and e.broadcasts==0 and WorldInstance.coreVariables.currentMpNum==0)
 assert(p.data.customVariables.btwQuestClaims.source==1 and not p.data.customVariables.btwOblivionDrop)
 print('PASS 1000 confirmed quest deletions: one save each, no object index/receipt/claim growth or duplicate debit')
+
+local hasUnified
+for i=1,32 do
+ local name,value=debug.getupvalue(q.install,i)
+ if name=='hasUnifiedQuestMaster'then hasUnified=value;break end
+ if not name then break end
+end
+assert(hasUnified)
+config.enforceDataFiles=true
+clientDataFiles={'Morrowind.esm','Addon.ESP'}
+local masterCRC, addonCRC='0xE51A367F','0x12345678'
+jsonInterface.load=function(path)
+ assert(path=='requiredDataFiles.json')
+ return {{['Morrowind.esm']={masterCRC}},{['addon.esp']={addonCRC}}}
+end
+assert(hasUnified())
+addonCRC='0xF1F2F3F4'
+assert(hasUnified())
+masterCRC='0x00000000'
+assert(not hasUnified())
+masterCRC='0x83DB79E8'
+clientDataFiles[3]='unknown.esp'
+assert(not hasUnified())
+print('PASS optional addon.esp CRC changes preserve quest transport; unknown master and other plugins remain disallowed')

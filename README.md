@@ -1,4 +1,4 @@
-# BTWCore 216
+# BTWCore 217
 
 Код клиентского модуля и сервера Morrowind BTW для TES3MP 0.8.1, Windows x64.
 
@@ -12,6 +12,6 @@
 | [backend/](backend/) | Сервис Boosty и примеры конфигурации |
 | [tools/](tools/) и [tests/](tests/) | Сборка DLL и проверки |
 
-[Установка 216](INSTALL_216_RU.md) · [Сборка Win64](BUILD_RU.md) · [Разбор ошибок и оптимизация](docs/WORKFLOW_216_RU.md)
+[Серверный хотфикс 217](INSTALL_217_RU.md) · [Установка 216](INSTALL_216_RU.md) · [Сборка Win64](BUILD_RU.md) · [Разбор ошибок и оптимизация](docs/WORKFLOW_216_RU.md)
 
 Содержимое выпуска проверяется по [SHA256SUMS.txt](SHA256SUMS.txt). Для ABI-проверок при пересборке нужен игровой `BTWmp-ClassicGrid.exe` из совместимой установки. Статус игрового прогона указан в [инструкции выпуска](INSTALL_216_RU.md).

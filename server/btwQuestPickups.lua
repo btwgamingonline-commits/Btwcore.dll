@@ -64,7 +64,6 @@ local function warnMissing(pid,uid,id)
  if tes3mp.LogAppend and enumerations.log then
   tes3mp.LogAppend(enumerations.log.WARN,string.format('BTWQuest: placement missing from pickup index (%s, %s).',uid,id))
  end
- if tes3mp.SendMessage then tes3mp.SendMessage(pid,'Источник квестового предмета не найден в каталоге сервера. Предмет сохранён на месте.\n',false)end
 end
 local function near(pid,cell,uid,source)
  local p=Players and Players[pid];if not p or not p.data or not p.IsLoggedIn or not p:IsLoggedIn()then return false end
@@ -173,7 +172,9 @@ function M.activate(status,pid,cell,objects,players)
  local amount=source.items[tostring(iid)]
  local delta={};local n=plan(pid,cell,candidate.uid,source,{{id=o.refId,count=amount}},inv,claims,delta)
  if n and n>0 and BTWQuest and BTWQuest.commitInventoryChange then
-  if not BTWQuest.commitInventoryChange(pid,inv,claims,delta)and tes3mp.SendMessage then tes3mp.SendMessage(pid,'Не удалось сохранить получение квестового предмета. Повторите подбор.\n',false)end
+  if not BTWQuest.commitInventoryChange(pid,inv,claims,delta) and tes3mp.LogAppend and enumerations.log then
+   tes3mp.LogAppend(enumerations.log.WARN,'BTWQuest: could not save a quest pickup for PID '..pid)
+  end
  elseif n==0 then
   if drop and drop.Resync then drop.Resync(pid,false,{refId=o.refId})end
  end

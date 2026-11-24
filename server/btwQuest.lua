@@ -245,7 +245,6 @@ local function command(pid,message)
         -- Consume its transport sequence without touching inventory, equipment,
         -- claims or the account file. Core's /btwodrop transaction owns drops.
         s.ack=seq;publish(pid,s.nonce,s.ack,true)
-        if tes3mp.SendMessage then tes3mp.SendMessage(pid,"Квестовый предмет сохранён. Выбросите его через окно BTWCore и подтвердите уничтожение.\n",false)end
         return true
     elseif kind=="T"and #words==6 then
         topic=hexdecode(words[6],200);if not topic or topic==""then return true end
@@ -383,7 +382,13 @@ M.targets100=require("custom.btwQuestTargets100")
 M.pickups=require("custom.btwQuestPickups")
 local function hasUnifiedQuestMaster()
     if not config.enforceDataFiles then return false end
-    if #(clientDataFiles or {})~=1 or lower(clientDataFiles[1])~="morrowind.esm"then return false end
+    local hasMaster=false
+    for _,file in ipairs(clientDataFiles or{})do
+        local name=lower(file)
+        if name=="morrowind.esm" and not hasMaster then hasMaster=true
+        elseif name~="addon.esp"then return false end
+    end
+    if not hasMaster then return false end
     local ok, entries=pcall(jsonInterface.load,"requiredDataFiles.json")
     if not ok or type(entries)~="table"then return false end
     -- These two masters differ only in 368 ordinary item prices. Their
@@ -393,11 +398,14 @@ local function hasUnifiedQuestMaster()
     for _,entry in pairs(entries)do
         if type(entry)~="table"then return false end
         for name,checksums in pairs(entry)do
-            if seen or lower(name)~="morrowind.esm"or type(checksums)~="table"or #checksums==0 then return false end
-            for _,checksum in pairs(checksums)do
-                if type(checksum)~="string"or not known[tonumber(checksum,16)]then return false end
+            name=lower(name)
+            if name~="addon.esp"then
+                if seen or name~="morrowind.esm"or type(checksums)~="table"or #checksums==0 then return false end
+                for _,checksum in pairs(checksums)do
+                    if type(checksum)~="string"or not known[tonumber(checksum,16)]then return false end
+                end
+                seen=true
             end
-            seen=true
         end
     end
     return seen
@@ -418,7 +426,7 @@ function M.install()
         if name=="btwquestcontrol.esp"or name=="btwquest.esp"then M.transportAvailable=true end
     end
     if not M.mergedMaster and config.enforceDataFiles then
-        tes3mp.LogAppend(enumerations.log.WARN,"BTWQuest: merged placement index expects Morrowind.esm CRC 0xE51A367F or 0x83DB79E8.")
+        tes3mp.LogAppend(enumerations.log.WARN,"BTWQuest: merged placement index expects Morrowind.esm CRC 0xE51A367F or 0x83DB79E8; addon.esp is optional.")
     end
     -- Split BEFORE save or resend: stock CoreScripts saves the entire variables
     -- table once per variable, leaking personal values through any world value.

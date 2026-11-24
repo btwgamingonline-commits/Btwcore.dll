@@ -1,4 +1,8 @@
 local root=assert(arg[1]);local H,V={},{}
+table.insert(package.loaders,1,function(name)
+ local module=name:match('^custom%.([%w_]+)$')
+ if module then return loadfile(root..'/server/'..module..'.lua') end
+end)
 customEventHooks={registerHandler=function(n,f)H[n]=H[n]or{};table.insert(H[n],f)end,
  registerValidator=function(n,f)V[n]=V[n]or{};table.insert(V[n],f)end,
  makeEventStatus=function(a,b)return {validDefaultHandler=a,validCustomHandlers=b}end}
@@ -99,11 +103,18 @@ prepare(1,a.rules[1]);now=now+1000;assert(t.ensure(1,'N',ai,0));s=t.sessions[1];
 assert(o.id==a.id and o.kind=='N'and not t.itemSource(1,cell,uid,a.id))
 tes3mp.ReadReceivedObjectList=function()end;tes3mp.GetObjectListSize=function()return 1 end
 tes3mp.GetObjectRefNum=function()return 0 end;tes3mp.GetObjectMpNum=function()return tonumber(uid:match('^0%-(%d+)$'))end
+tes3mp.GetObjectListOrigin=function()return enumerations.packetOrigin.CLIENT_GAMEPLAY end
+tes3mp.IsObjectPlayer=function()return false end
+tes3mp.DoesObjectHavePlayerActivating=function()return false end
+
 -- Execute stock activation validation before the actual custom validator.
 string.split=function(s)local r={};for v in s:gmatch('[^-]+')do r[#r+1]=v end;return r end
 tableHelper={containsValue=function(t,v)for _,x in pairs(t or{})do if x==v then return true end end;return false end}
 config={disallowedActivateRefIds={}};logicHandler={GetChatName=function()return 'test'end};enumerations.log={INFO=1}
-local activation=assert(loadstring(STOCK_ACTIVATION100))();local mounted=false
+local stockFile=assert(io.open(root..'/source/quest/source/reference/CoreScripts/scripts/eventHandler.lua','rb'))
+local stock=stockFile:read('*a');stockFile:close()
+local validator=assert(stock:match('customEventHooks%.registerValidator%("OnObjectActivate",%s*(function.-)\n    end%)'))
+local activation=assert(loadstring('return '..validator..'\nend'))();local mounted=false
 eventHandler={OnGenericObjectEvent=function(pid,c,packet)
  local objects={[uid]={refId=a.id,uniqueIndex=uid,activatingPid=pid}}
  local status=activation({},pid,c,objects,{})or{validDefaultHandler=true}
