@@ -1,6 +1,6 @@
 -- BTWSkills 1.7.5 / TES3MP 0.8.1
 -- On-demand definitions for learned skill ranks and shared native carriers.
--- Existing BTW.esp mastery records remain untouched.
+-- Static Spellforge definitions in Morrowind.esm + addon.esp.
 local E={catalog=require('custom.btwSkillCatalog')}
 local ready={}
 local trapNames114={"Установить капкан","Установить огненную ловушку","Установить ядовитую ловушку"}
@@ -61,6 +61,38 @@ local function definitions189()
     definitionIndex189={all=all,shared=shared};indexedCatalog189=E.catalog
     return definitionIndex189
 end
+-- The complete catalog was checked against the exact static overlay.
+-- Skip dynamic publication only when both files are enforced by CRC.
+local staticCRC={["morrowind.esm"]=0xE51A367F,["addon.esp"]=0x9CC5DC4A}
+local verifiedStatic
+local function staticReady()
+    if verifiedStatic~=nil then return verifiedStatic end
+    if not config or config.enforceDataFiles~=true or not jsonInterface or type(jsonInterface.load)~="function" then return false end
+    if type(tes3mp.GetDataFileEnforcementState)~="function" or not tes3mp.GetDataFileEnforcementState() then return false end
+    if type(clientDataFiles)~="table" or #clientDataFiles~=2 or
+        tostring(clientDataFiles[1]):lower()~="morrowind.esm" or tostring(clientDataFiles[2]):lower()~="addon.esp" then return false end
+    verifiedStatic=false
+    local ok,list=pcall(jsonInterface.load,"requiredDataFiles.json")
+    if not ok or type(list)~="table" then return false end
+    local seen,count={},0
+    for _,entry in pairs(list) do
+        if type(entry)~="table" then return false end
+        for file,values in pairs(entry) do
+            if type(file)~="string" or type(values)~="table" then return false end
+            local key=file:lower()
+            if seen[key] or not staticCRC[key] then return false end
+            local n,value=0,nil
+            for _,v in pairs(values)do n=n+1;value=tonumber(tostring(v),16) end
+            if n~=1 or value~=staticCRC[key] then return false end
+            seen[key]=true;count=count+1
+        end
+    end
+    verifiedStatic=count==2
+    return verifiedStatic
+end
+local function staticRecord(id)
+    return type(id)=="string" and staticReady() and definitions189().all[id:lower()]==true
+end
 local function sent189(pid)
     local p=Players and Players[pid]
     local state=ready[pid]
@@ -70,6 +102,7 @@ local function sent189(pid)
     return state
 end
 function E.WasPublished(pid,id)
+    if staticRecord(id) then return Players and Players[pid]~=nil end
     local state=ready[pid]
     return state and state.player==Players[pid] and state.records[id:lower()]==true
 end
@@ -95,12 +128,12 @@ function E.SendRecords(pid,requested)
     -- Prepare/Publish always use a selection and per-connection delivery cache.
     local state=sent189(pid)
     local function wanted(id)
-        return not requested or requested[id:lower()]and not state.records[id:lower()]
+        return not staticRecord(id) and (not requested or requested[id:lower()]and not state.records[id:lower()])
     end
     if requested then
         local missing=false
         for id in pairs(requested)do
-            if definitions189().all[id]and not state.records[id]then missing=true;break end
+            if definitions189().all[id]and not staticRecord(id) and not state.records[id]then missing=true;break end
         end
         if not missing then return end
     end
@@ -115,7 +148,22 @@ function E.SendRecords(pid,requested)
         tes3mp.ClearRecords();tes3mp.SetRecordType(22)
         queued=0;queuedIds={}
     end
+    local subtypeSF,effectCountSF=0,0
+    local function setRecordSubtype(value)
+        subtypeSF=value
+        tes3mp.SetRecordSubtype(value)
+    end
     local function addRecord(id)
+        if subtypeSF==1 and effectCountSF==0 then
+            -- Engine-neutral ownership marker; mechanics remain server-owned.
+            tes3mp.SetRecordEffectId(82)
+            tes3mp.SetRecordEffectAttribute(-1);tes3mp.SetRecordEffectSkill(-1)
+            tes3mp.SetRecordEffectRangeType(0);tes3mp.SetRecordEffectArea(0)
+            tes3mp.SetRecordEffectDuration(0)
+            tes3mp.SetRecordEffectMagnitudeMin(0);tes3mp.SetRecordEffectMagnitudeMax(0)
+            tes3mp.AddRecordEffect()
+        end
+        effectCountSF=0
         tes3mp.AddRecord();queued=queued+1;queuedIds[#queuedIds+1]=id:lower()
         if queued>=1000 then sendBatch() end
     end
@@ -126,14 +174,14 @@ function E.SendRecords(pid,requested)
     local function addRecordEffect(effect,mag,dur,arg,rangeType,area)
         tes3mp.SetRecordEffectId(effect);tes3mp.SetRecordEffectAttribute(({[17]=true,[22]=true,[74]=true,[79]=true,[85]=true})[effect] and arg or -1)
         tes3mp.SetRecordEffectSkill(({[21]=true,[26]=true,[78]=true,[83]=true,[89]=true})[effect] and arg or -1);tes3mp.SetRecordEffectRangeType(rangeType or 0)
-        tes3mp.SetRecordEffectArea(math.max(0,math.floor(tonumber(area) or 0)));tes3mp.SetRecordEffectDuration(math.max(1,math.floor(tonumber(dur) or 1)))
-        tes3mp.SetRecordEffectMagnitudeMin(math.max(0,math.floor(tonumber(mag) or 0)));tes3mp.SetRecordEffectMagnitudeMax(math.max(0,math.floor(tonumber(mag) or 0)));tes3mp.AddRecordEffect()
+        tes3mp.SetRecordEffectArea(math.max(0,math.floor(tonumber(area) or 0)));tes3mp.SetRecordEffectDuration(subtypeSF==1 and 0 or math.max(1,math.floor(tonumber(dur) or 1)))
+        tes3mp.SetRecordEffectMagnitudeMin(math.max(0,math.floor(tonumber(mag) or 0)));tes3mp.SetRecordEffectMagnitudeMax(math.max(0,math.floor(tonumber(mag) or 0)));tes3mp.AddRecordEffect();effectCountSF=effectCountSF+1
     end
     local function record(id,d,isCast,level)
         if not wanted(id)then return end
         local castName=isCast and d.trap96 and trapNames114[d.trap96]
         tes3mp.SetRecordId(id);tes3mp.SetRecordName(castName and (castName.." "..ROMAN[level]) or (isCast and (d.name.." — применение "..ROMAN[level]) or (d.name.." "..ROMAN[level])))
-        tes3mp.SetRecordSubtype(isCast and 0 or 1)
+        setRecordSubtype(isCast and 0 or 1)
         tes3mp.SetRecordCost(isCast and math.max(0,math.floor(valueAt(d.baseCostLevels,level,tonumber(d.baseCost) or 0))) or 0)
         tes3mp.SetRecordFlags(isCast and (d.trap96 or d.activationLight) and 4 or 0) -- ESM::Spell::F_Always
         if isCast then
@@ -173,26 +221,26 @@ function E.SendRecords(pid,requested)
       for level=1,10 do
        if wanted(family.id.."_"..level)then
         tes3mp.SetRecordId(family.id.."_"..level);tes3mp.SetRecordName(family.name.." "..ROMAN[level])
-       tes3mp.SetRecordSubtype(1);tes3mp.SetRecordCost(0);tes3mp.SetRecordFlags(0);addRecord(family.id.."_"..level)
+       setRecordSubtype(1);tes3mp.SetRecordCost(0);tes3mp.SetRecordFlags(0);addRecord(family.id.."_"..level)
         end
       end
     end
     for level=1,10 do
         if wanted("btw_evasion77_"..ROMAN[level])then
         tes3mp.SetRecordId("btw_evasion77_"..ROMAN[level]);tes3mp.SetRecordName("Ускользание "..ROMAN[level])
-        tes3mp.SetRecordSubtype(1);tes3mp.SetRecordCost(0);tes3mp.SetRecordFlags(0);addRecord("btw_evasion77_"..ROMAN[level])
+        setRecordSubtype(1);tes3mp.SetRecordCost(0);tes3mp.SetRecordFlags(0);addRecord("btw_evasion77_"..ROMAN[level])
         end
     end
     for level=1,3 do
         if wanted("btw_alchemy_adept120_"..ROMAN[level])then
         tes3mp.SetRecordId("btw_alchemy_adept120_"..ROMAN[level]);tes3mp.SetRecordName("Адепт алхимии "..ROMAN[level])
-        tes3mp.SetRecordSubtype(1);tes3mp.SetRecordCost(0);tes3mp.SetRecordFlags(0);addRecord("btw_alchemy_adept120_"..ROMAN[level])
+        setRecordSubtype(1);tes3mp.SetRecordCost(0);tes3mp.SetRecordFlags(0);addRecord("btw_alchemy_adept120_"..ROMAN[level])
         end
     end
     for level=1,3 do
         if wanted("btw_best_attack82_"..ROMAN[level])then
         tes3mp.SetRecordId("btw_best_attack82_"..ROMAN[level]);tes3mp.SetRecordName("Лучший удар "..ROMAN[level])
-        tes3mp.SetRecordSubtype(1);tes3mp.SetRecordCost(0);tes3mp.SetRecordFlags(0);addRecord("btw_best_attack82_"..ROMAN[level])
+        setRecordSubtype(1);tes3mp.SetRecordCost(0);tes3mp.SetRecordFlags(0);addRecord("btw_best_attack82_"..ROMAN[level])
         end
     end
     -- Tier boss instance abilities. Merge equal effect/argument pairs by MAX,
@@ -209,7 +257,7 @@ function E.SendRecords(pid,requested)
             end
         end end
         tes3mp.SetRecordId("btw_boss83_"..level);tes3mp.SetRecordName("Усиления босса "..ROMAN[level])
-        tes3mp.SetRecordSubtype(1);tes3mp.SetRecordCost(0);tes3mp.SetRecordFlags(0)
+        setRecordSubtype(1);tes3mp.SetRecordCost(0);tes3mp.SetRecordFlags(0)
         local keys={};for k in pairs(merged)do keys[#keys+1]=k end;table.sort(keys)
         for _,k in ipairs(keys)do local f=merged[k];addRecordEffect(f.effect,f.magnitude,1,f.arg,0,0)end
         addRecord("btw_boss83_"..level)
@@ -222,7 +270,7 @@ function E.SendRecords(pid,requested)
         for _,alias in ipairs(d.legacySkills75 or {}) do
             if wanted(alias.id)then
         tes3mp.SetRecordId(alias.id);tes3mp.SetRecordName(d.name.." "..ROMAN[alias.level])
-            tes3mp.SetRecordSubtype(1);tes3mp.SetRecordCost(0);tes3mp.SetRecordFlags(0)
+            setRecordSubtype(1);tes3mp.SetRecordCost(0);tes3mp.SetRecordFlags(0)
             -- Knowledge only; actual effects are applied to owned summons.
             addRecord(alias.id)
         end
@@ -232,14 +280,14 @@ function E.SendRecords(pid,requested)
     for level=1,10 do
         if wanted("trade_tier_"..level)then
         tes3mp.SetRecordId("trade_tier_"..level);tes3mp.SetRecordName("Дар торговли "..ROMAN[level])
-        tes3mp.SetRecordSubtype(1);tes3mp.SetRecordCost(0);tes3mp.SetRecordFlags(0)
+        setRecordSubtype(1);tes3mp.SetRecordCost(0);tes3mp.SetRecordFlags(0)
         addRecord("trade_tier_"..level)
         end
     end
     -- RC87 native ranged conversion uses one registered instant carrier.
     if wanted("btw_arrow87")then
         tes3mp.SetRecordId("btw_arrow87");tes3mp.SetRecordName("Стихийный снаряд")
-    tes3mp.SetRecordSubtype(0);tes3mp.SetRecordCost(0);tes3mp.SetRecordFlags(0)
+    setRecordSubtype(0);tes3mp.SetRecordCost(0);tes3mp.SetRecordFlags(0)
     for _,id in ipairs({14,27,15})do
         addRecordEffect(id,1,1,-1,2,0)
     end
