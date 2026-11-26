@@ -1,0 +1,221 @@
+original_id	new_id	name	weight	health_before	health_after	armor_before	armor_after
+imperial shield	HARD_imperial shield	Имперский щит	14.0	1400	4200	16	40
+steel_shield	HARD_steel_shield	Стальной щит	15.0	1400	4200	15	38
+steel_towershield	HARD_steel_towershield	Стальной ростовой щит	20.0	1400	4200	18	45
+iron_shield	HARD_iron_shield	Железный щит	16.0	1400	4200	10	25
+iron_towershield	HARD_iron_towershield	Железный ростовой щит	18.0	1400	4200	12	30
+trollbone_shield	HARD_trollbone_shield	Северный щит кости тролля	16.0	1400	4200	18	45
+dwemer_shield	HARD_dwemer_shield	Двемерский щит	15.0	1400	4200	20	50
+ebony_shield	HARD_ebony_shield	Эбонитовый щит	30.0	1400	4200	60	150
+ebony_towershield	HARD_ebony_towershield	Эбонитовый ростовой щит	30.0	1400	4200	60	150
+daedric_shield	HARD_daedric_shield	Даэдрический щит	45.0	1400	4200	200	500
+daedric_towershield	HARD_daedric_towershield	Даэдрический ростовой щит	45.0	1400	4200	200	500
+blessed_shield	HARD_blessed_shield	Благословленный щит	15.0	1400	4200	20	50
+holy_tower_shield	HARD_holy_tower_shield	Святой ростовой щит	15.0	1400	4200	17	43
+shield of wounds	HARD_shield of wounds	Щит стражи Дома Двемери	35.0	1400	4200	40	100
+saint's shield	HARD_saint's shield	Щит Святого	90.0	1400	4200	60	150
+azura's servant	HARD_azura's servant	Слуга Азуры	45.0	1400	4200	80	200
+shadow_shield	HARD_shadow_shield	Теневой щит	15.0	2000	6000	20	50
+ebony_shield_auriel	HARD_ebony_shield_auriel	Щит Ауриэля	40.0	2100	6300	85	213
+blessed_tower_shield	HARD_blessed_tower_shield	Благословленный ростовой щит	15.0	1400	4200	25	63
+spell_breaker_unique	HARD_spell_breaker_unique	Разрушитель заклятий	25.0	1400	4200	70	175
+towershield_eleidon_unique	HARD_towershield_eleidon_unique	Символ Элеидона	30.0	2100	6300	100	250
+darksun_shield_unique	HARD_darksun_shield_unique	Щит Дарксана	30.0	1400	4200	60	150
+Blood_Feast_Shield	HARD_Blood_Feast_Shield	Щит Кровавого Пиршества	40.0	1400	4200	85	213
+AB_a_InvisShield	HARD_AB_a_InvisShield	Щит	15.0	1400	4200	20	50
+Indoril_Almalexia_shield	HARD_Indoril_Almalexia_shield	Ее Руки щит	17.0	2100	6300	55	138
+Indoril_MH_Guard_shield	HARD_Indoril_MH_Guard_shield	Щит высшего ординатора	17.0	1400	4200	55	138
+dwemer_shield_battle_unique	HARD_dwemer_shield_battle_unique	Двемерский боевой щит	15.0	400	1200	20	50
+ebony_shield_auriel_x	HARD_ebony_shield_auriel_x	Щит Ауриэля	40.0	2100	6300	85	213
+spell_breaker_unique_x	HARD_spell_breaker_unique_x	Разрушитель заклятий	25.0	2100	6300	70	175
+towershield_eleidon_unique_x	HARD_towershield_eleido_8213b8a5	Символ Элеидона	30.0	2100	6300	100	250
+BM_NordicMail_Shield	HARD_BM_NordicMail_Shield	Северный кольчужный щит	20.0	1400	4200	66	165
+steel_towershield_ancient	HARD_steel_towershield_ancient	Древний стальной ростовой щит	20.0	1400	4200	19	48
+T_Ayl_Saliache_Shield_01	HARD_T_Ayl_Saliache_Shield_01	Щит Салиаша	14.0	1400	4200	25	63
+T_Bre_TourneyHeater_Shield_EEC	HARD_T_Bre_TourneyHeate_955d21b1	Деревянный треугольный щит	15.0	450	1350	25	63
+T_Bre_TourneyHeater_Shield_FG	HARD_T_Bre_TourneyHeate_06f17045	Деревянный треугольный щит	15.0	450	1350	25	63
+T_Bre_TourneyHeater_Shield_HDre	HARD_T_Bre_TourneyHeate_502d28ee	Деревянный треугольный щит	15.0	450	1350	25	63
+T_Bre_TourneyHeater_Shield_HHla	HARD_T_Bre_TourneyHeate_f3c52a5c	Деревянный треугольный щит	15.0	450	1350	25	63
+T_Bre_TourneyHeater_Shield_HInd	HARD_T_Bre_TourneyHeate_5e3caac0	Деревянный треугольный щит	15.0	450	1350	25	63
+T_Bre_TourneyHeater_Shield_HRed	HARD_T_Bre_TourneyHeate_483564b9	Деревянный треугольный щит	15.0	450	1350	25	63
+T_Bre_TourneyHeater_Shield_HTel	HARD_T_Bre_TourneyHeate_8242f2af	Деревянный треугольный щит	15.0	450	1350	25	63
+T_Bre_TourneyHeater_Shield_MAS	HARD_T_Bre_TourneyHeate_331224fe	Деревянный треугольный щит	15.0	450	1350	25	63
+T_Bre_TourneyHeater_Shield_MG	HARD_T_Bre_TourneyHeate_7b75ac40	Деревянный треугольный щит	15.0	450	1350	25	63
+T_Bre_TourneyHeater_Shield_OE	HARD_T_Bre_TourneyHeate_46ebcf88	Деревянный треугольный щит	15.0	450	1350	25	63
+T_Bre_UNI_LordlyHeaterShield	HARD_T_Bre_UNI_LordlyHe_be84e045	Щит Лорда Командующего	55.0	1400	4200	95	238
+T_Bre_UNI_TricksterShield	HARD_T_Bre_UNI_TricksterShield	Щит шутника	15.0	1400	4200	45	113
+T_Bre_WoodenHeater_Shield_01	HARD_T_Bre_WoodenHeater_2ae8b437	Деревянный щит	15.0	1400	4200	17	43
+T_Bre_WoodenHeater_Shield_02	HARD_T_Bre_WoodenHeater_6310621c	Деревянный щит	15.0	1400	4200	17	43
+T_Bre_WoodenHeater_Shield_03	HARD_T_Bre_WoodenHeater_a2adbb53	Деревянный щит	15.0	1400	4200	17	43
+T_Bre_WoodenHeater_Shield_04	HARD_T_Bre_WoodenHeater_0c7d848b	Деревянный щит	15.0	1400	4200	17	43
+T_Bre_WoodenHeater_Shield_05	HARD_T_Bre_WoodenHeater_51e0eef7	Деревянный щит	15.0	1400	4200	17	43
+T_Bre_WoodenHeater_Shield_06	HARD_T_Bre_WoodenHeater_61cc4f02	Деревянный щит	15.0	1400	4200	17	43
+T_Bre_WoodenHeater_Shield_07	HARD_T_Bre_WoodenHeater_78b88e4f	Деревянный щит	15.0	1400	4200	17	43
+T_Bre_WoodenHeater_Shield_08	HARD_T_Bre_WoodenHeater_56477c70	Деревянный щит	15.0	1400	4200	17	43
+T_Bre_WoodenHeater_Shield_09	HARD_T_Bre_WoodenHeater_c6de335a	Деревянный щит	15.0	1400	4200	17	43
+T_Bre_WoodenHeater_Shield_10	HARD_T_Bre_WoodenHeater_62b9869a	Деревянный щит	15.0	1400	4200	17	43
+T_Bre_WoodenHeater_Shield_11	HARD_T_Bre_WoodenHeater_e5dc63a7	Деревянный щит	15.0	1400	4200	17	43
+T_Bre_WoodenHeater_Shield_12	HARD_T_Bre_WoodenHeater_0ba6dbb7	Деревянный щит	15.0	1400	4200	17	43
+T_Bre_WoodenHeater_Shield_13	HARD_T_Bre_WoodenHeater_5762b079	Щит Древесной Печи	15.0	1400	4200	25	63
+T_Bre_WoodenHeater_Shield_14	HARD_T_Bre_WoodenHeater_f32f20d7	Деревянный треугольный щит	15.0	450	1350	25	63
+T_Bre_WoodenHeater_Shield_15	HARD_T_Bre_WoodenHeater_6d682c5f	Деревянный треугольный щит	15.0	450	1350	25	63
+T_Bre_WoodenHeater_Shield_Glyph	HARD_T_Bre_WoodenHeater_8446a929	Щит железного глифа-оберега	15.0	350	1050	17	43
+T_Bre_WoodenHeater_Shield_Gn	HARD_T_Bre_WoodenHeater_2847597a	Деревянный треугольный щит	15.0	450	1350	25	63
+T_Bre_WoodenHeater_Shield_Rose	HARD_T_Bre_WoodenHeater_4a51f9a1	Деревянный треугольный щит	15.0	450	1350	25	63
+T_Com_Iron_Shield_Fire	HARD_T_Com_Iron_Shield_Fire	Щит огня	15.0	200	600	10	25
+T_Com_Steel_Shield_Silence	HARD_T_Com_Steel_Shield_Silence	Щит безмолвия	15.0	300	900	15	38
+T_Com_Steel_TShield_Scamp	HARD_T_Com_Steel_TShield_Scamp	Ростовой щит посыльного	20.0	360	1080	18	45
+T_Com_UNI_Requiem	HARD_T_Com_UNI_Requiem	Реквием	20.0	1500	4500	100	250
+T_Dae_Alternate_Buckler_01	HARD_T_Dae_Alternate_Buckler_01	Даэдрический щит	40.0	1400	4200	75	188
+T_Dae_UNI_Fearstruck	HARD_T_Dae_UNI_Fearstruck	Пораженный страхом	30.0	3000	9000	100	250
+T_De_UNI_Eboncres_Narsis	HARD_T_De_UNI_Eboncres_Narsis	Эбониты	30.0	1200	3600	60	150
+T_De_UNI_Shield_Abernanit	HARD_T_De_UNI_Shield_Abernanit	Щит Абернанита	20.0	2100	6300	180	450
+T_Dwe_Regular_ShieldTower_01	HARD_T_Dwe_Regular_Shie_8537492c	Гномский ростовой щит	20.0	1400	4200	34	85
+T_He_Steel_Shield_01	HARD_T_He_Steel_Shield_01	Стальной щит	15.0	300	900	15	38
+T_Imp_AlessianBrnz_TShield_01	HARD_T_Imp_AlessianBrnz_3d4864dc	Алессианской бронзы щит	18.5	300	900	20	50
+T_Imp_Ebony_ShieldTower_01	HARD_T_Imp_Ebony_ShieldTower_01	Имперский эбонитовый щит	15.0	1400	4200	65	163
+T_Imp_Gold_Shield_01	HARD_T_Imp_Gold_Shield_01	Имперский золотой щит	15.0	1400	4200	48	120
+T_Imp_RdDmTmp_Shield_01	HARD_T_Imp_RdDmTmp_Shield_01	Красного Свода щит	14.0	420	1260	21	53
+T_Imp_Templar_ShieldTower_01	HARD_T_Imp_Templar_Shie_cb807e1b	Темпларский щит	14.0	1400	4200	41	103
+T_Imp_UNI_Evergaurd	HARD_T_Imp_UNI_Evergaurd	Вечный страж	14.0	320	960	16	40
+T_Imp_UNI_UrielShield_01	HARD_T_Imp_UNI_UrielShield_01	Щит Императора	65.0	2100	6300	98	245
+T_Imp_Wood_ShieldTower_01	HARD_T_Imp_Wood_ShieldTower_01	Деревянный ростовой щит	15.0	1400	4200	10	25
+T_Kha_Copper_Shield_01	HARD_T_Kha_Copper_Shield_01	Медный щит	18.0	300	900	20	50
+T_Nor_Ancient_Shield	HARD_T_Nor_Ancient_Shield	Нордский древний щит	20.0	300	900	22	55
+T_Nor_Ancient_Shield_01	HARD_T_Nor_Ancient_Shield_01	Нордский древний щит	19.5	500	1500	25	63
+T_Nor_UNI_TargeBlooded	HARD_T_Nor_UNI_TargeBlooded	Тардж Кровожадности	18.0	2100	6300	25	63
+TR_i2-235_dwemer_shield	HARD_TR_i2-235_dwemer_shield	Двемерский щит	15.0	1400	4200	20	50
+TR_i2-235_imperial shield	HARD_TR_i2-235_imperial shield	Имперский щит	14.0	1400	4200	16	40
+TR_i2-235_iron_towershield	HARD_TR_i2-235_iron_towershield	Железный ростовой щит	18.0	1400	4200	12	30
+TR_i2-235_steel_towershield	HARD_TR_i2-235_steel_towershield	Стальной ростовой щит	20.0	1400	4200	18	45
+TR_i3-649_imp shield nopickup	HARD_TR_i3-649_imp shie_eb59c6a5	Имперский щит	14.0	1400	4200	16	40
+TR_m1_GrazgobShield	HARD_TR_m1_GrazgobShield	Гразгоб гро-Музбог щит	15.0	1400	4200	25	63
+TR_m1_TW_AeonianShield	HARD_TR_m1_TW_AeonianShield	Эонийский щит	16.0	360	1080	18	45
+TR_m1_q_RanShield1	HARD_TR_m1_q_RanShield1	Железный щит	15.0	1400	4200	10	25
+TR_m1_q_RanShield2	HARD_TR_m1_q_RanShield2	Железный щит	15.0	1400	4200	10	25
+TR_m2_BoilerplateUni	HARD_TR_m2_BoilerplateUni	Двемерская котельная пластина	23.0	700	2100	24	60
+TR_m2_q_22_CursedShield	HARD_TR_m2_q_22_CursedShield	Двемерский щит	15.0	400	1200	20	50
+TR_m2_q_22_CursedShieldEx	HARD_TR_m2_q_22_CursedShieldEx	Двемерский щит	15.0	1400	4200	20	50
+TR_m2_q_22_CursedShieldEx2	HARD_TR_m2_q_22_CursedShieldEx2	Двемерский щит	15.0	1400	4200	20	50
+TR_m3_Azura'sAttendant_UNI	HARD_TR_m3_Azura'sAttendant_UNI	Прислужник Азуры	45.0	1600	4800	80	200
+TR_m3_a_antumbral_shield_uni	HARD_TR_m3_a_antumbral__81ecd328	Антумбральный щит	30.0	1400	4200	90	225
+TR_m3_nnv_musantumbral	HARD_TR_m3_nnv_musantumbral	Антумбральный щит	30.0	1200	3600	60	150
+TR_m3_prismatic_shield	HARD_TR_m3_prismatic_shield	Призматический щит	20.0	460	1380	24	60
+TR_m4_Shield_Leftunch	HARD_TR_m4_Shield_Leftunch	Герб Дуунмаркнга 	20.0	1400	4200	24	60
+TR_m7_NarsisFG_nightshield	HARD_TR_m7_NarsisFG_nightshield	Ночной щит	15.0	200	600	10	25
+TR_m7_q_Ratos_Shield	HARD_TR_m7_q_Ratos_Shield	Старый щит Антониуса Рато	15.0	170	510	10	25
+AM_MinerPick	HARD_AM_MinerPick	Кирка шахтера	20.0	400	1200	8	20
+bs_a_shield_goldensaint1_0_g	HARD_bs_a_shield_golden_21db155f	Золотой Святой Щит 	24.0	1400	4200	32	80
+bs_sheo_shield_madness	HARD_bs_sheo_shield_madness	Щит безумия 	35.0	1400	4200	60	150
+bs_towershield_namira3_g	HARD_bs_towershield_namira3_g	Панцирь Жалкого Комфорта 	23.0	1400	4200	100	250
+bs_a_bone_shield1_3_uni_g	HARD_bs_a_bone_shield1_3_uni_g	Щит хранителя 	18.0	1400	4200	42	105
+bs_Shield_metal_seducer1_u	HARD_bs_Shield_metal_seducer1_u	Щит Воншалы Кериайн 	20.0	1400	4200	28	70
+bs_a_mazken_shield1_g	HARD_bs_a_mazken_shield1_g	Щит темного соблазнителя 	24.0	1400	4200	32	80
+bs_a_shield_auroran1_1_g	HARD_bs_a_shield_auroran1_1_g	Авроранский щит 	24.0	1400	4200	42	105
+bs_a_shield_steel_daggrfll_gd	HARD_bs_a_shield_steel__a1c7a29e	Трехгранный Щит	15.0	1400	4200	18	45
+bs_dwemer_shield_uni	HARD_bs_dwemer_shield_uni	Щит обитателя глубин 	15.0	1400	4200	20	50
+bs_daedric_shield_uni	HARD_bs_daedric_shield_uni	Щит Повелителя Бурь 	45.0	1400	4200	80	200
+bs_a_kotn_shield_crsdr_gnd	HARD_bs_a_kotn_shield_crsdr_gnd	Щит Рыцаря Девяти	15.0	2100	6300	65	163
+bs_Shield_iron_orcish_uni1_ar	HARD_bs_Shield_iron_orc_23365bdf	Каменнозубый щит 	16.0	1400	4200	16	40
+bs_dr_A_towershield_arm	HARD_bs_dr_A_towershield_arm	Пламенный Страж	45.0	1400	4200	80	200
+bs_shield_8_S_2_mw_gnd	HARD_bs_shield_8_S_2_mw_gnd	Щит Надзирателя 	20.0	1400	4200	18	45
+bs_shield_7_S_mw_gnd	HARD_bs_shield_7_S_mw_gnd	Щит пресечения 	20.0	1400	4200	18	45
+bs_Skaafin_Shield_S3_mw_G	HARD_bs_Skaafin_Shield_S3_mw_G	Щит тирана скаафинов 	24.0	1400	4200	32	80
+bs_a_shield_steel_3foldGR2_g	HARD_bs_a_shield_steel__31844469	Трехгранный Щит	15.0	1400	4200	32	80
+O_arena_grand champion blade2	HARD_O_arena_grand cham_2229e04c	Лезвие пламени (Щит)	21.0	2100	6300	70	175
+ebony_shield_auriel_01	HARD_ebony_shield_auriel_01	Щит Ауриэля (крафт)	40.0	210	630	85	213
+spell_breaker_unique_01	HARD_spell_breaker_unique_01	Разрушитель заклятий (крафт)	25.0	210	630	70	175
+towershield_eleidon_unique_01	HARD_towershield_eleido_37ec549c	Символ Элеидона	30.0	2100	6300	100	250
+Sky_qRe_DSE4_EdricShield	HARD_Sky_qRe_DSE4_EdricShield	Щит Эдрика	18.0	1400	4200	12	30
+Tier_2_mage_08	HARD_Tier_2_mage_08	Щит Грим-Рун	14.0	2100	6300	35	88
+Tier_3_def_drakeknight_sh	HARD_Tier_3_def_drakeknight_sh	Покровитель Тайбера Септима	45.0	11000	33000	120	300
+gg_sitw_goldenScab	HARD_gg_sitw_goldenScab	Золотая парша 	15.0	1400	4200	20	50
+trib_dag_iron	HARD_trib_dag_iron	Железный кинжал (Щит)	30.0	1000	3000	10	25
+trib_mac_daedric	HARD_trib_mac_daedric	Даэдрическая булава (Щит)	45.0	1400	4200	80	200
+trib_mac_steel	HARD_trib_mac_steel	Стальная булава (Щит)	15.0	1400	4200	15	38
+trib_mac_iron	HARD_trib_mac_iron	Железная булава (Щит)	15.0	1400	4200	10	25
+trib_mac_ebony	HARD_trib_mac_ebony	Эбонитовая булава (Щит)	30.0	1400	4200	60	150
+trib_mac_dwemer	HARD_trib_mac_dwemer	Двемерская булава (Щит)	15.0	1400	4200	20	50
+trib_axe_daedric	HARD_trib_axe_daedric	Даедрическая секира (Щит)	45.0	2100	6300	80	200
+trib_axe_ebony	HARD_trib_axe_ebony	Эбонитовый топор (Щит)	30.0	1400	4200	60	150
+trib_axe_steel	HARD_trib_axe_steel	Стальной топор (Щит)	15.0	1400	4200	25	63
+trib_axe_iron	HARD_trib_axe_iron	Железный топор (Щит)	15.0	1400	4200	10	25
+trib_clu_daedric	HARD_trib_clu_daedric	Даэдрическая дубина (Щит)	45.0	1400	4200	80	200
+trib_clu_iron	HARD_trib_clu_iron	Жлезная дубина (Щит)	15.0	1400	4200	10	25
+trib_sho_daedric	HARD_trib_sho_daedric	Даэдрический клинок (Щит)	45.0	1400	4200	80	200
+trib_sho_ebony	HARD_trib_sho_ebony	Эбонитовый меч (Щит)	30.0	1400	4200	60	150
+trib_sho_dwemer	HARD_trib_sho_dwemer	Двемерский кор.меч (Щит)	15.0	1400	4200	20	50
+trib_sho_steel	HARD_trib_sho_steel	Steel Shortsword (Shield)	15.0	1400	4200	15	38
+trib_sho_iron	HARD_trib_sho_iron	Железный кор.меч (Щит)	15.0	1400	4200	10	25
+trib_kat_daedric	HARD_trib_kat_daedric	Даэдическая Катана (щит)	45.0	1400	4200	80	200
+trib_kat_steel	HARD_trib_kat_steel	Стальная катана (Щит)	15.0	1400	4200	15	38
+trib_lon_daedric	HARD_trib_lon_daedric	Даэдрический дл. меч (Щит)	45.0	1400	4200	80	200
+trib_lon_ebony	HARD_trib_lon_ebony	Эбонитовый дл. меч (Щит)	30.0	1400	4200	60	150
+trib_lon_steel	HARD_trib_lon_steel	Cеребряный меч (Щит)	15.0	1400	4200	15	38
+trib_lon_iron	HARD_trib_lon_iron	Железный меч (Щит)	15.0	1400	4200	10	25
+trib_sab_iron	HARD_trib_sab_iron	Железная сабля (Щит)	15.0	1400	4200	10	25
+trib_sab_steel	HARD_trib_sab_steel	Стальная сабля (Щит)	15.0	1400	4200	15	38
+Tier_2_EARS_Def	HARD_Tier_2_EARS_Def	Серьги Защитника II	20.0	2100	6300	90	225
+O_Oblivion_shield	HARD_O_Oblivion_shield	Щит Дагрила	40.0	1400	4200	95	238
+sk_dr_shield_gnd	HARD_sk_dr_shield_gnd	Ржавый щит драугра	14.0	1400	4200	11	28
+sk_nordic_shield_gnd	HARD_sk_nordic_shield_gnd	Древненордский щит	14.0	1400	4200	35	88
+skebony_shield	HARD_skebony_shield	Щит Теневого Легиона	30.0	2100	6300	65	163
+Щит Теневого Легиона	HARD_Щит Теневого Легиона	Щит Теневого Легиона	30.0	2100	6300	75	188
+Quest_Item_40	HARD_Quest_Item_40	Теневой щит	35.0	1400	4200	40	100
+Tier_3_daedric_shield00	HARD_Tier_3_daedric_shield00	Даэдрический щит	45.0	3000	9000	80	200
+SKY_daedric_shield11	HARD_SKY_daedric_shield11	Даэдрический щит	45.0	2100	6300	70	175
+SKY_daedric_shield12	HARD_SKY_daedric_shield12	Даэдрический щит	45.0	2100	6300	80	200
+SKY_daedric_shield21	HARD_SKY_daedric_shield21	Даэдрический щит	45.0	2100	6300	70	175
+SKY_daedric_shield22	HARD_SKY_daedric_shield22	Даэдрический щит	45.0	2100	6300	80	200
+SKY_daedric_shield23	HARD_SKY_daedric_shield23	Даэдрический щит	45.0	2100	6300	90	225
+O_imperial shield	HARD_O_imperial shield	"Наградной щит ""За отличие"""	14.0	1000	3000	21	53
+ebony_towershield_Elayne_U	HARD_ebony_towershield_Elayne_U	Благословенный Щит Странника	36.0	1400	4200	54	135
+dwshield_varisa_ferver_Elayne_U	HARD_dwshield_varisa_fe_1e028d1d	Оплот Распада	20.0	2100	6300	55	138
+spell_breaker_unique_POWED	HARD_spell_breaker_unique_POWED	Разрушитель заклятий	25.0	2100	6300	105	263
+TT_ShieldDredge	HARD_TT_ShieldDredge	Глубинный щит	15.0	1400	4200	25	63
+TT_ShieldScifi	HARD_TT_ShieldScifi	Двемерский шоковый щит 	22.0	1400	4200	68	170
+FLG_FLG07a_DwemerShield	HARD_FLG_FLG07a_DwemerShield	Щит Бтуминала	15.0	1400	4200	74	185
+BF_iron_towershield	HARD_BF_iron_towershield	Железный ростовой щит	18.0	1400	4200	12	30
+SLF_CP_bverritkeep_02	HARD_SLF_CP_bverritkeep_02	Крепость Бверрит 	16.0	1400	4200	89	223
+_WYRM_bronze_towershield	HARD__WYRM_bronze_towershield	Древний бронзовый ростовой щит	18.0	1400	4200	20	50
+_WYRM_bronze_shield	HARD__WYRM_bronze_shield	Древний бронзовый круглый щит	14.0	1400	4200	16	40
+BM_Ice_Shield_R	HARD_BM_Ice_Shield_R	Ледяной крови щит	25.0	3000	9000	90	225
+DW_art_YA_OLD_sh	HARD_DW_art_YA_OLD_sh	Щит Двемеров	70.0	4000	12000	150	375
+DW_art_YA_sh_NA	HARD_DW_art_YA_sh_NA	Щит Двемеров	150.0	4000	12000	250	625
+DW_art_YA_sh	HARD_DW_art_YA_sh	Щит Двемеров	250.0	4000	12000	250	625
+O_Dagger_3_1	HARD_O_Dagger_3_1	Железный кинжал убийцы (Щит)	20.0	1000	3000	13	33
+DEM6thhouseshield	HARD_DEM6thhouseshield	Страж Спящих	60.0	1400	4200	150	375
+Indoril_Almalexia_shield@2	HARD_Indoril_Almalexia_shield@2	Щит Руки	17.0	2100	6300	85	213
+ebony_shield_oldDanmer_@X	HARD_ebony_shield_oldDanmer_@X	Эбон. старинный данмерск. щит	30.0	3000	9000	85	213
+Indoril_Almalexia_shield@	HARD_Indoril_Almalexia_shield@	Щит Руки	17.0	2100	6300	85	213
+steel_Roundtowershield_@X	HARD_steel_Roundtowershield_@X	Стальной щит	35.0	1400	4200	50	125
+ebony_shield_impGold_@X	HARD_ebony_shield_impGold_@X	Дар Императора	25.0	3000	9000	95	238
+cuprim_shield_Big_@X	HARD_cuprim_shield_Big_@X	Большой медный щит	45.0	2100	6300	60	150
+dwemer_shield_BG2_@X	HARD_dwemer_shield_BG2_@X	Щит сферы-центуриона *ростовой	25.0	2100	6300	100	250
+imperial shield_@9Cu	HARD_imperial shield_@9Cu	Имперский строевой щит	80.0	1400	4200	90	225
+dwemer_shield_@tube	HARD_dwemer_shield_@tube	Двемерский щит из бочонка	15.0	2100	6300	35	88
+dwemer_shield_BG_@X	HARD_dwemer_shield_BG_@X	Щит двемеров	25.0	2100	6300	90	225
+RP_DRES_GRAND_6	HARD_RP_DRES_GRAND_6	Эбон. щит Главы Дрес	30.0	3000	9000	95	238
+imperial shield_@9s	HARD_imperial shield_@9s	Щит легионов (ростовой)	17.0	1200	3600	60	150
+wood_towershield_@X	HARD_wood_towershield_@X	Деревянный ростовой щит	41.0	1400	4200	60	150
+ebony_shield_GE_@X	HARD_ebony_shield_GE_@X	Эбон. щит Генерала Индорил	30.0	3000	9000	95	238
+imperial shield_@9	HARD_imperial shield_@9	Щит легионов (ростовой)	25.0	1400	4200	50	125
+Tier_3_HEAVYSHIELD	HARD_Tier_3_HEAVYSHIELD	Вычурный медный щит	22.0	3000	9000	45	113
+Tier_2_def_02	HARD_Tier_2_def_02	Темпларский щит	30.0	2500	7500	85	213
+Tier_2_def_02_2	HARD_Tier_2_def_02_2	Темпларский щит (усил.)	30.0	3100	9300	110	275
+SLF_6th_shield	HARD_SLF_6th_shield	Щит Шестого Дома	15.0	1400	4200	20	50
+lords_shield	HARD_lords_shield	Щит Повелителя	15.0	2100	6300	100	250
+Tier_3_daedric_towershield_powe	HARD_Tier_3_daedric_tow_4b46bca7	Даэдрический щит Полубога	70.0	9400	28200	120	300
+md_umb_claymore_offhand	HARD_md_umb_claymore_offhand	Клинок Умбры (щит)	65.0	4500	13500	70	175
+odv_h_shield	HARD_odv_h_shield	Щит Гладиатора ОТП	13.600000381469727	4000	12000	100	250
+imprm_silver_shield	HARD_imprm_silver_shield	Imperial Silver Shield	14.0	500	1500	18	45
+gr_aetherium_shield	HARD_gr_aetherium_shield	Этериевый щит 	15.0	1200	3600	50	125
+gr_iron_shield	HARD_gr_iron_shield	Железный Щит 	15.0	1200	3600	10	25
+gr_iron_towershield	HARD_gr_iron_towershield	Железный Башенный Щит 	18.0	1200	3600	12	30
+gr_nord_anc_shield	HARD_gr_nord_anc_shield	Древний нордический щит 	20.0	1200	3600	66	165
+gr_nord_hero_shield	HARD_gr_nord_hero_shield	Древний нордический щит 	20.0	1200	3600	66	165
+gr_trollbone_shield	HARD_gr_trollbone_shield	Нордический троллбоновый щит 	16.0	1200	3600	18	45
+tier_2_trib_dag_mtas	HARD_tier_2_trib_dag_mtas	Кинжал чёрных рук (Щит)	30.0	1000	3000	10	25
+tier_3_trib_dag_soultrap	HARD_tier_3_trib_dag_soultrap	Пьющий души (Щит)	30.0	1000	3000	10	25
+sw_elf_staff_01i_oh	HARD_sw_elf_staff_01i_oh	Sztychowana stalowa laska	18.0	1700	5100	40	100
+T_Dae_Regular_ShieldTower_01	HARD_T_Dae_Regular_Shie_3dd8eb9b	Даэдрический ростовой щит	45.0	1600	4800	80	200
