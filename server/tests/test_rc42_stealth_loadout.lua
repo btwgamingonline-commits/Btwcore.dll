@@ -41,7 +41,9 @@ local records={sword={type=1},dagger={type=0},greatsword={subtype=2},staff={type
 RecordStores={weapon={data={permanentRecords=records,generatedRecords={
  throw_child={baseId='Knife'},great_child={baseId='greatsword'},
  flat_sword={baseId='greatsword',subtype=1},cycle={baseId='cycle'}}}},
- armor={data={permanentRecords={shield={type=8}}}},
+ armor={data={permanentRecords={shield={type=8}},generatedRecords={
+  hard_child={baseId='HARD_test',subtype=8},hard_grandchild={baseId='hard_child'},
+  shield_cycle={baseId='shield_cycle',subtype=8}}}},
  light={data={permanentRecords={permanent_lantern={}},generatedRecords={generated_lantern={baseId='torch'}}}}}
 local p={data={stats={healthCurrent=100},equipment={},inventory={{refId='shield',count=1,charge=90}},location={cell=cell}}}
 function p:IsLoggedIn()return true end
@@ -135,8 +137,13 @@ pair('bow','permanent_lantern',false);pair('crossbow','generated_lantern',false)
 pair('sword','torch',false);pair('dagger','light_com_lantern_01',false)
 pair('empty','torch',true);pair('knife','torch',false);pair('staff','torch',false)
 pair('sword','hArD_test',false)
+pair('sword','hard_child',false);pair('sword','hard_grandchild',false)
 class=5;pair('sword','HARD_test',false)
+pair('sword','hard_child',false);pair('sword','hard_grandchild',false)
 shieldRank=1;pair('sword','HARD_test',true)
+pair('sword','hard_child',true);pair('sword','hard_grandchild',true)
+pair('bow','HARD_test',false);pair('crossbow','hard_grandchild',false)
+pair('greatsword','hard_child',false);pair('sword','shield_cycle',true)
 class=8;shieldRank=0
 pair('greatsword','greatsword',true);pair('knife','knife',true)
 pair('flat_sword','shield',true);pair('great_child','shield',false)
