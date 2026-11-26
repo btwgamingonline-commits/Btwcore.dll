@@ -401,6 +401,26 @@ customEventHooks.registerHandler("OnServerPostInit",function()
         if type(index.light)=="table" then mergedLights=index.light end
     end
 end)
+-- Dynamic enchanted shields inherit their restriction from the original armor.
+-- Resolve only the bounded, server-owned record chain; no new polls or scans.
+local function isHardShield(refId)
+    local store=RecordStores and RecordStores.armor
+    local data=store and store.data
+    local generated,permanent=data and data.generatedRecords,data and data.permanentRecords
+    local seen={}
+    for _=1,8 do
+        if type(refId)~="string" or refId=="" then return false end
+        local key=recordKey(refId)
+        if key:sub(1,5)=="hard_" then return true end
+        if seen[key] then return false end
+        seen[key]=true
+        local rec=(generated and (generated[refId] or generated[key])) or
+            (permanent and (permanent[refId] or permanent[key]))
+        if not rec then return false end
+        refId=rec.baseId
+    end
+    return false
+end
 local function offhandRejection(p,equipment)
     local leftSlot=enumerations.equipment.CARRIED_LEFT
     local left=equipment[leftSlot]
@@ -412,11 +432,12 @@ local function offhandRejection(p,equipment)
     local rt=right and itemType("weapon",right.refId)
     local hasRightWeapon=rt~=nil and rt<=11
     local hasLeftWeapon=typ~=nil and typ<=11
-    local leftShield=typ==nil and itemType("armor",id)==8
+    local hardShield=typ==nil and isHardShield(id)
+    local leftShield=typ==nil and (hardShield or itemType("armor",id)==8)
     if hasRightWeapon and typ==nil and not leftShield and itemType("light",id) then
         return "Светильник убран в сумку при экипировке оружия.","unequipLight"
     end
-    if typ==nil and id:sub(1,5):lower()=="hard_"
+    if hardShield
         and (btwSkills.GetCurrentClassId(p.pid)~=5 or nodeLevel(p.pid,5,11)<1) then
         return "Тяжёлые щиты доступны Защитнику с изученным владением тяжёлыми щитами."
     end
