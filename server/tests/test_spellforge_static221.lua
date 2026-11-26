@@ -1,0 +1,44 @@
+-- Catalog publisher regression: use real 220/221 module and complete catalog.
+local root=assert(arg[1])
+package.preload['custom.btwSkillCatalog']=function()return dofile(root..'/server/btwSkillCatalog.lua')end
+Players={[1]={},[2]={},[3]={}}
+local all,packets,buffer={},0,0
+local row,eff={},{}
+tes3mp={ClearRecords=function()row={} eff={} buffer=0 end,
+ SetRecordType=function(n)assert(n==22)end,
+ SendRecordDynamic=function()assert(buffer<=1000);packets=packets+1 end}
+for _,k in ipairs({'Id','Name','Subtype','Cost','Flags'})do tes3mp['SetRecord'..k]=function(v)row[k]=v end end
+for _,k in ipairs({'Id','Attribute','Skill','RangeType','Area','Duration','MagnitudeMin','MagnitudeMax'})do
+ tes3mp['SetRecordEffect'..k]=function(v)eff[k]=v end
+end
+tes3mp.AddRecordEffect=function()row.effects=row.effects or {};row.effects[#row.effects+1]=eff;eff={}end
+tes3mp.AddRecord=function()
+ assert(row.Id and row.Subtype~=nil and row.effects and #row.effects>0,row.Id)
+ if row.Subtype==1 then
+  assert(row.Cost==0 and row.Flags==0,row.Id)
+  for _,e in ipairs(row.effects)do assert(e.Duration==0 and e.RangeType==0,row.Id)end
+ end
+ assert(not all[row.Id:lower()],row.Id);all[row.Id:lower()]=row;row={};eff={};buffer=buffer+1
+end
+local E=dofile(root..'/server/btwSkillEffects.lua')
+E.SendRecords(1)
+local count,abilities=0,0
+for _,r in pairs(all)do count=count+1;if r.Subtype==1 then abilities=abilities+1 end end
+assert(count==4221 and abilities==2309 and packets==5)
+assert(all['btw_skill_5_11_i'].effects[1].Id==82)
+assert(all['btw_skill_5_11_i'].Subtype==1)
+assert(all['btw_arrow87'].Subtype==0)
+local function reset()all={};packets=0;buffer=0 end
+config={enforceDataFiles=true}
+clientDataFiles={'Morrowind.esm','addon.esp'}
+tes3mp.GetDataFileEnforcementState=function()return true end
+local crc='0x9CC5DC4A'
+jsonInterface={load=function()return {{['Morrowind.esm']={'0xE51A367F'}},{['addon.esp']={crc}}}end}
+reset();E=dofile(root..'/server/btwSkillEffects.lua');E.SendRecords(2)
+assert(packets==0 and next(all)==nil)
+assert(E.WasPublished(2,'btw_skill_5_11_I'))
+crc='0x00000000';reset();E=dofile(root..'/server/btwSkillEffects.lua')
+E.SendRecords(3,{['btw_skill_5_11_i']=true})
+assert(packets==1 and all['btw_skill_5_11_i'].effects[1].Duration==0)
+E.SendRecords(3,{['btw_skill_5_11_i']=true});assert(packets==1)
+print('PASS 4221 Spellforge definitions, 2309 passive, correct CRC suppresses dynamic records, wrong CRC fallback valid')
