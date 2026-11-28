@@ -2,7 +2,7 @@ name: BTWCore checks
 
 on:
   push:
-    branches: [btwcore-216-source]
+    branches: [btwcore-216-source, btwcore-spellforge-relogin]
 
 permissions:
   contents: read

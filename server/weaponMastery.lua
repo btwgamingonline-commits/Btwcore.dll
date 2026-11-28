@@ -1128,7 +1128,14 @@ local function rc9SyncArcherBranch(pid)
     local lv=nodeLevel(pid,7,15);if lv<=0 then return end
     local tier=legacyTier(lv);local spell="arrow_tier_"..tier
     p.data.spellbook=p.data.spellbook or {}
-    if not tableHelper.containsValue(p.data.spellbook,spell) then table.insert(p.data.spellbook,spell);p:QuicksaveToDrive();p:LoadSpellbook() end
+    if not tableHelper.containsValue(p.data.spellbook,spell) then
+        table.insert(p.data.spellbook,spell)
+        p:QuicksaveToDrive()
+        tes3mp.ClearSpellbookChanges(pid)
+        tes3mp.SetSpellbookChangesAction(pid,enumerations.spellbook.ADD)
+        tes3mp.AddSpell(pid,spell)
+        tes3mp.SendSpellbookChanges(pid)
+    end
 end
 
 rc9Tick=function(pid)
