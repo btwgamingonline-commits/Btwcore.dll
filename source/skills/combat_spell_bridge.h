@@ -61,6 +61,55 @@ static void *cb_spell_stats(const void *actor){
  void *cl=*(void**)((char*)ref+8);if(!readable(cl,8)||!readable(*(void**)cl,0x38))return 0;
  return ((void*(*)(void*,const void*))(*(void***)cl)[6])(cl,actor);
 }
+
+/* TES3MP's spell book uses record addresses as keys. Before a dynamic SPELL
+   shadows a record, let the engine remove the old address, then attach the
+   new address to the same locally learned ID. No ownership is inferred
+   from the received definition. */
+static void (*sf_spell_override_original)(const void *);
+static void sf_override_learned_spell(const void *record){
+ const NativeString *key=(const NativeString *)((const char *)record+0x10);
+ const char *id=sf_native_string_data(key);
+ void *world=current_world();
+ if(!world||!id||!key->size||id[key->size]){
+  sf_spell_override_original(record);return;
+ }
+ const void *existing=((void*(*)(void*,const NativeString*))(host+0x2f55b0))((char*)world+0x768,key);
+ SfPtr actor={0};
+ void *stats=existing&&sf_world_player_ptr(&actor)?cb_spell_stats(&actor):0;
+ void *spells=stats?((void*(*)(void*))(host+0xe0450))(stats):0;
+ if(!readable(spells,0x40)||!((unsigned char(*)(void*,const NativeString*))(host+0x36d1c0))(spells,key)){
+  sf_spell_override_original(record);return;
+ }
+
+ const NativeString *selected=(const NativeString *)((const char*)spells+0x20);
+ const char *chosen=sf_native_string_data(selected);
+ int wasSelected=chosen&&selected->size==key->size&&!memcmp(chosen,id,key->size);
+ ((void(*)(void*,const NativeString*))(host+0x36eaa0))(spells,key);
+ sf_spell_override_original(record);
+ /* Even if the incoming override was invalid, the original definition
+    still exists and the player keeps the spell and the selection. */
+ ((void(*)(void*,const NativeString*))(host+0x36c9a0))(spells,key);
+ if(wasSelected)((void(*)(void*,const NativeString*))(host+0x36ef10))(spells,key);
+}
+
+static int sf_install_learned_spell_override(void){
+ static const unsigned char call[]={0x48,0x8b,0xcf,0xe8,0x05,0xed,0x01,0x00,0x48,0x81,0xc7,0xc0};
+ static const unsigned char prologue[]={0x48,0x89,0x5c,0x24,0x10,0x48,0x89,0x74,0x24,0x18,0x48,0x89,0x7c,0x24,0x20,0x41,0x56};
+ static const unsigned char add[]={0x40,0x53,0x48,0x83,0xec,0x20,0x48,0x8b,0xd9,0x48,0x8b,0xca,0xe8,0x9f,0xe9,0xff,0xff};
+ static const unsigned char remove[]={0x48,0x89,0x5c,0x24,0x10,0x48,0x89,0x74,0x24,0x18,0x57,0x48,0x83,0xec,0x20};
+ const unsigned rva=0x41a7e0u;
+ if(!cb_spell_abi()||!sig_at(0x3fbad3u,call,sizeof(call))||!sig_at(rva,prologue,sizeof(prologue))||
+    !sig_at(0x36c9a0u,add,sizeof(add))||!sig_at(0x36eaa0u,remove,sizeof(remove)))return 0;
+ void *trampoline=sf_make_trampoline(host+rva,sizeof(prologue));
+ if(!trampoline)return 0;
+ memcpy(&sf_spell_override_original,&trampoline,sizeof(trampoline));
+ if(sf_patch_jump(host+rva,sizeof(prologue),sf_override_learned_spell))return 1;
+ sf_spell_override_original=0;
+ VirtualFree(trampoline,0,0x8000u);
+ return 0;
+}
+
 static void *cb_spell_record(const void *actor,const char *id,int *range,void **outStats){
  if(!cb_spell_abi()||!id||!id[0])return 0;size_t len=strlen(id);if(len>191)return 0;
  void *stats=cb_spell_stats(actor),*world=current_world();if(!world||!readable(stats,0xd8))return 0;

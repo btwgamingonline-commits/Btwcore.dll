@@ -245,6 +245,17 @@ local function relogTrap(delayed)
     defined[trap3]=0;currentObjects[trap3]={}
     local account=makePlayer({skills.classes[8].first,skills.GetSkillSpellId(8,8,3),trap3,"haste"})
     account.pid=1;account.hasAccount=true
+    account.data.quickKeys={[2]={keyType=1,itemId="BTW_CAST_8_8_II"},[8]={keyType=0,itemId="haste"}}
+    account.data.miscellaneous={selectedSpell="btw_cast_8_8_II"}
+    function account:LoadQuickKeys()
+        assert(owns(self,self.data.quickKeys[2].itemId))
+        assert(live[self.data.quickKeys[2].itemId:lower()])
+        self.quickSends=(self.quickSends or 0)+1
+    end
+    function account:LoadSelectedSpell()
+        assert(live[self.data.miscellaneous.selectedSpell:lower()])
+        self.selectionSends=(self.selectionSends or 0)+1
+    end
     Players={[1]=account}
     function account:FinishLogin()
         self:LoadSpellbook()
@@ -259,10 +270,21 @@ local function relogTrap(delayed)
     assert(skills.GetSkillLevel(1,8,8)==3 and account.data.btwSkills.points==30)
     assert(#outgoing==2 and outgoing[1].mode==0 and outgoing[2].mode==1)
     assert((liveObjects[trap3]~=currentObjects[trap3])==delayed)
+    assert(account.data.quickKeys[2].itemId:lower()==trap3 and account.data.quickKeys[8].itemId=="haste")
+    assert(account.data.miscellaneous.selectedSpell:lower()==trap3)
+    assert(account.quickSends==1 and account.selectionSends==1)
+    return account
 end
-relogTrap(false)
-assert(run("learn",1,8,8))
+local account=relogTrap(false)
+account.failSave=true
+assert(not run("learn",1,8,8))
+assert(account.data.quickKeys[2].itemId:lower()==trap3 and account.quickSends==1)
+assert(account.data.miscellaneous.selectedSpell:lower()==trap3 and account.selectionSends==1)
+account.failSave=false
+assert(run("learn",2,8,8))
 assert(not live[trap3] and live.btw_cast_8_8_iv and live.haste)
 assert(outgoing[3].mode==2 and outgoing[4].mode==1)
+assert(account.data.quickKeys[2].itemId:lower()=="btw_cast_8_8_iv" and account.quickSends==2)
+assert(account.data.miscellaneous.selectedSpell:lower()=="btw_cast_8_8_iv" and account.selectionSends==2)
 relogTrap(true)
-print("PASS relog with overlapping static and dynamic spell IDs, including delayed record delivery")
+print("PASS relog with overlapping static and dynamic spell IDs and delayed definitions, quick keys and selection follow rank, save rollback")

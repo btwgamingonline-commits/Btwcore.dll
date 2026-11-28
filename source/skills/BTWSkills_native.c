@@ -82,7 +82,8 @@ static const int parents[SKILL_COUNT][2]={{0}};
 static void (*descScroll164)(void*,size_t),(*descLimit164)(void*,size_t);
 static void (*descVBar164)(void*,unsigned char);
 static char descCache164[24u*1024u];
-static void (*masteryCaption207)(void *,const NativeString *);
+static void *(*masteryLanguage)(void);
+static void (*masteryReplaceTags)(void *,void *,const void *);
 static void (*descriptionWide211)(void *,const wchar_t *);
 int WINAPI MultiByteToWideChar(unsigned,DWORD,const char*,int,wchar_t*,int);
 static void *pane,*pointsText,*descriptionPanel,*description,*statusText,*pointButton,*pointIcon,*backButton,*backIcon,*resetButton;
@@ -1482,16 +1483,19 @@ static void set_description_text207(const char *buf,int localize){
  if(!widget_callable(description)||!strcmp(descCache164,buf))return;
  size_t len=strlen(buf);if(len>=sizeof(descCache164))return;
  memcpy(descCache164,buf,len+1);
- if(localize&&masteryCaption207){
-  NativeString text=borrowed(buf);
-  for(unsigned i=0;i<captionCount110;i++)if(captionCache110[i].w==description){captionCache110[i].valid=0;break;}
-  masteryCaption207(description,&text); /* TextBox replacement calls EditBox::setCaption virtually. */
- }else if(descriptionWide211&&len<3200){
-  wchar_t wide[3200];
-  if(MultiByteToWideChar(CP_UTF8,8u,buf,-1,wide,3200)>0){
+ if(descriptionWide211&&(localize||len<3200)){
+  wchar_t wide[sizeof(descCache164)];
+  if(MultiByteToWideChar(CP_UTF8,8u,buf,-1,wide,sizeof(wide)/sizeof(wide[0]))>0){
    unsigned char text[256] __attribute__((aligned(16)))={0};
    for(unsigned i=0;i<captionCount110;i++)if(captionCache110[i].w==description){captionCache110[i].valid=0;break;}
-   descriptionWide211(text,wide);edit_caption(description,text);ustring_dtor(text);
+   descriptionWide211(text,wide);
+   if(localize){
+    unsigned char translated[256] __attribute__((aligned(16)))={0};
+    masteryReplaceTags(masteryLanguage(),translated,text);
+    edit_caption(description,translated);
+    ustring_dtor(translated);
+   }else edit_caption(description,text);
+   ustring_dtor(text);
   }else caption(description,buf);
  }else caption(description,buf);
  if(descScroll164)descScroll164(description,0);
@@ -1501,6 +1505,7 @@ static void set_description(const char *buf){set_description_text207(buf,0);}
 static void describe_point(void){char buf[1200]={0};_snprintf(buf,sizeof(buf),"Купить 1 очко навыков\n\nКнопка расходует реальные ресурсы персонажа. Формула: S = 10 + округление(0,45 × (5p + 2p²)), где p — уже купленные очки. Дрейки = 10000×S, остальные ресурсы = S.\n\nСтоимость следующего очка:");append_costs(buf,sizeof(buf),pointCost);APPEND(buf,sizeof(buf),"\n\n%s",point_available()?"Доступно — нажмите иконку.":"Недоступно — не хватает ресурсов или сервер ещё синхронизируется.");set_description(buf);}
 static void describe_class(int c){char buf[1000]={0};int ml=masteryLevels[c];_snprintf(buf,sizeof(buf),"%s\n\nМастерство: %s\nУровень мастерства: %d/10\n\n%s",classes[c],masteryNames[c],ml,(currentClass==c+1)?"Это текущий класс персонажа.":(currentClass==0?"Класс ещё не выбран. Изучение I уровня мастерства выбирает этот класс.":"Класс можно просматривать, но развивать его навыки другим классом нельзя."));set_description(buf);}
 static int cb_spell_abi(void);
+static int sf_install_learned_spell_override(void);
 static int mastery_spell_record207(const char *id,MasterySpell207 *out){
  /* Same guarded Store<Spell>::search as combat, with no ownership/type filter. */
  if(!cb_spell_abi())return 0;
@@ -1532,7 +1537,16 @@ static void describe_mastery(void){
   if(!rank){APPEND(buf,sizeof(buf),"\nНе изучено");continue;}
   MasterySpell207 spell;
   mastery_spell_id(c,rank,id,sizeof(id));
-  if(mastery_spell_record207(id,&spell))mastery_description207(buf,sizeof(buf),id,&spell);
+  if(mastery_spell_record207(id,&spell)){
+   /* Skill prose is UTF-8. Normalize a legacy record name before mixing it
+      with that prose, using the code page for Russian Morrowind data. */
+   wchar_t wideName[256];char utf8Name[1024];
+   if(spell.name&&spell.name[0]&&!MultiByteToWideChar(CP_UTF8,8u,spell.name,-1,wideName,256)){
+    spell.name=MultiByteToWideChar(1251u,0,spell.name,-1,wideName,256)>0&&
+       WideCharToMultiByte(CP_UTF8,0,wideName,-1,utf8Name,sizeof(utf8Name),0,0)>0?utf8Name:0;
+   }
+   mastery_description207(buf,sizeof(buf),id,&spell);
+  }
   else APPEND(buf,sizeof(buf),"\nНет данных об эффектах этого ранга.");
  }
  const char *why=mastery_block_reason();
@@ -2324,8 +2338,8 @@ static int resolve_gui(HMODULE gui){RESOLVE(text_colour133,"?setTextColour@TextB
  RESOLVE(descLimit164,"?setMaxTextLength@EditBox@MyGUI@@QEAAX_K@Z");
  RESOLVE(descVBar164,"?setVisibleVScroll@EditBox@MyGUI@@QEAAX_N@Z");
  RESOLVE(descriptionWide211,"??0UString@MyGUI@@QEAA@PEB_W@Z");
- FARPROC masteryFn=GetProcAddress(gui,"?setCaptionWithReplacing@TextBox@MyGUI@@QEAAXAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z");
- memcpy(&masteryCaption207,&masteryFn,sizeof(masteryCaption207));
+ RESOLVE(masteryLanguage,"?getInstance@LanguageManager@MyGUI@@SAAEAV12@XZ");
+ RESOLVE(masteryReplaceTags,"?replaceTags@LanguageManager@MyGUI@@QEAA?AVUString@2@AEBV32@@Z");
  FARPROC findFn=GetProcAddress(gui,"?findWidget@Widget@MyGUI@@QEAAPEAV12@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z");
  memcpy(&skillsFindChild163,&findFn,sizeof(findFn));memcpy(&skillsWidgetName162,&nameFn,sizeof(nameFn));memcpy(&skillsProperty162,&propFn,sizeof(propFn));return 1;}
 
@@ -2407,6 +2421,7 @@ static DWORD WINAPI worker(void *unused){(void)unused;
  int peoff=*(int *)((char *)gui+0x3c);DWORD imageSize=*(DWORD *)((char *)gui+peoff+0x50);guiLo=(uintptr_t)gui;guiHi=guiLo+imageSize;
  if(!resolve_gui(gui)){log_line("REFUSED: required MyGUI export missing.");return 0;}
  sf_install_magic_hook();sf_install_projectile_hook();sf_install_mana_hook();sf_install_anim_hook();sf_install_move_hook();sf_install_move_projectile_hook();sf_install_hits_hook();if(sfNetReplication)sf_install_processcast_hook();else log_line("SPELLFORGE NET DISABLED by BTWSkills.ini.");
+ if(!sf_install_learned_spell_override())log_line("SPELLFORGE: spell override hook unavailable.");
  sf_install_stealth_client();sf_hud_initialize(gui);
  leech_install_icon212();
  for(int c=0;c<CLASS_COUNT;c++)memcpy(skillIconPath[c][leechSkillNode212[c]-1],leechIcon212,sizeof(leechIcon212));
