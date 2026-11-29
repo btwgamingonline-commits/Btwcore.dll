@@ -1506,62 +1506,72 @@ end
 
 Methods.OnObjectDelete = function(eventStatus, pid, cellDescription, objects)
     local houseName, _ = getIsInHouse(pid)
-    if houseName and getHouseOwnerName(houseName) then
-        local refIndex = tes3mp.GetObjectRefNumIndex(0) .. "-" .. tes3mp.GetObjectMpNum(0)
-        local playerName = string.lower(Players[pid].accountName)
-		if not Players[pid].libraryData_kanahousing then
-            if itemDataGlobal[cellDescription] then
-                itemDataGlobal[cellDescription][refIndex] = nil
-                jsonInterface.save("custom/kanaHousing/" .. cellDescription .. ".json", itemDataGlobal[cellDescription])
-            end
-            return customEventHooks.makeEventStatus(true, true)
-	    else
-	        for _, object in pairs(objects) do
-                if object.uniqueIndex and object.refId then
-                    object.refId = string.lower(object.refId)
-					if Players[pid].libraryData_kanahousing then
-					    Players[pid].libraryData_kanahousing = nil
-                        local objectData = LoadedCells[cellDescription].data.objectData[object.uniqueIndex]
-                        local item = {
-                            refId = object.refId,
-                            charge = -1,
-                            enchantmentCharge = -1,
-                            count = LoadedCells[cellDescription].data.objectData[object.uniqueIndex].count or 1,
-                            soul = ""
-                            }
-                        local newRefIndex = logicHandler.CreateObjectAtLocation(cellDescription, objectData.location, item, "place")
-                        if itemDataGlobal[cellDescription] and itemDataGlobal[cellDescription][refIndex] then
-							    local itemOwner = itemDataGlobal[cellDescription][refIndex]
-                                itemDataGlobal[cellDescription][refIndex] = nil
-                                itemDataGlobal[cellDescription][newRefIndex] = itemOwner
-                            jsonInterface.save("custom/kanaHousing/" .. cellDescription .. ".json", itemDataGlobal[cellDescription])
+    if not houseName or not getHouseOwnerName(houseName) then return end
+    if itemDataGlobal[cellDescription] == nil then
+        itemDataGlobal[cellDescription] = jsonInterface.load("custom/kanaHousing/" .. cellDescription .. ".json") or {}
+    end
+
+    if Players[pid].libraryData_kanahousing then
+        Players[pid].libraryData_kanahousing = nil
+        local cell = LoadedCells[cellDescription]
+        local changed = false
+        for _, object in pairs(objects) do
+            if object.uniqueIndex and object.refId then
+                object.refId = string.lower(object.refId)
+                local objectData = cell and cell.data and cell.data.objectData[object.uniqueIndex]
+                if objectData then
+                    local item = {
+                        refId = object.refId,
+                        charge = -1,
+                        enchantmentCharge = -1,
+                        count = objectData.count or 1,
+                        soul = ""
+                    }
+                    local newRefIndex = logicHandler.CreateObjectAtLocation(cellDescription, objectData.location, item, "place")
+                    if itemDataGlobal[cellDescription][object.uniqueIndex] then
+                        itemDataGlobal[cellDescription][newRefIndex] = itemDataGlobal[cellDescription][object.uniqueIndex]
+                        itemDataGlobal[cellDescription][object.uniqueIndex] = nil
+                        changed = true
+                    end
+                    local indexItem = inventoryHelper.getItemIndex(Players[pid].data.inventory, object.refId)
+                    if indexItem then
+                        local inventoryItem = Players[pid].data.inventory[indexItem]
+                        local invItem = {
+                            refId = inventoryItem.refId,
+                            charge = inventoryItem.charge,
+                            enchantmentCharge = inventoryItem.enchantmentCharge,
+                            count = objectData.count or 1,
+                            soul = inventoryItem.soul
+                        }
+                        Players[pid]:LoadItemChanges({invItem}, enumerations.inventory.REMOVE)
+                        Players[pid].data.inventory[indexItem].count = Players[pid].data.inventory[indexItem].count - invItem.count
+                        if Players[pid].data.inventory[indexItem].count == 0 then
+                            Players[pid].data.inventory[indexItem] = nil
+                            tableHelper.cleanNils(Players[pid].data.inventory)
                         end
-                        local indexItem = inventoryHelper.getItemIndex(Players[pid].data.inventory, object.refId)
-                        if indexItem then
-                            local inventoryItem = Players[pid].data.inventory[indexItem]
-                            local item = {
-                                refId = inventoryItem.refId,
-                                charge = inventoryItem.charge,
-                                enchantmentCharge = inventoryItem.enchantmentCharge,
-                                count = LoadedCells[cellDescription].data.objectData[object.uniqueIndex].count or 1,
-                                soul = inventoryItem.soul
-                                }
-                            Players[pid]:LoadItemChanges({item}, enumerations.inventory.REMOVE)
-                            Players[pid].data.inventory[indexItem].count = Players[pid].data.inventory[indexItem].count - item.count
-                            if Players[pid].data.inventory[indexItem].count == 0 then
-                                Players[pid].data.inventory[indexItem] = nil
-                                tableHelper.cleanNils(Players[pid].data.inventory)
-                            end
-                        end				
                     end
                 end
             end
-			local itemNameOwner = itemOwner or getHouseOwnerName(houseName)
-			local adjustedName = adjustNameEndings(itemNameOwner)
-    		tes3mp.MessageBox(pid, -1, color.Red .. "Книга принадлежит " .. adjustedName)
-		    return customEventHooks.makeEventStatus(false, false)
         end
-	end
+        if changed then
+            jsonInterface.save("custom/kanaHousing/" .. cellDescription .. ".json", itemDataGlobal[cellDescription])
+        end
+        local adjustedName = adjustNameEndings(getHouseOwnerName(houseName))
+        tes3mp.MessageBox(pid, -1, color.Red .. "Книга принадлежит " .. adjustedName)
+        return customEventHooks.makeEventStatus(false, false)
+    end
+
+    local changed = false
+    for _, object in pairs(objects) do
+        if object.uniqueIndex and itemDataGlobal[cellDescription][object.uniqueIndex] then
+            itemDataGlobal[cellDescription][object.uniqueIndex] = nil
+            changed = true
+        end
+    end
+    if changed then
+        jsonInterface.save("custom/kanaHousing/" .. cellDescription .. ".json", itemDataGlobal[cellDescription])
+    end
+    return customEventHooks.makeEventStatus(true, true)
 end
 
 Methods.OnObjectPlace = function(eventStatus, pid, cellDescription)
@@ -1677,46 +1687,46 @@ end
 
 Methods.OnObjectActivate = function(eventStatus, pid, cellDescription, objects)
     local houseName, cdata = Methods.GetIsInHouse(pid)
-    if houseName and getHouseOwnerName(houseName) then
-        local playerRank = Players[pid].data.settings.staffRank or 0
-        local playerName = string.lower(Players[pid].accountName)
-        local isOwnerOrCoOwner = Methods.IsOwner(playerName, houseName) or Methods.IsCoOwner(playerName, houseName)
+    if not houseName or not getHouseOwnerName(houseName) then return end
+    local cell = LoadedCells and LoadedCells[cellDescription]
+    if not cell or not cell.data then return end
+    if itemDataGlobal[cellDescription] == nil then
         itemDataGlobal[cellDescription] = jsonInterface.load("custom/kanaHousing/" .. cellDescription .. ".json") or {}
-        for _, object in pairs(objects) do
-            local refIndex = object.uniqueIndex
-            local refId = object.refId
+    end
+
+    local playerRank = Players[pid].data.settings.staffRank or 0
+    local playerName = string.lower(Players[pid].accountName)
+    local isOwnerOrCoOwner = Methods.IsOwner(playerName, houseName) or Methods.IsCoOwner(playerName, houseName)
+    local container = cell.data.packets.container
+    local actorList = cell.data.packets.actorList
+
+    for _, object in pairs(objects) do
+        local refIndex = object.uniqueIndex
+        local refId = object.refId
+        if refIndex and refId then
             local itemOwner = itemDataGlobal[cellDescription][refIndex]
-            local container = LoadedCells[cellDescription].data.packets.container
-            local actorList = LoadedCells[cellDescription].data.packets.actorList
-            local objectData = LoadedCells[cellDescription].data.objectData
-            local isContainer = false
-            local isActor = false
-            local allowActivation = false
-            if refIndex and not isOwnerOrCoOwner then
-                if container and tableHelper.containsValue(container, refIndex) and not tableHelper.containsValue(actorList, refIndex) then
-                    isContainer = true
-                    eventStatus.validDefaultHandler = false
-                end
-                if actorList and tableHelper.containsValue(actorList, refIndex) then
-                    isActor = true
+            local isContainer = container and tableHelper.containsValue(container, refIndex) and not tableHelper.containsValue(actorList, refIndex)
+            local isActor = actorList and tableHelper.containsValue(actorList, refIndex)
+
+            if not isOwnerOrCoOwner then
+                if isContainer or isActor then
                     eventStatus.validDefaultHandler = false
                 end
                 if itemOwner and itemOwner ~= playerName then
+                    eventStatus.validDefaultHandler = false
                     for _, allowedRefId in pairs(libraryData_kanahousing) do
                         if refId == string.lower(allowedRefId) then
-                            allowActivation = true
                             eventStatus.validDefaultHandler = true
                             break
-                        else
-                            eventStatus.validDefaultHandler = false
                         end
                     end
                 end
             end
+
             if playerRank >= config.takeAdminRank then
-                allowActivation = false
                 eventStatus.validDefaultHandler = true
             end
+
             if not eventStatus.validDefaultHandler then
                 local itemNameOwner = itemOwner or getHouseOwnerName(houseName)
                 local adjustedName = adjustNameEndings(itemNameOwner)
@@ -1727,20 +1737,17 @@ Methods.OnObjectActivate = function(eventStatus, pid, cellDescription, objects)
                 else
                     tes3mp.MessageBox(pid, -1, color.Red .. "Предмет принадлежит " .. adjustedName)
                 end
-            end
-            if eventStatus.validDefaultHandler then
-                local logMessage
+            else
                 local cleanedCdataName = string.gsub(cdata.name, "[%c%s]+$", "")
+                local logMessage
                 if playerRank >= config.takeAdminRank then
                     logMessage = "Администратор " .. getName(pid) .. " взял предмет с refId: " .. refId .. " в " .. cleanedCdataName .. ", который принадлежит " .. tostring(itemOwner)
                 elseif isOwnerOrCoOwner then
                     logMessage = "Владелец/совладелец дома " .. getName(pid) .. " взял предмет с refId: " .. refId .. " в " .. cleanedCdataName .. ", который принадлежит " .. tostring(itemOwner)
-                elseif itemOwner then
-                    logMessage = "Владелец предмета " .. getName(pid) .. " взял предмет с refId: " .. refId .. " в " .. cleanedCdataName
+                else
+                    logMessage = getName(pid) .. " взял разрешённую книгу refId: " .. refId .. " в " .. cleanedCdataName
                 end
-                if logMessage then
-                    doLog(logMessage)
-                end
+                doLog(logMessage)
             end
         end
     end
