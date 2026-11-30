@@ -636,9 +636,17 @@ local function canDecorateHere(pid, cell)
     return owner == name or housing.IsCoOwner(name, house)
 end
 
+local function getMovableObject(pid, cell, uniqueIndex)
+    local object = SafeGetObject(uniqueIndex, cell)
+    if object and object.location and
+        (not object.btwHousingOwner or object.btwHousingOwner == GetName(pid)) then
+        return object
+    end
+end
+
 function DecorateScript.OnConfirmedDrop(pid, cellDescription, uniqueIndex)
     local cell = tes3mp.GetCell(pid)
-    if cell == cellDescription and SafeGetObject(uniqueIndex, cell) and canDecorateHere(pid, cell) then
+    if cell == cellDescription and getMovableObject(pid, cell, uniqueIndex) and canDecorateHere(pid, cell) then
         DecorateScript.SetSelectedObject(pid, uniqueIndex)
     end
 end
@@ -714,6 +722,25 @@ function DelayedResendPlace(pid, uniqueIndex, cellDescription, forEveryone)
     LoadedCells[cellDescription]:Save()
 end
 
+local function sendTransform(pid, cell, uid, object, moved, rotated, scaled)
+    local ref, mp = uid:match("^(%d+)%-(%d+)$")
+    if not ref then return end
+    local location = object.location
+    tes3mp.ClearObjectList()
+    tes3mp.SetObjectListPid(pid)
+    tes3mp.SetObjectListCell(cell)
+    tes3mp.SetObjectRefNum(tonumber(ref))
+    tes3mp.SetObjectMpNum(tonumber(mp))
+    tes3mp.SetObjectRefId(object.refId)
+    if moved then tes3mp.SetObjectPosition(location.posX, location.posY, location.posZ) end
+    if rotated then tes3mp.SetObjectRotation(location.rotX, location.rotY, location.rotZ) end
+    if scaled then tes3mp.SetObjectScale(object.scale) end
+    tes3mp.AddObject()
+    if moved then tes3mp.SendObjectMove(true, false) end
+    if rotated then tes3mp.SendObjectRotate(true, false) end
+    if scaled then tes3mp.SendObjectScale(true, false) end
+end
+
 function DecorateScript.showMainGUI(pid)
     local currentCell = tes3mp.GetCell(pid)
     
@@ -721,7 +748,7 @@ function DecorateScript.showMainGUI(pid)
     if currentCell == tradeCell then
         local pname = GetName(pid)
         local selected = playerSelectedObject[pname]
-        local object = selected and SafeGetObject(selected, currentCell)
+        local object = getMovableObject(pid, currentCell, selected)
         local message = ""
         
         if object then
@@ -746,11 +773,11 @@ function DecorateScript.showMainGUI(pid)
         
         if canDecorateHere(pid, currentCell) and not playersTab[pname] then
             local selected = playerSelectedObject[pname]
-            local object = selected and SafeGetObject(selected, currentCell)
+            local object = getMovableObject(pid, currentCell, selected)
             if not object then
                 selected = kanaHousing.GetNearestPlacedItem(pid, currentCell)
                 DecorateScript.SetSelectedObject(pid, selected)
-                object = selected and SafeGetObject(selected, currentCell)
+                object = getMovableObject(pid, currentCell, selected)
             end
             local message = ""
             
@@ -843,15 +870,19 @@ local function onEnterPrompt(pid, data)
     local pname = GetName(pid)
     local mode = playerCurrentMode[pname]
     data = tonumber(data) or 0
-    local object = SafeGetObject(playerSelectedObject[pname], cell)
+    if data ~= data or math.abs(data) == math.huge then return false end
+    local uid = playerSelectedObject[pname]
+    local object = getMovableObject(pid, cell, uid)
     
     if not object then
         tes3mp.MessageBox(pid, -1, color.Red .. "Предмет не выбран.  КОНТЕЙНЕР БУДЕТ ОЧИЩЕН!.")
         return false
     end
     
-    object.scale = object.scale or 1
-    local scaling = object.scale
+    local scaling = object.scale or 1
+    local location = object.location
+    local x, y, z = location.posX, location.posY, location.posZ
+    local rx, ry, rz = location.rotX, location.rotY, location.rotZ
     
     if mode == trad.rotx then
         local curDegrees = math.deg(object.location.rotX)
@@ -889,21 +920,32 @@ local function onEnterPrompt(pid, data)
         if scaling > 0.6 then object.scale = scaling - 0.1 end
     end
     
+    local moved = x ~= location.posX or y ~= location.posY or z ~= location.posZ
+    local rotated = rx ~= location.rotX or ry ~= location.rotY or rz ~= location.rotZ
+    local scaled = scaling ~= (object.scale or 1)
+    if not moved and not rotated and not scaled then return end
     LoadedCells[cell]:Save()
-    ResendPlace(pid, playerSelectedObject[pname], cell, true)
+    if (moved and not tes3mp.SendObjectMove) or (rotated and not tes3mp.SendObjectRotate) or
+        (scaled and not tes3mp.SendObjectScale) then
+        ResendPlace(pid, uid, cell, true)
+    else
+        sendTransform(pid, cell, uid, object, moved, rotated, scaled)
+    end
 end
 
 local dragSessions = {}
-local function finishDrag(pid)
+local function finishDrag(pid, disconnecting)
     local d = dragSessions[pid]
     if not d or not d.active then return end
+    local player, name, cell, dirty = d.player, d.name, d.cell, d.dirty
+    d.active, d.dirty = false, false
+    d.player, d.name, d.cell, d.uid, d.last = nil, nil, nil, nil, nil
     tes3mp.StopTimer(d.timer)
-    if d.dirty and LoadedCells[d.cell] then LoadedCells[d.cell]:Save() end
-    if Players[pid] == d.player then
-        playersTab[d.name] = nil
+    playersTab[name] = nil
+    if dirty and LoadedCells[cell] then LoadedCells[cell]:Save() end
+    if not disconnecting and Players[pid] == player then
         logicHandler.RunConsoleCommandOnPlayer(pid, "tb", false)
     end
-    d.active, d.dirty = false, false
 end
 
 function StartDrop(pid)
@@ -920,7 +962,9 @@ local function beginDrag(pid)
     local d = dragSessions[pid]
     if d and d.active then finishDrag(pid) end
     if not d then
-        d = { timer = tes3mp.CreateTimerEx("StartDrop", 150, "i", pid) }
+        local timer = tes3mp.CreateTimerEx("StartDrop", 150, "i", pid)
+        if type(timer) ~= "number" or timer < 0 then return false end
+        d = { timer = timer }
         dragSessions[pid] = d
     end
     d.player, d.name, d.cell = Players[pid], name, tes3mp.GetCell(pid)
@@ -929,12 +973,13 @@ local function beginDrag(pid)
     playersTab[name] = true
     logicHandler.RunConsoleCommandOnPlayer(pid, "tb", false)
     tes3mp.RestartTimer(d.timer, 100)
+    return true
 end
 
 function DecorateScript.moveObject(pid)
     local d = dragSessions[pid]
     if not d or not d.active or Players[pid] ~= d.player then return end
-    local object = SafeGetObject(d.uid, d.cell)
+    local object = getMovableObject(pid, d.cell, d.uid)
     if not object or not object.location then finishDrag(pid); return end
     local az, ax = tes3mp.GetRotZ(pid), tes3mp.GetRotX(pid)
     local x = 200 * math.sin(az) + tes3mp.GetPosX(pid)
@@ -949,14 +994,8 @@ function DecorateScript.moveObject(pid)
     local moved = not last or math.abs(x-last[1]) > 0.05 or math.abs(y-last[2]) > 0.05 or math.abs(z-last[3]) > 0.05
     local rotated = not last or rx ~= last[4] or ry ~= last[5] or rz ~= last[6]
     if moved or rotated then
-        local ref, mp = d.uid:match("^(%d+)%-(%d+)$")
-        if not ref then finishDrag(pid); return end
         l.posX, l.posY, l.posZ, l.rotX, l.rotY, l.rotZ = x, y, z, rx, ry, rz
-        tes3mp.ClearObjectList(); tes3mp.SetObjectListPid(pid); tes3mp.SetObjectListCell(d.cell)
-        tes3mp.SetObjectRefNum(tonumber(ref)); tes3mp.SetObjectMpNum(tonumber(mp)); tes3mp.SetObjectRefId(object.refId)
-        tes3mp.SetObjectPosition(x,y,z); tes3mp.SetObjectRotation(rx,ry,rz); tes3mp.AddObject()
-        if moved then tes3mp.SendObjectMove(true,false) end
-        if rotated then tes3mp.SendObjectRotate(true,false) end
+        sendTransform(pid, d.cell, d.uid, object, moved, rotated, false)
         d.last, d.dirty = {x,y,z,rx,ry,rz}, true
     end
     d.polls = d.polls + 1
@@ -967,9 +1006,23 @@ function DecorateScript.moveObject(pid)
     else tes3mp.RestartTimer(d.timer,100) end
 end
 
-customEventHooks.registerHandler("OnPlayerDisconnect", function(_,pid) finishDrag(pid) end)
+customEventHooks.registerValidator("OnPlayerDisconnect", function(_, pid)
+    local name = GetName(pid)
+    -- Keep the native timer slot reusable for the next connection on this PID.
+    finishDrag(pid, true)
+    playerSelectedObject[name], playerCurrentMode[name], playersTab[name] = nil, nil, nil
+    playerViewOptions[name], playerViewChoice[name] = nil, nil
+    playerInventoryOptions[name], playerInventoryChoice[name], playerBuyOptions[name] = nil, nil, nil
+end)
+customEventHooks.registerHandler("OnPlayerDisconnect", function(_, pid) finishDrag(pid, true) end)
 customEventHooks.registerHandler("OnPlayerCellChange", function(_,pid) finishDrag(pid) end)
-customEventHooks.registerHandler("OnServerExit", function() for pid in pairs(dragSessions) do finishDrag(pid) end end)
+customEventHooks.registerHandler("OnServerExit", function()
+    for pid, session in pairs(dragSessions) do
+        finishDrag(pid, true)
+        if tes3mp.FreeTimer then tes3mp.FreeTimer(session.timer) end
+        dragSessions[pid] = nil
+    end
+end)
 
 function DecorateScript.OnGUIAction(eventStatus, pid, idGui, data)
     if idGui < config.MainId or idGui > config.PromptId then return end
@@ -987,9 +1040,8 @@ function DecorateScript.OnGUIAction(eventStatus, pid, idGui, data)
             showPromptGUI(pid)
         elseif data == 4 then
             local selected = playerSelectedObject[pname]
-            local object = SafeGetObject(selected, tes3mp.GetCell(pid))
-            if selected and object then
-                beginDrag(pid)
+            local object = getMovableObject(pid, tes3mp.GetCell(pid), selected)
+            if object and beginDrag(pid) then
                 tes3mp.SendMessage(pid, color.Red .. "[Система]:" .. color.Warning .. " Используй CTRL чтобы положить предмет, F/R чтобы вращать.\n", false)
             end
         elseif data == 5 then

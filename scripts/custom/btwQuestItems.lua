@@ -44,7 +44,29 @@ function M.publishAdd(pid,changes)
  if not packetBuilder or not packetBuilder.AddPlayerInventoryItemChange or not tes3mp.ClearInventoryChanges then M.sync(pid);return end
  tes3mp.ClearInventoryChanges(pid);tes3mp.SetInventoryChangesAction(pid,enumerations.inventory.ADD)
  for _,item in ipairs(changes)do packetBuilder.AddPlayerInventoryItemChange(pid,item)end
- tes3mp.SendInventoryChanges(pid);M.refresh(pid)
+ local sent=tes3mp.SendInventoryChanges(pid)
+ M.refresh(pid)
+ return sent
+end
+function M.notifyPickup(pid,changes)
+ local rows={}
+ for index,item in ipairs(changes)do
+  if index>6 then rows[#rows+1]="+ ещё "..(#changes-index+1);break end
+  local entry=profile.items[key(item.refId)]
+  rows[#rows+1]=string.format("%s ×%d",entry and entry.name or item.refId,item.count or 1)
+ end
+ pcall(tes3mp.SendMessage,pid,"Подобрано: "..table.concat(rows,", ").."\n",false)
+ pcall(function()
+  local cell=tes3mp.GetCell(pid)
+  if not cell or cell==""then return end
+  tes3mp.ClearObjectList()
+  tes3mp.SetObjectListPid(pid)
+  tes3mp.SetObjectListCell(cell)
+  tes3mp.SetPlayerAsObject(pid)
+  tes3mp.SetObjectSound("Item Misc Up",1,1)
+  tes3mp.AddObject()
+  tes3mp.SendObjectSound(false,false)
+ end)
 end
 function M.rejectPlace(status,pid,cell,objects)
  if status and status.validDefaultHandler==false then return end

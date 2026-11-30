@@ -11895,8 +11895,11 @@ local questTopics = {
     },
 }
 
-local function collectTopics(data)
+local function collectTopics(data, loadedTopics)
     local topics, seen = {}, {}
+    for _, topic in pairs(loadedTopics or {}) do
+        if type(topic) == "string" then seen[topic:lower()] = true end
+    end
     local function add(topic)
         if type(topic) ~= "string" or topic == "" or #topic > 512 then return end
         local key = topic:lower()
@@ -11926,11 +11929,17 @@ local function collectTopics(data)
     return topics
 end
 
-local function restore(status, pid)
+local function restore(status, pid, regularLogin)
     if status and status.validDefaultHandler == false then return end
     local player = Players and Players[pid]
     if not player or not player:IsLoggedIn() or not player.data then return end
-    local topics = collectTopics(player.data)
+    local loaded
+    if config and config.shareTopics then
+        loaded = WorldInstance and WorldInstance.data and WorldInstance.data.topics
+    elseif regularLogin then
+        loaded = player.data.topics
+    end
+    local topics = collectTopics(player.data, loaded)
     for first = 1, #topics, 48 do
         tes3mp.ClearTopicChanges(pid)
         for i = first, math.min(first + 47, #topics) do tes3mp.AddTopic(pid, topics[i]) end
@@ -11938,5 +11947,6 @@ local function restore(status, pid)
     end
 end
 
-customEventHooks.registerHandler("OnPlayerAuthentified", restore)
+customEventHooks.registerHandler("OnPlayerFinishLogin", function(status, pid) restore(status, pid, true) end)
+customEventHooks.registerHandler("OnPlayerEndCharGen", restore)
 return {collectTopics = collectTopics}

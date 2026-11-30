@@ -529,6 +529,19 @@ local function canTakeHouseItems(pid, houseName, houseOwner)
     return isAdmin or name == houseOwner or isCoOwner(name, houseName), isAdmin
 end
 
+local function isProtectedItem(object, owner, name, canTake, isAdmin, refId)
+    if not owner or owner == name or isAdmin then return false end
+    if object and object.btwHousingOwner then return true end
+    return not canTake and ((object and object.droppedByPlayer) or not isSharedLibraryItem(refId))
+end
+
+local function denyHouseAccess(pid, category, owner)
+    tes3mp.MessageBox(pid, -1, color.Red .. category .. " принадлежит " .. adjustNameEndings(owner))
+    local status = customEventHooks.makeEventStatus(false, false)
+    status.btwSecurityBlocked = true
+    return status
+end
+
 local function isLocked(houseName)
 	if getHouseOwnerName(houseName) then
 		return housingData.owners[getHouseOwnerName(houseName)].houses[houseName].isLocked
@@ -1588,15 +1601,13 @@ Methods.OnObjectDelete = function(eventStatus, pid, cellDescription, objects)
     local cell = LoadedCells[cellDescription]
     local objectData = cell and cell.data.objectData or {}
     local owners = getPlacedItemOwners(cellDescription)
-    if not canTakeHouseItems(pid, houseName, houseOwner) then
-        local name = getName(pid)
-        for uid in pairs(objects) do
-            local object = objectData[uid]
-            local owner = getPlacedItemOwner(object, owners[uid], houseOwner)
-            if owner and owner ~= name and not (object and isSharedLibraryItem(object.refId)) then
-                tes3mp.MessageBox(pid, -1, color.Red .. "Предмет принадлежит " .. adjustNameEndings(owner))
-                return customEventHooks.makeEventStatus(false, false)
-            end
+    local canTake, isAdmin = canTakeHouseItems(pid, houseName, houseOwner)
+    local name = getName(pid)
+    for uid, packet in pairs(objects) do
+        local object = objectData[uid]
+        local owner = getPlacedItemOwner(object, owners[uid], houseOwner)
+        if isProtectedItem(object, owner, name, canTake, isAdmin, object and object.refId or packet.refId) then
+            return denyHouseAccess(pid, "Предмет", owner)
         end
     end
 
@@ -1735,54 +1746,25 @@ Methods.OnObjectPlace = function(eventStatus, pid, cellDescription)
     end
 end
 
-Methods.OnContainer = function(eventStatus, pid, cellDescription, objects)
-	local houseName, cdata = Methods.GetIsInHouse(pid)
-	if houseName and getHouseOwnerName(houseName) then
-		local playerName = string.lower(Players[pid].accountName)
-		local isOwnerOrCoOwner = Methods.IsOwner(playerName, houseName) or Methods.IsCoOwner(playerName, houseName)
-		if not isOwnerOrCoOwner then
-			if tes3mp.GetObjectChangesSize() <= 0 then return end
-			local refIndex = tes3mp.GetObjectRefNumIndex(0) .. "-" .. tes3mp.GetObjectMpNum(0)
-			local container = LoadedCells[cellDescription].data.packets.container
-			if container and tableHelper.containsValue(container, refIndex) then
-				local objectData = LoadedCells[cellDescription].data.objectData[refIndex]
-                if objectData and objectData.inventory then
-                    for _, item in ipairs(objectData.inventory) do
-						local newItem = {
-                            refId = item.refId,
-                            count = item.count,
-                            charge = item.charge,
-                            enchantmentCharge = item.enchantmentCharge,
-                            soul = item.soul
-                            }
-						table.insert(Players[pid].data.inventory, newItem)
-						Players[pid]:LoadItemChanges({newItem}, enumerations.inventory.ADD)
-						LoadedCells[cellDescription].data.objectData[refIndex].inventory = {}
-					    LoadedCells[cellDescription]:Save()
-						for i, player in pairs(Players) do
-							if player:IsLoggedIn() and player.data.location.cell == cellDescription then
-								LoadedCells[cellDescription]:LoadContainers(i, LoadedCells[cellDescription].data.objectData, {refIndex})
-							end
-						end
-						tes3mp.SendContainer(true, true)
-                    end
-                end
-            end
-			local consoleCommand = "TM"
-			tes3mp.ClearObjectList()
-			tes3mp.SetObjectListPid(pid)
-			tes3mp.SetObjectListCell(Players[pid].data.location.cell)
-			tes3mp.SetObjectListConsoleCommand(consoleCommand)
-			tes3mp.SetPlayerAsObject(pid)
-			tes3mp.AddObject()
-			for x = 1, 2 do
-				tes3mp.SendConsoleCommand(consoleCommand)
-			end
-			local itemNameOwner = itemOwner or getHouseOwnerName(houseName)
-			local adjustedName = adjustNameEndings(itemNameOwner)
-            tes3mp.MessageBox(pid, -1, color.Red .. "Контейнер принадлежит " .. adjustedName)
-		end
-	end
+Methods.OnContainer = function(eventStatus, pid, cellDescription)
+    if eventStatus and (eventStatus.validDefaultHandler == false or eventStatus.btwSecurityBlocked) then return end
+    local houseName, _, houseOwner = getOwnedHouse(cellDescription)
+    if not houseName or canTakeHouseItems(pid, houseName, houseOwner) then return end
+    local cell = LoadedCells[cellDescription]
+    local action = tes3mp.GetObjectListAction()
+    if action == enumerations.container.SET and
+        tes3mp.GetObjectListContainerSubAction() == enumerations.containerSub.REPLY_TO_REQUEST and
+        cell and cell.isRequestingContainerData and cell.containerRequestPid == pid then
+        return
+    end
+    -- A normal deposit has already updated the local bag. Correct only that client.
+    if action == enumerations.container.ADD and
+        tes3mp.GetObjectListOrigin() == enumerations.packetOrigin.CLIENT_GAMEPLAY then
+        local player = Players[pid]
+        if player.LoadInventory then player:LoadInventory() end
+        if player.LoadEquipment then player:LoadEquipment() end
+    end
+    return denyHouseAccess(pid, "Контейнер", houseOwner)
 end
 
 Methods.OnObjectActivate = function(eventStatus, pid, cellDescription, objects)
@@ -1804,13 +1786,10 @@ Methods.OnObjectActivate = function(eventStatus, pid, cellDescription, objects)
         local itemOwner = getPlacedItemOwner(stored, owners[refIndex], houseOwner)
         local isActor = actorList and tableHelper.containsValue(actorList, refIndex)
         local isContainer = container and tableHelper.containsValue(container, refIndex) and not isActor
-        local isPrivateItem = itemOwner and itemOwner ~= playerName and not isSharedLibraryItem(refId)
-        if not canTake and (isContainer or isActor or isPrivateItem) then
+        if (not canTake and (isContainer or isActor)) or
+            isProtectedItem(stored, itemOwner, playerName, canTake, isAdmin, refId) then
             local kind = isContainer and "Контейнер" or isActor and "Житель" or "Предмет"
-            tes3mp.MessageBox(pid, -1, color.Red .. kind .. " принадлежит " .. adjustNameEndings(itemOwner or houseOwner))
-            eventStatus.validDefaultHandler = false
-            eventStatus.validCustomHandlers = false
-            return eventStatus
+            return denyHouseAccess(pid, kind, itemOwner or houseOwner)
         end
         if canTake then
             local role = isAdmin and "Администратор " or "Владелец/совладелец дома "
@@ -1907,9 +1886,7 @@ customEventHooks.registerValidator("OnObjectActivate", function(eventStatus, pid
     return Methods.OnObjectActivate(eventStatus, pid, cellDescription, objects)
 end)
 
-customEventHooks.registerHandler("OnContainer", function(eventStatus, pid, cellDescription, objects)
-    Methods.OnContainer(eventStatus, pid, cellDescription, objects)
-end)
+customEventHooks.registerValidator("OnContainer", Methods.OnContainer)
 
 customEventHooks.registerValidator("OnObjectSpawn", function(eventStatus, pid, cellDescription, objects)
     local houseName, cdata = Methods.GetIsInHouse(pid)

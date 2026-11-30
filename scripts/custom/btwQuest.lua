@@ -330,7 +330,16 @@ function M.commitInventoryChange(pid,inventory,claims,addedItems,equipment,defer
         p.data.inventory,p.data.equipment,p.data.journal,p.data.customVariables=originalInventory,originalEquipment,originalJournal,old
         return false
     end
-    if not deferSync then if addedItems then items.publishAdd(pid,addedItems)else items.sync(pid)end end;if addedItems and not delivery and not deferSync and #addedItems>0 then local names={};for _,it in ipairs(addedItems)do names[#names+1]=string.format('%s ×%d',it.refId,it.count or 1)end;pcall(tes3mp.PlaySpeech,pid,'item.wav');pcall(tes3mp.MessageBox,pid,-1,'Вы подобрали квестовый предмет:\n'..table.concat(names,'\n'))end;return true
+    if not deferSync then
+        if addedItems and #addedItems>0 then
+            local ok,sent=pcall(items.publishAdd,pid,addedItems)
+            if not ok or sent==false then pcall(items.sync,pid)end
+            if not delivery then items.notifyPickup(pid,addedItems)end
+        else
+            items.sync(pid)
+        end
+    end
+    return true
 end
 local deliveryPending=setmetatable({},{__mode='k'})
 function M.retryDelivery(pid,p)

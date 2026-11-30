@@ -163,26 +163,30 @@ eventHandler.InitializeDefaultHandlers = function()
     -- Note: points 2 and 3 are temporary and will be handled better when
     --       servers load up .esm data by default.
     customEventHooks.registerHandler("OnActorDeath", function(eventStatus, pid, cellDescription, actors)
-
+        if eventStatus.validDefaultHandler == false or eventStatus.validCustomHandlers == false or not next(actors) then return end
         local cell = LoadedCells[cellDescription]
-
-        tes3mp.ClearKillChanges()
+        local kills = WorldInstance.data.kills
+        local changed, containers = {}, {}
 
         for uniqueIndex, actor in pairs(actors) do
-            if WorldInstance.data.kills[actor.refId] == nil then
-                WorldInstance.data.kills[actor.refId] = 0
+            local refId = actor.refId
+            kills[refId] = (kills[refId] or 0) + 1
+            changed[refId] = true
+
+            -- Event handlers may have already removed the actor's body.
+            if cell.data.objectData[uniqueIndex] or (uniqueIndex:sub(1, 2) ~= "0-" and
+                not tableHelper.containsValue(cell.data.packets.delete, uniqueIndex)) then
+                tableHelper.insertValueIfMissing(cell.unusableContainerUniqueIndexes, uniqueIndex)
+                containers[#containers + 1] = uniqueIndex
             end
-
-            WorldInstance.data.kills[actor.refId] = WorldInstance.data.kills[actor.refId] + 1
-            WorldInstance:QuicksaveToDrive()
-            tes3mp.AddKill(actor.refId, WorldInstance.data.kills[actor.refId])
-
-            table.insert(cell.unusableContainerUniqueIndexes, uniqueIndex)
         end
 
+        WorldInstance:QuicksaveToDrive()
+        tes3mp.ClearKillChanges()
+        for refId in pairs(changed) do tes3mp.AddKill(refId, kills[refId]) end
         tes3mp.SendWorldKillCount(pid, true)
 
-        cell:RequestContainers(pid, tableHelper.getArrayFromIndexes(actors))
+        if #containers > 0 then cell:RequestContainers(pid, containers) end
     end)
 
     -- Upon accepting an object placement, request its container if it has one

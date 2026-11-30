@@ -266,7 +266,7 @@ local function applyInventoryReward(pid, player, inventory, changes, worldSerial
     return true
 end
 
-local function GrantBossReward(pid, multiplier, silent, worldSerial)
+local function GrantBossReward(pid, multiplier, silent, worldSerial, bonusSpheres)
     local player = Players[pid]
     if not player or not player:IsLoggedIn() then return end
     local oldSerial = player.data.btwWorldBossAwardSerial97
@@ -297,8 +297,10 @@ local function GrantBossReward(pid, multiplier, silent, worldSerial)
     }
     for _, c in ipairs(drops) do
         local chance = c.id ~= "gold_001" and math.min(95, 100) or 100
-        if math.random(100) <= chance then
-            local amount = math.random(c.baseMin, c.baseMax) * multiplier
+        local rolled = math.random(100) <= chance
+        local amount = rolled and math.random(c.baseMin, c.baseMax) * multiplier or 0
+        if c.id == "w_wave_orb" then amount = amount + (bonusSpheres or 0) end
+        if amount > 0 then
             local ok, err = pcall(inventoryHelper.addItem, inventory, c.id, amount)
             if not ok or err == false then
                 logBossRewardError(pid, "inventory update", err)
@@ -392,6 +394,15 @@ local function objectAlive(cell, uid)
     return hp == nil or hp > 0
 end
 
+local function bossDeathRecorded(cellDescription, uid)
+    local cell = uid and LoadedCells[cellDescription]
+    local object = cell and cell.data and cell.data.objectData and cell.data.objectData[uid]
+    if not object then return false end
+    local deathState = object.deathState
+    return (type(deathState) == "number" and deathState >= 0 and deathState <= 4294967295 and
+        deathState == math.floor(deathState)) or not objectAlive(cell, uid)
+end
+
 -- =====================================================================
 --  ЦВЕТНЫЕ КОМНАТЫ (rat)
 -- =====================================================================
@@ -466,6 +477,7 @@ end
 local function finishRatEvent(success)
     if not ratEventActive then return end
     ratEventActive = false
+    waveActors = {}
     cancelEventTimers97("rat")
     if meridiaQuoteTimer then meridiaQuoteTimer = nil end
 
@@ -509,7 +521,7 @@ local function finishRatEvent(success)
     worldBoss97.EventEnd("rat")
 end
 
-function RatEventEnd()  finishRatEvent(false)  end  -- по таймауту
+function RatEventEnd() finishRatEvent(bossDeathRecorded(COLORED_ROOMS_CELL, meridiaUID)) end
 
 -- =====================================================================
 --  САД ГРЁЗ (nebula)
@@ -624,6 +636,7 @@ end
 local function finishNebulaEvent(success)
     if not nebulaEventActive then return end
     nebulaEventActive = false
+    waveActors = {}
     cancelEventTimers97("nebula")
     if nebulaKingQuoteTimer then nebulaKingQuoteTimer = nil end
 
@@ -670,7 +683,7 @@ local function finishNebulaEvent(success)
     worldBoss97.EventEnd("nebula")
 end
 
-function NebulaEventEnd() finishNebulaEvent(false) end  -- таймаут
+function NebulaEventEnd() finishNebulaEvent(bossDeathRecorded(NEBULA_CELL, nebulaKingBossUID)) end
 
 -- =====================================================================
 --  ЗАЩИТА КРИСТАЛЛА (crystal)
@@ -824,19 +837,14 @@ end
 
 function CrystalEventTimeout()
     if not crystalEventActive then return end
-    -- последний шанс: если босс мёртв, но OnActorDeath не сработал
-    local cell = LoadedCells[CRYSTAL_CELL]
-    if crystalBossUID and cell and cell.data and cell.data.objectData and not objectAlive(cell, crystalBossUID) then
-        finishCrystalEvent(true)
-        return
-    end
-    finishCrystalEvent(false)
+    finishCrystalEvent(bossDeathRecorded(CRYSTAL_CELL, crystalBossUID))
 end
 
 function finishCrystalEvent(success)
     if not crystalEventActive then return end
     cancelEventTimers97("crystal")
     crystalEventActive  = false
+    waveActors = {}
     crystalEventPhase   = 0
     crystalPendingSpawn = false
 
@@ -854,14 +862,14 @@ function finishCrystalEvent(success)
         end
         for pid, p in pairs(Players) do
             if p and p:IsLoggedIn() and isPlayerInCrystalCell(pid) then
-                GrantBossReward(pid, 3)
-                if pid == bestPid then
-                    pcall(inventoryHelper.addItem, p.data.inventory, "w_wave_orb", 5, -1, -1, "")
-                    pcall(p.LoadItemChanges, p, {{ refId="w_wave_orb", count=5, charge=-1 }}, enumerations.inventory.ADD)
-                    pcall(tes3mp.MessageBox, pid, -1, "Вы лучший защитник! Дополнительная награда: 5 золотых сфер.")
-                end
+                local reward = GrantBossReward(pid, 3, false, nil, pid == bestPid and 5 or 0)
                 local s = crystalParticipants[pid] and crystalParticipants[pid].score or 0
-                pcall(tes3mp.MessageBox, pid, -1, string.format("Ваш счёт: %d очков.", s))
+                local message = string.format("Ваш счёт: %d очков.", s)
+                if reward then
+                    message = message .. "\nНаграда:\n" .. table.concat(reward, "\n")
+                    if pid == bestPid then message = message .. "\nБонус лучшего защитника: 5 золотых сфер." end
+                end
+                pcall(tes3mp.MessageBox, pid, -1, message)
             end
         end
     else
@@ -1081,16 +1089,6 @@ end
 customEventHooks.registerHandler("OnActorDeath", function(eventStatus, pid, cellDescription, actors)
     if eventStatus and (eventStatus.validDefaultHandler == false or eventStatus.validCustomHandlers == false) then return end
     local ok, err = pcall(function()
-        -- Мировой босс (fallback detection)
-        if worldBoss97.GetLiveBoss then
-            local wb = worldBoss97.GetLiveBoss()
-            if wb then
-                for uid in pairs(actors) do
-                    if uid == wb.uid then worldBoss97.ForceDefeat(); break end
-                end
-            end
-        end
-
         if (ratEventActive and cellDescription == COLORED_ROOMS_CELL)
             or (nebulaEventActive and cellDescription == NEBULA_CELL)
             or (crystalEventActive and cellDescription == CRYSTAL_CELL) then
@@ -1112,48 +1110,40 @@ customEventHooks.registerHandler("OnActorDeath", function(eventStatus, pid, cell
 
         -- Сад Грёз
         if nebulaEventActive and cellDescription == NEBULA_CELL then
+            local bossKilled = nebulaKingBossUID and actors[nebulaKingBossUID]
             for uid in pairs(actors) do
-                if nebulaKingBossUID and uid == nebulaKingBossUID then
-                    safeDeleteObject(cellDescription, uid)
-                    finishNebulaEvent(true)
-                    return
-                end
-                safeDeleteObject(cellDescription, uid)
+                if uid ~= nebulaKingBossUID then safeDeleteObject(cellDescription, uid) end
             end
+            if bossKilled then finishNebulaEvent(true) end
         end
 
         -- Защита кристалла
         if crystalEventActive and cellDescription == CRYSTAL_CELL then
+            local bossKilled = crystalBossUID ~= nil and actors[crystalBossUID] ~= nil
+            local crystalLost = crystalObjectUID ~= nil and actors[crystalObjectUID] ~= nil
             for uid, actor in pairs(actors) do
-                if uid == crystalObjectUID then
-                    safeDeleteObject(cellDescription, uid)
-                    finishCrystalEvent(false)
-                    return
-                end
-                if uid == crystalBossUID then
-                    safeDeleteObject(cellDescription, uid)
-                    finishCrystalEvent(true)
-                    return
-                end
-                local killerPid = actor.killer and actor.killer.pid
-                if not killerPid and actor.killer and actor.killer.uniqueIndex then
-                    local cell = LoadedCells[cellDescription]
-                    local ko = cell and cell.data and cell.data.objectData and cell.data.objectData[actor.killer.uniqueIndex]
-                    if ko and ko.summon and ko.summon.summoner and ko.summon.summoner.playerName then
-                        local op = logicHandler.GetPlayerByName(ko.summon.summoner.playerName)
-                        if op and op.pid then killerPid = op.pid end
+                if uid ~= crystalObjectUID and uid ~= crystalBossUID then
+                    local killerPid = actor.killer and actor.killer.pid
+                    if not killerPid and actor.killer and actor.killer.uniqueIndex then
+                        local cell = LoadedCells[cellDescription]
+                        local ko = cell and cell.data and cell.data.objectData and cell.data.objectData[actor.killer.uniqueIndex]
+                        if ko and ko.summon and ko.summon.summoner and ko.summon.summoner.playerName then
+                            local op = logicHandler.GetPlayerByName(ko.summon.summoner.playerName)
+                            if op and op.pid then killerPid = op.pid end
+                        end
                     end
-                end
-                if killerPid and isPlayerInCrystalCell(killerPid) then
-                    crystalParticipants[killerPid] = crystalParticipants[killerPid] or { score=0, dead=false }
-                    if not crystalParticipants[killerPid].dead then
-                        crystalParticipants[killerPid].score = crystalParticipants[killerPid].score + 1
-                        pcall(tes3mp.MessageBox, killerPid, -1,
-                            string.format("Вы получаете очко! Ваш счёт: %d", crystalParticipants[killerPid].score))
+                    if killerPid and isPlayerInCrystalCell(killerPid) then
+                        crystalParticipants[killerPid] = crystalParticipants[killerPid] or { score=0, dead=false }
+                        if not crystalParticipants[killerPid].dead then
+                            crystalParticipants[killerPid].score = crystalParticipants[killerPid].score + 1
+                            pcall(tes3mp.MessageBox, killerPid, -1,
+                                string.format("Вы получаете очко! Ваш счёт: %d", crystalParticipants[killerPid].score))
+                        end
                     end
+                    safeDeleteObject(cellDescription, uid)
                 end
-                safeDeleteObject(cellDescription, uid)
             end
+            if bossKilled or crystalLost then finishCrystalEvent(bossKilled) end
         end
 
         -- PvP арена
