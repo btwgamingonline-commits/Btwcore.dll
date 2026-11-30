@@ -622,6 +622,27 @@ function DecorateScript.SetSelectedObject(pid, refIndex)
     playerSelectedObject[GetName(pid)] = refIndex
 end
 
+local tradeCell = "Balmora, Dralasa Nithryon: Pawnbroker"
+
+local function canDecorateHere(pid, cell)
+    local player = Players[pid]
+    if not player or not player:IsLoggedIn() then return false end
+    if cell == tradeCell then return true end
+    local housing = require("custom.kanaHousing")
+    local house = housing.GetIsInHouse(pid)
+    local owner = house and housing.GetHouseOwnerName(house)
+    if not owner then return false end
+    local name = GetName(pid)
+    return owner == name or housing.IsCoOwner(name, house)
+end
+
+function DecorateScript.OnConfirmedDrop(pid, cellDescription, uniqueIndex)
+    local cell = tes3mp.GetCell(pid)
+    if cell == cellDescription and SafeGetObject(uniqueIndex, cell) and canDecorateHere(pid, cell) then
+        DecorateScript.SetSelectedObject(pid, uniqueIndex)
+    end
+end
+
 local function DeleteObject(pid, cellDescription, uniqueIndex, forEveryone)
     if not LoadedCells[cellDescription] then return end
     tes3mp.ClearObjectList()
@@ -644,17 +665,7 @@ local function ResendPlace(pid, uniqueIndex, cellDescription, forEveryone)
     tes3mp.SetObjectListPid(pid)
     tes3mp.SetObjectListCell(cellDescription)
     
-    local splitIndex = uniqueIndex:split("-")
-    local scale = object.scale or 1
-    
-    tes3mp.SetObjectRefNum(tonumber(splitIndex[1]))
-    tes3mp.SetObjectMpNum(tonumber(splitIndex[2]))
-    tes3mp.SetObjectRefId(object.refId)
-    tes3mp.SetObjectCharge(object.charge or -1)
-    tes3mp.SetObjectEnchantmentCharge(object.enchantmentCharge or -1)
-    tes3mp.SetObjectPosition(object.location.posX, object.location.posY, object.location.posZ)
-    tes3mp.SetObjectRotation(object.location.rotX, object.location.rotY, object.location.rotZ)
-    tes3mp.SetObjectScale(scale)
+    tes3mp.SetObjectScale(object.scale or 1)
     
     if object.inventory then
         for _, item in pairs(object.inventory) do
@@ -665,7 +676,7 @@ local function ResendPlace(pid, uniqueIndex, cellDescription, forEveryone)
         end
     end
     
-    tes3mp.AddObject()
+    packetBuilder.AddObjectPlace(uniqueIndex, object)
     tes3mp.SendObjectPlace(forEveryone)
     tes3mp.SendObjectScale(forEveryone)
     if object.inventory then tes3mp.SendContainer(forEveryone) end
@@ -681,17 +692,7 @@ function DelayedResendPlace(pid, uniqueIndex, cellDescription, forEveryone)
     tes3mp.SetObjectListPid(pid)
     tes3mp.SetObjectListCell(cellDescription)
     
-    local splitIndex = uniqueIndex:split("-")
-    local scale = object.scale or 1
-    
-    tes3mp.SetObjectRefNum(tonumber(splitIndex[1]))
-    tes3mp.SetObjectMpNum(tonumber(splitIndex[2]))
-    tes3mp.SetObjectRefId(object.refId)
-    tes3mp.SetObjectCharge(object.charge or -1)
-    tes3mp.SetObjectEnchantmentCharge(object.enchantmentCharge or -1)
-    tes3mp.SetObjectPosition(object.location.posX, object.location.posY, object.location.posZ)
-    tes3mp.SetObjectRotation(object.location.rotX, object.location.rotY, object.location.rotZ)
-    tes3mp.SetObjectScale(scale)
+    tes3mp.SetObjectScale(object.scale or 1)
     
     if object.inventory then
         for _, item in pairs(object.inventory) do
@@ -702,7 +703,7 @@ function DelayedResendPlace(pid, uniqueIndex, cellDescription, forEveryone)
         end
     end
     
-    tes3mp.AddObject()
+    packetBuilder.AddObjectPlace(uniqueIndex, object)
     tes3mp.SendObjectPlace(forEveryone)
     tes3mp.SendObjectScale(forEveryone)
     
@@ -715,7 +716,6 @@ end
 
 function DecorateScript.showMainGUI(pid)
     local currentCell = tes3mp.GetCell(pid)
-    local tradeCell = "Balmora, Dralasa Nithryon: Pawnbroker"
     
     -- Если игрок в торговой ячейке — разрешаем перемещение без проверки дома
     if currentCell == tradeCell then
@@ -743,11 +743,15 @@ function DecorateScript.showMainGUI(pid)
     local houseName = kanaHousing.GetIsInHouse(pid)
     if houseName and kanaHousing.GetHouseOwnerName(houseName) then
         local pname = GetName(pid)
-        local isOwner = kanaHousing.IsOwner(pname, houseName) or kanaHousing.IsCoOwner(pname, houseName)
         
-        if isOwner and not playersTab[pname] then
+        if canDecorateHere(pid, currentCell) and not playersTab[pname] then
             local selected = playerSelectedObject[pname]
-            local object = selected and SafeGetObject(selected, tes3mp.GetCell(pid))
+            local object = selected and SafeGetObject(selected, currentCell)
+            if not object then
+                selected = kanaHousing.GetNearestPlacedItem(pid, currentCell)
+                DecorateScript.SetSelectedObject(pid, selected)
+                object = selected and SafeGetObject(selected, currentCell)
+            end
             local message = ""
             
             if object then
@@ -885,6 +889,7 @@ local function onEnterPrompt(pid, data)
         if scaling > 0.6 then object.scale = scaling - 0.1 end
     end
     
+    LoadedCells[cell]:Save()
     ResendPlace(pid, playerSelectedObject[pname], cell, true)
 end
 
@@ -968,6 +973,8 @@ customEventHooks.registerHandler("OnServerExit", function() for pid in pairs(dra
 
 function DecorateScript.OnGUIAction(eventStatus, pid, idGui, data)
     if idGui < config.MainId or idGui > config.PromptId then return end
+    if eventStatus and (eventStatus.validDefaultHandler == false or eventStatus.btwSecurityBlocked) then return end
+    if not canDecorateHere(pid, tes3mp.GetCell(pid)) then return end
     local pname = GetName(pid)
     if idGui ~= config.PromptId then data = tonumber(data); if data == nil or data < 0 then return end end
     

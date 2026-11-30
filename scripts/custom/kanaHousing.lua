@@ -452,6 +452,83 @@ local function isCoOwner(pname, houseName)
 	return false
 end
 
+local function getOwnedHouse(cellDescription)
+    local cellData = housingData.cells[cellDescription]
+    local houseName = cellData and cellData.house
+    if not houseName then return end
+    local owner = getHouseOwnerName(houseName)
+    if owner then return houseName, cellData, owner end
+end
+
+local function getPlacedItemOwners(cellDescription)
+    local owners = itemDataGlobal[cellDescription]
+    if not owners then
+        owners = jsonInterface.load("custom/kanaHousing/" .. cellDescription .. ".json") or {}
+        itemDataGlobal[cellDescription] = owners
+    end
+    return owners
+end
+
+local function getPlacedItemOwner(object, oldOwner, houseOwner)
+    if object then
+        -- Old server drops have a drop marker but no saved account.
+        return object.btwHousingOwner or oldOwner or (object.droppedByPlayer and houseOwner)
+    end
+    return oldOwner
+end
+
+function Methods.CheckDropPlacement(pid, cellDescription, cell)
+    local houseName, _, houseOwner = getOwnedHouse(cellDescription)
+    if not houseName then return true end
+    local owners = getPlacedItemOwners(cellDescription)
+    local limit = config.maxObjectHouse + getHouseLimitBonus(pid)
+    local count = 0
+    for uid, object in pairs(cell.data.objectData or {}) do
+        if getPlacedItemOwner(object, owners[uid], houseOwner) then count = count + 1 end
+    end
+    if count >= limit then
+        return false, "Достигнут лимит предметов в ячейке дома (" .. limit .. ")."
+    end
+    return true, getName(pid)
+end
+
+function Methods.GetNearestPlacedItem(pid, cellDescription)
+    local houseName, _, houseOwner = getOwnedHouse(cellDescription)
+    local cell = LoadedCells[cellDescription]
+    if not houseName or not cell then return end
+    local name = getName(pid)
+    local owners = getPlacedItemOwners(cellDescription)
+    local x, y, z = tes3mp.GetPosX(pid), tes3mp.GetPosY(pid), tes3mp.GetPosZ(pid)
+    if not (x and y and z) then return end
+    local best, distance = nil, 512 ^ 2
+    for uid, object in pairs(cell.data.objectData or {}) do
+        local pos = object.location
+        if pos and pos.posX and pos.posY and pos.posZ
+            and getPlacedItemOwner(object, owners[uid], houseOwner) == name then
+            local d = (x - pos.posX)^2 + (y - pos.posY)^2 + (z - pos.posZ)^2
+            if d <= distance and (not best or d < distance or uid < best) then
+                best, distance = uid, d
+            end
+        end
+    end
+    return best
+end
+
+local function isSharedLibraryItem(refId)
+    if type(refId) ~= "string" then return false end
+    for _, allowedRefId in pairs(libraryData_kanahousing) do
+        if refId:lower() == allowedRefId:lower() then return true end
+    end
+    return false
+end
+
+local function canTakeHouseItems(pid, houseName, houseOwner)
+    local name = getName(pid)
+    local settings = Players[pid].data.settings or {}
+    local isAdmin = (settings.staffRank or 0) >= config.takeAdminRank
+    return isAdmin or name == houseOwner or isCoOwner(name, houseName), isAdmin
+end
+
 local function isLocked(houseName)
 	if getHouseOwnerName(houseName) then
 		return housingData.owners[getHouseOwnerName(houseName)].houses[houseName].isLocked
@@ -1505,15 +1582,26 @@ Methods.OnObjectLock = function(pid, cellDescription)
 end
 
 Methods.OnObjectDelete = function(eventStatus, pid, cellDescription, objects)
-    local houseName, _ = getIsInHouse(pid)
-    if not houseName or not getHouseOwnerName(houseName) then return end
-    if itemDataGlobal[cellDescription] == nil then
-        itemDataGlobal[cellDescription] = jsonInterface.load("custom/kanaHousing/" .. cellDescription .. ".json") or {}
+    if eventStatus and (eventStatus.validDefaultHandler == false or eventStatus.btwSecurityBlocked) then return end
+    local houseName, _, houseOwner = getOwnedHouse(cellDescription)
+    if not houseName then return end
+    local cell = LoadedCells[cellDescription]
+    local objectData = cell and cell.data.objectData or {}
+    local owners = getPlacedItemOwners(cellDescription)
+    if not canTakeHouseItems(pid, houseName, houseOwner) then
+        local name = getName(pid)
+        for uid in pairs(objects) do
+            local object = objectData[uid]
+            local owner = getPlacedItemOwner(object, owners[uid], houseOwner)
+            if owner and owner ~= name and not (object and isSharedLibraryItem(object.refId)) then
+                tes3mp.MessageBox(pid, -1, color.Red .. "Предмет принадлежит " .. adjustNameEndings(owner))
+                return customEventHooks.makeEventStatus(false, false)
+            end
+        end
     end
 
     if Players[pid].libraryData_kanahousing then
         Players[pid].libraryData_kanahousing = nil
-        local cell = LoadedCells[cellDescription]
         local changed = false
         for _, object in pairs(objects) do
             if object.uniqueIndex and object.refId then
@@ -1528,10 +1616,17 @@ Methods.OnObjectDelete = function(eventStatus, pid, cellDescription, objects)
                         soul = ""
                     }
                     local newRefIndex = logicHandler.CreateObjectAtLocation(cellDescription, objectData.location, item, "place")
-                    if itemDataGlobal[cellDescription][object.uniqueIndex] then
-                        itemDataGlobal[cellDescription][newRefIndex] = itemDataGlobal[cellDescription][object.uniqueIndex]
-                        itemDataGlobal[cellDescription][object.uniqueIndex] = nil
-                        changed = true
+                    if newRefIndex then
+                        local replacement = cell.data.objectData[newRefIndex]
+                        if replacement then
+                            replacement.btwHousingOwner = objectData.btwHousingOwner
+                            replacement.droppedByPlayer = objectData.droppedByPlayer
+                            if replacement.btwHousingOwner or replacement.droppedByPlayer then cell:Save() end
+                        end
+                        if owners[object.uniqueIndex] then
+                            owners[newRefIndex] = owners[object.uniqueIndex]
+                            changed = true
+                        end
                     end
                     local indexItem = inventoryHelper.getItemIndex(Players[pid].data.inventory, object.refId)
                     if indexItem then
@@ -1554,27 +1649,32 @@ Methods.OnObjectDelete = function(eventStatus, pid, cellDescription, objects)
             end
         end
         if changed then
-            jsonInterface.save("custom/kanaHousing/" .. cellDescription .. ".json", itemDataGlobal[cellDescription])
+            jsonInterface.save("custom/kanaHousing/" .. cellDescription .. ".json", owners)
         end
         local adjustedName = adjustNameEndings(getHouseOwnerName(houseName))
         tes3mp.MessageBox(pid, -1, color.Red .. "Книга принадлежит " .. adjustedName)
-        return customEventHooks.makeEventStatus(false, false)
     end
+end
 
+local function removeDeletedItemOwners(eventStatus, _, cellDescription, objects)
+    if eventStatus.validDefaultHandler == false then return end
+    local owners = itemDataGlobal[cellDescription]
+    local cell = LoadedCells[cellDescription]
+    if not owners or not cell then return end
     local changed = false
-    for _, object in pairs(objects) do
-        if object.uniqueIndex and itemDataGlobal[cellDescription][object.uniqueIndex] then
-            itemDataGlobal[cellDescription][object.uniqueIndex] = nil
+    for uid in pairs(objects) do
+        if owners[uid] and not cell.data.objectData[uid] then
+            owners[uid] = nil
             changed = true
         end
     end
     if changed then
-        jsonInterface.save("custom/kanaHousing/" .. cellDescription .. ".json", itemDataGlobal[cellDescription])
+        jsonInterface.save("custom/kanaHousing/" .. cellDescription .. ".json", owners)
     end
-    return customEventHooks.makeEventStatus(true, true)
 end
 
 Methods.OnObjectPlace = function(eventStatus, pid, cellDescription)
+    if eventStatus and (eventStatus.validDefaultHandler == false or eventStatus.btwSecurityBlocked) then return end
     local houseName, _ = getIsInHouse(pid)
     if houseName and getHouseOwnerName(houseName) then
         local isHouseCell = false
@@ -1686,69 +1786,37 @@ Methods.OnContainer = function(eventStatus, pid, cellDescription, objects)
 end
 
 Methods.OnObjectActivate = function(eventStatus, pid, cellDescription, objects)
-    local houseName, cdata = Methods.GetIsInHouse(pid)
-    if not houseName or not getHouseOwnerName(houseName) then return end
+    if eventStatus and (eventStatus.validDefaultHandler == false or eventStatus.btwSecurityBlocked) then return end
+    local houseName, cdata, houseOwner = getOwnedHouse(cellDescription)
+    if not houseName then return end
     local cell = LoadedCells and LoadedCells[cellDescription]
     if not cell or not cell.data then return end
-    if itemDataGlobal[cellDescription] == nil then
-        itemDataGlobal[cellDescription] = jsonInterface.load("custom/kanaHousing/" .. cellDescription .. ".json") or {}
-    end
-
-    local playerRank = Players[pid].data.settings.staffRank or 0
-    local playerName = string.lower(Players[pid].accountName)
-    local isOwnerOrCoOwner = Methods.IsOwner(playerName, houseName) or Methods.IsCoOwner(playerName, houseName)
+    local owners = getPlacedItemOwners(cellDescription)
+    local playerName = getName(pid)
+    local canTake, isAdmin = canTakeHouseItems(pid, houseName, houseOwner)
     local container = cell.data.packets.container
     local actorList = cell.data.packets.actorList
+    local cellName = (cdata.name or cellDescription):gsub("[%c%s]+$", "")
 
-    for _, object in pairs(objects) do
-        local refIndex = object.uniqueIndex
-        local refId = object.refId
-        if refIndex and refId then
-            local itemOwner = itemDataGlobal[cellDescription][refIndex]
-            local isContainer = container and tableHelper.containsValue(container, refIndex) and not tableHelper.containsValue(actorList, refIndex)
-            local isActor = actorList and tableHelper.containsValue(actorList, refIndex)
-
-            if not isOwnerOrCoOwner then
-                if isContainer or isActor then
-                    eventStatus.validDefaultHandler = false
-                end
-                if itemOwner and itemOwner ~= playerName then
-                    eventStatus.validDefaultHandler = false
-                    for _, allowedRefId in pairs(libraryData_kanahousing) do
-                        if refId == string.lower(allowedRefId) then
-                            eventStatus.validDefaultHandler = true
-                            break
-                        end
-                    end
-                end
-            end
-
-            if playerRank >= config.takeAdminRank then
-                eventStatus.validDefaultHandler = true
-            end
-
-            if not eventStatus.validDefaultHandler then
-                local itemNameOwner = itemOwner or getHouseOwnerName(houseName)
-                local adjustedName = adjustNameEndings(itemNameOwner)
-                if isContainer then
-                    tes3mp.MessageBox(pid, -1, color.Red .. "Контейнер принадлежит " .. adjustedName)
-                elseif isActor then
-                    tes3mp.MessageBox(pid, -1, color.Red .. "Житель принадлежит " .. adjustedName)
-                else
-                    tes3mp.MessageBox(pid, -1, color.Red .. "Предмет принадлежит " .. adjustedName)
-                end
-            else
-                local cleanedCdataName = string.gsub(cdata.name, "[%c%s]+$", "")
-                local logMessage
-                if playerRank >= config.takeAdminRank then
-                    logMessage = "Администратор " .. getName(pid) .. " взял предмет с refId: " .. refId .. " в " .. cleanedCdataName .. ", который принадлежит " .. tostring(itemOwner)
-                elseif isOwnerOrCoOwner then
-                    logMessage = "Владелец/совладелец дома " .. getName(pid) .. " взял предмет с refId: " .. refId .. " в " .. cleanedCdataName .. ", который принадлежит " .. tostring(itemOwner)
-                else
-                    logMessage = getName(pid) .. " взял разрешённую книгу refId: " .. refId .. " в " .. cleanedCdataName
-                end
-                doLog(logMessage)
-            end
+    for refIndex, object in pairs(objects) do
+        local stored = cell.data.objectData[refIndex]
+        local refId = stored and stored.refId or object.refId
+        local itemOwner = getPlacedItemOwner(stored, owners[refIndex], houseOwner)
+        local isActor = actorList and tableHelper.containsValue(actorList, refIndex)
+        local isContainer = container and tableHelper.containsValue(container, refIndex) and not isActor
+        local isPrivateItem = itemOwner and itemOwner ~= playerName and not isSharedLibraryItem(refId)
+        if not canTake and (isContainer or isActor or isPrivateItem) then
+            local kind = isContainer and "Контейнер" or isActor and "Житель" or "Предмет"
+            tes3mp.MessageBox(pid, -1, color.Red .. kind .. " принадлежит " .. adjustNameEndings(itemOwner or houseOwner))
+            eventStatus.validDefaultHandler = false
+            eventStatus.validCustomHandlers = false
+            return eventStatus
+        end
+        if canTake then
+            local role = isAdmin and "Администратор " or "Владелец/совладелец дома "
+            doLog(role .. playerName .. " взял предмет с refId: " .. tostring(refId) .. " в " .. cellName .. ", который принадлежит " .. tostring(itemOwner))
+        else
+            doLog(playerName .. " взял разрешённую книгу refId: " .. tostring(refId) .. " в " .. cellName)
         end
     end
 end
@@ -1827,15 +1895,16 @@ customEventHooks.registerHandler("OnObjectLock", function(eventStatus, pid, cell
 end)
 
 customEventHooks.registerValidator("OnObjectDelete", function(eventStatus, pid, cellDescription, objects)
-    Methods.OnObjectDelete(eventStatus, pid, cellDescription, objects)
+    return Methods.OnObjectDelete(eventStatus, pid, cellDescription, objects)
 end)
+customEventHooks.registerHandler("OnObjectDelete", removeDeletedItemOwners)
 
 customEventHooks.registerHandler("OnObjectPlace", function(eventStatus, pid, cellDescription)
     Methods.OnObjectPlace(eventStatus, pid, cellDescription)
 end)
 
 customEventHooks.registerValidator("OnObjectActivate", function(eventStatus, pid, cellDescription, objects)
-    Methods.OnObjectActivate(eventStatus, pid, cellDescription, objects)
+    return Methods.OnObjectActivate(eventStatus, pid, cellDescription, objects)
 end)
 
 customEventHooks.registerHandler("OnContainer", function(eventStatus, pid, cellDescription, objects)

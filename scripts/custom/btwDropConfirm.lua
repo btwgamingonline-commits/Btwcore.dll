@@ -596,6 +596,7 @@ local function ensureWorldObject(player, receipt)
     local object = itemCopy(receipt.item)
     object.location, object.scale, object.goldValue = shallow(receipt.location), 1, 1
     object.droppedByPlayer = true
+    object.btwHousingOwner = receipt.housingItemOwner
     cell.data.objectData[receipt.uniqueIndex] = object
     cell.data.packets = cell.data.packets or {}
     cell.data.packets.place = cell.data.packets.place or {}
@@ -637,6 +638,12 @@ local function publish(pid, player, receipt, cell)
     end
     local object = cell.data.objectData and cell.data.objectData[receipt.uniqueIndex]
     if object then
+        local decoration = package.loaded["custom.DecorateScript"]
+        local decorate = type(decoration) == "table" and decoration.Decorate
+        if decorate and decorate.OnConfirmedDrop then
+            local ok, err = pcall(decorate.OnConfirmedDrop, pid, receipt.cell, receipt.uniqueIndex)
+            if not ok then log("decoration selection failed: " .. tostring(err)) end
+        end
         local store = recordStore(receipt.item.refId)
         if store and store.LoadGeneratedRecords then
             for _, visitor in pairs(cell.visitors or {}) do
@@ -899,6 +906,13 @@ local function confirm(pid, request)
     if not cell or not cell:ContainsPosition(position.posX, position.posY) then
         terminal(pid, request.sequence, "Ячейка не принимает выброс в этой точке."); return false
     end
+    local housing = package.loaded["custom.kanaHousing"]
+    local housingItemOwner
+    if housing and housing.CheckDropPlacement then
+        local allowed, ownerOrReason = housing.CheckDropPlacement(pid, description, cell)
+        if not allowed then terminal(pid, request.sequence, ownerOrReason); return false end
+        housingItemOwner = ownerOrReason
+    end
     local _, recordValid = recordStore(result.item.refId)
     if not recordValid then terminal(pid, request.sequence, "Запись предмета недоступна."); return false end
     local inventory = makeDebit(player, result, quantity)
@@ -908,7 +922,7 @@ local function confirm(pid, request)
     request.uniqueIndex = uniqueIndex
     local receipt = { version = 1, id = uniqueIndex .. ":" .. player.accountName,
         account = player.accountName, uniqueIndex = uniqueIndex, cell = description,
-        item = itemCopy(result.item, quantity), location = position }
+        item = itemCopy(result.item, quantity), location = position, housingItemOwner = housingItemOwner }
     local variables = shallow(player.data.customVariables)
     variables[JOURNAL] = receipt
     local snapshot = shallow(player.data)
