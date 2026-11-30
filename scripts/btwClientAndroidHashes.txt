@@ -1,0 +1,3 @@
+# Android builds approved in the supplied btwClientHashes.lua.
+33bf8f520744d59e7c26b95dfd62dbd1af4033e7f677dbf836a24f1a311afb09
+48498533e7451ec9a9f226212cca714918d029670deb024f91c482d6ed81a78d
