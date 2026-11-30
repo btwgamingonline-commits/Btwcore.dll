@@ -350,7 +350,8 @@ local function showDisassembleMenu(pid)
 
     local itemsToShow = {}
     for idx, item in ipairs(inventory) do
-        if item.refId and not currencyNames[item.refId] and itemNameLookup[item.refId] then
+        if item.refId and not currencyNames[item.refId] and itemNameLookup[item.refId]
+            and NativeCraft.CanDisassemble(item.refId) then
             local count = tonumber(item.count) or 1
             if count > 0 then
                 table.insert(itemsToShow, {
@@ -390,7 +391,7 @@ local function disassembleItem(pid, selectedIndex)
     if selectedIndex < 1 or selectedIndex > #items then return end
 
     local item = items[selectedIndex]
-    if not item or not item.refId then return end
+    if not item or not item.refId or not NativeCraft.CanDisassemble(item.refId) then return end
 
     -- Эффективный навык
     local armorerId  = tes3mp.GetSkillId("Armorer")

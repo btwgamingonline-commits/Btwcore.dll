@@ -10,6 +10,10 @@ local sends, handlers, now, applied = {}, {}, 1000, 0
 local catalogAvailable,errors=true,{}
 local catalog=read("custom/BTWCraftCatalog186.json")
 local actualMaster=catalog.masters.E51A367F.items
+-- Illustrate a catalogue augmented from the authoritative master by the indexer.
+actualMaster["steel broadsword"][6]=true
+actualMaster["fixture_scroll"]={50,"book",-1,false,0,true}
+actualMaster["fixture_potion"]={50,"potion",-1,false,0,true}
 local blocked=read("custom/quests_items.json")
 local station={products={fixture={recipe={["STEEL SHORTSWORD"]={need=1}}}}}
 local expectedRef,expectedSpheres,expectedGold
@@ -170,14 +174,21 @@ record("misc_clothbolt_02","miscellaneous",{baseId="key_temple_01"})
 record("fixture_legacy_base","miscellaneous",{baseId="misc_clothbolt_02"},true)
 record("fixture_station_material","weapon",{baseId="steel shortsword"})
 record("fixture_sword","weapon",{baseId="steel broadsword"},true)
+record("fixture_unenchanted","weapon",{baseId="steel broadsword",enchantmentId=""},true)
+record("fixture_enchanted","weapon",{baseId="steel club",enchantmentId="fixture_enchantment"},true)
+record("fixture_generated_scroll","book",{baseId="fixture_scroll",enchantmentId="fixture_enchantment"},true)
+assert(not craft.CanDisassemble("steel club") and craft.CanDisassemble("STEEL BROADSWORD"))
+assert(craft.CanDisassemble("fixture_enchanted") and not craft.CanDisassemble("fixture_unenchanted"))
+assert(not craft.CanDisassemble("fixture_scroll") and not craft.CanDisassemble("fixture_generated_scroll"))
 local fixture={"fixture_derived","fixture_key","fixture_lamp","fixture_arrow","fixture_missing_base",
-    "misc_clothbolt_01","fixture_legacy_base","fixture_station_material","fixture_sword","misc_clothbolt_03"}
+    "misc_clothbolt_01","fixture_legacy_base","fixture_station_material","fixture_sword","misc_clothbolt_03",
+    "fixture_enchanted","fixture_unenchanted","fixture_scroll","fixture_generated_scroll","fixture_potion","steel club"}
 inInventory(fixture)
 local allowed=command(8,"page",1,0)
-listed(allowed,{"fixture_sword","misc_clothbolt_03"})
+listed(allowed,{"fixture_enchanted","fixture_sword"})
 local staleNonce=nonceOf(allowed,1,0)
-record("steel broadsword","weapon",{subtype=13,value=60})
-assert(command(9,"act",1,staleNonce,1)[1]:find("|E|",1,true) and applied==2)
+record("steel broadsword","weapon",{enchantmentId=""})
+assert(command(9,"act",1,staleNonce,2)[1]:find("|E|",1,true) and applied==2)
 
 records["steel broadsword"]=nil
 inInventory({"steel broadsword"})

@@ -54,21 +54,15 @@ local function protectedId(id)
     return protected[id] or stationIngredients[id] or id:find("^aaa_nerevar_fallen_")
         or id:find("^gold_") or questIds[id] or quest.IsQuestItem(id)
 end
-local function disassemblyType(id, row)
-    if row[4] or row[2] == "light" then return false end
+local function disassemblyType(row)
+    if row[4] then return false end
     if row[2] == "weapon" then return inventory.integer(row[3], 0, 10) end
-    if row[2] == "miscellaneous" then
-        -- Some merged records are keys without MCDT's key flag. Arrow packs
-        -- and the quiver are inventory items of type MISC rather than WEAP.
-        return not (id:find("%f[%w]key%f[^%a]") or id:find("%f[%w]keyring%f[^%a]")
-            or id:find("^ab_w_.*arrow%d+x$") or id:find("^ab_w_.*bolt%d+x$") or id == "sk_quiver")
-    end
-    return true
+    return row[2] == "armor" or row[2] == "clothing"
 end
 local function metadata(id, depth, disassembling)
     if depth > 8 then return end
     local row = catalog[id]
-    if disassembling and ((row and not disassemblyType(id, row)) or protectedId(id)) then return end
+    if disassembling and ((row and not disassemblyType(row)) or protectedId(id)) then return end
     -- Honor permanent/generated overrides, including changes to subtype and price.
     local record, category = lookup(id)
     if not record then return row end
@@ -88,9 +82,23 @@ local function metadata(id, depth, disassembling)
         or (category == "miscellaneous" and record.keyState ~= nil and record.keyState ~= false)
     local value = record.value ~= nil and tonumber(record.value) or (inherited and inherited[1]) or 0
     if not inventory.integer(value, 0, 2147483647) then return end
-    local result = {value, category, subtype or -1, excluded or (inherited and inherited[4]) or false, 0}
-    if not disassembling or disassemblyType(id, result) then return result end
+    local enchantment = record.enchantmentId
+    local enchanted = inherited and inherited[6] == true or false
+    if enchantment ~= nil then
+        enchanted = type(enchantment) == "string" and enchantment:find("%S") ~= nil
+    end
+    local result = {value, category, subtype or -1, excluded or (inherited and inherited[4]) or false, 0, enchanted}
+    if not disassembling or disassemblyType(result) then return result end
 end
+local function disassemblyMetadata(id)
+    local row = metadata(id, 1, true)
+    if row and row[6] == true then return row end
+end
+
+function M.CanDisassemble(id)
+    return catalog ~= nil and type(id) == "string" and disassemblyMetadata(id:lower()) ~= nil
+end
+
 local function configuredMasters()
     assert(config.enforceDataFiles, "Включите проверку файлов клиента в конфигурации TES3MP")
     local required = jsonInterface.load("requiredDataFiles.json")
@@ -140,6 +148,7 @@ local function prepare()
                 else
                     -- Economy stays single-valued while the server accepts either master.
                     row[1] = math.min(row[1], other[1])
+                    row[6] = row[6] == true and other[6] == true
                 end
             end
         end
@@ -269,7 +278,7 @@ local function snapshot(pid, req, tab, page, p, s)
         local checked = {}
         for _, item in ipairs(free) do
             local id = item.refId:lower()
-            if checked[id] == nil then checked[id] = metadata(id, 1, true) or false end
+            if checked[id] == nil then checked[id] = disassemblyMetadata(id) or false end
             if checked[id] then rows[#rows + 1] = {item=item, value=checked[id][1]} end
         end
         table.sort(rows, function(a,b) return a.item.refId:lower() < b.item.refId:lower() end)
@@ -330,7 +339,11 @@ local function act(pid, req, s, p, tab, nonce, index)
     else
         local row = quote.rows[index]
         local id = row and (row.id or row.item.refId):lower()
-        local meta = id and metadata(id, 1, tab == 1)
+        local meta
+        if id then
+            if tab == 1 then meta = disassemblyMetadata(id)
+            else meta = metadata(id, 1) end
+        end
         if not meta then return errorTo(pid, req, "Предмет недоступен для операции.") end
         if meta[1] ~= row.value then return errorTo(pid, req, "Цена предмета изменилась. Обновите страницу.") end
         if tab == 1 then
