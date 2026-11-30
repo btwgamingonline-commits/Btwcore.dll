@@ -10,6 +10,7 @@ local sends, handlers, now, applied = {}, {}, 1000, 0
 local catalogAvailable,errors=true,{}
 local catalog=read("custom/BTWCraftCatalog186.json")
 local actualMaster=catalog.masters.E51A367F.items
+catalog.masters["83DB79E8"].items["steel broadsword"][6]=true
 -- Illustrate a catalogue augmented from the authoritative master by the indexer.
 actualMaster["steel broadsword"][6]=true
 actualMaster["fixture_scroll"]={50,"book",-1,false,0,true}
@@ -174,6 +175,12 @@ record("misc_clothbolt_02","miscellaneous",{baseId="key_temple_01"})
 record("fixture_legacy_base","miscellaneous",{baseId="misc_clothbolt_02"},true)
 record("fixture_station_material","weapon",{baseId="steel shortsword"})
 record("fixture_sword","weapon",{baseId="steel broadsword"},true)
+record("fixture_enchantment","enchantment",{effects={{id=14,magnitude=1}}},true)
+record("fixture_missing_enchantment","weapon",{baseId="steel club",enchantmentId="missing"},true)
+assert(not craft.CanDisassemble("fixture_missing_enchantment"))
+record("steel broadsword","weapon",{value=45,subtype=0})
+assert(not craft.CanDisassemble("steel broadsword"))
+records["steel broadsword"]=nil
 record("fixture_unenchanted","weapon",{baseId="steel broadsword",enchantmentId=""},true)
 record("fixture_enchanted","weapon",{baseId="steel club",enchantmentId="fixture_enchantment"},true)
 record("fixture_generated_scroll","book",{baseId="fixture_scroll",enchantmentId="fixture_enchantment"},true)
@@ -300,8 +307,26 @@ print("PASS craft error is finite and the original catalogue loads after data be
 -- Check both outcomes with the real dispatcher, including the reported load order.
 local hooksPath="source/vendor/tes3mp_0_8_1/rc48_security/customEventHooks.lua"
 local master={["Morrowind.esm"]={"0x83DB79E8"}}
+local pinnedAddon={["Addon.esp"]={"0xDEADBEEF"}}
+local otherData={["Other.esm"]={"0x00001234"}}
+local function entries(flag, value)
+    return {
+        ["steel broadsword"]={18,"weapon",0,false,0,false},
+        ["addon blade"]={value,"weapon",0,false,0,flag},
+        ["stable ring"]={80,"clothing",-1,false,0,true},
+        ["addon scroll"]={500,"book",-1,false,0,true},
+        ["addon arrow"]={500,"weapon",12,false,0,true},
+    }
+end
+catalog.loadOrders={
+    ["morrowind.esm=83DB79E8|other.esm=00001234|addon.esp=DEADBEEF"]={
+        items=entries(true,40),enchantments={plugin_enchantment=true}},
+    ["morrowind.esm=83DB79E8|other.esm=00001234|addon.esp=FFFFFFFF"]={
+        items=entries(false,30),enchantments={plugin_enchantment=true}},
+}
+record("fixture_plugin_rune","armor",{value=34,enchantmentId="PLUGIN_ENCHANTMENT"},true)
 local cases={
-    {name="master-only",required={master},requested={"Morrowind.esm"}},
+    {name="master-only",required={master},requested={"Morrowind.esm"},blade=true},
     {name="addon-empty-crc",required={master,{["addon.esp"]={}}},requested={"Morrowind.esm","addon.esp"}},
     {name="addon-new-crc",required={{["ADDON.ESP"]={"0xDEADBEEF"}},master},
         requested={"Morrowind.esm","Addon.esp","ADDON.ESP"}},
@@ -313,10 +338,20 @@ local cases={
         requested={"Morrowind.esm","addon.esp"},errorText="CRC 0x00000001"},
     {name="missing-master",required={{["addon.esp"]={}}},requested={"addon.esp"},
         errorText="отсутствует CRC Morrowind.esm"},
-    {name="other-required-plugin",required={master,{["another.esp"]={}}},requested={},
-        errorText="Каталог требует один объединённый Morrowind.esm"},
+    {name="other-required-plugin",required={master,{["another.esp"]={}}},requested={}},
     {name="other-requested-plugin",required={master,{["addon.esp"]={}}},
-        requested={"Morrowind.esm","addon.esp","another.esp"},errorText="Каталог требует один объединённый Morrowind.esm"},
+        requested={"Morrowind.esm","addon.esp","another.esp"}},
+    {name="indexed-plugins",required={master,otherData,pinnedAddon},
+        requested={"Morrowind.esm","other.esm","addon.esp"},ring=true,pluginBlade=true},
+    {name="indexed-before-client-list",required={master,otherData,pinnedAddon},
+        requested={},ring=true,pluginBlade=true},
+    {name="changed-load-order",required={master,pinnedAddon,otherData},requested={}},
+    {name="multiple-indexed-versions",
+        required={master,otherData,{["Addon.esp"]={"0xDEADBEEF","0xFFFFFFFF"}}},requested={},ring=true},
+    {name="missing-version",
+        required={master,otherData,{["addon.esp"]={"0xDEADBEEF","0x11111111"}}},requested={}},
+    {name="unknown-extra-in-client-list",required={master,otherData,pinnedAddon},
+        requested={"Morrowind.esm","Other.esm","Addon.esp","external.esm"}},
 }
 for _,case in ipairs(cases) do
     customEventHooks=dofile(hooksPath)
@@ -347,6 +382,19 @@ for _,case in ipairs(cases) do
         assert(#sends==1 and sends[1]:find("@BC1|1|E|",1,true),case.name)
     else
         assert(#sends==16 and sends[1]:find("@BC1|1|B|2|0|",1,true),case.name)
+        assert(instance.CanDisassemble("steel broadsword")==not not case.blade,case.name)
+        assert(instance.CanDisassemble("addon blade")==not not case.pluginBlade,case.name)
+        assert(instance.CanDisassemble("stable ring")==not not case.ring,case.name)
+        assert(instance.CanDisassemble("fixture_plugin_rune")==not not case.ring,case.name)
+        assert(not instance.CanDisassemble("addon scroll") and not instance.CanDisassemble("addon arrow"),case.name)
     end
 end
-print("PASS addon.esp does not affect catalogue, real startup continues, unknown master or plugin rejected")
+customEventHooks=dofile(hooksPath)
+dofile("server/btwCraft186.lua")
+local preserved=false
+customEventHooks.registerHandler("OnServerPostInit",function(status)
+    preserved=status.validDefaultHandler==false and status.validCustomHandlers==false
+end)
+customEventHooks.triggerHandlers("OnServerPostInit",customEventHooks.makeEventStatus(false,false),{})
+assert(preserved)
+print("PASS additional ESM/ESP compatibility, indexed load order and checksum variants, strict disassembly and preserved startup status")
