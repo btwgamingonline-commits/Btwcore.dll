@@ -52,6 +52,7 @@ local nebulaKingBossUID   = nil
 local nebulaKingQuoteTimer= nil
 local pvpLeaderboard      = {}
 local pvpLastDamageTime   = 0
+local waveActors          = {}
 
 -- =====================================================================
 --  ТОЧКИ И КОНСТАНТЫ КАРТ
@@ -240,6 +241,31 @@ local function saveBossReward(player)
     return player:QuicksaveToDrive()
 end
 
+local function applyInventoryReward(pid, player, inventory, changes, worldSerial)
+    local oldInventory = player.data.inventory
+    local oldSerial = player.data.btwWorldBossAwardSerial97
+    player.data.inventory = inventory
+    if worldSerial then player.data.btwWorldBossAwardSerial97 = worldSerial end
+    local saved, saveResult = pcall(saveBossReward, player)
+    if not saved or saveResult == false then
+        player.data.inventory = oldInventory
+        player.data.btwWorldBossAwardSerial97 = oldSerial
+        logBossRewardError(pid, "save", saveResult)
+        return false
+    end
+
+    local sent, sendResult = pcall(player.LoadItemChanges, player, changes, enumerations.inventory.ADD)
+    if not sent or sendResult == false then
+        logBossRewardError(pid, "inventory changes", sendResult)
+        local ok, result = pcall(player.LoadInventory, player)
+        if not ok or result == false then
+            logBossRewardError(pid, "inventory sync", result)
+            return false
+        end
+    end
+    return true
+end
+
 local function GrantBossReward(pid, multiplier, silent, worldSerial)
     local player = Players[pid]
     if not player or not player:IsLoggedIn() then return end
@@ -256,8 +282,7 @@ local function GrantBossReward(pid, multiplier, silent, worldSerial)
         return {}
     end
     local obtained, changes = {}, {}
-    local oldInventory = player.data.inventory
-    local inventory = tableHelper.deepCopy(oldInventory or {})
+    local inventory = tableHelper.deepCopy(player.data.inventory or {})
     local names = {
         ["gold_001"]="Дрейков", ["clas_pieces"]="Обрывков двемеров",
         ["w_wave_orb"]="Золотых сфер", ["arm_orb"]="Кристалл магии",
@@ -284,27 +309,73 @@ local function GrantBossReward(pid, multiplier, silent, worldSerial)
         end
     end
 
-    player.data.inventory = inventory
-    if worldSerial then player.data.btwWorldBossAwardSerial97 = worldSerial end
-    local saved, saveResult = pcall(saveBossReward, player)
-    if not saved or saveResult == false then
-        player.data.inventory = oldInventory
-        player.data.btwWorldBossAwardSerial97 = oldSerial
-        logBossRewardError(pid, "save", saveResult)
-        return
-    end
-
-    local sent, sendResult = pcall(player.LoadItemChanges, player, changes, enumerations.inventory.ADD)
-    if not sent or sendResult == false then
-        logBossRewardError(pid, "inventory changes", sendResult)
-        local ok, result = pcall(player.LoadInventory, player)
-        if not ok or result == false then
-            logBossRewardError(pid, "inventory sync", result)
-            return
-        end
-    end
+    if not applyInventoryReward(pid, player, inventory, changes, worldSerial) then return end
     if not silent then pcall(tes3mp.PlaySpeech, pid, "levelup.wav") end
     return obtained
+end
+
+local function grantWaveSpheres(pid, player, count)
+    local item = {refId="w_wave_orb", count=count, charge=-1, enchantmentCharge=-1, soul=""}
+    local inventory = tableHelper.deepCopy(player.data.inventory or {})
+    local ok, result = pcall(inventoryHelper.addItem, inventory, item.refId, count, -1, -1, "")
+    if not ok or result == false then
+        logBossRewardError(pid, "wave inventory update", result)
+        return
+    end
+    if applyInventoryReward(pid, player, inventory, {item}) then
+        pcall(tes3mp.MessageBox, pid, -1, "Золотые сферы: +" .. count)
+    end
+end
+
+local function readWaveDeathPositions(cellDescription, deaths)
+    if not tes3mp.ReadCellActorList or not tes3mp.ReadReceivedActorList then return end
+    -- ActorDeath carries no position. Read the authority's cache once per packet.
+    pcall(function()
+        tes3mp.ReadCellActorList(cellDescription)
+        for index = 0, tes3mp.GetActorListSize() - 1 do
+            local uid = tes3mp.GetActorRefNum(index) .. "-" .. tes3mp.GetActorMpNum(index)
+            if deaths[uid] ~= nil and tes3mp.DoesActorHavePosition(index) then
+                deaths[uid] = {
+                    posX=tes3mp.GetActorPosX(index), posY=tes3mp.GetActorPosY(index), posZ=tes3mp.GetActorPosZ(index)
+                }
+            end
+        end
+    end)
+    tes3mp.ReadReceivedActorList()
+end
+
+local function rewardWaveDeaths(cellDescription, actors)
+    local cell = LoadedCells[cellDescription]
+    if not cell or not cell.data or not cell.data.objectData then return end
+    local deaths = {}
+    for uid, actor in pairs(actors) do
+        local object = cell.data.objectData[uid]
+        if waveActors[uid] == cellDescription and object and not object.summon
+            and object.refId:lower() == (actor.refId or ""):lower() then
+            -- A repeated death notification must not award a second sphere.
+            waveActors[uid] = nil
+            deaths[uid] = object.location or false
+        end
+    end
+    if not next(deaths) then return end
+    readWaveDeathPositions(cellDescription, deaths)
+
+    for pid, player in pairs(Players) do
+        if isPlayerInCell(pid, cellDescription) then
+            local x, y, z = tes3mp.GetPosX(pid), tes3mp.GetPosY(pid), tes3mp.GetPosZ(pid)
+            if x and y and z then
+                local count, bonus = 0, getSphereDropBonus(pid)
+                for _, location in pairs(deaths) do
+                    if location and location.posX and location.posY and location.posZ
+                        and (x-location.posX)^2 + (y-location.posY)^2 + (z-location.posZ)^2 <= 2000^2 then
+                        count = count + 1
+                        if bonus > 0 and math.random(100) <= bonus then count = count + 1 end
+                    end
+                end
+                if count > 0 then grantWaveSpheres(pid, player, count) end
+            end
+        end
+    end
 end
 
 worldBoss97.Install(GrantBossReward,
@@ -339,6 +410,7 @@ local function spawnHarpies(refId, count, healthBonus)
         local ok, uid = pcall(logicHandler.CreateObjectAtLocation, COLORED_ROOMS_CELL, loc,
             { refId=refId, count=1, charge=-1, enchantmentCharge=-1, soul=-1 }, "spawn")
         if ok and uid and cell.data.objectData[uid] then
+            waveActors[uid] = COLORED_ROOMS_CELL
             if healthBonus > 0 then
                 local base = cell.data.objectData[uid].stats and cell.data.objectData[uid].stats.healthBase or 50
                 cell.data.objectData[uid].stats = { healthCurrent=base+healthBonus, healthBase=base+healthBonus }
@@ -467,8 +539,9 @@ local function startNebulaWave(n)
             posY = NEBULA_WAVE_SPAWN.posY + math.random(-200,200),
             posZ = NEBULA_WAVE_SPAWN.posZ, rotX=0, rotY=0, rotZ=0,
         }
-        pcall(logicHandler.CreateObjectAtLocation, NEBULA_CELL, loc,
+        local ok, uid = pcall(logicHandler.CreateObjectAtLocation, NEBULA_CELL, loc,
             { refId=pool[math.random(#pool)], count=1, charge=-1, enchantmentCharge=-1, soul=-1 }, "spawn")
+        if ok and uid then waveActors[uid] = NEBULA_CELL end
     end
     pcall(cell.QuicksaveToDrive, cell)
     CombinedEvents:BroadcastChat(string.format("[Сад Грёз] Волна %d из %d!", n, NEBULA_WAVE_COUNT))
@@ -709,6 +782,7 @@ local function spawnCrystalWave(wave)
         local ok, uid = pcall(logicHandler.CreateObjectAtLocation, CRYSTAL_CELL, loc,
             { refId="instance_Ogre", count=1, charge=-1, enchantmentCharge=-1, soul=-1 }, "spawn")
         if ok and uid then
+            waveActors[uid] = CRYSTAL_CELL
             if cell.data.objectData[uid] then
                 local base = cell.data.objectData[uid].stats and cell.data.objectData[uid].stats.healthBase or 100
                 local bonus = wave * 500
@@ -815,6 +889,7 @@ end
 local function startCrystalEvent()
     if anyPvEActive() then return false, "active" end
     worldBoss97.EventStart("crystal")
+    waveActors = {}
     crystalEventActive  = true
     crystalEventPhase   = 1
     crystalPendingSpawn = false
@@ -962,6 +1037,7 @@ function RatAttackStart()
         return
     end
     worldBoss97.EventStart("rat")
+    waveActors = {}
     ratEventActive = true
     meridiaUID = nil
     CombinedEvents:BroadcastChat("[Ивент] Сражение началось!")
@@ -987,6 +1063,7 @@ function NebulaEventAnnounce1()
         return
     end
     worldBoss97.EventStart("nebula")
+    waveActors = {}
     CombinedEvents:BroadcastChat("[Ивент] Сад Грёз начинается! Нажмите 'Участвовать', чтобы телепортироваться.")
     nebulaEventActive = true
     for pid, p in pairs(Players) do
@@ -1002,6 +1079,7 @@ end
 --  СМЕРТЬ АКТОРОВ (единый обработчик)
 -- =====================================================================
 customEventHooks.registerHandler("OnActorDeath", function(eventStatus, pid, cellDescription, actors)
+    if eventStatus and (eventStatus.validDefaultHandler == false or eventStatus.validCustomHandlers == false) then return end
     local ok, err = pcall(function()
         -- Мировой босс (fallback detection)
         if worldBoss97.GetLiveBoss then
@@ -1013,6 +1091,12 @@ customEventHooks.registerHandler("OnActorDeath", function(eventStatus, pid, cell
             end
         end
 
+        if (ratEventActive and cellDescription == COLORED_ROOMS_CELL)
+            or (nebulaEventActive and cellDescription == NEBULA_CELL)
+            or (crystalEventActive and cellDescription == CRYSTAL_CELL) then
+            rewardWaveDeaths(cellDescription, actors)
+        end
+
         -- Цветные Комнаты
         if ratEventActive and cellDescription == COLORED_ROOMS_CELL then
             local isMeridiaKilled = false
@@ -1020,27 +1104,6 @@ customEventHooks.registerHandler("OnActorDeath", function(eventStatus, pid, cell
                 if uid == meridiaUID then
                     isMeridiaKilled = true
                 elseif (actor.refId or ""):lower():sub(1, 7) == "w_tier_" then
-                    -- дроп сфер убийце-игроку рядом
-                    local cell = LoadedCells[cellDescription]
-                    local od = cell and cell.data and cell.data.objectData and cell.data.objectData[uid]
-                    local dx0 = od and od.location and od.location.posX or 0
-                    local dy0 = od and od.location and od.location.posY or 0
-                    local dz0 = od and od.location and od.location.posZ or 0
-                    local killerPid = actor.killer and actor.killer.pid
-                    if killerPid and isPlayerInColoredRooms(killerPid) then
-                        local px, py, pz = tes3mp.GetPosX(killerPid), tes3mp.GetPosY(killerPid), tes3mp.GetPosZ(killerPid)
-                        if px then
-                            local d2 = (px-dx0)^2 + (py-dy0)^2 + (pz-dz0)^2
-                            if d2 <= 2000^2 and math.random(100) <= 25 + getSphereDropBonus(killerPid) then
-                                local p = Players[killerPid]
-                                if p then
-                                    pcall(inventoryHelper.addItem, p.data.inventory, "w_wave_orb", 1, -1, -1, "")
-                                    pcall(p.LoadItemChanges, p, {{ refId="w_wave_orb", count=1, charge=-1 }}, enumerations.inventory.ADD)
-                                    pcall(tes3mp.MessageBox, killerPid, -1, "Вы получаете золотую сферу!")
-                                end
-                            end
-                        end
-                    end
                     safeDeleteObject(cellDescription, uid)
                 end
             end
@@ -1049,33 +1112,11 @@ customEventHooks.registerHandler("OnActorDeath", function(eventStatus, pid, cell
 
         -- Сад Грёз
         if nebulaEventActive and cellDescription == NEBULA_CELL then
-            for uid, actor in pairs(actors) do
+            for uid in pairs(actors) do
                 if nebulaKingBossUID and uid == nebulaKingBossUID then
                     safeDeleteObject(cellDescription, uid)
                     finishNebulaEvent(true)
                     return
-                end
-                local cell = LoadedCells[cellDescription]
-                local od = cell and cell.data and cell.data.objectData and cell.data.objectData[uid]
-                if not (od and od.summon) then
-                    local killerPid = actor.killer and actor.killer.pid
-                    if killerPid and isPlayerInNebulaCell(killerPid) then
-                        local px, py, pz = tes3mp.GetPosX(killerPid), tes3mp.GetPosY(killerPid), tes3mp.GetPosZ(killerPid)
-                        local dx0 = od and od.location and od.location.posX or 0
-                        local dy0 = od and od.location and od.location.posY or 0
-                        local dz0 = od and od.location and od.location.posZ or 0
-                        if px then
-                            local d2 = (px-dx0)^2 + (py-dy0)^2 + (pz-dz0)^2
-                            if d2 <= 2000^2 and math.random(100) <= 25 + getSphereDropBonus(killerPid) then
-                                local p = Players[killerPid]
-                                if p then
-                                    pcall(inventoryHelper.addItem, p.data.inventory, "w_wave_orb", 1, -1, -1, "")
-                                    pcall(p.LoadItemChanges, p, {{ refId="w_wave_orb", count=1, charge=-1 }}, enumerations.inventory.ADD)
-                                    pcall(tes3mp.MessageBox, killerPid, -1, "Вы получаете золотую сферу!")
-                                end
-                            end
-                        end
-                    end
                 end
                 safeDeleteObject(cellDescription, uid)
             end
