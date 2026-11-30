@@ -234,18 +234,18 @@ local function flushRewards()
 end
 commitVictory=function()
  local v=pendingVictory;if not v then return end
- local previous,resolved,reason=state.pendingDelete,state.resolved,state.reason
+ local previous,resolved,reason,serial=state.pendingDelete,state.resolved,state.reason,state.serial
  local awards=state.awards
  local queued={}
  for name,rows in pairs(awards or {}) do queued[name]=rows end
  for name in pairs(v.recipients) do
   local rows={}
   for i,item in ipairs(queued[name] or {}) do rows[i]=item end
-  rows[#rows+1]={serial=state.serial,multiplier=C.rewardMultiplier};queued[name]=rows
+  rows[#rows+1]={serial=v.serial,multiplier=C.rewardMultiplier};queued[name]=rows
  end
- state.live=nil;state.resolved=v.lease.token;state.reason='defeated';state.pendingDelete=v.lease;state.awards=queued
+ state.live=nil;state.resolved=v.lease.token;state.reason='defeated';state.pendingDelete=v.lease;state.awards=queued;state.serial=v.serial
  if not save() then
-  state.live=v.lease;state.pendingDelete=previous;state.resolved=resolved;state.reason=reason;state.awards=awards
+  state.live=v.lease;state.pendingDelete=previous;state.resolved=resolved;state.reason=reason;state.awards=awards;state.serial=serial
   schedule('victory',5);return
  end
  blocked=false;pendingVictory=nil
@@ -257,18 +257,27 @@ end
 local function defeat(l,c,x,y,z,source)
  if pendingVictory then return end
  local recipients={}
+ local serial,recipientCount=state.serial,0
  local outside=c and c.isExterior or exterior(l.cell)
  for pid in pairs(Players or {}) do
   local p=player(pid)
   local cell=p and tes3mp.GetCell(pid)
   if p and type(p.accountName)=='string' and (cell==l.cell or (outside and exterior(cell) and LoadedCells[cell])) then
    local px,py,pz=finite(tes3mp.GetPosX(pid)),finite(tes3mp.GetPosY(pid)),finite(tes3mp.GetPosZ(pid))
-   if px and py and pz and (px-x)^2+(py-y)^2+(pz-z)^2<=C.rewardRadius^2 then recipients[p.accountName]=true end
+   if px and py and pz and (px-x)^2+(py-y)^2+(pz-z)^2<=C.rewardRadius^2 then
+    if not recipients[p.accountName] then recipientCount=recipientCount+1 end
+    recipients[p.accountName]=true
+    -- A restored world file can be older than the character's last receipt.
+    local receipt=tonumber(p.data and p.data.btwWorldBossAwardSerial97)
+    if receipt and receipt>=serial and receipt<9007199254740990 and receipt%1==0 then
+     serial=receipt+1
+    end
+   end
   end
  end
- pendingVictory={lease=l,recipients=recipients}
+ pendingVictory={lease=l,recipients=recipients,serial=serial}
  if tes3mp.LogAppend and enumerations.log and enumerations.log.INFO then
-  pcall(tes3mp.LogAppend,enumerations.log.INFO,'[BTWWorldBoss] Defeat confirmed for '..l.refId..' '..l.uid..' in '..l.cell..' via '..source)
+  pcall(tes3mp.LogAppend,enumerations.log.INFO,'[BTWWorldBoss] Defeat confirmed for '..l.refId..' '..l.uid..' in '..l.cell..' via '..source..'; recipients='..recipientCount)
  end
  cancel('poll');poll=nil;missingSince=nil
  publishAll()

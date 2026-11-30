@@ -227,10 +227,37 @@ end
 -- =====================================================================
 --  НАГРАДА
 -- =====================================================================
-local function GrantBossReward(pid, multiplier, silent)
+local function logBossRewardError(pid, stage, detail)
+    pcall(tes3mp.LogAppend, enumerations.log.ERROR,
+        "[CombinedEvents] Boss reward for pid " .. pid .. " (" .. stage .. "): " .. tostring(detail))
+end
+
+local function saveBossReward(player)
+    -- CoreScripts' JSON QuicksaveToDrive does not return the writer's result.
+    if player.hasAccount and type(player.accountFile) == "string" then
+        return jsonInterface.quicksave("player/" .. player.accountFile, player.data)
+    end
+    return player:QuicksaveToDrive()
+end
+
+local function GrantBossReward(pid, multiplier, silent, worldSerial)
     local player = Players[pid]
     if not player or not player:IsLoggedIn() then return end
-    local obtained = {}
+    local oldSerial = player.data.btwWorldBossAwardSerial97
+    if worldSerial and (tonumber(oldSerial) or 0) >= worldSerial then
+        -- The award is already saved. Only retry inventory synchronization.
+        if player.LoadInventory then
+            local ok, result = pcall(player.LoadInventory, player)
+            if not ok or result == false then
+                logBossRewardError(pid, "inventory sync", result)
+                return
+            end
+        end
+        return {}
+    end
+    local obtained, changes = {}, {}
+    local oldInventory = player.data.inventory
+    local inventory = tableHelper.deepCopy(oldInventory or {})
     local names = {
         ["gold_001"]="Дрейков", ["clas_pieces"]="Обрывков двемеров",
         ["w_wave_orb"]="Золотых сфер", ["arm_orb"]="Кристалл магии",
@@ -247,13 +274,36 @@ local function GrantBossReward(pid, multiplier, silent)
         local chance = c.id ~= "gold_001" and math.min(95, 100) or 100
         if math.random(100) <= chance then
             local amount = math.random(c.baseMin, c.baseMax) * multiplier
-            pcall(inventoryHelper.addItem, player.data.inventory, c.id, amount)
-            pcall(player.LoadItemChanges, player, {{ refId=c.id, count=amount, charge=-1 }}, enumerations.inventory.ADD)
-            table.insert(obtained, amount.." "..(names[c.id] or c.id))
+            local ok, err = pcall(inventoryHelper.addItem, inventory, c.id, amount)
+            if not ok or err == false then
+                logBossRewardError(pid, "inventory update", err)
+                return
+            end
+            changes[#changes + 1] = { refId=c.id, count=amount, charge=-1, enchantmentCharge=-1, soul="" }
+            obtained[#obtained + 1] = amount.." "..(names[c.id] or c.id)
+        end
+    end
+
+    player.data.inventory = inventory
+    if worldSerial then player.data.btwWorldBossAwardSerial97 = worldSerial end
+    local saved, saveResult = pcall(saveBossReward, player)
+    if not saved or saveResult == false then
+        player.data.inventory = oldInventory
+        player.data.btwWorldBossAwardSerial97 = oldSerial
+        logBossRewardError(pid, "save", saveResult)
+        return
+    end
+
+    local sent, sendResult = pcall(player.LoadItemChanges, player, changes, enumerations.inventory.ADD)
+    if not sent or sendResult == false then
+        logBossRewardError(pid, "inventory changes", sendResult)
+        local ok, result = pcall(player.LoadInventory, player)
+        if not ok or result == false then
+            logBossRewardError(pid, "inventory sync", result)
+            return
         end
     end
     if not silent then pcall(tes3mp.PlaySpeech, pid, "levelup.wav") end
-    pcall(player.QuicksaveToDrive, player)
     return obtained
 end
 
@@ -967,9 +1017,8 @@ customEventHooks.registerHandler("OnActorDeath", function(eventStatus, pid, cell
         if ratEventActive and cellDescription == COLORED_ROOMS_CELL then
             local isMeridiaKilled = false
             for uid, actor in pairs(actors) do
-                if actor.refId == "bs_meridia_bs1" then
+                if uid == meridiaUID then
                     isMeridiaKilled = true
-                    safeDeleteObject(cellDescription, uid)
                 elseif (actor.refId or ""):lower():sub(1, 7) == "w_tier_" then
                     -- дроп сфер убийце-игроку рядом
                     local cell = LoadedCells[cellDescription]
@@ -1088,7 +1137,7 @@ customEventHooks.registerHandler("OnActorDeath", function(eventStatus, pid, cell
             end
         end
     end)
-    if not ok then tes3mp.LogMessage(enumerations.log.ERROR, "[CombinedEvents] OnActorDeath: "..tostring(err)) end
+    if not ok then tes3mp.LogAppend(enumerations.log.ERROR, "[CombinedEvents] OnActorDeath: "..tostring(err)) end
 end)
 
 customEventHooks.registerHandler("OnObjectHit", function(_, pid, cellDescription)
