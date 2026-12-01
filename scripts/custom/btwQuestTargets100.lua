@@ -7,6 +7,7 @@ local policy=require('custom.btwQuestPolicyProfile')
 local protected=require('custom.btwQuestDropPolicy78')
 local M={maxLive=32,maxDistance=1024,sessions={},live={}}
 local key=items.key
+local recoveringNPCs={}
 local function player(pid)
  local p=Players and Players[pid]
  return p and p.data and p.IsLoggedIn and p:IsLoggedIn()and p or nil
@@ -116,6 +117,10 @@ local function erase(pid,s,uid,send)
  local o=s.objects[uid];if not o then return end
  s.objects[uid]=nil;s.keys[o.requestKey]=nil;M.live[uid]=nil;s.size=s.size-1
  if o.kind=='S'then s.scripted=s.scripted-1 end
+ if o.kind=='N'then
+  local id=key(o.id);local n=recoveringNPCs[id]-1
+  recoveringNPCs[id]=n>0 and n or nil
+ end
  if send then
   list(pid,o);tes3mp.AddObject();tes3mp.SendObjectDelete(false,false)
   if o.hidden and sourceEnabled(o)then state(pid,o,true)end
@@ -141,6 +146,9 @@ end
 local function mount(pid,s,o)
  s.objects[o.uid]=o;s.keys[o.requestKey]=o.uid;s.size=s.size+1;M.live[o.uid]=o
  if o.kind=='S'then s.scripted=s.scripted+1 end
+ if o.kind=='N'then
+  local id=key(o.id);recoveringNPCs[id]=(recoveringNPCs[id]or 0)+1
+ end
  place(pid,o)
 end
 local function scriptedCopy(pid,s,cell,sourceUid,source,item)
@@ -230,14 +238,50 @@ local function chooseAnchor120(pid,p,index,a,cell,stages)
  if not active then return a,nil end
  if not best then return nil end
  local r=best.row
- return {id=a.id,cell=cell,pos=r.pos,rotation=r.rotation,uid=r.uid or a.uid,rules=a.rules},best.index
+ return {id=a.id,cell=cell,pos=r.pos,rotation=r.rotation,uid=r.uid,rules=a.rules},best.index
 end
-local function validAnchor120(p,o,stages)
+local function validAnchor120(o,stages)
  local rows=(catalog.anchorRules120 or{})[tostring(o.actor)]or{}
  if o.anchor120 then local r=rows[o.anchor120];return r and anchorAllowed120(stages,r)end
  for _,r in ipairs(rows)do if anchorAllowed120(stages,r)then return false end end
  return true
 end
+
+local function isUnavailable(actor)
+ if not actor then return false end
+ local stats=actor.stats
+ return actor.state==false or actor.count==0 or actor.cellChangeTo~=nil or actor.btwAsh~=nil
+  or (type(actor.deathState)=='number'and actor.deathState>=0)
+  or (type(stats)=='table'and type(stats.healthCurrent)=='number'and stats.healthCurrent<=0
+      and ((tonumber(stats.healthBase) or 0)>0 or (tonumber(stats.healthModified) or 0)>0))
+end
+
+local function needsNPCRecovery(cell,refId,sourceUid)
+ local data=cell.data
+ local objects=data.objectData or {}
+ local actorListReady=data.loadState and data.loadState.hasFullActorList
+ if sourceUid then
+  -- Unchanged records from the ESM need not have a row in server storage.
+  local original=objects[sourceUid]
+  local unavailable=isUnavailable(original) or (not original and actorListReady)
+  if not unavailable then
+   for _,uid in pairs((data.packets or {}).delete or {})do
+    if uid==sourceUid then unavailable=true;break end
+   end
+  end
+  if not unavailable then return false end
+ elseif not actorListReady then
+  -- An alternate anchor without an exact reference needs the cell's actor list.
+  return false
+ end
+ local id=key(refId)
+ for uid,actor in pairs(objects)do
+  if uid~=sourceUid and key(actor.refId)==id and not actor.summon
+     and not M.live[uid] and not isUnavailable(actor)then return false end
+ end
+ return true
+end
+
 function M.ensure(pid,kind,index,refnum)
  local p=player(pid);if not p then return false end
  local cell=tes3mp.GetCell(pid);local c=LoadedCells and LoadedCells[cell]
@@ -269,18 +313,13 @@ function M.ensure(pid,kind,index,refnum)
   o={kind=kind,id=policy.itemIds[index],cell=cell,pos=(found.beside or{})[tostring(index)]or found.pos,item=index,meta=found.kind==0 and found.meta or{},
    sourceUid=tostring(refnum)..'-0',sourceOwner=found.owner}
  elseif kind=='N'and items.integer(index,1,#catalog.actors)and refnum==0 then
-  local a=catalog.actors[index];if not activeNPC(p,a)then return false end
-  local anchor;a,anchor=chooseAnchor120(pid,p,index,a,cell,M.stages(p));if not a then return false end
-  if BTWQuest.mergedMaster and key(a.id)=='caius cosades'and a.uid then
-   local live=c.data.objectData[a.uid]
-   local missing=live and(live.state==false or (live.deathState or 0)>0)
-   for _,uid in pairs((c.data.packets or{}).delete or{})do if uid==a.uid then missing=true;break end end
-   if not missing then return false end
-  end
-  if key(a.cell)~=key(cell)or not activeNPC(p,a)or not near(pid,cell,a.pos)then return false end
+  local stages=M.stages(p)
+  local a=catalog.actors[index];if not activeNPC(p,a,stages)then return false end
+  local anchor;a,anchor=chooseAnchor120(pid,p,index,a,cell,stages);if not a then return false end
+  if key(a.cell)~=key(cell)or not near(pid,cell,a.pos)or not needsNPCRecovery(c,a.id,a.uid)then return false end
   requestKey='N:'..index
   o={kind=kind,id=a.id,cell=cell,pos=a.pos,actor=index,rotation=a.rotation,
-   sourceUid=a.uid,sourceOwner=a.id,hidden=a.uid~=nil,anchor120=anchor}
+   sourceUid=a.uid,anchor120=anchor}
  else return false end
  local existing=s.keys[requestKey]
  if existing then return true end -- reliable ordered transport, no repeat spawn
@@ -296,14 +335,29 @@ function M.refresh(pid)
  local p=player(pid);local s=M.sessions[pid];if not s then return end
  if not p or s.owner~=p then M.clear(pid,nil,false);return end
  if s.size==0 then return end
- local stages=M.stages(p);local gone={};local cell=key(tes3mp.GetCell(pid))
+ local stages=M.stages(p);local gone={};local cellName=tes3mp.GetCell(pid)
+ local cell=key(cellName);local loaded=LoadedCells and LoadedCells[cellName]
  for uid,o in pairs(s.objects)do
   if key(o.cell)~=cell or(o.kind=='I'and M.required(p,o.item,stages)==0)
-   or(o.kind=='N'and(not activeNPC(p,catalog.actors[o.actor],stages)or not validAnchor120(p,o,stages)))then gone[#gone+1]=uid end
+   or(o.kind=='N'and(not activeNPC(p,catalog.actors[o.actor],stages)or not validAnchor120(o,stages)
+     or (loaded and not needsNPCRecovery(loaded,o.id,o.sourceUid))))then gone[#gone+1]=uid end
  end
  for _,uid in ipairs(gone)do erase(pid,s,uid,true)end
  if #gone>0 then publish(pid,s)end
 end
+
+function M.originalRestored(cell,refId)
+ local id=key(refId);if not recoveringNPCs[id]then return end
+ for pid,s in pairs(M.sessions)do
+  local gone={}
+  for uid,o in pairs(s.objects)do
+   if o.kind=='N'and o.cell==cell and key(o.id)==id then gone[#gone+1]=uid end
+  end
+  for _,uid in ipairs(gone)do erase(pid,s,uid,true)end
+  if #gone>0 then publish(pid,s)end
+ end
+end
+
 function M.activate(status,pid,cell,objects,players)
  if status and status.validDefaultHandler==false then return end
  local found,n=nil,0
@@ -322,6 +376,24 @@ function M.activate(status,pid,cell,objects,players)
  list(pid,found);tes3mp.SetObjectActivatingPid(pid);tes3mp.AddObject();tes3mp.SendObjectActivate(false,false)
  return decline() -- only owner opens dialogue; never save/broadcast a clone
 end
+
+function M.dialogueChoice(status,pid,cell,objects,players)
+ if status and (status.validDefaultHandler==false or status.validCustomHandlers==false or status.btwSecurityBlocked)then return end
+ for uid,choice in pairs(objects or {})do
+  if M.live[uid]then
+   local own=M.private(pid,cell,uid,choice.refId)
+   if not own or own.kind~='N' or next(objects)~=uid or next(objects,uid) or next(players or {})
+      or not near(pid,cell,own.pos) or choice.dialogueChoiceType~=enumerations.dialogueChoice.TOPIC
+      or type(choice.dialogueTopic)~='string' or #choice.dialogueTopic==0 or #choice.dialogueTopic>256
+      or choice.dialogueTopic:find('[%z\1-\31\127]')then return decline()end
+   local p=player(pid);local stages=M.stages(p)
+   if not activeNPC(p,catalog.actors[own.actor],stages)or not validAnchor120(own,stages)then return decline()end
+   -- CoreScripts echoes the one approved topic to its sender. No cell save.
+   return
+  end
+ end
+end
+
 function M.filter(status,pid,cell,objects)
  if status and status.validDefaultHandler==false then return end
  local changed=false
@@ -363,10 +435,22 @@ function M.wrapEvents()
 end
 if customEventHooks then
  customEventHooks.registerValidator('OnObjectActivate',M.activate)
+ customEventHooks.registerValidator('OnObjectDialogueChoice',M.dialogueChoice)
  customEventHooks.registerValidator('OnObjectDelete',M.deleteScripted)
  for _,name in ipairs({'OnObjectPlace','OnObjectSpawn','OnObjectDelete','OnObjectState','OnObjectMove','OnObjectRotate','OnObjectHit',
-  'OnObjectLock','OnObjectScale','OnObjectDialogueChoice','OnObjectMiscellaneous','OnObjectRestock','OnClientScriptLocal',
+  'OnObjectLock','OnObjectScale','OnObjectMiscellaneous','OnObjectRestock','OnClientScriptLocal',
   'OnActorList','OnActorEquipment','OnActorSpellsActive'})do customEventHooks.registerValidator(name,M.filter)end
+ customEventHooks.registerHandler('OnObjectState',function(status,_,cell,objects)
+  if status and status.validDefaultHandler==false then return end
+  if not next(recoveringNPCs)then return end
+  local c=LoadedCells and LoadedCells[cell]
+  local data=c and c.data and c.data.objectData
+  if not data then return end
+  for uid,object in pairs(objects or {})do
+   local stored=data[uid]
+   if object.state==true and stored and not isUnavailable(stored)then M.originalRestored(cell,stored.refId)end
+  end
+ end)
  customEventHooks.registerValidator('OnActorDeath',function(status,pid,cell,actors)
   if status and status.validDefaultHandler==false then return end
   local s=M.sessions[pid];local gone={}

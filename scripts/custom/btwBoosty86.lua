@@ -1,6 +1,8 @@
 -- RC86. Server-only IPC with the local owner backend. No client payment assertions.
 local M={};local FILE='custom/btw_boosty86/requests.json';local REPLY='custom/btw_boosty86/responses.json'
 local GUI={menu=25180,email=25181,code=25182,target=25183,box=25184}
+local MENU_BUTTONS='Выбрать персонажа;Привязать почту;Открыть коробку;Перейти на Boosty;Закрыть'
+function M.IsGui(id)return type(id)=='number'and id>=GUI.menu and id<=GUI.box end
 local flows,requests,recent={},{},{};local serial=0;local epoch=tostring(os.time())..':'..math.random(1000000,9999999)..':'..math.random(1000000,9999999);local timer
 local queueDirty=false
 local backendSeen,lastEchoWrite,nextIdleCheck=0,0,0
@@ -8,7 +10,8 @@ local backendSeen,lastEchoWrite,nextIdleCheck=0,0,0
 -- ============================================================
 -- Настройки: ID предмета-коробки и звуки при открытии
 -- ============================================================
-local GIFT_ID = 'gift'              -- ← поменяй на свой refId; тот же должен быть в service.py (Engine.snapshot)
+local GIFT_ID = 'gift'
+local LEGACY_GIFT_ID = 'gift_01' -- IPC RC86 and boxes issued by earlier servers
 local SOUNDS = {                    -- пути без .wav; если файлы в подпапке Sound/... — допиши путь
     'Sound/Безделушка',
     'Sound/Время-одолеть',
@@ -45,7 +48,7 @@ local function close(pid)
  local f=flows[pid];marker(pid,f,false);flows[pid]=nil
  if f and f.request and requests[f.request]then requests[f.request]=nil;queueDirty=true end
 end
-local function cleanText(s)return tostring(s or''):gsub('[;\r\n]',' ')end
+local function cleanText(s)return tostring(s or''):gsub('[;%z\1-\31\127]',' ')end
 local function stable(pid,f)return f and player(pid)==f.player and owner(pid)==f.owner and f.expires>=os.time()end
 local function flush(excludePid)
  local out,online,now={},{},os.time();for _,r in pairs(requests)do if r.expires>=now then out[#out+1]=r end end
@@ -69,10 +72,21 @@ local function waitFor(pid,f,action,fields)
  if not f.request then close(pid);return false end
  return true
 end
-local function countBox(pid)
- local n=0;local p=player(pid);for _,it in pairs(p and p.data.inventory or{})do
-  if type(it.refId)=='string'and it.refId:lower()==GIFT_ID:lower()and type(it.count)=='number'and it.count>0 then n=n+it.count end
- end;return n
+local function giftRef(ref)
+ if type(ref)~='string' then return end
+ ref=ref:lower()
+ if ref==GIFT_ID or ref==LEGACY_GIFT_ID then return ref end
+end
+local function countBox(pid,ref)
+ local n,selected=0,nil
+ local p=player(pid);for _,it in pairs(p and p.data.inventory or{})do
+  local id=giftRef(it.refId)
+  if id and (not ref or id==ref) and not it.bound and type(it.count)=='number'and it.count>0 then
+   n=n+it.count
+   if not selected or id==GIFT_ID then selected=id end
+  end
+ end
+ return n,selected
 end
 local function auction()return package.loaded['custom.btwAuction']or _G.BTWAuction end
 local function apply(pid,id,deltas)
@@ -84,14 +98,23 @@ local function show(pid,r)
  local f=flows[pid];if not stable(pid,f)then close(pid);return end
  f.reply=r;f.stage='menu';f.request=nil
  local text='Boosty Morrowind BTW\n'
+ f.characters={}
  if r.state=='linked'then
   text=text..'Почта: '..tostring(r.email)..'\n'
-  local chosen='не выбран';for _,c in ipairs(r.characters or{})do if c.character==r.target then chosen=c.name end end
+  local chosen='не выбран'
+  local rows=type(r.characters)=='table'and r.characters or{}
+  for _,c in ipairs(rows)do
+   if type(c)=='table'and type(c.character)=='string'and #c.character>0 and #c.character<=255 then
+    local name=cleanText(type(c.name)=='string'and c.name~='' and c.name or c.character)
+    f.characters[#f.characters+1]={id=c.character,name=name}
+    if c.character==r.target then chosen=name end
+   end
+  end
   text=text..'Получатель новых платежей: '..chosen..'\n'
  else text=text..'Привяжите почту Boosty и подтвердите код из письма.\n'end
  local pricing=type(r.pricing)=='table'and r.pricing or{};local unit=tonumber(pricing.unitRub)or 500
  text=text..'Коробок Gift: '..countBox(pid)..'\n'..tostring(pricing.label or'249/499 руб. - 1, 990 руб. - 2, 1990 руб. - 4, 3990 руб. - 8')..'. Округление номинала до ближайших '..unit..' руб.\nВ каждой коробке по 10 единиц каждого ресурса + случайная надбавка до 35%.'
- tes3mp.CustomMessageBox(pid,GUI.menu,text,'Выбрать персонажа;Привязать почту;Открыть коробку;Перейти на Boosty;Закрыть')
+ tes3mp.CustomMessageBox(pid,GUI.menu,text,MENU_BUTTONS)
 end
 local function offlineMenu(pid,f)
  f.stage='site'
@@ -113,24 +136,50 @@ function M.emailCommand(pid)
  close(pid);flows[pid]={owner=owner(pid),player=player(pid),expires=os.time()+600,stage='email'}
  tes3mp.InputDialog(pid,GUI.email,'Почта Boosty','Введите почту аккаунта Boosty. На неё придёт код подтверждения.')
 end
-local function targets(pid,f)
- local rows=f.reply and f.reply.characters or{}
- if #rows==0 then message(pid,'Сначала подтвердите почту на этом персонаже.');return end
- local names={};f.targets={};for i=1,math.min(#rows,100)do names[i]=cleanText(rows[i].name);f.targets[i]=rows[i].character end
- f.stage='target';tes3mp.ListBox(pid,GUI.target,'Выберите получателя награды (связанные подтверждённой почтой персонажи)',table.concat(names,'\n'))
+local TARGETS_PER_PAGE=3
+local function targets(pid,f,page)
+ local rows=f.characters
+ if not rows or #rows==0 then
+  f.stage='menu'
+  tes3mp.CustomMessageBox(pid,GUI.menu,'Сначала подтвердите почту Boosty на этом персонаже.',MENU_BUTTONS)
+  return
+ end
+ local pages=math.ceil(#rows/TARGETS_PER_PAGE)
+ page=math.max(1,math.min(page or 1,pages))
+ local buttons,choices={},{}
+ local lines={'Выберите получателя награды Boosty.'}
+ local first=(page-1)*TARGETS_PER_PAGE+1
+ for i=first,math.min(#rows,first+TARGETS_PER_PAGE-1)do
+  local n=tostring(#choices+1)
+  buttons[#buttons+1]=n
+  choices[#choices+1]={id=rows[i].id}
+  lines[#lines+1]=n..'. '..rows[i].name
+ end
+ if page>1 then buttons[#buttons+1]='Назад';choices[#choices+1]={page=page-1} end
+ if page<pages then buttons[#buttons+1]='Далее';choices[#choices+1]={page=page+1} end
+ buttons[#buttons+1]='Отмена'
+ lines[#lines+1]=string.format('Страница %d из %d',page,pages)
+ f.stage='target';f.targets=choices
+ tes3mp.CustomMessageBox(pid,GUI.target,table.concat(lines,'\n'),table.concat(buttons,';'))
 end
-local function askBox(pid,f)
- if countBox(pid)<1 then message(pid,'У вас нет коробки Gift.');return end
- f.stage='box';f.rolls=nil
- local n=0;for key in pairs(player(pid).data.customVariables and player(pid).data.customVariables.btwAuctionReceipts or{})do local x=tonumber(key:match('^boosty86|open:(%d+)$'));if x then n=math.max(n,x)end end
+local function askBox(pid,f,ref)
+ local count,selected=countBox(pid,ref)
+ if count<1 then message(pid,'У вас нет коробки Gift.');return end
+ f.stage='box';f.rolls=nil;f.boxRef=selected
+ local n=0;for key in pairs(player(pid).data.customVariables and player(pid).data.customVariables.btwAuctionReceipts or{})do
+  local x=type(key)=='string'and tonumber(key:match('^boosty86|open:(%d+)$'))
+  if x then n=math.max(n,x)end
+ end
  f.boxReceipt='open:'..(n+1)
  tes3mp.CustomMessageBox(pid,GUI.box,'Открыть одну коробку Gift?\nВнутри по 10 единиц каждого ресурса (Дрейки, Обрывки двемеров, Золотые сферы, Кристаллы магии, Сферы испытаний) + случайная надбавка до 35% на каждый ресурс.','Открыть;Отмена')
 end
 local function gui(status,pid,id,data)
- if status and(status.validDefaultHandler==false or status.btwSecurityBlocked)then return end
+ if not M.IsGui(id)then return end
+ if status and(status.validDefaultHandler==false or status.validCustomHandlers==false or status.btwSecurityBlocked)then return end
  local f=flows[pid];if not stable(pid,f)then close(pid);return end
  if id==GUI.menu and f.stage=='site'then
   if tonumber(data)==1 then
+   if f.status then local r=f.status;f.status=nil;show(pid,r);return end
    f.stage='waiting'
    f.request=f.request or enqueue(pid,'status')
    if f.request then message(pid,'Проверяем привязку Boosty…')else offlineMenu(pid,f)end
@@ -162,13 +211,14 @@ local function gui(status,pid,id,data)
   end
   waitFor(pid,f,'verify',{code=code})
  elseif id==GUI.target and f.stage=='target'then
-  local n=tonumber(data);local target=n and f.targets[n+1]
-  if not target then close(pid);return end
-  waitFor(pid,f,'select',{target=target})
+  local n=tonumber(data);local choice=n and f.targets[n+1]
+  if not choice then show(pid,f.reply or{});return end
+  if choice.page then targets(pid,f,choice.page);return end
+  waitFor(pid,f,'select',{target=choice.id})
  elseif id==GUI.box and f.stage=='box'then
   if tonumber(data)~=0 then show(pid,f.reply or{});return end
   if not f.rolls then
-   f.rolls={item(GIFT_ID,-1)}
+   f.rolls={item(f.boxRef,-1)}
    for _,ref in ipairs({'gold_001','clas_pieces','w_wave_orb','arm_orb','aaa_nerevar_fallen_39_2'})do
     f.rolls[#f.rolls+1]=item(ref,rollAmount(10))
    end
@@ -208,7 +258,10 @@ function M.Tick()
    local pid=waiters[r.id];local f=pid and flows[pid]
    if f and stable(pid,f)then
     -- Preserve the indices in an open fallback menu, even if status arrives late.
-    if f.stage=='site'then f.request=nil else reply(pid,f,r)end
+    if f.stage=='site'then
+     f.request=nil
+     if r.ok then f.status=r end
+    else reply(pid,f,r)end
    end
    requests[r.id]=nil;queueDirty=true
   end
@@ -229,7 +282,7 @@ function M.Tick()
  for i=1,math.min(#grants,500)do
   local g=grants[i]
   local pid=type(g)=='table'and type(g.character)=='string'and pids[g.character]
-  if pid and type(g.id)=='string'and #g.id<=160 and g.refId==GIFT_ID and type(g.count)=='number'and g.count%1==0 and g.count>0 and g.count<=20000 then
+  if pid and type(g.id)=='string'and #g.id>0 and #g.id<=160 and giftRef(g.refId) and type(g.count)=='number'and g.count%1==0 and g.count>0 and g.count<=20000 then
    local cv=player(pid).data.customVariables or{};local seen=(cv.btwAuctionReceipts or{})['boosty86|payment:'..g.id]
    if apply(pid,'payment:'..g.id,{item(GIFT_ID,g.count)})then
     if not seen then tes3mp.SendMessage(pid,'[Boosty] Получено коробок Gift: '..g.count..'. Откройте их через Boosty или /btwgift.\n',false)end
@@ -259,8 +312,9 @@ customCommandHooks.registerCommand('btwgift',function(pid)
 end)
 customEventHooks.registerValidator('OnPlayerItemUse',function(status,pid,ref)
  if status and(status.validDefaultHandler==false or status.btwSecurityBlocked)then return status end
- if type(ref)=='string'and ref:lower()==GIFT_ID:lower()and countBox(pid)>0 then
-  close(pid);flows[pid]={owner=owner(pid),player=player(pid),expires=os.time()+600};askBox(pid,flows[pid]);return customEventHooks.makeEventStatus(false,false)
+ local id=giftRef(ref)
+ if id and countBox(pid,id)>0 then
+  close(pid);flows[pid]={owner=owner(pid),player=player(pid),expires=os.time()+600};askBox(pid,flows[pid],id);return customEventHooks.makeEventStatus(false,false)
  end;return status
 end)
 customEventHooks.registerHandler('OnGUIAction',gui)

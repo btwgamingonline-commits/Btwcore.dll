@@ -424,6 +424,9 @@ function M.ResurrectActor(uid)
  if not retireCorpse(c,uid,newborn)then later(uid,30);return false end
  M.actorsToResurrect[uid]=nil;Clock.Cancel('actor-respawn98:'..uid)
  M.CreateInitalActorEntry(target.description,newborn,e.refId,e.resurrectLocation)
+ local quest=rawget(_G,'BTWQuest')
+ local targets=quest and quest.targets100
+ if targets and targets.originalRestored then targets.originalRestored(target.description,e.refId)end
  return true
 end
 function M.SaveInitialActorPositions(name)

@@ -467,8 +467,14 @@ function A.ApplyBoosty86(pid,receipt,deltas)
  return apply(name,'boosty86|'..receipt,deltas)
 end
 
-local function guiGuard(eventStatus,pid)
- if synchronizing(pid)then pushSync(pid,false);return terminal()end
+local function guiGuard(eventStatus,pid,id)
+ if synchronizing(pid)then
+  pushSync(pid,false)
+  local boosty=package.loaded['custom.btwBoosty86']
+  -- Boosty owns these dialogs. Inventory changes still go through ApplyBoosty86.
+  if boosty and boosty.IsGui and boosty.IsGui(id)then return eventStatus end
+  return terminal()
+ end
  local p=player(pid);local target=p and p.confiscationTargetName
  if target and logicHandler and logicHandler.GetPlayerByName then
   local other=logicHandler.GetPlayerByName(target)

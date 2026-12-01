@@ -2,7 +2,7 @@
 -- Полная переработка логики:
 --  * все интервалы вынесены в константы;
 --  * каждое событие имеет гарантированное завершение (success / timeout);
---  * награда выдаётся при любом исходе (×N за победу, ×3 за участие при таймауте);
+--  * единая выплата участникам по завершении события;
 --  * nil-safe на всех уровнях;
 --  * эксклюзивность rat / nebula / crystal / pvp.
 local tes3mp=setmetatable({LogMessage=function()end},{__index=tes3mp})
@@ -266,7 +266,15 @@ local function applyInventoryReward(pid, player, inventory, changes, worldSerial
     return true
 end
 
-local function GrantBossReward(pid, multiplier, silent, worldSerial, bonusSpheres)
+local eventReward = {
+    { refId="gold_001", count=50000, name="Дрейков" },
+    { refId="clas_pieces", count=10, name="Обрывков двемеров" },
+    { refId="w_wave_orb", count=10, name="Золотых сфер" },
+    { refId="arm_orb", count=10, name="Кристаллов магии" },
+    { refId="aaa_nerevar_fallen_39_2", count=10, name="Сфер испытаний" },
+}
+
+local function GrantEventReward(pid, silent, worldSerial)
     local player = Players[pid]
     if not player or not player:IsLoggedIn() then return end
     local oldSerial = player.data.btwWorldBossAwardSerial97
@@ -283,32 +291,14 @@ local function GrantBossReward(pid, multiplier, silent, worldSerial, bonusSphere
     end
     local obtained, changes = {}, {}
     local inventory = tableHelper.deepCopy(player.data.inventory or {})
-    local names = {
-        ["gold_001"]="Дрейков", ["clas_pieces"]="Обрывков двемеров",
-        ["w_wave_orb"]="Золотых сфер", ["arm_orb"]="Кристалл магии",
-        ["aaa_nerevar_fallen_39_2"]="Сфер испытаний",
-    }
-    local drops = {
-        { id="gold_001",                baseMin=10, baseMax=100, chance=100 },
-        { id="clas_pieces",             baseMin=1,  baseMax=2,   chance=100 },
-        { id="w_wave_orb",              baseMin=1,  baseMax=1,   chance=100 },
-        { id="aaa_nerevar_fallen_39_2", baseMin=1,  baseMax=1,   chance=100 },
-        { id="arm_orb",                 baseMin=1,  baseMax=1,   chance=100 },
-    }
-    for _, c in ipairs(drops) do
-        local chance = c.id ~= "gold_001" and math.min(95, 100) or 100
-        local rolled = math.random(100) <= chance
-        local amount = rolled and math.random(c.baseMin, c.baseMax) * multiplier or 0
-        if c.id == "w_wave_orb" then amount = amount + (bonusSpheres or 0) end
-        if amount > 0 then
-            local ok, err = pcall(inventoryHelper.addItem, inventory, c.id, amount)
-            if not ok or err == false then
-                logBossRewardError(pid, "inventory update", err)
-                return
-            end
-            changes[#changes + 1] = { refId=c.id, count=amount, charge=-1, enchantmentCharge=-1, soul="" }
-            obtained[#obtained + 1] = amount.." "..(names[c.id] or c.id)
+    for _, item in ipairs(eventReward) do
+        local ok, err = pcall(inventoryHelper.addItem, inventory, item.refId, item.count, -1, -1, "")
+        if not ok or err == false then
+            logBossRewardError(pid, "inventory update", err)
+            return
         end
+        changes[#changes + 1] = { refId=item.refId, count=item.count, charge=-1, enchantmentCharge=-1, soul="" }
+        obtained[#obtained + 1] = item.count .. " " .. item.name
     end
 
     if not applyInventoryReward(pid, player, inventory, changes, worldSerial) then return end
@@ -380,7 +370,8 @@ local function rewardWaveDeaths(cellDescription, actors)
     end
 end
 
-worldBoss97.Install(GrantBossReward,
+-- The existing world-boss queue still passes the legacy multiplier.
+worldBoss97.Install(function(pid, _, silent, serial) return GrantEventReward(pid, silent, serial) end,
     function(text) CombinedEvents:BroadcastChat(text) end,
     function() DailyPvEAnnounce() end)
 
@@ -491,7 +482,7 @@ local function finishRatEvent(success)
         for pid, p in pairs(Players) do
             if p and p:IsLoggedIn() and isPlayerInColoredRooms(pid) then
                 pcall(tes3mp.PlaySpeech, pid, meridiaDeathQuotes[math.random(#meridiaDeathQuotes)])
-                local r = GrantBossReward(pid, 10)
+                local r = GrantEventReward(pid)
                 if r and #r > 0 then
                     pcall(tes3mp.MessageBox, pid, -1, "Вы победили Меридию!\n"..table.concat(r, "\n"))
                 end
@@ -501,7 +492,7 @@ local function finishRatEvent(success)
     else
         for pid, p in pairs(Players) do
             if p and p:IsLoggedIn() and isPlayerInColoredRooms(pid) then
-                local r = GrantBossReward(pid, 3, true)
+                local r = GrantEventReward(pid, true)
                 if r and #r > 0 then
                     pcall(tes3mp.MessageBox, pid, -1, "Время вышло. Награда за участие:\n"..table.concat(r, "\n"))
                 end
@@ -654,7 +645,7 @@ local function finishNebulaEvent(success)
         for pid, p in pairs(Players) do
             if p and p:IsLoggedIn() and isPlayerInNebulaCell(pid) then
                 pcall(tes3mp.PlaySpeech, pid, skeletonDeathQuotes[math.random(#skeletonDeathQuotes)])
-                local r = GrantBossReward(pid, 10, true)
+                local r = GrantEventReward(pid, true)
                 if r and #r > 0 then
                     pcall(tes3mp.MessageBox, pid, -1, "Вы победили Короля Скелетов!\n"..table.concat(r, "\n"))
                 end
@@ -664,7 +655,7 @@ local function finishNebulaEvent(success)
     else
         for pid, p in pairs(Players) do
             if p and p:IsLoggedIn() and isPlayerInNebulaCell(pid) then
-                local r = GrantBossReward(pid, 3, true)
+                local r = GrantEventReward(pid, true)
                 if r and #r > 0 then
                     pcall(tes3mp.MessageBox, pid, -1, "Время вышло. Награда за участие:\n"..table.concat(r, "\n"))
                 end
@@ -862,12 +853,11 @@ function finishCrystalEvent(success)
         end
         for pid, p in pairs(Players) do
             if p and p:IsLoggedIn() and isPlayerInCrystalCell(pid) then
-                local reward = GrantBossReward(pid, 3, false, nil, pid == bestPid and 5 or 0)
+                local reward = GrantEventReward(pid)
                 local s = crystalParticipants[pid] and crystalParticipants[pid].score or 0
                 local message = string.format("Ваш счёт: %d очков.", s)
                 if reward then
                     message = message .. "\nНаграда:\n" .. table.concat(reward, "\n")
-                    if pid == bestPid then message = message .. "\nБонус лучшего защитника: 5 золотых сфер." end
                 end
                 pcall(tes3mp.MessageBox, pid, -1, message)
             end
@@ -876,7 +866,7 @@ function finishCrystalEvent(success)
         CombinedEvents:BroadcastChat(color.Red.."[Ивент] Кристалл разрушен или время вышло.")
         for pid, p in pairs(Players) do
             if p and p:IsLoggedIn() and isPlayerInCrystalCell(pid) then
-                local r = GrantBossReward(pid, 1, true)
+                local r = GrantEventReward(pid, true)
                 if r and #r > 0 then
                     pcall(tes3mp.MessageBox, pid, -1, "Награда за участие:\n"..table.concat(r, "\n"))
                 end
@@ -971,32 +961,26 @@ local function finishPvPEvent()
         local p = Players[pid]
         if p and p:IsLoggedIn() then sorted[#sorted+1] = { pid=pid, kills=kills } end
     end
-    if #sorted == 0 then CombinedEvents:BroadcastChat("[Арена] Не было участников."); return end
     table.sort(sorted, function(a, b) return a.kills > b.kills end)
 
     for i = 1, math.min(3, #sorted) do
         local name = Players[sorted[i].pid] and Players[sorted[i].pid].accountName or "?"
         CombinedEvents:BroadcastChat(color.Gold..string.format("[Топ-%d] %s — %d убийств", i, name, sorted[i].kills))
     end
-    local leaderPid = sorted[1].pid
+    local leaderPid = sorted[1] and sorted[1].pid
+    local hadParticipants = false
 
     for pid, p in pairs(Players) do
-        if p and p:IsLoggedIn() and pvpLeaderboard[pid] then
-            local isLeader = (pid == leaderPid)
-            local items = isLeader
-                and { {refId="w_wave_orb",count=5}, {refId="aaa_nerevar_fallen_39_2",count=5}, {refId="clas_pieces",count=25} }
-                or  { {refId="w_wave_orb",count=1}, {refId="aaa_nerevar_fallen_39_2",count=1}, {refId="clas_pieces",count=5} }
-            for _, it in ipairs(items) do
-                pcall(inventoryHelper.addItem, p.data.inventory, it.refId, it.count, -1, -1, "")
-                pcall(p.LoadItemChanges, p,
-                    {{ refId=it.refId, count=it.count, charge=-1, enchantmentCharge=-1, soul="" }},
-                    enumerations.inventory.ADD)
+        if p and p:IsLoggedIn() and (pvpLeaderboard[pid] ~= nil or isPlayerInPvPCell(pid)) then
+            hadParticipants = true
+            local reward = GrantEventReward(pid, true)
+            if reward then
+                local result = pid == leaderPid and "Вы победили на арене!" or "Награда за участие в арене."
+                pcall(tes3mp.MessageBox, pid, -1, result .. "\n" .. table.concat(reward, "\n"))
             end
-            tes3mp.SendMessage(pid,
-                isLeader and "Вы победили на арене!\n" or "Вы получаете награду за участие в арене.\n",
-                false)
         end
     end
+    if not hadParticipants then CombinedEvents:BroadcastChat("[Арена] Не было участников.") end
     pvpLeaderboard = {}
 end
 
