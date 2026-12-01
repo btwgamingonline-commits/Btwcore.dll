@@ -197,19 +197,17 @@ local function BuffAllNPCsInCell(cell, buffs, pid)
 end
 
 -- ========== ОПРЕДЕЛЕНИЕ УРОВНЯ СИЛЫ ==========
--- Теперь берётся МИНИМАЛЬНОЕ здоровье среди участников
+-- Сложность определяется базовым здоровьем самого сильного участника.
 local function GetGroupPowerLevel(participants)
-    local minHealth = math.huge
+    local maxHealth = 0
     for pid in pairs(participants) do
         if Players[pid] and Players[pid]:IsLoggedIn() then
-            local base = tes3mp.GetHealthBase(pid) or 0
-            if base < minHealth then minHealth = base end
+            maxHealth = math.max(maxHealth, tes3mp.GetHealthBase(pid) or 0)
         end
     end
-    if minHealth == math.huge then return 0 end
-    if minHealth <= 100 then return 0
-    elseif minHealth <= 200 then return 1
-    elseif minHealth <= 500 then return 5
+    if maxHealth <= 100 then return 0
+    elseif maxHealth <= 200 then return 1
+    elseif maxHealth <= 500 then return 5
     else return 10 end
 end
 
