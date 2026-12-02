@@ -33,6 +33,19 @@ static void check_hinge(unsigned axis,const double hinge[3])
     for(unsigned k=0;k<3;++k)
         assert(shifted[k]==position[k]);
 }
+static void check_camera(void)
+{
+    const double eye[3]={4.,8.,50.}, center[3]={4.,9.,50.}, up[3]={0.,0.,1.};
+    double shiftedEye[3],shiftedCenter[3];
+    door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,0.f);
+    assert(shiftedEye[2]==eye[2]&&shiftedCenter[2]==center[2]);
+    door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,.5f);
+    assert(fabs(shiftedEye[2]-47.2)<1e-10);
+    assert(fabs(shiftedCenter[2]-shiftedEye[2]+.025)<1e-10);
+    assert(shiftedCenter[1]-shiftedEye[1]==center[1]-eye[1]);
+    door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,1.f);
+    assert(fabs(shiftedEye[2]-eye[2])<1e-10&&fabs(shiftedCenter[2]-center[2])<1e-10);
+}
 int main(void)
 {
     check_frame_rate(5);
@@ -47,6 +60,7 @@ int main(void)
         assert(door_step_time(blocked,1.f/60)==step);
     check_hinge(2,(const double[]){-68.,0.,0.});
     check_hinge(0,(const double[]){0.,-62.,0.});
-    puts("PASS native door easing at 5–240 FPS, blocked-angle phase, hinge invariance, and hatch motion");
+    check_camera();
+    puts("PASS door easing at 5–240 FPS, blocked-angle phase, hinge invariance, hatch and camera motion");
     return 0;
 }

@@ -13,6 +13,8 @@ typedef void (*Update)(void *,float,unsigned char);
 typedef unsigned char (*RotateDoor)(void *,const Ptr *,int,float);
 typedef int (*NodeRef)(const void *);
 typedef void (*DirtyBound)(void *);
+typedef void (*LookAt)(void *,const double *,const double *,const double *);
+typedef struct { char buffer[16]; size_t size,capacity; } NativeShortString;
 typedef struct { char model[44]; short hinge; unsigned char span; } Model;
 /* Curated profiles for single rigid door leaves. Hinge position in model units.
  * Span is 0 for X, 1 for Y, 2 for a horizontal hatch with an X hinge. */
@@ -37,6 +39,8 @@ enum {
     Preview=1u, Ease=2u, PreviewMs=300u,
     WorldTable=0x7b7268, WorldActivateSlot=WorldTable+0x668, WorldUpdateSlot=WorldTable+0x3c8,
     NativeActivate=0x25e480, NativeUpdate=0x274000, NativeRotate=0x26ff30, RotateCall=0x26f035,
+    SceneIsCellActive=0x27bdc0, CellSearchExact=0x2c6ca0, WorldScene=0xb68,
+    CameraLookAtCall=0x87073, CameraLookAtIat=0x788b78,
     DoorClass=0x7bf0f8, ScenePat=0x7d7e78,
     RefData=0x188, RefPosition=RefData+0x60, RefFlags=RefData+0x9c,
     CellRef=0x10, Teleport=CellRef+0xd4, Lock=CellRef+0x110, TrapSize=CellRef+0x148,
@@ -47,10 +51,13 @@ static unsigned installed, pendingEase;
 static DWORD gameThread;
 static NodeRef retainNode, releaseNode;
 static DirtyBound dirtyBound;
+static LookAt nativeLookAt;
 
 static struct {
     void *world,*node;
     Ptr door,actor;
+    unsigned refNum,mpNum;
+    float progress;
     float position[3],lastPosition[3];
     double rotation[4],lastRotation[4],hinge[3];
     double angle;
@@ -95,7 +102,7 @@ static const Model *profile(const unsigned char *base)
     return 0;
 }
 
-static void *door_node(const Ptr *object,const Model **plan)
+static const unsigned char *preview_door(const Ptr *object)
 {
     if(!object->ref||!object->cell||object->container||!readable(object->ref,0x238))
         return 0;
@@ -105,11 +112,33 @@ static void *door_node(const Ptr *object,const Model **plan)
         !ref[Teleport]||*(const int *)(ref+Lock)>0||*(const size_t *)(ref+TrapSize)||
         (*(const unsigned *)(ref+RefFlags)&1u))
         return 0;
+    const unsigned char *base=*(const unsigned char *const *)(ref+0x230);
+    return readable(base,0x80)&&*(const size_t *)(base+0x70)==0 ? ref : 0;
+}
+
+static void *door_node(const unsigned char *ref,const Model **plan)
+{
     *plan=profile(*(const unsigned char *const *)(ref+0x230));
     if(!*plan)
         return 0;
     void *node=*(void *const *)(ref+RefData);
     return readable(node,0x130)&&*(void **)node==image+ScenePat?node:0;
+}
+
+static int resolve_door(void *world,const Ptr *door,unsigned refNum,unsigned mpNum,Ptr *live)
+{
+    if((!refNum&&!mpNum)||!readable(world,WorldScene+8))
+        return 0;
+    void *scene=*(void **)((unsigned char *)world+WorldScene);
+    if(!readable(scene,8)||!readable(door->cell,8)||
+        !((unsigned char (*)(void *,void *))(image+SceneIsCellActive))(scene,door->cell))
+        return 0;
+    /* MSVC's callee destroys this by-value short string. An exact native
+       lookup must still resolve to the object approved by the server. */
+    NativeShortString refId={{0},0,15};
+    ((Ptr *(*)(void *,Ptr *,unsigned,unsigned,NativeShortString *,unsigned char))(image+CellSearchExact))(
+        door->cell,live,refNum,mpNum,&refId,0);
+    return same(door,live);
 }
 
 static int local_player(void *world,Ptr *result)
@@ -171,22 +200,21 @@ static int still_owns_pose(void)
 
 static void clear_preview(void)
 {
-    if(!preview.node)
-        return;
     void *node=preview.node;
-    if(still_owns_pose())
-        pose(node,preview.position,preview.rotation);
+    if(node){
+        if(still_owns_pose())
+            pose(node,preview.position,preview.rotation);
+        releaseNode(node);
+    }
     memset(&preview,0,sizeof(preview));
-    releaseNode(node);
 }
 
-static int begin(void *world,const Ptr *object,const Ptr *actor)
+static void begin_leaf(const unsigned char *ref,const Ptr *actor)
 {
     const Model *plan;
-    unsigned char *node=door_node(object,&plan);
-    Ptr faced={0};
-    if(!node||gui_open()||!eligible_player(actor)||!facing(world,object,&faced))
-        return 0;
+    const unsigned char *node=retainNode&&releaseNode&&dirtyBound ? door_node(ref,&plan) : 0;
+    if(!node)
+        return;
 
     float position[3], scale[3];
     double rotation[4], norm=0.;
@@ -195,10 +223,10 @@ static int begin(void *world,const Ptr *object,const Ptr *actor)
     memcpy(scale,node+PatScale,sizeof(scale));
     for(unsigned i=0;i<4;++i)norm+=rotation[i]*rotation[i];
     if(!(norm>.98&&norm<1.02))
-        return 0;
+        return;
     for(unsigned i=0;i<3;++i)
         if(!(scale[i]>.1f&&scale[i]<8.f&&position[i]>-8000000.f&&position[i]<8000000.f))
-            return 0;
+            return;
 
     const float *player=(const float *)((const unsigned char *)actor->ref+RefPosition);
     const double delta[3]={player[0]-position[0],player[1]-position[1],player[2]-position[2]};
@@ -206,22 +234,47 @@ static int begin(void *world,const Ptr *object,const Ptr *actor)
     double local[3];
     door_quat_vector(local,inverse,delta);
     if(!(local[0]*local[0]+local[1]*local[1]+local[2]*local[2]<420.f*420.f))
-        return 0;
+        return;
     const unsigned hingeAxis=plan->span==0?0:1;
     preview.hinge[hingeAxis]=plan->hinge*scale[hingeAxis];
     preview.axis=plan->span==2?0:2;
     preview.angle=0.17453292519943295; /* 10 degrees */
     if((plan->span==0&&local[1]>0.)||(plan->span==1&&local[0]<0.))
         preview.angle=-preview.angle;
-    preview.world=world; preview.door=*object; preview.actor=*actor;
     memcpy(preview.position,position,sizeof(position));
     memcpy(preview.lastPosition,position,sizeof(position));
     memcpy(preview.rotation,rotation,sizeof(rotation));
     memcpy(preview.lastRotation,rotation,sizeof(rotation));
     retainNode(node);
-    preview.node=node;
+    preview.node=(void *)node;
+}
+
+static int begin(void *world,const Ptr *object,const Ptr *actor)
+{
+    const unsigned char *ref=preview_door(object);
+    Ptr faced={0},live={0};
+    if(!ref||gui_open()||!eligible_player(actor)||!facing(world,object,&faced))
+        return 0;
+    const unsigned refNum=*(const unsigned *)(ref+CellRef);
+    const unsigned mpNum=*(const unsigned *)(ref+CellRef+8);
+    if(!resolve_door(world,object,refNum,mpNum,&live))
+        return 0;
+    begin_leaf(ref,actor);
+    if(!preview.node&&!nativeLookAt)
+        return 0;
+    preview.world=world; preview.door=*object; preview.actor=*actor;
+    preview.refNum=refNum; preview.mpNum=mpNum;
     preview.started=GetTickCount64();
     return 1;
+}
+
+static void finish_preview(void *world,const Ptr *player)
+{
+    Ptr door={0};
+    const int found=resolve_door(world,&preview.door,preview.refNum,preview.mpNum,&door);
+    clear_preview();
+    if(found)
+        ((Activate)(image+NativeActivate))(world,&door,player);
 }
 
 static void after_server_activate(void *world,const Ptr *object,const Ptr *actor)
@@ -232,7 +285,7 @@ static void after_server_activate(void *world,const Ptr *object,const Ptr *actor
         native(world,object,actor);
         return;
     }
-    if(preview.node){
+    if(preview.world){
         if(preview.world==world&&same(object,&preview.door)&&same(actor,&preview.actor))
             return;  /* Coalesce additional replies for the already pending input. */
         clear_preview();
@@ -249,25 +302,23 @@ static void world_update(void *world,float duration,unsigned char paused)
         __atomic_store_n(&gameThread,GetCurrentThreadId(),__ATOMIC_RELEASE);
     if(__atomic_exchange_n(&pendingEase,0u,__ATOMIC_ACQ_REL))
         install_easing(); /* Patch the CALL from the simulation thread. */
-    if(preview.node){
+    if(preview.world){
         Ptr player={0};
-        if(paused||preview.world!=world||!local_player(world,&player)||
-            !same(&player,&preview.actor)||!eligible_player(&player)||gui_open()||!still_owns_pose())
+        if(preview.world!=world||!local_player(world,&player)||
+            !same(&player,&preview.actor)||!eligible_player(&player))
             clear_preview();
         else{
             const ULONGLONG elapsed=GetTickCount64()-preview.started;
-            if(preview.finalFrame||elapsed>PreviewMs+500u){
-                Ptr live={0};
-                const Model *plan;
-                const int valid=facing(world,&preview.door,&live)&&door_node(&live,&plan)==preview.node;
-                clear_preview();
-                if(valid)
-                    ((Activate)(image+NativeActivate))(world,&live,&player);
-            }else{
-                door_preview_pose(preview.lastRotation,preview.lastPosition,preview.rotation,
-                    preview.position,preview.hinge,preview.axis,
-                    preview.angle*door_ease((float)elapsed/PreviewMs));
-                pose(preview.node,preview.lastPosition,preview.lastRotation);
+            if(paused||gui_open()||preview.finalFrame||elapsed>PreviewMs+500u||
+                (preview.node&&!still_owns_pose()))
+                finish_preview(world,&player);
+            else{
+                preview.progress=door_unit((float)elapsed/PreviewMs);
+                if(preview.node){
+                    door_preview_pose(preview.lastRotation,preview.lastPosition,preview.rotation,
+                        preview.position,preview.hinge,preview.axis,preview.angle*door_ease(preview.progress));
+                    pose(preview.node,preview.lastPosition,preview.lastRotation);
+                }
                 preview.finalFrame=elapsed>=PreviewMs;
             }
         }
@@ -290,19 +341,31 @@ static unsigned char ease_native_rotation(void *world,const Ptr *door,int state,
     return ((RotateDoor)(image+NativeRotate))(world,door,state,duration);
 }
 
-static int signatures(void)
+static int world_signatures(void)
+{
+    static const unsigned char update[]={0x48,0x89,0x5c,0x24,0x08,0x57,0x48,0x83,0xec,0x30};
+    return readable(image+WorldUpdateSlot,8)&&readable(image+NativeUpdate,sizeof(update))&&
+        *(void **)(image+WorldUpdateSlot)==image+NativeUpdate&&
+        !memcmp(image+NativeUpdate,update,sizeof(update));
+}
+
+static int activation_signatures(void)
 {
     static const unsigned char entry[]={0x48,0x89,0x5c,0x24,0x08,0x57,0x48,0x83,0xec,0x50};
-    static const unsigned char update[]={0x48,0x89,0x5c,0x24,0x08,0x57,0x48,0x83,0xec,0x30};
-    static const unsigned char rotate[]={0xe8,0xf6,0x0e,0,0,0x84,0xc0};
-    return readable(image+WorldActivateSlot,8)&&readable(image+WorldUpdateSlot,8)&&
-        readable(image+NativeActivate,sizeof(entry))&&readable(image+NativeUpdate,sizeof(update))&&
-        readable(image+RotateCall,sizeof(rotate))&&
+    static const unsigned char cellActive[]={0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x74,0x24,0x10,0x57};
+    static const unsigned char cellSearch[]={0x48,0x89,0x5c,0x24,0x18,0x55,0x56,0x57,0x41,0x56,0x41,0x57};
+    return readable(image+WorldActivateSlot,8)&&readable(image+NativeActivate,sizeof(entry))&&
+        readable(image+SceneIsCellActive,sizeof(cellActive))&&readable(image+CellSearchExact,sizeof(cellSearch))&&
         *(void **)(image+WorldActivateSlot)==image+NativeActivate&&
-        *(void **)(image+WorldUpdateSlot)==image+NativeUpdate&&
         !memcmp(image+NativeActivate,entry,sizeof(entry))&&
-        !memcmp(image+NativeUpdate,update,sizeof(update))&&
-        !memcmp(image+RotateCall,rotate,sizeof(rotate));
+        !memcmp(image+SceneIsCellActive,cellActive,sizeof(cellActive))&&
+        !memcmp(image+CellSearchExact,cellSearch,sizeof(cellSearch));
+}
+
+static int easing_signature(void)
+{
+    static const unsigned char rotate[]={0xe8,0xf6,0x0e,0,0,0x84,0xc0};
+    return readable(image+RotateCall,sizeof(rotate))&&!memcmp(image+RotateCall,rotate,sizeof(rotate));
 }
 
 static unsigned char *allocate_relay(void)
@@ -319,6 +382,8 @@ static unsigned char *allocate_relay(void)
 
 static int install_easing(void)
 {
+    if(!easing_signature())
+        return 0;
     unsigned char *relay=allocate_relay();
     if(!relay)
         return 0;
@@ -361,7 +426,36 @@ static int resolve_osg(void)
     return retainNode&&releaseNode&&dirtyBound;
 }
 
-static int install_world_hooks(unsigned options)
+static __attribute__((noinline)) void camera_look_at(void *camera,const double *eye,const double *center,const double *up)
+{
+    if(__builtin_return_address(0)==image+CameraLookAtCall+6&&
+        GetCurrentThreadId()==__atomic_load_n(&gameThread,__ATOMIC_ACQUIRE)&&
+        preview.world&&preview.progress>0.f&&preview.progress<1.f){
+        double shiftedEye[3],shiftedCenter[3];
+        door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,preview.progress);
+        nativeLookAt(camera,shiftedEye,shiftedCenter,up);
+    }else
+        nativeLookAt(camera,eye,center,up);
+}
+
+static void install_camera(void)
+{
+    static const unsigned char call[]={0xff,0x15,0xff,0x1a,0x70,0x00};
+    LookAt *slot=(LookAt *)(image+CameraLookAtIat);
+    HMODULE osg=GetModuleHandleW(L"osg.dll");
+    if(!osg||!readable(image+CameraLookAtCall,sizeof(call))||
+        memcmp(image+CameraLookAtCall,call,sizeof(call))||!readable(slot,sizeof(*slot)))
+        return;
+    LookAt target=(LookAt)GetProcAddress(osg,"?setViewMatrixAsLookAt@Camera@osg@@QEAAXAEBVVec3d@2@00@Z");
+    DWORD old,ignored;
+    if(!target||*slot!=target||!VirtualProtect(slot,sizeof(*slot),PAGE_READWRITE,&old))
+        return;
+    nativeLookAt=target;
+    __atomic_store_n(slot,camera_look_at,__ATOMIC_RELEASE);
+    VirtualProtect(slot,sizeof(*slot),old,&ignored);
+}
+
+static unsigned install_world_hooks(unsigned options)
 {
     void **update=(void **)(image+WorldUpdateSlot);
     void **activate=(void **)(image+WorldActivateSlot);
@@ -372,14 +466,23 @@ static int install_world_hooks(unsigned options)
         VirtualProtect(update,8,oldUpdate,&ignored);
         return 0;
     }
-    __atomic_store_n(&pendingEase,options&Ease,__ATOMIC_RELEASE);
-    __atomic_store_n(update,(void *)world_update,__ATOMIC_RELEASE);
     if(options&Preview){
-        __atomic_store_n(activate,(void *)after_server_activate,__ATOMIC_RELEASE);
-        VirtualProtect(activate,8,oldActivate,&ignored);
+        install_camera();
+        if(!nativeLookAt&&!(retainNode&&releaseNode&&dirtyBound)){
+            options&=~Preview;
+            VirtualProtect(activate,8,oldActivate,&ignored);
+        }
+    }
+    if(options){
+        __atomic_store_n(&pendingEase,options&Ease,__ATOMIC_RELEASE);
+        __atomic_store_n(update,(void *)world_update,__ATOMIC_RELEASE);
+        if(options&Preview){
+            __atomic_store_n(activate,(void *)after_server_activate,__ATOMIC_RELEASE);
+            VirtualProtect(activate,8,oldActivate,&ignored);
+        }
     }
     VirtualProtect(update,8,oldUpdate,&ignored);
-    return 1;
+    return options;
 }
 
 __declspec(dllexport) unsigned BTWDoorPreview_Initialize(HMODULE core,unsigned options)
@@ -391,13 +494,17 @@ __declspec(dllexport) unsigned BTWDoorPreview_Initialize(HMODULE core,unsigned o
     if(!GetModuleHandleExW(fromAddressUnchanged,(const wchar_t *)&BTWSkills_Load,&owner)||owner!=core)
         return 0;
     image=(unsigned char *)GetModuleHandleW(0);
-    if(!image||!signatures())
+    if(!image||!world_signatures())
         return 0;
     options&=Preview|Ease;
-    if((options&Preview)&&!resolve_osg())
+    if((options&Preview)&&!activation_signatures())
         options&=~Preview;
-    if(options&&install_world_hooks(options))
-        installed=options;
+    if((options&Ease)&&!easing_signature())
+        options&=~Ease;
+    if(options&Preview)
+        resolve_osg();
+    if(options)
+        installed=install_world_hooks(options);
     return installed;
 }
 
