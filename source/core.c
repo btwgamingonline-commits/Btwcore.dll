@@ -50,6 +50,48 @@ void BTWCore_Tick(void){
  if(moduleStatus&8)BTWAnimatedPickup_Tick();
  if(moduleStatus&512)BTWSkills_NecromancerTick();
 }
+HMODULE WINAPI LoadLibraryW(const wchar_t *);
+BOOL WINAPI FreeLibrary(HMODULE);
+static HMODULE core_load_addon(HMODULE self,const wchar_t *name)
+{
+    wchar_t path[MAX_PATH];
+    DWORD len = GetModuleFileNameW(self, path, MAX_PATH);
+    if (!len || len >= MAX_PATH)
+        return 0;
+    wchar_t *slash = wcsrchr(path, L'\\');
+    if (!slash || (size_t)(slash + 1 - path) + wcslen(name) + 1 > MAX_PATH)
+        return 0;
+    wcscpy(slash + 1, name);
+    return LoadLibraryW(path);
+}
+static int core_load_enchantment_fix(HMODULE self)
+{
+    HMODULE addon = core_load_addon(self,L"BTWEnchantmentFix.dll");
+    if (!addon)
+        return 0;
+    typedef int (*Initialize)(HMODULE);
+    Initialize initialize = (Initialize)GetProcAddress(addon, "BTWEnchantmentFix_Initialize");
+    if (initialize && initialize(self))
+        return 1;  /* The patched calls live for the process lifetime. */
+    FreeLibrary(addon);
+    return 0;
+}
+static int core_load_door_preview(HMODULE self)
+{
+    unsigned options = (GetPrivateProfileIntW(L"Doors",L"Preview",1,coreIni)!=0)
+        | ((GetPrivateProfileIntW(L"Doors",L"Easing",1,coreIni)!=0)<<1);
+    if (!options)
+        return 0;
+    HMODULE addon = core_load_addon(self,L"BTWDoorPreview.dll");
+    if (!addon)
+        return 0;
+    typedef unsigned (*Initialize)(HMODULE,unsigned);
+    Initialize initialize = (Initialize)GetProcAddress(addon,"BTWDoorPreview_Initialize");
+    if (initialize && initialize(self,options))
+        return 1;
+    FreeLibrary(addon);
+    return 0;
+}
 static DWORD WINAPI core_worker(void *self){
  DWORD n=GetModuleFileNameW(0,coreIni,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
  wchar_t *sep=wcsrchr(coreIni,L'\\');if(!sep)return 0;sep[1]=0;if(wcslen(coreIni)>MAX_PATH-32)return 0;
@@ -58,6 +100,8 @@ static DWORD WINAPI core_worker(void *self){
  /* One worker; no concurrent IAT rewrites. Skills validates exact EXE and MyGUI first. */
  if(!BTWSkills_Initialize()){core_log("REFUSED Skills ABI/hash check; no other module will initialize.");__atomic_store_n(&coreReady,-1,__ATOMIC_RELEASE);return 0;}
  moduleStatus=1;
+ if(core_load_enchantment_fix((HMODULE)self))moduleStatus|=32768u;
+ if(core_load_door_preview((HMODULE)self))moduleStatus|=65536u;
  if(GetPrivateProfileIntW(L"Modules",L"NetSync",1,coreIni)&&BTWCore_NetSyncInitialize())moduleStatus|=64;
  if(GetPrivateProfileIntW(L"Modules",L"BetterCombat",1,coreIni)&&BetterCombat_Initialize())moduleStatus|=128;
  if(!BetterCombat_EnsureGameplay68())core_log("WARNING RC68 gameplay adapters refused; shield DoT/SecondLife unavailable.");

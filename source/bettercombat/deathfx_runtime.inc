@@ -253,21 +253,10 @@ static int bd_hook_kill(void *cc){
 #else
  if(isPlayer){bdPlayerDeaths++;bdSkippedPlayers++;}
 #endif
- /* This is the only event that can arm sparks/slow motion: native kill()
-    accepted a living-controller -> death-animation transition. Health loss,
-    contact queries, blocked attacks and object impacts cannot arm it. */
+ /* Sparks remain tied to a confirmed native death transition. */
  Vec3f accent=pos;accent.z+=42.f;
  if(freshLethal)accent=h->pos;
  bd_queue_accent(&accent);
- bdAccentAllowed=1;
- int slow=0;
- if(bdSlowEnabled&&(!gLastKillTriggeredAt||now-gLastKillTriggeredAt>=1500ull)){
-  ULONGLONG fight=gEncounterStartedAt&&now>=gEncounterStartedAt?now-gEncounterStartedAt:0;
-  if(fight>=LONG_ENCOUNTER_MS||tier==3u){slow=start_slowmo(BIG_SLOWMO_SCALE,BIG_SLOWMO_DURATION_MS,"DEATH: tier3/long fight slow motion");gEncounterStartedAt=0;}
-  else if(((uint32_t)(now^(now>>13)^(uintptr_t)stats)%100u)<SMALL_SLOWMO_CHANCE_PCT)slow=start_slowmo(SMALL_SLOWMO_SCALE,SMALL_SLOWMO_DURATION_MS,"DEATH: short slow motion");
-  if(slow)gLastKillTriggeredAt=now;
- }
- bdAccentAllowed=0;
  start_shake(tier>=2u?1.35f:0.9f,1.f);
  return result;
 }

@@ -263,6 +263,8 @@ def spell(d,r):
 
 
 def describe(c,n,d,r):
+    if d.get('gladiatorSlow'):
+        return d['description'], 'Замедление ' + seconds(d['durationLevels'][r-1])
     if d.get('hidden81') or d.get('disabled'):
         return '', ''
     if d.get('battleBalance215'):

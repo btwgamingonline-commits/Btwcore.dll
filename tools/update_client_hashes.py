@@ -24,3 +24,21 @@ p.write_text(s)
 (r/'server_install/scripts/custom/oblivion.lua').write_text(s)
 assert h in p.read_text(),'oblivion.lua hash write failed'
 print('PASS published same Core SHA-256 in oblivion.lua and btwClientHashes.lua')
+
+
+# The deployed scripts tree may authorize newer clients than the legacy copies.
+# Keep every existing entry and only register the new Windows build.
+custom=r/'scripts/custom'
+custom_hashes=custom/'btwClientHashes.lua'
+if custom_hashes.is_file():
+    existing=custom_hashes.read_text(encoding='utf-8')
+    if h not in existing:
+        existing,count=re.subn(r'return \{',lambda m:m[0]+'\n'+rows[0],existing,count=1)
+        assert count==1,'expected a whitelist table'
+        custom_hashes.write_text(existing,encoding='utf-8')
+    anti_cheat=custom/'oblivion.lua'
+    existing=anti_cheat.read_text(encoding='utf-8')
+    existing,count=re.subn(r'local publishedCoreHash96 = "[0-9a-f]{64}"',
+                           'local publishedCoreHash96 = "'+h+'"',existing)
+    assert count==1,'expected one deployed Core hash marker'
+    anti_cheat.write_text(existing,encoding='utf-8')

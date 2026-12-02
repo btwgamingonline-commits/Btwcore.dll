@@ -833,6 +833,13 @@ from skill_balance211 import tune
 from skill_text211 import compact
 tune(catalog)
 
+time_shift = node('Разлом времени', duration=3, cooldown=30, active=True,
+                  description='Замедляет ближайших противников и существ в радиусе 600. '
+                              'Союзники по группе сохраняют скорость. '
+                              'Повторное применение в одиночку снимает свой эффект. Умение также снимает вражеское замедление.')
+time_shift.update(gladiatorSlow=True, durationLevels=list(range(3, 13)))
+catalog[3].append(time_shift)
+
 for c,g in enumerate(catalog,1):
     if len(g)>MAX_NODES:
         raise SystemExit(f'class {c} has {len(g)} nodes > {MAX_NODES}')

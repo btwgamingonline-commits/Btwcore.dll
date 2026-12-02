@@ -41,6 +41,23 @@ def link(name,objs,libs):
 # A failed previous run can leave Combat.obj behind while another build is
 # still closing its handle. Never let that standalone DLL object enter Core.
 link('BTWCore',sorted(p for p in b.glob('*.obj') if p.name not in ('Combat.obj','oblivion.obj')),['kernel32','msvcrt','bcrypt','winmm','shell32','winhttp'])
+addon_dir=b/'enchantmentfix'
+addon_dir.mkdir(exist_ok=True)
+for lib,file in [('BTWCore','BTWCore.def'),('enchantment_kernel32','kernel32.def')]:
+ run(['lib','/machine:x64','/def:enchantmentfix/'+file,'/out:'+str(addon_dir/(lib+'.lib'))])
+addon=addon_dir/'BTWEnchantmentFix.obj'
+run(['cc']+flags[:-3]+['-c','enchantmentfix/BTWEnchantmentFix.c','-o',str(addon)])
+run(['build-lib','-target','x86_64-windows-msvc','-dynamic','-fentry=DllMain','-O','ReleaseFast',
+     '-femit-bin='+str(r/'client/BTWEnchantmentFix.dll'),str(addon),
+     str(addon_dir/'BTWCore.lib'),str(addon_dir/'enchantment_kernel32.lib'),str(b/'msvcrt.lib')])
+door_dir=b/'doorpreview'
+door_dir.mkdir(exist_ok=True)
+run(['lib','/machine:x64','/def:doorpreview/kernel32.def','/out:'+str(door_dir/'kernel32.lib')])
+door=door_dir/'BTWDoorPreview.obj'
+run(['cc']+flags[:-3]+['-c','doorpreview/BTWDoorPreview.c','-o',str(door)])
+run(['build-lib','-target','x86_64-windows-msvc','-dynamic','-fentry=DllMain','-O','ReleaseFast',
+     '-femit-bin='+str(r/'client/BTWDoorPreview.dll'),str(door),
+     str(addon_dir/'BTWCore.lib'),str(door_dir/'kernel32.lib'),str(b/'msvcrt.lib')])
 fresh=(r/'client/BTWCore.dll').read_bytes()
 equivalence=None
 if retained is not None:
@@ -70,6 +87,8 @@ sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 inputs=[p for p in sorted(s.rglob('*')) if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc' and not any(part.startswith('.') for part in p.relative_to(s).parts)]
 identity={'compiler':'ziglang 0.13.0 / x86_64-windows-msvc','core_sha256':sha(r/'client/BTWCore.dll'),
           'build_script_sha256':sha(Path(__file__).resolve()),
+          'enchantment_fix_sha256':sha(r/'client/BTWEnchantmentFix.dll'),
+          'door_preview_sha256':sha(r/'client/BTWDoorPreview.dll'),
           'retained_equivalent_build':equivalence,
           'source_inputs':[{'path':p.relative_to(r).as_posix(),'sha256':sha(p)} for p in inputs]}
 (r/'docs').mkdir(exist_ok=True)

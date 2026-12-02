@@ -59,12 +59,9 @@ int _fltused=0;
 #define BC_STATUS_MAGIC_CAUSE  0x01000000u
 
 #define MAX_MODELS 8
-#define ENCOUNTER_MEMORY_MS 5000ull
-#define LONG_ENCOUNTER_MS 20000ull
 #define KILL_CORRELATION_MS 40ull
 
 /* Local lethal-hit timing. Networking continues to use real frame time. */
-#define SMALL_SLOWMO_CHANCE_PCT 25u
 #define SMALL_SLOWMO_SCALE 0.30f
 #define SMALL_SLOWMO_DURATION_MS 1000ull
 #define BIG_SLOWMO_SCALE 0.20f
@@ -114,9 +111,7 @@ static PtrABI gLastHitTarget;
 static int gHaveLastHitTarget;
 
 static volatile ULONGLONG gRecentBloodAt;
-static volatile ULONGLONG gEncounterStartedAt;
-static volatile ULONGLONG gLastEncounterActivity;
-static volatile ULONGLONG gLastKillTriggeredAt;
+
 static volatile ULONGLONG gSlowStartedAt;
 static volatile ULONGLONG gSlowDurationMs;
 static volatile float gSlowMinScale=1.0f;
@@ -230,8 +225,7 @@ static void hook_spawn_blood(void *world,const PtrABI *ptr,const Vec3f *pos){
  ULONGLONG now=GetTickCount64();
  gLastWorld=world;
  if(gStatus&BC_STATUS_ACTIVE)bd_note_blood(ptr,pos);
- if(!gEncounterStartedAt||now-gLastEncounterActivity>ENCOUNTER_MEMORY_MS)gEncounterStartedAt=now;
- gLastEncounterActivity=now;gRecentBloodAt=now;
+ gRecentBloodAt=now;
  /* Native living-hit splatter remains; a dead actor never spawns blood.
     No custom sounds, sparks, drops or persistent pools are added here. */
  if(!(gStatus&BC_STATUS_ACTIVE)||bd_native_blood_allowed(ptr))gSpawnBloodOriginal(world,ptr,pos);
@@ -379,7 +373,7 @@ BTW_MODULE_API int BetterCombat_Initialize(void){
  if(!patch_abs_jump(gHost+RVA_ENGINE_FRAME,ENGINE_FRAME_STOLEN,(void*)hook_engine_frame)){log_line("ERROR: failed to install local simulation-time hook.");return 0;}
  if(!install_swap_hook())log_line("POSTFX: swap hook unavailable; game remains playable, but shake/filter are disabled.");
  gStatus|=BC_STATUS_HOOKED|BC_STATUS_ACTIVE|BC_STATUS_NET_BYPASS;
- log_line("READY: lethal-only native sparks and gold finish filter; no custom attack audio or blood pools.");
+ log_line("READY: lethal-only native sparks and local camera shake; no custom attack audio or blood pools.");
  log_line("RC12.29: defeated actor inventory remains native; no item scatter or placeObject hook.");
  return 1;
 }

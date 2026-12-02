@@ -2138,6 +2138,34 @@ static void native_input(int eventCode){
  if(!active||!pane||!widget_alive(pane)||!visible(pane))return;int sfk=sf_focus_kind();if(sfk||sfPressedKind){sf_native_input(wm,eventCode);return;}FocusAction a=focus_action();hover_refresh(0);if(eventCode==2){lastDraw=0;pressedWidget=a.widget;pressedKind=a.kind;pressedValue=a.value;if(a.kind==PRESS_POINT&&widget_alive(pointIcon)){image(pointIcon,"textures/btw_skills/learn_point_pressed.png");pointTextureState=2;}return;}if(eventCode==1){void *pw=pressedWidget;int pk=pressedKind,pv=pressedValue;pressedWidget=0;pressedKind=0;if(pk==PRESS_POINT)pointTextureState=-1;if(pk&&a.widget==pw&&a.kind==pk&&a.value==pv&&focus_inside_round(a)){if(pk==PRESS_POINT)log_line("Input: point icon click accepted");if(wm)commit_press(wm,pk,pv);}lastDraw=0;hover_refresh(1);return;}if(eventCode==3)hover_refresh(1);
 }
 
+void BetterCombat_SetTimeVeil(unsigned durationMs);
+static void poll_gladiator_time_veil(void *world)
+{
+    static void *lastWorld;
+    static int lastSequence;
+    static ULONGLONG nextPoll;
+    ULONGLONG now = GetTickCount64();
+    if (world != lastWorld) {
+        lastWorld = world;
+        nextPoll = 0;
+        BetterCombat_SetTimeVeil(0);
+    }
+    if (!world || now < nextPoll)
+        return;
+    nextPoll = now + 150;
+    int sequence, milliseconds;
+    if (!global("btw_gladiator_veil_seq", &sequence)) {
+        lastSequence = 0;
+        BetterCombat_SetTimeVeil(0);
+        return;
+    }
+    if (sequence == lastSequence || !global("btw_gladiator_veil_ms", &milliseconds))
+        return;
+    lastSequence = sequence;
+    BetterCombat_SetTimeVeil(milliseconds >= 0 && milliseconds <= 12000 ?
+        (unsigned)milliseconds : 0);
+}
+
 static void native_service(void);
 static void CALLBACK ui_timer_proc(HWND hwnd,UINT msg,UINT_PTR id,DWORD tick){(void)hwnd;(void)msg;(void)id;(void)tick;if(enabled&&uiThread&&uiThread==GetCurrentThreadId())native_service();}
 
@@ -2146,6 +2174,7 @@ static void native_service(void){
  if(!uiThread)uiThread=GetCurrentThreadId();busy=1;BTWCore_Tick();
  void *world=current_world(),*wm=manager();
  sf_consume_world_changed(world);
+ poll_gladiator_time_veil(world);
  if(world!=sfProjectileWorld182)sf_projectile_context182(world,sf_projectile_manager182(world));
  if(!world||!wm){if(sessionWorld||ownerManager)invalidate_gui_refs();sessionWorld=ownerManager=0;busy=0;return;}
  if((sessionWorld&&sessionWorld!=world)||(ownerManager&&ownerManager!=wm))invalidate_gui_refs();sessionWorld=world;ownerManager=wm;

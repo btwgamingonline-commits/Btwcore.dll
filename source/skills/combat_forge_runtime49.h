@@ -267,12 +267,13 @@ static int curse_marker_live175(CurseView101 *view,void *parent){
  for(unsigned i=0;i<count;i++)if(fxChild55(parent,i)==view->marker){view->markerIndex=i;return 1;}
  return 0;
 }
-static int curse_add_effect175(void *anim,const NativeString *path,unsigned kind,const NativeString *bone,const NativeString *empty){
+static int try_add_visual175(void *anim,const NativeString *path,int effect,int loop,
+                             const NativeString *bone,const NativeString *empty){
 #ifdef _WIN32
- __try{forgeAdd49(anim,path,0x425450,kind==3?0:1,bone,empty);}
+ __try{forgeAdd49(anim,path,effect,loop,bone,empty);}
  __except(_exception_code()==0xe06d7363u?1:0){return 0;}
 #else
- forgeAdd49(anim,path,0x425450,kind==3?0:1,bone,empty);
+ forgeAdd49(anim,path,effect,loop,bone,empty);
 #endif
  return 1;
 }
@@ -304,7 +305,7 @@ static void curse_after101(void*anim){
   unsigned before=parent?fxChildren55(parent):0;
   NativeString path,bone,empty;ns_borrow_c(&path,kind==3?"meshes\\btw\\skillfx101\\impale_chop.nif":kind==2?"meshes\\btw\\skillfx101\\fear.nif":"meshes\\btw\\skillfx101\\curse.nif");
   ns_borrow_c(&bone,head);ns_make_sso(&empty,"");
-  int ok=curse_add_effect175(anim,&path,kind,&bone,&empty);
+  int ok=try_add_visual175(anim,&path,0x425450,kind!=3,&bone,&empty);
   void *added=parent&&before<1024u&&fxChildren55(parent)==before+1u?fxChild55(parent,before):0;
   if(!ok){
    /* Native attaches its wrapper before opening the NIF. Undo this owned
@@ -333,6 +334,29 @@ static void curse_after101(void*anim){
 #else
 #define curse_after101(anim) ((void)0)
 #define magic_after101(anim) ((void)0)
+#endif
+#ifdef SKILLFX_ENABLED101
+/* The attached NIF is a separate PAT. Move and scale that node only. */
+static void place_blood_above_head(void *parent, void *insert, unsigned childIndex)
+{
+    if (!parent || !fxChildren55 || !fxChild55 || childIndex >= fxChildren55(parent))
+        return;
+    void *marker = fxChild55(parent, childIndex);
+    if (!marker || !curse_resolve175() || !gThrowNumParents || !gThrowParent)
+        return;
+    static void (*setScale)(void *, const double *);
+    if (!setScale) {
+        HMODULE osg = GetModuleHandleW(L"osg.dll");
+        if (!osg) return;
+        FARPROC proc = GetProcAddress(osg, "?setScale@PositionAttitudeTransform@osg@@QEAAXAEBVVec3d@2@@Z");
+        memcpy(&setScale, &proc, sizeof(setScale));
+    }
+    const double scale[3] = {0.5, 0.5, 0.5};
+    if (setScale) setScale(marker, scale);
+    double offset[3];
+    if (curse_up175(parent, insert, 16., offset))
+        cursePosition175(marker, offset);
+}
 #endif
 static void combat_forge_after_run(void*anim){
  curse_after101(anim);magic_after101(anim);
@@ -364,6 +388,17 @@ static void combat_forge_after_run(void*anim){
   unsigned type=event->type[h];if(type>6){e->seen[h]=event->serial[h];continue;}
   unsigned modelIndex=(view?0u:3u)+type;
   const char*boneName=h?"Shield Bone":"Weapon Bone";
+#ifdef SKILLFX_ENABLED101
+  void *bloodParent=0;
+  if(type==6){
+   if(view){e->seen[h]=event->serial[h];continue;}
+   void *head=COMBAT_THROW_BONE(anim,"Bip01 Head");
+   boneName=head?"Bip01 Head":"Head";
+   if(!head)head=COMBAT_THROW_BONE(anim,boneName);
+   if(!head||!forge_material_resolve55()||!fxChildren55||!fxChild55||
+      !(bloodParent=FX_AS_GROUP55(head)))continue;
+  }
+#endif
   /* The engine throws if a requested bone is absent. Resolve the CURRENT
    * skeleton before consuming the event; equip/view rebuild may need a retry. */
   if((type<3&&!forge_ready52(modelIndex))||!COMBAT_THROW_BONE(anim,boneName))continue;
@@ -371,7 +406,20 @@ static void combat_forge_after_run(void*anim){
   _snprintf(model,sizeof(model),"meshes\\btw\\spellforge\\%s_%s.nif",view?"fp":"tp",type==1?"slash":type==2?"thrust":"chop");
   if(type>=3)_snprintf(model,sizeof(model),"meshes\\btw\\skillfx101\\%s.nif",type==6?"blood":type==4?"impale_slash":type==5?"impale_thrust":"impale_chop");
   NativeString path,bone;ns_borrow_c(&path,model);ns_borrow_c(&bone,boneName);
-  forgeRemove49(anim,(int)FORGE49_SWORD_ID+(int)h*16);forgeAdd49(anim,&path,(int)FORGE49_SWORD_ID+(int)h*16,0,&bone,&empty);
+  int effect=(int)FORGE49_SWORD_ID+(int)h*16;
+  forgeRemove49(anim,effect);
+#ifdef SKILLFX_ENABLED101
+  if(bloodParent){
+   unsigned childIndex=fxChildren55(bloodParent);
+   if(!try_add_visual175(anim,&path,effect,0,&bone,&empty)){
+    if(childIndex<fxChildren55(bloodParent)&&gThrowRemoveChild)
+     gThrowRemoveChild(bloodParent,fxChild55(bloodParent,childIndex));
+    e->seen[h]=event->serial[h];continue;
+   }
+   place_blood_above_head(bloodParent,insert,childIndex);
+  }else
+#endif
+   forgeAdd49(anim,&path,effect,0,&bone,&empty);
   e->seen[h]=event->serial[h];e->materialPending61=1;e->materialRetries61=0;e->materialNext61=now;
  }
  int guard=valid&&forge_ready52(6u)&&event->guard&&now-event->stamp<3500;
