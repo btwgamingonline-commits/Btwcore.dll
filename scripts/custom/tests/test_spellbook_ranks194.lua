@@ -12,6 +12,17 @@ local now=10000
 os.time=function()return now end
 local live,defined,outgoing,globals={}, {}, {}, {}
 local recordId,recordType,recordBatch,packet,action
+local currentObjects,liveObjects,dynamicObjects
+local delayedRecords
+local function installRecords(records)
+    for id,t in pairs(records)do
+        defined[id]=t
+        if currentObjects then
+            dynamicObjects[id]=dynamicObjects[id] or {}
+            currentObjects[id]=dynamicObjects[id]
+        end
+    end
+end
 local prepared,globalPackets=0,0
 local originalPrepare=effects.Prepare
 function effects.Prepare(...)prepared=prepared+1;return originalPrepare(...)end
@@ -22,7 +33,13 @@ local function itemId(entry)return type(entry)=="table" and entry.spellId or ent
 local function reply(mode,ids)
     if mode==0 then
         for id in pairs(live)do
-            if defined[id]==0 then live[id]=nil end
+            if defined[id]==0 then
+                -- CoreScripts sends SET first. The native SET loop cannot remove
+                -- the original pointer once lookup returns its dynamic override.
+                assert(not liveObjects or liveObjects[id]==currentObjects[id],"SET cannot remove shadowed spell: "..id)
+                live[id]=nil
+                if liveObjects then liveObjects[id]=nil end
+            end
         end
     end
     for _,entry in ipairs(ids)do
@@ -32,14 +49,21 @@ local function reply(mode,ids)
             -- unavailable record and interrupts processing its batch.
             assert(defined[id]~=nil,"REMOVE targeted a record missing on this client: "..id)
             live[id]=nil
-        elseif defined[id]~=nil then live[id]=true end
+            if liveObjects then liveObjects[id]=nil end
+        elseif defined[id]~=nil then
+            live[id]=true
+            if liveObjects and not liveObjects[id] then liveObjects[id]=currentObjects[id] end
+        end
     end
     outgoing[#outgoing+1]={mode=mode,ids=ids}
 end
 tes3mp=setmetatable({
     ClearRecords=function()recordBatch={}end,SetRecordId=function(id)recordId=id:lower()end,
     SetRecordSubtype=function(t)recordType=t end,AddRecord=function()recordBatch[recordId]=recordType end,
-    SendRecordDynamic=function()for id,t in pairs(recordBatch)do defined[id]=t end end,
+    SendRecordDynamic=function()
+        if delayedRecords then for id,t in pairs(recordBatch)do delayedRecords[id]=t end
+        else installRecords(recordBatch) end
+    end,
     ClearSpellbookChanges=function()packet={}end,
     SetSpellbookChangesAction=function(_,value)action=value end,
     AddSpell=function(_,id)packet[#packet+1]=id end,
@@ -89,8 +113,10 @@ local initialCalls,initialPackets=prepared,#outgoing
 assert(run("sync",1,0,0) and run("sync",2,0,0))
 assert(prepared==initialCalls and #outgoing==initialPackets)
 assert(run("learn",3,4,11));onlyLiveRank(10)
-assert(outgoing[#outgoing-1].mode==2 and #outgoing[#outgoing-1].ids==1)
+assert(outgoing[#outgoing-1].mode==2 and #outgoing[#outgoing-1].ids==2)
 assert(outgoing[#outgoing-1].ids[1]:lower()==rankId(9))
+assert(outgoing[#outgoing-1].ids[2]:lower()=="btw_cast_4_11_ix")
+assert(not live.btw_cast_4_11_ix and live.btw_cast_4_11_x)
 assert(live.magicka_ability and live.haste and skills.GetPassiveBonus116(1,83,5)==500)
 for _,resource in ipairs(skills.resources)do
     p.data.inventory[#p.data.inventory+1]={refId=resource.id,count=resource.resetCost}
@@ -207,3 +233,58 @@ p=login({"haste",effects.MasteryPassiveId(3,1)})
 assert(run("mastery",1,3,0))
 assert(owns(p,first) and live[first:lower()] and live.haste and #p.data.spellbook==2)
 print("PASS nine original masteries, 206 cleanup, static REMOVE before X, relog, save rollback and reset to I")
+
+-- A changed addon can still supply a rank with the same ID as Spellforge.
+-- Test both arrival orders across the player and world-state packet channels.
+local trap3="btw_cast_8_8_iii"
+local function relogTrap(delayed)
+    event("OnPlayerDisconnect",1)
+    live,defined,outgoing={}, {}, {}
+    currentObjects,liveObjects,dynamicObjects={}, {}, {}
+    for id,t in pairs(static)do defined[id]=t;currentObjects[id]={} end
+    defined[trap3]=0;currentObjects[trap3]={}
+    local account=makePlayer({skills.classes[8].first,skills.GetSkillSpellId(8,8,3),trap3,"haste"})
+    account.pid=1;account.hasAccount=true
+    account.data.quickKeys={[2]={keyType=1,itemId="BTW_CAST_8_8_II"},[8]={keyType=0,itemId="haste"}}
+    account.data.miscellaneous={selectedSpell="btw_cast_8_8_II"}
+    function account:LoadQuickKeys()
+        assert(owns(self,self.data.quickKeys[2].itemId))
+        assert(live[self.data.quickKeys[2].itemId:lower()])
+        self.quickSends=(self.quickSends or 0)+1
+    end
+    function account:LoadSelectedSpell()
+        assert(live[self.data.miscellaneous.selectedSpell:lower()])
+        self.selectionSends=(self.selectionSends or 0)+1
+    end
+    Players={[1]=account}
+    function account:FinishLogin()
+        self:LoadSpellbook()
+        if delayedRecords then installRecords(delayedRecords);delayedRecords=nil end
+        event("OnPlayerFinishLogin",1)
+        event("OnPlayerAuthentified",1)
+    end
+    delayedRecords=delayed and {} or nil
+    event("OnPlayerConnect",1)
+    account:FinishLogin()
+    assert(defined[trap3]==0 and live[trap3] and live.haste)
+    assert(skills.GetSkillLevel(1,8,8)==3 and account.data.btwSkills.points==30)
+    assert(#outgoing==2 and outgoing[1].mode==0 and outgoing[2].mode==1)
+    assert((liveObjects[trap3]~=currentObjects[trap3])==delayed)
+    assert(account.data.quickKeys[2].itemId:lower()==trap3 and account.data.quickKeys[8].itemId=="haste")
+    assert(account.data.miscellaneous.selectedSpell:lower()==trap3)
+    assert(account.quickSends==1 and account.selectionSends==1)
+    return account
+end
+local account=relogTrap(false)
+account.failSave=true
+assert(not run("learn",1,8,8))
+assert(account.data.quickKeys[2].itemId:lower()==trap3 and account.quickSends==1)
+assert(account.data.miscellaneous.selectedSpell:lower()==trap3 and account.selectionSends==1)
+account.failSave=false
+assert(run("learn",2,8,8))
+assert(not live[trap3] and live.btw_cast_8_8_iv and live.haste)
+assert(outgoing[3].mode==2 and outgoing[4].mode==1)
+assert(account.data.quickKeys[2].itemId:lower()=="btw_cast_8_8_iv" and account.quickSends==2)
+assert(account.data.miscellaneous.selectedSpell:lower()=="btw_cast_8_8_iv" and account.selectionSends==2)
+relogTrap(true)
+print("PASS relog with overlapping static and dynamic spell IDs and delayed definitions, quick keys and selection follow rank, save rollback")
