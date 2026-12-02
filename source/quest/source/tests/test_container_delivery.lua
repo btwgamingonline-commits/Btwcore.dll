@@ -4,13 +4,17 @@ local file=assert(io.open(root..'/source/tests/test_server.lua','rb'))
 local fixture=assert(file:read('*a'):match('^(.-)local M=require%("custom.btwQuest"%)'));file:close()
 assert(loadstring(fixture..[=[
 config.enforceDataFiles=true
-clientDataFiles={'Morrowind.esm'}
+-- A new master checksum and an additional plugin must keep deliveries enabled.
+clientDataFiles={'Morrowind.esm','addon.esp','other.esp'}
 local fromDisk=jsonInterface.load
 jsonInterface.load=function(path)
- if path=='requiredDataFiles.json'then return {{['Morrowind.esm']={'0xE51A367F'}}}end
+ if path=='requiredDataFiles.json'then
+  return {{['Morrowind.esm']={'0x12345678'}},{['addon.esp']={'0x87654321'}},{['other.esp']={}}}
+ end
  return fromDisk(path)
 end
 enumerations.packetOrigin={CLIENT_GAMEPLAY=0}
+enumerations.log={WARN=2}
 local origin=0
 tes3mp.GetObjectListOrigin=function()return origin end
 tes3mp.LogAppend=function()end
@@ -34,7 +38,7 @@ BTWDropConfirm={pending={},questBusy90={},resyncBusy90={},
   if failSync then return false end
   assert(force);repairs[#repairs+1]={pid,item.refId};return true
  end}
-local M=require('custom.btwQuest');assert(M.install()and M.mergedMaster)
+local M=require('custom.btwQuest');assert(M.install()and M.mergedMaster and M.transportAvailable)
 local handlers=assert(validators.OnObjectActivate)
 local callback=handlers[#handlers];assert(callback==M.alternatives.activateDelivery)
 local valid={validDefaultHandler=true}

@@ -389,35 +389,18 @@ function M.commitDelivery(pid,rule,inventory,changed,value)
 end
 M.targets100=require("custom.btwQuestTargets100")
 M.pickups=require("custom.btwQuestPickups")
-local function hasUnifiedQuestMaster()
-    if not config.enforceDataFiles then return false end
-    local hasMaster=false
-    for _,file in ipairs(clientDataFiles or{})do
+local function configureQuestTransport()
+    local files=clientDataFiles or {}
+    local hasMaster,separateQuestPlugin=false,false
+    for _,file in pairs(files)do
         local name=lower(file)
-        if name=="morrowind.esm" and not hasMaster then hasMaster=true
-        elseif name~="addon.esp"then return false end
+        if name=="morrowind.esm"then hasMaster=true end
+        if name=="btwquestcontrol.esp"or name=="btwquest.esp"then separateQuestPlugin=true end
     end
-    if not hasMaster then return false end
-    local ok, entries=pcall(jsonInterface.load,"requiredDataFiles.json")
-    if not ok or type(entries)~="table"then return false end
-    -- These two masters differ only in 368 ordinary item prices. Their
-    -- placed references, scripts and quest records match byte for byte.
-    local known={[0x83db79e8]=true,[0xe51a367f]=true}
-    local seen=false
-    for _,entry in pairs(entries)do
-        if type(entry)~="table"then return false end
-        for name,checksums in pairs(entry)do
-            name=lower(name)
-            if name~="addon.esp"then
-                if seen or name~="morrowind.esm"or type(checksums)~="table"or #checksums==0 then return false end
-                for _,checksum in pairs(checksums)do
-                    if type(checksum)~="string"or not known[tonumber(checksum,16)]then return false end
-                end
-                seen=true
-            end
-        end
-    end
-    return seen
+    -- The BTW distribution uses the merged quest master by default when
+    -- CoreScripts does not provide a required-files list.
+    M.mergedMaster=not separateQuestPlugin and (hasMaster or next(files)==nil)
+    M.transportAvailable=M.mergedMaster or separateQuestPlugin
 end
 function M.install()
     if M.installed then return true end
@@ -428,15 +411,7 @@ function M.install()
     if options.personalVideos then config.shareVideos=false end
     if options.killPolicy=="shared_world"then config.shareKills=true end
     scope=scopes()
-    M.mergedMaster=hasUnifiedQuestMaster()
-    M.transportAvailable=M.mergedMaster
-    for _,file in pairs(clientDataFiles or {})do
-        local name=lower(file)
-        if name=="btwquestcontrol.esp"or name=="btwquest.esp"then M.transportAvailable=true end
-    end
-    if not M.mergedMaster and config.enforceDataFiles then
-        tes3mp.LogAppend(enumerations.log.WARN,"BTWQuest: merged placement index expects Morrowind.esm CRC 0xE51A367F or 0x83DB79E8; addon.esp is optional.")
-    end
+    configureQuestTransport()
     -- Split BEFORE save or resend: stock CoreScripts saves the entire variables
     -- table once per variable, leaking personal values through any world value.
     eventHandler.OnClientScriptGlobal=function(pid)
