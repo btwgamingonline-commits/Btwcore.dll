@@ -207,7 +207,7 @@ local function prototype(o,flags)
         aiFight=0,aiFlee=0,aiAlarm=0,aiServices=0,btwReanimate73=true,
         -- An empty array does NOT set hasInventory in TES3MP. Zero gold forces
         -- an explicit empty inventory override, preventing duplicated base gear.
-        items={{refId="gold_001",count=0}}}
+        items={{id="gold_001",count=0}}}
     store.data.btwReanimateCache73[key]=id
     local ok,result=pcall(store.QuicksaveToDrive,store)
     if not ok or result==false then store.data.generatedRecords[id]=nil;store.data.btwReanimateCache73[key]=nil;return end
@@ -486,7 +486,16 @@ function M.Install(current,levels,buffs,combat)
     local builder=packetBuilder or require("packetBuilder")
     local oldNpc=builder.AddNpcRecord
     builder.AddNpcRecord=function(id,r)
-        if r.btwReanimate73 then tes3mp.SetRecordFlags(r.flags) end
+        if r.btwReanimate73 then
+            -- Older persisted prototypes used the container key. The native
+            -- record builder requires a string ID, even for a zero-count item.
+            local placeholder=r.items and r.items[1]
+            if placeholder and placeholder.id==nil and placeholder.refId=="gold_001" and placeholder.count==0 then
+                placeholder.id=placeholder.refId
+                placeholder.refId=nil
+            end
+            tes3mp.SetRecordFlags(r.flags)
+        end
         return oldNpc(id,r)
     end
     local oldSpawn=builder.AddObjectSpawn

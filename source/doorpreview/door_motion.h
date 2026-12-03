@@ -60,13 +60,15 @@ static void door_preview_pose(double orient[4], float origin[3], const double ba
 /* Rendering only. Begin and end on the engine camera, retaining the frame's
  * head bob, shoulder view, yaw, and input. */
 static void door_camera_pose(double eyeOut[3],double centerOut[3],const double eye[3],
-                             const double center[3],const double up[3],float progress)
+                             const double center[3],const double up[3],
+                             const double approach[3],float progress)
 {
-    const double weight=sin(3.14159265358979323846*door_unit(progress));
+    const double phase=sin(3.14159265358979323846*door_unit(progress));
+    const double weight=phase*phase;
     for(unsigned i=0;i<3;++i){
-        const double dip=up[i]*(2.8*weight);
-        eyeOut[i]=eye[i]-dip;
-        centerOut[i]=center[i]-dip-up[i]*(.025*weight);
+        const double shift=(approach[i]-up[i]*2.8)*weight;
+        eyeOut[i]=eye[i]+shift;
+        centerOut[i]=center[i]+shift-up[i]*(.025*weight);
     }
 }
 

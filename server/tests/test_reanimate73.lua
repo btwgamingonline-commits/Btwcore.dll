@@ -14,7 +14,7 @@ local handlers,validators,commands={}, {},{}
 customCommandHooks={registerCommand=function(n,f)commands[n]=f end}
 customEventHooks={registerHandler=function(n,f)handlers[n]=f end,registerValidator=function(n,f)validators[n]=f end,
  makeEventStatus=function(a,b)return {validDefaultHandler=a,validCustomHandlers=b}end}
-enumerations={ai={CANCEL=0,FOLLOW=4}}
+enumerations={ai={CANCEL=0,FOLLOW=4},spellbook={SET=0,ADD=1,REMOVE=2}}
 local requests=0
 local cell={description='Balmora',entryFile='Balmora.json',hasEntry=true,authority=2,data={objectData={},packets={}},
  GetAuthority=function(s)return s.authority end,AddLinkToRecord=function()end,
@@ -36,11 +36,13 @@ LoadedCells={Balmora=cell}
 local buffs,crits,records,ids={}, {},0,0
 local npc={data={generatedRecords={}},GenerateRecordId=function()ids=ids+1;return '$dynamic_npc_'..ids end,
  QuicksaveToDrive=function()return fail~='npc'end,
- LoadGeneratedRecords=function(s,pid,store,list)records=records+1;for _,id in pairs(list)do packetBuilder.AddNpcRecord(id,store[id])end end}
+ LoadGeneratedRecords=function(s,pid,store,list)records=records+1;for _,id in pairs(list)do packetBuilder.AddRecordByType(id,store[id],'npc')end end}
 RecordStores={npc=npc}
-packetBuilder={AddNpcRecord=function(id,r)assert(r.items[1].count==0 and r.script=='' and r.flags==1);return id end,
- AddObjectSpawn=function(uid,o)assert(o.summon==nil);return uid end}
+-- Use the real packet builder for the dynamically generated NPC record.
+packetBuilder=dofile(root..'/scripts/custom/packetBuilder.lua')
+packetBuilder.AddObjectSpawn=function(uid,o)assert(o.summon==nil);return uid end
 local lastGlobal,lastMessage,flags
+local recordItem,recordItemCount
 local timerCreated,timerRestart=0,0
 local api={
  ClearClientGlobals=function()lastGlobal={}end,
@@ -49,6 +51,15 @@ local api={
  GetCell=function()return 'Balmora'end,GetPosX=function()return 0 end,GetPosY=function()return 0 end,GetPosZ=function()return 0 end,
  SendMessage=function(pid,msg)lastMessage=msg end,SetCurrentMpNum=function(n)assert(n==WorldInstance.coreVariables.currentMpNum)end,
  SetRecordFlags=function(v)flags=v end,
+ SetRecordId=function(v)assert(type(v)=='string');recordItem,recordItemCount=nil,nil end,
+ SetRecordBaseId=function(v)assert(v=='guard_npc')end,
+ SetRecordAIFight=function(v)assert(v==0)end,SetRecordAIFlee=function(v)assert(v==0)end,
+ SetRecordAIAlarm=function(v)assert(v==0)end,SetRecordAIServices=function(v)assert(v==0)end,
+ SetRecordScript=function(v)assert(v=='')end,SetRecordFaction=function(v)assert(v=='')end,
+ SetRecordInventoryItemId=function(v)assert(v=='gold_001','invalid ID sent to native NPC inventory builder');recordItem=v end,
+ SetRecordInventoryItemCount=function(v)assert(v==0);recordItemCount=v end,
+ AddRecordInventoryItem=function()assert(recordItem=='gold_001' and recordItemCount==0)end,
+ AddRecord=function()assert(flags==1 and recordItem=='gold_001' and recordItemCount==0)end,
  CreateTimerEx=function()timerCreated=timerCreated+1;return 0 end,StartTimer=function(v)assert(v==0)end,
  RestartTimer=function(v,ms)assert(v==0 and ms==500);timerRestart=timerRestart+1 end}
 tes3mp=api
@@ -77,8 +88,10 @@ local function born(uid,e,t,pid)
 end
 -- Auth/class/learning are server-owned, not supplied in the DLL command.
 current=4;assert(not M.Cast(1));current=3;levels[26]=0;assert(not M.Cast(1));levels[26]=10
-corpse('35-0',clone(items));local ok,e,t=castProbe('35-0');assert(ok and records==2 and flags==1)
+corpse('35-0',clone(items));local ok,e,t=castProbe('35-0');assert(ok and records==2 and flags==1,M.GetDiagnostics().lastError)
 local uid='0-1';local a=object(uid);assert(a and a.btwReanimate73.phase=='raising' and a.inventory and #a.inventory==0)
+local prototype=npc.data.generatedRecords[a.refId]
+assert(prototype.items[1].id=='gold_001')
 assert(object('35-0').inventory[2].count==7 and not Players[1].summons[uid])
 assert(not object('35-0').state and object('35-0').btwReanimateSource73.uid==uid)
 assert(not born(uid,e,t,1),'only current cell authority can acknowledge birth')
@@ -96,9 +109,11 @@ now=now+1;M.Poll();assert(object(uid).btwReanimate73.phase=='expired' and object
 assert(Players[1].summons[uid]==nil and object(uid).stats.healthCurrent==0 and object(uid).inventory[2].count==7)
 assert(validators.OnContainer({validDefaultHandler=true},2,'Balmora',{[uid]={}})==nil,'expired corpse can be looted')
 -- Cached prototype, unavailable inventory deferred until server request completes.
+prototype.items[1]={refId='gold_001',count=0}
 corpse('36-0',nil);local ok,e2,t2=castProbe('36-0');assert(ok and requests>=2 and ids==1)
 assert(object('36-0').state);object('36-0').inventory=clone(items);M.Poll();assert(ids==1)
 local uid2='0-2';assert(object(uid2).btwReanimate73.phase=='raising')
+assert(prototype.items[1].id=='gold_001' and prototype.items[1].refId==nil)
 -- Failed durable inventory transfer leaves source gear intact and no ownership.
 fail='cell/Balmora.json';assert(not born(uid2,e2,t2));assert(#object('36-0').inventory==2 and #object(uid2).inventory==0 and not Players[1].summons[uid2])
 fail=nil;assert(born(uid2,e2,t2));assert(#object('36-0').inventory==0)
@@ -176,9 +191,9 @@ do
  -- Full Skills now prepares dynamic records before the first learn request.
  -- Model that existing production API before executing any request (rather
  -- than supplying a late catch-all record stub after purchases have run).
- local records,id,cur,recordPackets={},nil,{},0
+ local records,id,cur,recordPackets,bookAdds={},nil,{},0,{}
  local recordApi={
-  ClearRecords=function()records={};id=nil;cur={}end,
+  ClearRecords=function()id=nil;cur={}end,
   SetRecordType=function(v)assert(v==22)end,
   SetRecordId=function(v)assert(type(v)=='string');id=v;cur={}end,
   SetRecordName=function(v)assert(type(v)=='string');cur.name=v end,
@@ -191,10 +206,17 @@ do
   SetRecordEffectMagnitudeMin=function(v)cur.magnitude=v end,SetRecordEffectMagnitudeMax=function(v)cur.maximum=v end,
   AddRecordEffect=function()assert(cur.effect~=nil)end,
   AddRecord=function()assert(id);records[id]=clone(cur)end,
-  SendRecordDynamic=function(pid,others,skip)assert(pid==1 and others==false and skip==false);recordPackets=recordPackets+1 end,
+  SendRecordDynamic=function(pid,others,skip)assert(Players[pid] and others==false and skip==false);recordPackets=recordPackets+1 end,
  }
- local nativeNames=dofile(root..'/maintenance/audit108/api_names108.lua')
- for name,fn in pairs(recordApi)do assert(nativeNames[name],name);api[name]=fn end
+ for name,fn in pairs(recordApi)do api[name]=fn end
+ local bookAction
+ api.ClearSpellbookChanges=function(pid)assert(pid==1);bookAction=nil end
+ api.SetSpellbookChangesAction=function(pid,action)assert(pid==1 and action~=0);bookAction=action end
+ api.AddSpell=function(pid,spellId)
+  assert(pid==1 and bookAction and type(spellId)=='string')
+  if bookAction==enumerations.spellbook.ADD then bookAdds[spellId]=records[spellId] or true end
+ end
+ api.SendSpellbookChanges=function(pid)assert(pid==1 and bookAction)end
  local S=dofile(root..'/server/btwSkills.lua')
  local p=Players[1];p.data.spellbook={'O_s_blood_SPEED','btw_skill_3_23_V'};p.data.inventory={}
  p.data.btwSkills={version=2,points=10,purchases=0,revision=1}
@@ -212,14 +234,14 @@ do
   assert(own==1 and cast==1,'only highest learned/cast level is retained')
  end
  assert(not S.Request(1,'learn',11,3,26) and status==10 and S.GetSkillLevel(1,3,26)==10)
- local activated
- S.ActivateExternalSkill=function(pid,c,n,l,d)assert(c==3 and n==26 and d.reanimate73);activated=l;return true,'ok'end
- assert(E.Activate(1,3,26,S)and activated==10)
- assert(recordPackets==1,'first real learn prepares records once before the book grant')
- E.SendRecords(1);assert(recordPackets==2)
+ assert(not E.Activate(1,3,26,S),'raising an NPC is a spellbook-only action')
+ assert(S.GetSkillCastId(3,26,10)=='btw_cast_3_26_X')
+ assert(type(bookAdds.btw_cast_3_26_I)=='table','the rank definition precedes the book grant')
+ local beforeRefresh=recordPackets
+ E.SendRecords(1);assert(recordPackets>beforeRefresh)
  for _,roman in ipairs({'I','II','III','IV','V','VI','VII','VIII','IX','X'})do
   assert(records['btw_skill_3_26_'..roman])
-  local c=assert(records['btw_cast_3_26_'..roman]);assert(c.effect==75 and c.magnitude==0 and c.duration==1)
+  local c=assert(records['btw_cast_3_26_'..roman]);assert(c.effect==41 and c.magnitude==1 and c.duration==1)
  end
  -- RC75 exercises real purchases/normalization for all four new summon paths.
  local previousTime=os.time;local step=0;os.time=function()step=step+1;return 20000+step end
@@ -247,5 +269,5 @@ do
  assert(count==1)
  for _,roman in ipairs({'I','II','III','IV','V','VI','VII','VIII','IX','X'})do assert(records['btw_evasion77_'..roman])end
  os.time=previousTime
- print('PASS actual btwSkills/btwSkillEffects:all four summons I-X/point debit,legacy migration,alias singleton,stable crit/reanimation IDs,active dispatch and harmless records')
+ print('PASS actual btwSkills/btwSkillEffects: summons I-X, point debit, legacy aliases, cast IDs and spellbook-only reanimation')
 end

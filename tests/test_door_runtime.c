@@ -14,7 +14,7 @@ static unsigned char world[0xc20],playerRef[0x240],doorRef[0x240],base[0xe0],nod
 static void *doorClass=0,*playerClass=0,*windowManager=0;
 static void *playerFunctions[7],*windowFunctions[15];
 static unsigned nativeCalls,updates,retainCount,draws;
-static int focused=1,activeCell=1,gui=0,exists=1;
+static int focused=1,activeCell=1,gui=0,exists=1,cameraAvailable=1;
 static unsigned char *host;
 static ULONGLONG clockMs=1000;
 static double lastEye[3],lastCenter[3];
@@ -67,7 +67,7 @@ FARPROC GetProcAddress(HMODULE module,const char *name)
     if(!strcmp(name,"?ref@Referenced@osg@@QEBAHXZ"))return add_ref;
     if(!strcmp(name,"?unref@Referenced@osg@@QEBAHXZ"))return drop_ref;
     if(!strcmp(name,"?dirtyBound@Node@osg@@QEAAXXZ"))return dirty;
-    if(!strcmp(name,"?setViewMatrixAsLookAt@Camera@osg@@QEAAXAEBVVec3d@2@00@Z"))return look_at;
+    if(!strcmp(name,"?setViewMatrixAsLookAt@Camera@osg@@QEAAXAEBVVec3d@2@00@Z"))return cameraAvailable ? look_at : 0;
     return 0;
 }
 
@@ -133,6 +133,10 @@ int main(void)
     *(void **)(host+WorldUpdateSlot)=host+NativeUpdate;
     *(void **)(host+WorldActivateSlot)=host+NativeActivate;
     *(LookAt *)(host+CameraLookAtIat)=look_at;
+    cameraAvailable=0;
+    CHECK(BTWDoorPreview_Initialize(&core,Preview)==0);
+    CHECK(*(void **)(host+WorldActivateSlot)==host+NativeActivate);
+    cameraAvailable=1;
     /* Rotation signatures deliberately absent. Preview must still install. */
     CHECK(BTWDoorPreview_Initialize(&core,Preview|Ease)==Preview);
 
@@ -155,6 +159,7 @@ int main(void)
     doorRef[Teleport]=1;
     *(unsigned *)(doorRef+CellRef)=100;
     *(unsigned *)(doorRef+CellRef+8)=9;
+    *(float *)(doorRef+RefPosition)=100.f;
     *(void **)(doorRef+0x230)=base;
     *(void **)(doorRef+RefData)=node;
     *(void **)node=host+ScenePat;
@@ -168,15 +173,16 @@ int main(void)
     Ptr door=get_door(),actor=get_player();
     const double eye[3]={3.,4.,50.},to[3]={3.,5.,50.},up[3]={0.,0.,1.};
     onFrame(world,.016f,0);
+    focused=0; /* Player looked away before the server confirmed the click. */
     onActivate(world,&door,&actor);
     onActivate(world,&door,&actor);
     CHECK(preview.world==world&&nativeCalls==0&&retainCount==1);
-    focused=0; clockMs+=150;
+    clockMs+=150;
     onFrame(world,.016f,0);
     render(0,eye,to,up);
-    CHECK(draws==1&&lastEye[2]<48.&&lastCenter[2]<lastEye[2]);
+    CHECK(draws==1&&lastEye[0]>14.&&lastEye[2]<48.&&lastCenter[2]<lastEye[2]);
     camera_look_at(0,eye,to,up); /* Unrelated OSG callers use the native view. */
-    CHECK(draws==2&&lastEye[2]==50.);
+    CHECK(draws==2&&lastEye[0]==eye[0]&&lastEye[2]==50.);
     clockMs+=150;
     onFrame(world,.016f,0);onFrame(world,.016f,0);
     CHECK(nativeCalls==1&&preview.world==0&&retainCount==0);

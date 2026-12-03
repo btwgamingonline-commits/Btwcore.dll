@@ -36,15 +36,19 @@ static void check_hinge(unsigned axis,const double hinge[3])
 static void check_camera(void)
 {
     const double eye[3]={4.,8.,50.}, center[3]={4.,9.,50.}, up[3]={0.,0.,1.};
+    const double approach[3]={12.,0.,0.};
     double shiftedEye[3],shiftedCenter[3];
-    door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,0.f);
-    assert(shiftedEye[2]==eye[2]&&shiftedCenter[2]==center[2]);
-    door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,.5f);
+    door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,approach,0.f);
+    for(unsigned k=0;k<3;++k)
+        assert(shiftedEye[k]==eye[k]&&shiftedCenter[k]==center[k]);
+    door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,approach,.5f);
+    assert(shiftedEye[0]==eye[0]+12.&&shiftedCenter[0]==center[0]+12.);
     assert(fabs(shiftedEye[2]-47.2)<1e-10);
     assert(fabs(shiftedCenter[2]-shiftedEye[2]+.025)<1e-10);
     assert(shiftedCenter[1]-shiftedEye[1]==center[1]-eye[1]);
-    door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,1.f);
-    assert(fabs(shiftedEye[2]-eye[2])<1e-10&&fabs(shiftedCenter[2]-center[2])<1e-10);
+    door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,approach,1.f);
+    for(unsigned k=0;k<3;++k)
+        assert(fabs(shiftedEye[k]-eye[k])<1e-10&&fabs(shiftedCenter[k]-center[k])<1e-10);
 }
 int main(void)
 {

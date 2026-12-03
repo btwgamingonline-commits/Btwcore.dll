@@ -60,6 +60,7 @@ static struct {
     float progress;
     float position[3],lastPosition[3];
     double rotation[4],lastRotation[4],hinge[3];
+    double approach[3];
     double angle;
     ULONGLONG started;
     unsigned axis,finalFrame;
@@ -174,16 +175,6 @@ static int gui_open(void)
     return ((unsigned char (*)(void *))(*(void ***)wm)[0x70/8])(wm)!=0;
 }
 
-static int facing(void *world,const Ptr *wanted,Ptr *result)
-{
-    ((void *(*)(void *,Ptr *))(image+0x269620))(world,result);
-    if(!same(result,wanted))
-        return 0;
-    const float distance=*(const float *)((const unsigned char *)world+0xc0c);
-    const float limit=((float (*)(void *))(image+0x26a0a0))(world);
-    return distance>=0.f&&distance<=limit;
-}
-
 static void pose(void *node,const float position[3],const double rotation[4])
 {
     memcpy((unsigned char *)node+PatPosition,position,12);
@@ -252,16 +243,27 @@ static void begin_leaf(const unsigned char *ref,const Ptr *actor)
 static int begin(void *world,const Ptr *object,const Ptr *actor)
 {
     const unsigned char *ref=preview_door(object);
-    Ptr faced={0},live={0};
-    if(!ref||gui_open()||!eligible_player(actor)||!facing(world,object,&faced))
+    Ptr live={0};
+    if(!ref||gui_open()||!eligible_player(actor))
         return 0;
     const unsigned refNum=*(const unsigned *)(ref+CellRef);
     const unsigned mpNum=*(const unsigned *)(ref+CellRef+8);
+    /* The activation already identifies the door. The client's facing ray
+       can point elsewhere by the time the server acknowledgement arrives. */
     if(!resolve_door(world,object,refNum,mpNum,&live))
         return 0;
+    const float *playerPosition=(const float *)((const unsigned char *)actor->ref+RefPosition);
+    const float *doorPosition=(const float *)(ref+RefPosition);
+    const double dx=(double)doorPosition[0]-playerPosition[0];
+    const double dy=(double)doorPosition[1]-playerPosition[1];
+    const double planarDistanceSquared=dx*dx+dy*dy;
+    if(planarDistanceSquared>1.&&planarDistanceSquared<4000000.){
+        /* Short visual anticipation, capped at 12 units or 20% of the gap. */
+        const double scale=planarDistanceSquared>3600. ? 12./sqrt(planarDistanceSquared) : .2;
+        preview.approach[0]=dx*scale;
+        preview.approach[1]=dy*scale;
+    }
     begin_leaf(ref,actor);
-    if(!preview.node&&!nativeLookAt)
-        return 0;
     preview.world=world; preview.door=*object; preview.actor=*actor;
     preview.refNum=refNum; preview.mpNum=mpNum;
     preview.started=GetTickCount64();
@@ -432,27 +434,28 @@ static __attribute__((noinline)) void camera_look_at(void *camera,const double *
         GetCurrentThreadId()==__atomic_load_n(&gameThread,__ATOMIC_ACQUIRE)&&
         preview.world&&preview.progress>0.f&&preview.progress<1.f){
         double shiftedEye[3],shiftedCenter[3];
-        door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,preview.progress);
+        door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,preview.approach,preview.progress);
         nativeLookAt(camera,shiftedEye,shiftedCenter,up);
     }else
         nativeLookAt(camera,eye,center,up);
 }
 
-static void install_camera(void)
+static int install_camera(void)
 {
     static const unsigned char call[]={0xff,0x15,0xff,0x1a,0x70,0x00};
     LookAt *slot=(LookAt *)(image+CameraLookAtIat);
     HMODULE osg=GetModuleHandleW(L"osg.dll");
     if(!osg||!readable(image+CameraLookAtCall,sizeof(call))||
         memcmp(image+CameraLookAtCall,call,sizeof(call))||!readable(slot,sizeof(*slot)))
-        return;
+        return 0;
     LookAt target=(LookAt)GetProcAddress(osg,"?setViewMatrixAsLookAt@Camera@osg@@QEAAXAEBVVec3d@2@00@Z");
     DWORD old,ignored;
     if(!target||*slot!=target||!VirtualProtect(slot,sizeof(*slot),PAGE_READWRITE,&old))
-        return;
+        return 0;
     nativeLookAt=target;
     __atomic_store_n(slot,camera_look_at,__ATOMIC_RELEASE);
     VirtualProtect(slot,sizeof(*slot),old,&ignored);
+    return 1;
 }
 
 static unsigned install_world_hooks(unsigned options)
@@ -466,12 +469,9 @@ static unsigned install_world_hooks(unsigned options)
         VirtualProtect(update,8,oldUpdate,&ignored);
         return 0;
     }
-    if(options&Preview){
-        install_camera();
-        if(!nativeLookAt&&!(retainNode&&releaseNode&&dirtyBound)){
-            options&=~Preview;
-            VirtualProtect(activate,8,oldActivate,&ignored);
-        }
+    if((options&Preview)&&!install_camera()){
+        options&=~Preview;
+        VirtualProtect(activate,8,oldActivate,&ignored);
     }
     if(options){
         __atomic_store_n(&pendingEase,options&Ease,__ATOMIC_RELEASE);
