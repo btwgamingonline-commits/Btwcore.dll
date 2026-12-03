@@ -82,11 +82,13 @@ local function makePlayer(book)
 end
 local status=customEventHooks.makeEventStatus(true,true)
 local function event(name,...)customEventHooks.triggerHandlers(name,status,{...})end
-local function login(book)
+local function login(book,quick,selected)
     event("OnPlayerDisconnect",1)
     live,defined,outgoing={}, {}, {}
     for id,t in pairs(static)do defined[id]=t end
     local p=makePlayer(book);Players={[1]=p}
+    p.data.quickKeys=quick
+    if selected then p.data.miscellaneous={selectedSpell=selected} end
     p:LoadSpellbook()  -- stock load before the add-on sends dynamic definitions
     event("OnPlayerFinishLogin",1)
     return p
@@ -269,6 +271,8 @@ local function relogTrap(delayed)
     assert(defined[trap3]==0 and live[trap3] and live.haste)
     assert(skills.GetSkillLevel(1,8,8)==3 and account.data.btwSkills.points==30)
     assert(#outgoing==2 and outgoing[1].mode==0 and outgoing[2].mode==1)
+    -- The server fixture models the legacy native client. The matching native
+    -- regression lives in tests/test_spellbook_runtime.c.
     assert((liveObjects[trap3]~=currentObjects[trap3])==delayed)
     assert(account.data.quickKeys[2].itemId:lower()==trap3 and account.data.quickKeys[8].itemId=="haste")
     assert(account.data.miscellaneous.selectedSpell:lower()==trap3)
@@ -288,3 +292,17 @@ assert(account.data.quickKeys[2].itemId:lower()=="btw_cast_8_8_iv" and account.q
 assert(account.data.miscellaneous.selectedSpell:lower()=="btw_cast_8_8_iv" and account.selectionSends==2)
 relogTrap(true)
 print("PASS relog with overlapping static and dynamic spell IDs and delayed definitions, quick keys and selection follow rank, save rollback")
+
+p=login({skills.classes[8].first,skills.GetSkillSpellId(8,8,3),trap3,"haste"},{
+    [1]={keyType=1,itemId="btw_skill_8_8_III"},[2]={keyType="1",itemId="thief_trap_1"},
+    [3]={keyType=1,itemId="btw_cast_8_8_X"},[4]={keyType=1,itemId="thief_trap_2"},
+    [5]={keyType=2,itemId="thief_trap_1"},[6]={keyType=1,itemId="haste"},
+},"btw_skill_8_8_III")
+for i=1,3 do assert(p.data.quickKeys[i].itemId:lower()==trap3) end
+assert(p.data.quickKeys[4].itemId=="thief_trap_2" and p.data.quickKeys[5].itemId=="thief_trap_1")
+assert(p.data.quickKeys[6].itemId=="haste" and p.data.miscellaneous.selectedSpell:lower()==trap3)
+local reanimate=assert(skills.GetSkillCastId(3,26,1))
+p=login({skills.classes[3].first,skills.GetSkillSpellId(3,26,1)},
+    {[1]={keyType=1,itemId="btw_cast_3_26"}})
+assert(p.data.quickKeys[1].itemId:lower()==reanimate:lower() and owns(p,reanimate))
+print("PASS legacy trap and resurrection slots follow the owned active cast without changing other bindings")

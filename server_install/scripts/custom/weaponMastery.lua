@@ -1174,6 +1174,7 @@ summonGear81.Install(btwSkills.GetCurrentClassId,nodeLevel)
 local reanimate73=require("custom.btwReanimate73").Install(btwSkills.GetCurrentClassId,nodeLevel,rc9ApplyNecro,combatPerks68.Refresh)
 
 btwSkills.ActivateExternalSkill=function(pid,c,n,level,d)
+    if c==4 and d.gladiatorSlow then return skill205.gladiatorSlow.Cast(pid,level,d) end
     if c==6 and d.smithSlam102 then return false,"Гнев Даэдра срабатывает при ударе оружием." end
     if c==3 and d.summon75 then return necro75.Cast(pid,d.summon75) end
     if c==3 and n==26 and d.reanimate73 then return reanimate73.Cast(pid) end
@@ -1715,6 +1716,7 @@ function skill205.trapLeech(pid,damage,health)
     if pid and health and health>0 then skill205.restoreLife(pid,math.min(damage,health)) end
 end
 local traps96=require("custom.btwTraps96").Install({
+ actorSlow=function(...) if skill205.gladiatorSlow then skill205.gladiatorSlow.ActorCast(...) end end,
  tierLevel=smith102.TierLevel,
  authority=function(name)local c=LoadedCells[name];return c and(c.GetAuthority and c:GetAuthority()or c.authority)end,
  critical101=combatPerks68.Roll101,
@@ -1910,8 +1912,8 @@ local function rc10CastBookSkill(pid,classId,nodeId,level)
     local d=btwSkills.Effects.catalog[classId] and btwSkills.Effects.catalog[classId][nodeId]
     if not d or d.disabled then return false end
     if classId==6 and d.smithSlam102 then return false end
-    --118: book and GUI must reach the same existing healer executor.
-    if classId==1 and (nodeId==11 or nodeId==12) then
+    -- Book and GUI use the same class executor and cooldown.
+    if (classId==1 and (nodeId==11 or nodeId==12)) or (classId==4 and d.gladiatorSlow) then
         local ok,msg=btwSkills.ActivateExternalSkill(pid,classId,nodeId,level,d)
         if msg then tes3mp.MessageBox(pid,-1,msg)end
         return ok
@@ -1972,6 +1974,20 @@ local function rc11NearbyPlayers(pid,radius,partyOnly,adjacentExteriors)
     end
     return out
 end
+
+skill205.gladiatorSlow = require("custom.btwGladiatorSlow").Install({
+    alive = rc10PlayerAlive, class = btwSkills.GetCurrentClassId,
+    cell = rc10Cell, pos = rc10PlayerPos, objectPos = rc10ObjectPos, distance2 = rc10Dist2,
+    cooldown = rc9Cooldown, nearbyPlayers = rc11NearbyPlayers,
+    allies = traps96.Allies, actorOwner = combatPerks68.OwnedActor216,
+    grouped = function(pid)
+        local own = rc10Lower(Players[pid].accountName)
+        for name in pairs(rc11PartyNames(pid)) do
+            if name ~= own then return true end
+        end
+        return false
+    end
+})
 local function rc11AllPartyPlayers(pid)
     local allowed=rc11PartyNames(pid)
     local targets={}

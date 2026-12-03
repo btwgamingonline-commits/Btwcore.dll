@@ -513,3 +513,25 @@ local enchant=active(1,"star",50,2);enchant.effects[1].id=14
 emit("OnPlayerSpellsActive",2,{action=1,spellsActive={star={enchant}}})
 assert(last(1,"Class_BTWLifesteal").magnitude==10)
 print("PASS both shield reactions roll learned criticals and leech; exact elemental shields, passive ranks, no exposure cooldown and enchanted-item leech")
+
+if catalogue[4][28] and catalogue[4][28].gladiatorSlow then
+    now=now+60
+    for _,p in pairs(Players) do p.data.spellsActive={} end
+    Players[1].cell,Players[2].cell="Balmora","Balmora"
+    Players[1].data.stats.healthCurrent=200
+    Players[2].data.stats.healthCurrent=200
+    Players[1].cellsLoaded={"Balmora"}
+    group={}
+    LoadedCells.Balmora.data.packets={spellsActive={}}
+    tableHelper.insertValueIfMissing=function()end
+    packetBuilder.AddActorSpellsActive=function()end
+    tes3mp.GetAttributeBase=function()return 100 end
+    tes3mp.GetAttributeModifier=function()return 0 end
+    tes3mp.GetAttributeDamage=function()return 0 end
+    ranks(1,4,{[28]=1})
+    book(1,4,28,1)
+    assert(last(2,"btw_gladiator_time_shift").duration==3)
+    local wrongRank=skills.GetSkillCastId(4,28,2)
+    assert(necroCast(wrongRank,1).validDefaultHandler==false)
+    print("PASS owned Time Rift goes from the book through the real WeaponMastery handler and rejects the wrong rank")
+end

@@ -1007,25 +1007,38 @@ local function session(pid)
     if not sessions[pid] or sessions[pid].player121~=p then sessions[pid]={last=0,quote=nil,player121=p} end
     return sessions[pid]
 end
--- Quick slots and the selected spell store IDs instead of skill ranks.
--- Only retarget an older rank to a newer, actually learned cast of that node.
+-- Upgrade saved quick keys only to a cast already owned by the character.
+-- Older plugins exposed the trap rank marker itself as a castable spell.
+local legacyQuickTraps={thief_trap_1=8,thief_trap_2=11,thief_trap_4=13}
 local function repairCastBindings(p)
+    local keys=type(p.data.quickKeys)=="table" and p.data.quickKeys or {}
+    local misc=type(p.data.miscellaneous)=="table" and p.data.miscellaneous
+    if not next(keys) and not (misc and misc.selectedSpell) then return {} end
     local index=spellbookIndex(p)
     local function replacement(id)
-        if type(id)~="string" or hasSpell(p,id,index) then return end
-        local c,n,roman=lower(id):match("^btw_cast_([1-9])_(%d+)_([ivx]+)$")
-        if not c then return end
-        local old=ROMAN_TO_LEVEL[roman:upper()]
-        if not old then return end
-        c,n=tonumber(c),tonumber(n)
+        if type(id)~="string" then return end
+        local key=lower(id)
+        local c,n,roman=key:match("^btw_cast_([1-9])_(%d+)_([ivx]+)$")
+        if c then
+            if not ROMAN_TO_LEVEL[roman:upper()] then return end
+            c,n=tonumber(c),tonumber(n)
+            local d=M.Effects.catalog[c] and M.Effects.catalog[c][n]
+            if not d or key~=lower(d.castId).."_"..roman then return end
+        elseif key=="btw_cast_3_26" then
+            c,n=3,26
+        else
+            local trap=key:match("^btw_skill_8_(%d+)_[ivx]+$")
+            n=legacyQuickTraps[key] or tonumber(trap)
+            if n~=8 and n~=11 and n~=13 then return end
+            c=8
+        end
         local rank=classSkillLevel(p,c,n,index)
-        if rank<=old then return end
         local cast=classSkillCastId(c,n,rank)
-        if cast and hasSpell(p,cast,index) then return cast end
+        if cast and lower(cast)~=key and hasSpell(p,cast,index) then return cast end
     end
     local changes={}
-    for _,slot in pairs(p.data.quickKeys or {}) do
-        if type(slot)=="table" and slot.keyType==1 then
+    for _,slot in pairs(keys) do
+        if type(slot)=="table" and tonumber(slot.keyType)==1 then
             local cast=replacement(slot.itemId)
             if cast then
                 changes[#changes+1]={slot,"itemId",slot.itemId}
@@ -1033,8 +1046,7 @@ local function repairCastBindings(p)
             end
         end
     end
-    local misc=p.data.miscellaneous
-    local selected=type(misc)=="table" and replacement(misc.selectedSpell)
+    local selected=misc and replacement(misc.selectedSpell)
     if selected then
         changes[#changes+1]={misc,"selectedSpell",misc.selectedSpell}
         misc.selectedSpell=selected
