@@ -100,7 +100,7 @@ static SpawnBloodFn gSpawnBloodOriginal;
 static EngineFrameFn gEngineFrameOriginal;
 static unsigned gStatus;
 /* DeathFX runtime knobs are local and bounded; preflight may leave them idle. */
-static unsigned bdSlowEnabled=1,bdAccentAllowed=0;
+static unsigned bdSlowEnabled,bdAccentAllowed=0;
 static wchar_t gLogPath[MAX_PATH];
 static NativeString gEmpty;
 static NativeString gModels[MAX_MODELS];
@@ -314,7 +314,7 @@ BTW_MODULE_API int BetterCombat_TriggerSlowmoBig(void){return start_slowmo(BIG_S
 BTW_MODULE_API unsigned BetterCombat_GetSlowmoScaleX1000(void){float s=slowmo_scale_at(GetTickCount64());if(s<0)s=0;if(s>1)s=1;return (unsigned)(s*1000.0f+0.5f);}
 BTW_MODULE_API unsigned BetterCombat_GetSlowmoCount(void){return gSlowmoCount;}
 BTW_MODULE_API int BetterCombat_RenderImpactMaterial(unsigned material,float x,float y,float z){Vec3f p={x,y,z};switch(material){case 1:return render_model(gLastWorld,IDX_IMPACT_METAL,&p,0.85f);case 2:return render_model(gLastWorld,IDX_IMPACT_CLOUD_SMALL,&p,0.85f);case 3:return render_model(gLastWorld,IDX_IMPACT_CLOUD_SMALL,&p,0.82f);case 4:return render_model(gLastWorld,IDX_IMPACT_WATER,&p,0.90f);case 5:return 0;case 6:return render_model(gLastWorld,IDX_IMPACT_PARRY,&p,0.80f);case 7:return render_model(gLastWorld,IDX_IMPACT_SHIELD,&p,0.80f);default:return render_model(gLastWorld,IDX_IMPACT_CLOUD_SMALL,&p,0.70f);}}
-BTW_MODULE_API int BetterCombat_TriggerShake(unsigned strengthX1000,unsigned durationX1000){float a=(float)strengthX1000/1000.0f,b=(float)durationX1000/1000.0f;start_shake(a,b);return 1;}
+BTW_MODULE_API int BetterCombat_TriggerShake(unsigned strengthX1000,unsigned durationX1000){float a=(float)strengthX1000/1000.0f,b=(float)durationX1000/1000.0f;start_shake(a,b);return gCameraShakeEnabled;}
 BTW_MODULE_API unsigned BetterCombat_GetShakeCount(void){return gShakeCount;}
 BTW_MODULE_API unsigned BetterCombat_GetFlashCount(void){return gFlashCount;}
 BTW_MODULE_API unsigned BetterCombat_GetBloodVfxCount(void){return 0;}
@@ -346,6 +346,10 @@ BTW_MODULE_API int BetterCombat_Initialize(void){
  if(!readable(gHost+RVA_ENV_GET_WORLD,sizeof(worldsig))||memcmp(gHost+RVA_ENV_GET_WORLD,worldsig,sizeof(worldsig))){log_line("REFUSED: Environment::getWorld signature mismatch.");return 0;}
  {unsigned char *relay=gHost+RVA_MAIN_RELAY;for(unsigned i=0;i<14;i++)if(relay[i]!=0){log_line("REFUSED: Main-frame relay cave is not empty.");return 0;}}
  gStatus|=BC_STATUS_HOST_OK;
+ wchar_t effectsIni[MAX_PATH];
+ make_path(effectsIni,MAX_PATH,L"BTWCore.ini");
+ gCameraShakeEnabled=GetPrivateProfileIntW(L"BetterCombat",L"CameraShake",0,effectsIni)!=0;
+ bdSlowEnabled=GetPrivateProfileIntW(L"BetterCombat",L"SlowMotion",0,effectsIni)!=0;
  /* The old collapse/fade/reform hooks stay in the source for rollback. */
 #if BDFX_ENABLE_ASH_REMAINS
  if(bd_preflight()&&bd_resources()&&bd_prepare_hooks()){

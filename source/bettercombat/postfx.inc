@@ -131,6 +131,7 @@ void BetterCombat_Boss83(unsigned level){if(level>10)level=0;if(level!=boss83Lev
 static volatile int gStealthFxTarget;
 static volatile float gStealthFxValue;
 static volatile ULONGLONG gStealthFxChangedAt;
+static int gCameraShakeEnabled;
 static volatile ULONGLONG gShakeStartedAt,gShakeDurationMs;
 static volatile float gShakeStrengthRad;
 static volatile float gShakeSeed;
@@ -204,7 +205,8 @@ static int init_gl_api(void){
 
 static float bc_noise(float t){return (float)(sin((double)t*12.9898)*0.6+sin((double)t*27.7+1.3)*0.3+sin((double)t*53.3+2.1)*0.1);}
 static void start_shake(float strengthMult,float durationMult){
- if(strengthMult<=0||durationMult<=0)return;gShakeStartedAt=GetTickCount64();gShakeDurationMs=(ULONGLONG)(300.0f*durationMult);if(gShakeDurationMs<60)gShakeDurationMs=60;gShakeStrengthRad=0.01745329252f*strengthMult;gShakeSeed=(float)((gShakeStartedAt^(gShakeStartedAt>>17))%10000u)*0.01f;gShakeCount++;gStatus|=BC_STATUS_SHAKE;
+ if(!gCameraShakeEnabled||strengthMult<=0||durationMult<=0)return;
+ gShakeStartedAt=GetTickCount64();gShakeDurationMs=(ULONGLONG)(300.0f*durationMult);if(gShakeDurationMs<60)gShakeDurationMs=60;gShakeStrengthRad=0.01745329252f*strengthMult;gShakeSeed=(float)((gShakeStartedAt^(gShakeStartedAt>>17))%10000u)*0.01f;gShakeCount++;gStatus|=BC_STATUS_SHAKE;
 }
 static float flash_envelope_at(ULONGLONG now){
  ULONGLONG st=gFlashStartedAt,d=gFlashDurationMs;if(!st||!d||now<st)return 0;ULONGLONG age=now-st;if(age>=d){gFlashStartedAt=0;gFlashDurationMs=0;gFlashStrength=0;gStatus&=~BC_STATUS_FLASH;return 0;}float t=(float)age/(float)d;if(t<SLOW_IN_FRAC){float x=t/SLOW_IN_FRAC;return gFlashStrength*ease_out_cubic(x);}if(t<SLOW_IN_FRAC+SLOW_HOLD_FRAC)return gFlashStrength;{float x=(t-(SLOW_IN_FRAC+SLOW_HOLD_FRAC))/SLOW_OUT_FRAC;if(x>1)x=1;return gFlashStrength*(1.0f-ease_in_cubic(x));}

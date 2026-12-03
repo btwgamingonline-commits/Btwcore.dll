@@ -373,7 +373,7 @@ static void bd_tick_after_world(float simulationDt){
 static int bd_resources(void){
  wchar_t ini[MAX_PATH];make_path(ini,MAX_PATH,L"BTWCore.ini");
 #define BDFX_OPTION(dst,key) dst=GetPrivateProfileIntW(L"BetterCombat",L##key,1,ini)!=0
- BDFX_OPTION(bdStrongEnabled,"StrongHit");BDFX_OPTION(bdSlowEnabled,"SlowMotion");
+ BDFX_OPTION(bdStrongEnabled,"StrongHit");
 #if BDFX_ENABLE_ASH_REMAINS
  BDFX_OPTION(bdDeathEnabled,"DeathFX");BDFX_OPTION(bdFadeEnabled,"DeathFade");
  wchar_t path[MAX_PATH];
