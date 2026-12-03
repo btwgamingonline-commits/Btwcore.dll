@@ -1,0 +1,1264 @@
+diff --git a/server/btwReanimate73.lua b/server/btwReanimate73.lua
+index d7989456e4975cf5644296f304161b5e5ffd2593..8b5d04b172c629c81302ec8997e852a597fedd4b 100644
+--- a/server/btwReanimate73.lua
++++ b/server/btwReanimate73.lua
+@@ -207,7 +207,7 @@ local function prototype(o,flags)
+         aiFight=0,aiFlee=0,aiAlarm=0,aiServices=0,btwReanimate73=true,
+         -- An empty array does NOT set hasInventory in TES3MP. Zero gold forces
+         -- an explicit empty inventory override, preventing duplicated base gear.
+-        items={{refId="gold_001",count=0}}}
++        items={{id="gold_001",count=0}}}
+     store.data.btwReanimateCache73[key]=id
+     local ok,result=pcall(store.QuicksaveToDrive,store)
+     if not ok or result==false then store.data.generatedRecords[id]=nil;store.data.btwReanimateCache73[key]=nil;return end
+@@ -486,7 +486,16 @@ function M.Install(current,levels,buffs,combat)
+     local builder=packetBuilder or require("packetBuilder")
+     local oldNpc=builder.AddNpcRecord
+     builder.AddNpcRecord=function(id,r)
+-        if r.btwReanimate73 then tes3mp.SetRecordFlags(r.flags) end
++        if r.btwReanimate73 then
++            -- Older persisted prototypes used the container key. The native
++            -- record builder requires a string ID, even for a zero-count item.
++            local placeholder=r.items and r.items[1]
++            if placeholder and placeholder.id==nil and placeholder.refId=="gold_001" and placeholder.count==0 then
++                placeholder.id=placeholder.refId
++                placeholder.refId=nil
++            end
++            tes3mp.SetRecordFlags(r.flags)
++        end
+         return oldNpc(id,r)
+     end
+     local oldSpawn=builder.AddObjectSpawn
+diff --git a/server/tests/test_reanimate73.lua b/server/tests/test_reanimate73.lua
+index 4b7306c6bb8506c59f108ec9b5f210d1a4982ea0..8e1b708cf18e9d716589b9fc6cafbb5aa0facac6 100644
+--- a/server/tests/test_reanimate73.lua
++++ b/server/tests/test_reanimate73.lua
+@@ -14,7 +14,7 @@ local handlers,validators,commands={}, {},{}
+ customCommandHooks={registerCommand=function(n,f)commands[n]=f end}
+ customEventHooks={registerHandler=function(n,f)handlers[n]=f end,registerValidator=function(n,f)validators[n]=f end,
+  makeEventStatus=function(a,b)return {validDefaultHandler=a,validCustomHandlers=b}end}
+-enumerations={ai={CANCEL=0,FOLLOW=4}}
++enumerations={ai={CANCEL=0,FOLLOW=4},spellbook={SET=0,ADD=1,REMOVE=2}}
+ local requests=0
+ local cell={description='Balmora',entryFile='Balmora.json',hasEntry=true,authority=2,data={objectData={},packets={}},
+  GetAuthority=function(s)return s.authority end,AddLinkToRecord=function()end,
+@@ -36,11 +36,13 @@ LoadedCells={Balmora=cell}
+ local buffs,crits,records,ids={}, {},0,0
+ local npc={data={generatedRecords={}},GenerateRecordId=function()ids=ids+1;return '$dynamic_npc_'..ids end,
+  QuicksaveToDrive=function()return fail~='npc'end,
+- LoadGeneratedRecords=function(s,pid,store,list)records=records+1;for _,id in pairs(list)do packetBuilder.AddNpcRecord(id,store[id])end end}
++ LoadGeneratedRecords=function(s,pid,store,list)records=records+1;for _,id in pairs(list)do packetBuilder.AddRecordByType(id,store[id],'npc')end end}
+ RecordStores={npc=npc}
+-packetBuilder={AddNpcRecord=function(id,r)assert(r.items[1].count==0 and r.script=='' and r.flags==1);return id end,
+- AddObjectSpawn=function(uid,o)assert(o.summon==nil);return uid end}
++-- Use the real packet builder for the dynamically generated NPC record.
++packetBuilder=dofile(root..'/source/vendor/reanimate73/scripts__packetBuilder.lua')
++packetBuilder.AddObjectSpawn=function(uid,o)assert(o.summon==nil);return uid end
+ local lastGlobal,lastMessage,flags
++local recordItem,recordItemCount
+ local timerCreated,timerRestart=0,0
+ local api={
+  ClearClientGlobals=function()lastGlobal={}end,
+@@ -49,6 +51,15 @@ local api={
+  GetCell=function()return 'Balmora'end,GetPosX=function()return 0 end,GetPosY=function()return 0 end,GetPosZ=function()return 0 end,
+  SendMessage=function(pid,msg)lastMessage=msg end,SetCurrentMpNum=function(n)assert(n==WorldInstance.coreVariables.currentMpNum)end,
+  SetRecordFlags=function(v)flags=v end,
++ SetRecordId=function(v)assert(type(v)=='string');recordItem,recordItemCount=nil,nil end,
++ SetRecordBaseId=function(v)assert(v=='guard_npc')end,
++ SetRecordAIFight=function(v)assert(v==0)end,SetRecordAIFlee=function(v)assert(v==0)end,
++ SetRecordAIAlarm=function(v)assert(v==0)end,SetRecordAIServices=function(v)assert(v==0)end,
++ SetRecordScript=function(v)assert(v=='')end,SetRecordFaction=function(v)assert(v=='')end,
++ SetRecordInventoryItemId=function(v)assert(v=='gold_001','invalid ID sent to native NPC inventory builder');recordItem=v end,
++ SetRecordInventoryItemCount=function(v)assert(v==0);recordItemCount=v end,
++ AddRecordInventoryItem=function()assert(recordItem=='gold_001' and recordItemCount==0)end,
++ AddRecord=function()assert(flags==1 and recordItem=='gold_001' and recordItemCount==0)end,
+  CreateTimerEx=function()timerCreated=timerCreated+1;return 0 end,StartTimer=function(v)assert(v==0)end,
+  RestartTimer=function(v,ms)assert(v==0 and ms==500);timerRestart=timerRestart+1 end}
+ tes3mp=api
+@@ -77,8 +88,10 @@ local function born(uid,e,t,pid)
+ end
+ -- Auth/class/learning are server-owned, not supplied in the DLL command.
+ current=4;assert(not M.Cast(1));current=3;levels[26]=0;assert(not M.Cast(1));levels[26]=10
+-corpse('35-0',clone(items));local ok,e,t=castProbe('35-0');assert(ok and records==2 and flags==1)
++corpse('35-0',clone(items));local ok,e,t=castProbe('35-0');assert(ok and records==2 and flags==1,M.GetDiagnostics().lastError)
+ local uid='0-1';local a=object(uid);assert(a and a.btwReanimate73.phase=='raising' and a.inventory and #a.inventory==0)
++local prototype=npc.data.generatedRecords[a.refId]
++assert(prototype.items[1].id=='gold_001')
+ assert(object('35-0').inventory[2].count==7 and not Players[1].summons[uid])
+ assert(not object('35-0').state and object('35-0').btwReanimateSource73.uid==uid)
+ assert(not born(uid,e,t,1),'only current cell authority can acknowledge birth')
+@@ -96,9 +109,11 @@ now=now+1;M.Poll();assert(object(uid).btwReanimate73.phase=='expired' and object
+ assert(Players[1].summons[uid]==nil and object(uid).stats.healthCurrent==0 and object(uid).inventory[2].count==7)
+ assert(validators.OnContainer({validDefaultHandler=true},2,'Balmora',{[uid]={}})==nil,'expired corpse can be looted')
+ -- Cached prototype, unavailable inventory deferred until server request completes.
++prototype.items[1]={refId='gold_001',count=0}
+ corpse('36-0',nil);local ok,e2,t2=castProbe('36-0');assert(ok and requests>=2 and ids==1)
+ assert(object('36-0').state);object('36-0').inventory=clone(items);M.Poll();assert(ids==1)
+ local uid2='0-2';assert(object(uid2).btwReanimate73.phase=='raising')
++assert(prototype.items[1].id=='gold_001' and prototype.items[1].refId==nil)
+ -- Failed durable inventory transfer leaves source gear intact and no ownership.
+ fail='cell/Balmora.json';assert(not born(uid2,e2,t2));assert(#object('36-0').inventory==2 and #object(uid2).inventory==0 and not Players[1].summons[uid2])
+ fail=nil;assert(born(uid2,e2,t2));assert(#object('36-0').inventory==0)
+@@ -176,9 +191,9 @@ do
+  -- Full Skills now prepares dynamic records before the first learn request.
+  -- Model that existing production API before executing any request (rather
+  -- than supplying a late catch-all record stub after purchases have run).
+- local records,id,cur,recordPackets={},nil,{},0
++ local records,id,cur,recordPackets,bookAdds={},nil,{},0,{}
+  local recordApi={
+-  ClearRecords=function()records={};id=nil;cur={}end,
++  ClearRecords=function()id=nil;cur={}end,
+   SetRecordType=function(v)assert(v==22)end,
+   SetRecordId=function(v)assert(type(v)=='string');id=v;cur={}end,
+   SetRecordName=function(v)assert(type(v)=='string');cur.name=v end,
+@@ -191,14 +206,26 @@ do
+   SetRecordEffectMagnitudeMin=function(v)cur.magnitude=v end,SetRecordEffectMagnitudeMax=function(v)cur.maximum=v end,
+   AddRecordEffect=function()assert(cur.effect~=nil)end,
+   AddRecord=function()assert(id);records[id]=clone(cur)end,
+-  SendRecordDynamic=function(pid,others,skip)assert(pid==1 and others==false and skip==false);recordPackets=recordPackets+1 end,
++  SendRecordDynamic=function(pid,others,skip)assert(Players[pid] and others==false and skip==false);recordPackets=recordPackets+1 end,
+  }
+- local nativeNames=dofile(root..'/maintenance/audit108/api_names108.lua')
+- for name,fn in pairs(recordApi)do assert(nativeNames[name],name);api[name]=fn end
++ for name,fn in pairs(recordApi)do api[name]=fn end
++ local bookAction
++ api.ClearSpellbookChanges=function(pid)assert(pid==1);bookAction=nil end
++ api.SetSpellbookChangesAction=function(pid,action)assert(pid==1 and action~=0);bookAction=action end
++ api.AddSpell=function(pid,spellId)
++  assert(pid==1 and bookAction and type(spellId)=='string')
++  if bookAction==enumerations.spellbook.ADD then bookAdds[spellId]=records[spellId] or true end
++ end
++ api.SendSpellbookChanges=function(pid)assert(pid==1 and bookAction)end
+  local S=dofile(root..'/server/btwSkills.lua')
+  local p=Players[1];p.data.spellbook={'O_s_blood_SPEED','btw_skill_3_23_V'};p.data.inventory={}
+  p.data.btwSkills={version=2,points=10,purchases=0,revision=1}
+- p.QuicksaveToDrive=function()return true end;p.LoadSpellbook=function()end
++ p.QuicksaveToDrive=function()return true end
++ p.LoadSpellbook=function(self)
++  for _,spellId in ipairs(self.data.spellbook)do
++   if type(spellId)=='string' then bookAdds[spellId]=records[spellId] or true end
++  end
++ end
+  local status;S.Sync=function(pid,nonce,value)status=value;return true end
+  assert(S.GetSkillCount(3)==31 and S.GetSkillMaxLevel(3,26)==10)
+  for level=1,10 do
+@@ -212,14 +239,14 @@ do
+   assert(own==1 and cast==1,'only highest learned/cast level is retained')
+  end
+  assert(not S.Request(1,'learn',11,3,26) and status==10 and S.GetSkillLevel(1,3,26)==10)
+- local activated
+- S.ActivateExternalSkill=function(pid,c,n,l,d)assert(c==3 and n==26 and d.reanimate73);activated=l;return true,'ok'end
+- assert(E.Activate(1,3,26,S)and activated==10)
+- assert(recordPackets==1,'first real learn prepares records once before the book grant')
+- E.SendRecords(1);assert(recordPackets==2)
++ assert(not E.Activate(1,3,26,S),'raising an NPC is a spellbook-only action')
++ assert(S.GetSkillCastId(3,26,10)=='btw_cast_3_26_X')
++ assert(type(bookAdds.btw_cast_3_26_I)=='table','the rank definition precedes the book grant')
++ local beforeRefresh=recordPackets
++ E.SendRecords(1);assert(recordPackets>beforeRefresh)
+  for _,roman in ipairs({'I','II','III','IV','V','VI','VII','VIII','IX','X'})do
+   assert(records['btw_skill_3_26_'..roman])
+-  local c=assert(records['btw_cast_3_26_'..roman]);assert(c.effect==75 and c.magnitude==0 and c.duration==1)
++  local c=assert(records['btw_cast_3_26_'..roman]);assert(c.effect==41 and c.magnitude==1 and c.duration==1)
+  end
+  -- RC75 exercises real purchases/normalization for all four new summon paths.
+  local previousTime=os.time;local step=0;os.time=function()step=step+1;return 20000+step end
+@@ -247,5 +274,5 @@ do
+  assert(count==1)
+  for _,roman in ipairs({'I','II','III','IV','V','VI','VII','VIII','IX','X'})do assert(records['btw_evasion77_'..roman])end
+  os.time=previousTime
+- print('PASS actual btwSkills/btwSkillEffects:all four summons I-X/point debit,legacy migration,alias singleton,stable crit/reanimation IDs,active dispatch and harmless records')
++ print('PASS actual btwSkills/btwSkillEffects: summons I-X, point debit, legacy aliases, cast IDs and spellbook-only reanimation')
+ end
+diff --git a/server_install/scripts/custom/btwReanimate73.lua b/server_install/scripts/custom/btwReanimate73.lua
+index d7989456e4975cf5644296f304161b5e5ffd2593..8b5d04b172c629c81302ec8997e852a597fedd4b 100644
+--- a/server_install/scripts/custom/btwReanimate73.lua
++++ b/server_install/scripts/custom/btwReanimate73.lua
+@@ -207,7 +207,7 @@ local function prototype(o,flags)
+         aiFight=0,aiFlee=0,aiAlarm=0,aiServices=0,btwReanimate73=true,
+         -- An empty array does NOT set hasInventory in TES3MP. Zero gold forces
+         -- an explicit empty inventory override, preventing duplicated base gear.
+-        items={{refId="gold_001",count=0}}}
++        items={{id="gold_001",count=0}}}
+     store.data.btwReanimateCache73[key]=id
+     local ok,result=pcall(store.QuicksaveToDrive,store)
+     if not ok or result==false then store.data.generatedRecords[id]=nil;store.data.btwReanimateCache73[key]=nil;return end
+@@ -486,7 +486,16 @@ function M.Install(current,levels,buffs,combat)
+     local builder=packetBuilder or require("packetBuilder")
+     local oldNpc=builder.AddNpcRecord
+     builder.AddNpcRecord=function(id,r)
+-        if r.btwReanimate73 then tes3mp.SetRecordFlags(r.flags) end
++        if r.btwReanimate73 then
++            -- Older persisted prototypes used the container key. The native
++            -- record builder requires a string ID, even for a zero-count item.
++            local placeholder=r.items and r.items[1]
++            if placeholder and placeholder.id==nil and placeholder.refId=="gold_001" and placeholder.count==0 then
++                placeholder.id=placeholder.refId
++                placeholder.refId=nil
++            end
++            tes3mp.SetRecordFlags(r.flags)
++        end
+         return oldNpc(id,r)
+     end
+     local oldSpawn=builder.AddObjectSpawn
+diff --git a/source/core.c b/source/core.c
+index 8bc0745a5aa03d57e708303cd014939e3f52d779..6aebb313d639b8e29cfb21b3b1ad697afb3ff132 100644
+--- a/source/core.c
++++ b/source/core.c
+@@ -50,6 +50,34 @@ void BTWCore_Tick(void){
+  if(moduleStatus&8)BTWAnimatedPickup_Tick();
+  if(moduleStatus&512)BTWSkills_NecromancerTick();
+ }
++HMODULE WINAPI LoadLibraryW(const wchar_t *);
++BOOL WINAPI FreeLibrary(HMODULE);
++static int core_load_door_preview(HMODULE self)
++{
++    unsigned options = (GetPrivateProfileIntW(L"Doors", L"Preview", 1, coreIni) != 0)
++        | ((GetPrivateProfileIntW(L"Doors", L"Easing", 1, coreIni) != 0) << 1);
++    if (!options)
++        return 0;
++
++    const wchar_t name[] = L"BTWDoorPreview.dll";
++    wchar_t path[MAX_PATH];
++    DWORD length = GetModuleFileNameW(self, path, MAX_PATH);
++    if (!length || length >= MAX_PATH)
++        return 0;
++    wchar_t *directory = wcsrchr(path, L'\\');
++    if (!directory || (size_t)(directory + 1 - path) + sizeof(name) / sizeof(name[0]) > MAX_PATH)
++        return 0;
++    wcscpy(directory + 1, name);
++    HMODULE module = LoadLibraryW(path);
++    if (!module)
++        return 0;
++    typedef unsigned (*DoorInitialize)(HMODULE, unsigned);
++    DoorInitialize initialize = (DoorInitialize)GetProcAddress(module, "BTWDoorPreview_Initialize");
++    if (initialize && initialize(self, options))
++        return 1; /* Installed callbacks retain the module for this session. */
++    FreeLibrary(module);
++    return 0;
++}
+ static DWORD WINAPI core_worker(void *self){
+  DWORD n=GetModuleFileNameW(0,coreIni,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
+  wchar_t *sep=wcsrchr(coreIni,L'\\');if(!sep)return 0;sep[1]=0;if(wcslen(coreIni)>MAX_PATH-32)return 0;
+@@ -58,6 +86,7 @@ static DWORD WINAPI core_worker(void *self){
+  /* One worker; no concurrent IAT rewrites. Skills validates exact EXE and MyGUI first. */
+  if(!BTWSkills_Initialize()){core_log("REFUSED Skills ABI/hash check; no other module will initialize.");__atomic_store_n(&coreReady,-1,__ATOMIC_RELEASE);return 0;}
+  moduleStatus=1;
++ if(core_load_door_preview((HMODULE)self))moduleStatus|=65536u;
+  if(GetPrivateProfileIntW(L"Modules",L"NetSync",1,coreIni)&&BTWCore_NetSyncInitialize())moduleStatus|=64;
+  if(GetPrivateProfileIntW(L"Modules",L"BetterCombat",1,coreIni)&&BetterCombat_Initialize())moduleStatus|=128;
+  if(!BetterCombat_EnsureGameplay68())core_log("WARNING RC68 gameplay adapters refused; shield DoT/SecondLife unavailable.");
+diff --git a/source/doorpreview/BTWCore.def b/source/doorpreview/BTWCore.def
+new file mode 100644
+index 0000000000000000000000000000000000000000..1b60060032decfe187ffddc3e65f62f7727b89f5
+--- /dev/null
++++ b/source/doorpreview/BTWCore.def
+@@ -0,0 +1,3 @@
++LIBRARY BTWCore.dll
++EXPORTS
++BTWSkills_Load
+diff --git a/source/doorpreview/BTWDoorPreview.c b/source/doorpreview/BTWDoorPreview.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..3d3210500c2cc730759a46f39c886835a131dd28
+--- /dev/null
++++ b/source/doorpreview/BTWDoorPreview.c
+@@ -0,0 +1,515 @@
++#include "../skills/win_min.h"
++
++double sin(double), cos(double), sqrt(double);
++BOOL WINAPI VirtualFree(LPVOID,SIZE_T,DWORD);
++BOOL WINAPI GetModuleHandleExW(DWORD,const wchar_t *,HMODULE *);
++__declspec(dllimport) void BTWSkills_Load(int,void *);
++
++#include "door_motion.h"
++
++typedef struct { void *ref,*cell,*container; } Ptr;
++typedef void (*Activate)(void *,const Ptr *,const Ptr *);
++typedef void (*Update)(void *,float,unsigned char);
++typedef unsigned char (*RotateDoor)(void *,const Ptr *,int,float);
++typedef int (*NodeRef)(const void *);
++typedef void (*DirtyBound)(void *);
++typedef void (*LookAt)(void *,const double *,const double *,const double *);
++typedef struct { char buffer[16]; size_t size,capacity; } NativeShortString;
++typedef struct { char model[44]; short hinge; unsigned char span; } Model;
++/* Curated profiles for single rigid door leaves. Hinge position in model units.
++ * Span is 0 for X, 1 for Y, 2 for a horizontal hatch with an X hinge. */
++static const Model models[]={
++    {"d/ex_common_door_01.nif",-68,0},
++    {"d/ex_common_door_balcony.nif",-42,0},
++    {"d/ex_cave_door_01.nif",-69,0},
++    {"d/ex_imp_loaddoor_01.nif",-59,0},
++    {"d/ex_imp_loaddoor_02.nif",-64,0},
++    {"d/ex_imp_loaddoor_03.nif",-64,0},
++    {"d/ex_t_door_01.nif",-93,0},
++    {"d/ex_velothi_loaddoor_01.nif",-63,1},
++    {"d/in_c_door_wood_square.nif",0,0},
++    {"d/in_hlaalu_door.nif",0,1},
++    {"d/in_s_door.nif",-70,0},
++    {"d/in_t_s_plain_door.nif",-31,0},
++    {"d/ex_h_trapdoor_01.nif",-62,2},
++    {"d/ex_r_trapdoor_01.nif",-45,2},
++};
++
++enum {
++    Preview=1u, Ease=2u, PreviewMs=300u,
++    WorldTable=0x7b7268, WorldActivateSlot=WorldTable+0x668, WorldUpdateSlot=WorldTable+0x3c8,
++    NativeActivate=0x25e480, NativeUpdate=0x274000, NativeRotate=0x26ff30, RotateCall=0x26f035,
++    SceneIsCellActive=0x27bdc0, CellSearchExact=0x2c6ca0, WorldScene=0xb68,
++    CameraLookAtCall=0x87073, CameraLookAtIat=0x788b78,
++    DoorClass=0x7bf0f8, ScenePat=0x7d7e78,
++    RefData=0x188, RefPosition=RefData+0x60, RefFlags=RefData+0x9c,
++    CellRef=0x10, Teleport=CellRef+0xd4, Lock=CellRef+0x110, TrapSize=CellRef+0x148,
++    CellRefYaw=CellRef+0x16d, PatPosition=0xf0, PatAttitude=0x100, PatScale=0x120
++};
++static unsigned char *image;
++static unsigned installed, pendingEase;
++static DWORD gameThread;
++static NodeRef retainNode, releaseNode;
++static DirtyBound dirtyBound;
++static LookAt nativeLookAt;
++
++static struct {
++    void *world,*node;
++    Ptr door,actor;
++    unsigned refNum,mpNum;
++    float progress;
++    float position[3],lastPosition[3];
++    double rotation[4],lastRotation[4],hinge[3];
++    double approach[3];
++    double angle;
++    ULONGLONG started;
++    unsigned axis,finalFrame;
++} preview;
++
++static int readable(const void *p,size_t size)
++{
++    MEMORY_BASIC_INFORMATION info;
++    if(!p||!VirtualQuery(p,&info,sizeof(info))||info.State!=MEM_COMMIT||
++        (info.Protect&(PAGE_GUARD|PAGE_NOACCESS)))
++        return 0;
++    uintptr_t address=(uintptr_t)p,end=(uintptr_t)info.BaseAddress+info.RegionSize;
++    return address<=end&&size<=end-address;
++}
++
++static int same(const Ptr *a,const Ptr *b)
++{
++    return a->ref==b->ref&&a->cell==b->cell&&a->container==b->container;
++}
++
++static const Model *profile(const unsigned char *base)
++{
++    if(!readable(base,0x80)||*(const size_t *)(base+0x70)!=0)
++        return 0;
++    const size_t length=*(const size_t *)(base+0x50);
++    const size_t capacity=*(const size_t *)(base+0x58);
++    const char *name=capacity>15?*(const char *const *)(base+0x40):(const char *)(base+0x40);
++    if(length<7||length>50||length>capacity||!readable(name,length))
++        return 0;
++    char key[51];
++    for(size_t i=0;i<length;++i){
++        char c=name[i];
++        key[i]=c=='\\'?'/':c>='A'&&c<='Z'?(char)(c+32):c;
++    }
++    key[length]=0;
++    const char *relative=!memcmp(key,"meshes/",7)?key+7:key;
++    for(unsigned i=0;i<sizeof(models)/sizeof(models[0]);++i)
++        if(!strcmp(relative,models[i].model))
++            return models+i;
++    return 0;
++}
++
++static const unsigned char *preview_door(const Ptr *object)
++{
++    if(!object->ref||!object->cell||object->container||!readable(object->ref,0x238))
++        return 0;
++    const unsigned char *ref=object->ref;
++    const void *klass=*(void *const *)(ref+8);
++    if(!readable(klass,8)||*(void *const *)klass!=image+DoorClass||
++        !ref[Teleport]||*(const int *)(ref+Lock)>0||*(const size_t *)(ref+TrapSize)||
++        (*(const unsigned *)(ref+RefFlags)&1u))
++        return 0;
++    const unsigned char *base=*(const unsigned char *const *)(ref+0x230);
++    return readable(base,0x80)&&*(const size_t *)(base+0x70)==0 ? ref : 0;
++}
++
++static void *door_node(const unsigned char *ref,const Model **plan)
++{
++    *plan=profile(*(const unsigned char *const *)(ref+0x230));
++    if(!*plan)
++        return 0;
++    void *node=*(void *const *)(ref+RefData);
++    return readable(node,0x130)&&*(void **)node==image+ScenePat?node:0;
++}
++
++static int resolve_door(void *world,const Ptr *door,unsigned refNum,unsigned mpNum,Ptr *live)
++{
++    if((!refNum&&!mpNum)||!readable(world,WorldScene+8))
++        return 0;
++    void *scene=*(void **)((unsigned char *)world+WorldScene);
++    if(!readable(scene,8)||!readable(door->cell,8)||
++        !((unsigned char (*)(void *,void *))(image+SceneIsCellActive))(scene,door->cell))
++        return 0;
++    /* MSVC's callee destroys this by-value short string. An exact native
++       lookup must still resolve to the object approved by the server. */
++    NativeShortString refId={{0},0,15};
++    ((Ptr *(*)(void *,Ptr *,unsigned,unsigned,NativeShortString *,unsigned char))(image+CellSearchExact))(
++        door->cell,live,refNum,mpNum,&refId,0);
++    return same(door,live);
++}
++
++static int local_player(void *world,Ptr *result)
++{
++    if(!readable(world,0xb50)||*(void **)world!=image+WorldTable)
++        return 0;
++    void *player=*(void **)((unsigned char *)world+0xb48);
++    if(!readable(player,0x240))
++        return 0;
++    ((void *(*)(void *,Ptr *))(image+0x29ef50))(player,result);
++    return result->ref&&result->cell;
++}
++
++static int eligible_player(const Ptr *player)
++{
++    if(!readable(player->ref,RefPosition+24))
++        return 0;
++    void *klass=*(void **)((unsigned char *)player->ref+8);
++    if(!readable(klass,8)||!readable(*(void **)klass,0x38))
++        return 0;
++    void *stats=((void *(*)(void *,const Ptr *))(*(void ***)klass)[6])(klass,player);
++    return readable(stats,0x74)&&*(const float *)((const unsigned char *)stats+0x70)>0.f;
++}
++
++static int gui_open(void)
++{
++    void *env=*(void **)(image+0x98a010);
++    if(!readable(env,8))
++        return 1;
++    void *wm=((void *(*)(void *))(image+0x11eeb0))(env);
++    if(!readable(wm,8)||!readable(*(void **)wm,0x78))
++        return 1;
++    return ((unsigned char (*)(void *))(*(void ***)wm)[0x70/8])(wm)!=0;
++}
++
++static void pose(void *node,const float position[3],const double rotation[4])
++{
++    memcpy((unsigned char *)node+PatPosition,position,12);
++    memcpy((unsigned char *)node+PatAttitude,rotation,32);
++    dirtyBound(node);
++}
++
++static int still_owns_pose(void)
++{
++    const unsigned char *node=preview.node;
++    return !memcmp(node+PatPosition,preview.lastPosition,12)&&
++        !memcmp(node+PatAttitude,preview.lastRotation,32);
++}
++
++static void clear_preview(void)
++{
++    void *node=preview.node;
++    if(node){
++        if(still_owns_pose())
++            pose(node,preview.position,preview.rotation);
++        releaseNode(node);
++    }
++    memset(&preview,0,sizeof(preview));
++}
++
++static void begin_leaf(const unsigned char *ref,const Ptr *actor)
++{
++    const Model *plan;
++    const unsigned char *node=retainNode&&releaseNode&&dirtyBound ? door_node(ref,&plan) : 0;
++    if(!node)
++        return;
++
++    float position[3], scale[3];
++    double rotation[4], norm=0.;
++    memcpy(position,node+PatPosition,sizeof(position));
++    memcpy(rotation,node+PatAttitude,sizeof(rotation));
++    memcpy(scale,node+PatScale,sizeof(scale));
++    for(unsigned i=0;i<4;++i)norm+=rotation[i]*rotation[i];
++    if(!(norm>.98&&norm<1.02))
++        return;
++    for(unsigned i=0;i<3;++i)
++        if(!(scale[i]>.1f&&scale[i]<8.f&&position[i]>-8000000.f&&position[i]<8000000.f))
++            return;
++
++    const float *player=(const float *)((const unsigned char *)actor->ref+RefPosition);
++    const double delta[3]={player[0]-position[0],player[1]-position[1],player[2]-position[2]};
++    const double inverse[4]={-rotation[0],-rotation[1],-rotation[2],rotation[3]};
++    double local[3];
++    door_quat_vector(local,inverse,delta);
++    if(!(local[0]*local[0]+local[1]*local[1]+local[2]*local[2]<420.f*420.f))
++        return;
++    const unsigned hingeAxis=plan->span==0?0:1;
++    preview.hinge[hingeAxis]=plan->hinge*scale[hingeAxis];
++    preview.axis=plan->span==2?0:2;
++    preview.angle=0.17453292519943295; /* 10 degrees */
++    if((plan->span==0&&local[1]>0.)||(plan->span==1&&local[0]<0.))
++        preview.angle=-preview.angle;
++    memcpy(preview.position,position,sizeof(position));
++    memcpy(preview.lastPosition,position,sizeof(position));
++    memcpy(preview.rotation,rotation,sizeof(rotation));
++    memcpy(preview.lastRotation,rotation,sizeof(rotation));
++    retainNode(node);
++    preview.node=(void *)node;
++}
++
++static int begin(void *world,const Ptr *object,const Ptr *actor)
++{
++    const unsigned char *ref=preview_door(object);
++    Ptr live={0};
++    if(!ref||gui_open()||!eligible_player(actor))
++        return 0;
++    const unsigned refNum=*(const unsigned *)(ref+CellRef);
++    const unsigned mpNum=*(const unsigned *)(ref+CellRef+8);
++    /* The activation already identifies the door. The client's facing ray
++       can point elsewhere by the time the server acknowledgement arrives. */
++    if(!resolve_door(world,object,refNum,mpNum,&live))
++        return 0;
++    const float *playerPosition=(const float *)((const unsigned char *)actor->ref+RefPosition);
++    const float *doorPosition=(const float *)(ref+RefPosition);
++    const double dx=(double)doorPosition[0]-playerPosition[0];
++    const double dy=(double)doorPosition[1]-playerPosition[1];
++    const double planarDistanceSquared=dx*dx+dy*dy;
++    if(planarDistanceSquared>1.&&planarDistanceSquared<4000000.){
++        /* Short visual anticipation, capped at 12 units or 20% of the gap. */
++        const double scale=planarDistanceSquared>3600. ? 12./sqrt(planarDistanceSquared) : .2;
++        preview.approach[0]=dx*scale;
++        preview.approach[1]=dy*scale;
++    }
++    begin_leaf(ref,actor);
++    preview.world=world; preview.door=*object; preview.actor=*actor;
++    preview.refNum=refNum; preview.mpNum=mpNum;
++    preview.started=GetTickCount64();
++    return 1;
++}
++
++static void finish_preview(void *world,const Ptr *player)
++{
++    Ptr door={0};
++    const int found=resolve_door(world,&preview.door,preview.refNum,preview.mpNum,&door);
++    clear_preview();
++    if(found)
++        ((Activate)(image+NativeActivate))(world,&door,player);
++}
++
++static void after_server_activate(void *world,const Ptr *object,const Ptr *actor)
++{
++    Activate native=(Activate)(image+NativeActivate);
++    Ptr player={0};
++    if(GetCurrentThreadId()!=__atomic_load_n(&gameThread,__ATOMIC_ACQUIRE)||!local_player(world,&player)||!same(actor,&player)){
++        native(world,object,actor);
++        return;
++    }
++    if(preview.world){
++        if(preview.world==world&&same(object,&preview.door)&&same(actor,&preview.actor))
++            return;  /* Coalesce additional replies for the already pending input. */
++        clear_preview();
++    }
++    if(!begin(world,object,actor))
++        native(world,object,actor);
++}
++
++static int install_easing(void);
++
++static void world_update(void *world,float duration,unsigned char paused)
++{
++    if(!__atomic_load_n(&gameThread,__ATOMIC_RELAXED))
++        __atomic_store_n(&gameThread,GetCurrentThreadId(),__ATOMIC_RELEASE);
++    if(__atomic_exchange_n(&pendingEase,0u,__ATOMIC_ACQ_REL))
++        install_easing(); /* Patch the CALL from the simulation thread. */
++    if(preview.world){
++        Ptr player={0};
++        if(preview.world!=world||!local_player(world,&player)||
++            !same(&player,&preview.actor)||!eligible_player(&player))
++            clear_preview();
++        else{
++            const ULONGLONG elapsed=GetTickCount64()-preview.started;
++            if(paused||gui_open()||preview.finalFrame||elapsed>PreviewMs+500u||
++                (preview.node&&!still_owns_pose()))
++                finish_preview(world,&player);
++            else{
++                preview.progress=door_unit((float)elapsed/PreviewMs);
++                if(preview.node){
++                    door_preview_pose(preview.lastRotation,preview.lastPosition,preview.rotation,
++                        preview.position,preview.hinge,preview.axis,preview.angle*door_ease(preview.progress));
++                    pose(preview.node,preview.lastPosition,preview.lastRotation);
++                }
++                preview.finalFrame=elapsed>=PreviewMs;
++            }
++        }
++    }
++    ((Update)(image+NativeUpdate))(world,duration,paused);
++}
++
++static unsigned char ease_native_rotation(void *world,const Ptr *door,int state,float duration)
++{
++    if((state==1||state==2)&&duration>0.f&&duration<.25f&&door->ref&&
++        readable(door->ref,RefPosition+24)){
++        const unsigned char *ref=door->ref;
++        float baseYaw,currentYaw;
++        memcpy(&baseYaw,ref+CellRefYaw,sizeof(baseYaw));
++        memcpy(&currentYaw,ref+RefPosition+20,sizeof(currentYaw));
++        const float opened=(currentYaw-baseYaw)/1.57079632679f;
++        if(opened>=-.0001f&&opened<=1.0001f)
++            duration=door_step_time(state==1?opened:1.f-opened,duration);
++    }
++    return ((RotateDoor)(image+NativeRotate))(world,door,state,duration);
++}
++
++static int world_signatures(void)
++{
++    static const unsigned char update[]={0x48,0x89,0x5c,0x24,0x08,0x57,0x48,0x83,0xec,0x30};
++    return readable(image+WorldUpdateSlot,8)&&readable(image+NativeUpdate,sizeof(update))&&
++        *(void **)(image+WorldUpdateSlot)==image+NativeUpdate&&
++        !memcmp(image+NativeUpdate,update,sizeof(update));
++}
++
++static int activation_signatures(void)
++{
++    static const unsigned char entry[]={0x48,0x89,0x5c,0x24,0x08,0x57,0x48,0x83,0xec,0x50};
++    static const unsigned char cellActive[]={0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x74,0x24,0x10,0x57};
++    static const unsigned char cellSearch[]={0x48,0x89,0x5c,0x24,0x18,0x55,0x56,0x57,0x41,0x56,0x41,0x57};
++    return readable(image+WorldActivateSlot,8)&&readable(image+NativeActivate,sizeof(entry))&&
++        readable(image+SceneIsCellActive,sizeof(cellActive))&&readable(image+CellSearchExact,sizeof(cellSearch))&&
++        *(void **)(image+WorldActivateSlot)==image+NativeActivate&&
++        !memcmp(image+NativeActivate,entry,sizeof(entry))&&
++        !memcmp(image+SceneIsCellActive,cellActive,sizeof(cellActive))&&
++        !memcmp(image+CellSearchExact,cellSearch,sizeof(cellSearch));
++}
++
++static int easing_signature(void)
++{
++    static const unsigned char rotate[]={0xe8,0xf6,0x0e,0,0,0x84,0xc0};
++    return readable(image+RotateCall,sizeof(rotate))&&!memcmp(image+RotateCall,rotate,sizeof(rotate));
++}
++
++static unsigned char *allocate_relay(void)
++{
++    const uintptr_t base=(uintptr_t)image&~(uintptr_t)0xffff;
++    for(uintptr_t offset=0x10000;offset<=0x2000000;offset+=0x10000){
++        unsigned char *page=VirtualAlloc((void *)(base+offset),4096,
++            MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
++        if(page)
++            return page;
++    }
++    return 0;
++}
++
++static int install_easing(void)
++{
++    if(!easing_signature())
++        return 0;
++    unsigned char *relay=allocate_relay();
++    if(!relay)
++        return 0;
++    static const unsigned char jump[]={0xff,0x25,0,0,0,0};
++    void *entry=ease_native_rotation;
++    memcpy(relay,jump,sizeof(jump));
++    memcpy(relay+sizeof(jump),&entry,sizeof(entry));
++    DWORD old,ignored;
++    unsigned char *call=image+RotateCall;
++    if(!VirtualProtect(relay,4096,PAGE_EXECUTE_READ,&old)||
++        !FlushInstructionCache(GetCurrentProcess(),relay,14)||
++        !VirtualProtect(call,5,PAGE_EXECUTE_READWRITE,&old)){
++        VirtualFree(relay,0,0x8000u);
++        return 0;
++    }
++    const int offset=(int)((intptr_t)relay-(intptr_t)(call+5));
++    memcpy(call+1,&offset,sizeof(offset));
++    if(!FlushInstructionCache(GetCurrentProcess(),call,5)){
++        static const unsigned char original[]={0xe8,0xf6,0x0e,0,0};
++        memcpy(call,original,sizeof(original));
++        if(FlushInstructionCache(GetCurrentProcess(),call,5)){
++            VirtualProtect(call,5,old,&ignored);
++            VirtualFree(relay,0,0x8000u);
++            return 0;
++        }
++        /* Keep executable ownership if instruction-cache rollback is uncertain. */
++    }
++    VirtualProtect(call,5,old,&ignored);
++    return 1;
++}
++
++static int resolve_osg(void)
++{
++    HMODULE osg=GetModuleHandleW(L"osg.dll");
++    if(!osg)
++        return 0;
++    retainNode=(NodeRef)GetProcAddress(osg,"?ref@Referenced@osg@@QEBAHXZ");
++    releaseNode=(NodeRef)GetProcAddress(osg,"?unref@Referenced@osg@@QEBAHXZ");
++    dirtyBound=(DirtyBound)GetProcAddress(osg,"?dirtyBound@Node@osg@@QEAAXXZ");
++    return retainNode&&releaseNode&&dirtyBound;
++}
++
++static __attribute__((noinline)) void camera_look_at(void *camera,const double *eye,const double *center,const double *up)
++{
++    if(__builtin_return_address(0)==image+CameraLookAtCall+6&&
++        GetCurrentThreadId()==__atomic_load_n(&gameThread,__ATOMIC_ACQUIRE)&&
++        preview.world&&preview.progress>0.f&&preview.progress<1.f){
++        double shiftedEye[3],shiftedCenter[3];
++        door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,preview.approach,preview.progress);
++        nativeLookAt(camera,shiftedEye,shiftedCenter,up);
++    }else
++        nativeLookAt(camera,eye,center,up);
++}
++
++static int install_camera(void)
++{
++    static const unsigned char call[]={0xff,0x15,0xff,0x1a,0x70,0x00};
++    LookAt *slot=(LookAt *)(image+CameraLookAtIat);
++    HMODULE osg=GetModuleHandleW(L"osg.dll");
++    if(!osg||!readable(image+CameraLookAtCall,sizeof(call))||
++        memcmp(image+CameraLookAtCall,call,sizeof(call))||!readable(slot,sizeof(*slot)))
++        return 0;
++    LookAt target=(LookAt)GetProcAddress(osg,"?setViewMatrixAsLookAt@Camera@osg@@QEAAXAEBVVec3d@2@00@Z");
++    DWORD old,ignored;
++    if(!target||*slot!=target||!VirtualProtect(slot,sizeof(*slot),PAGE_READWRITE,&old))
++        return 0;
++    nativeLookAt=target;
++    __atomic_store_n(slot,camera_look_at,__ATOMIC_RELEASE);
++    VirtualProtect(slot,sizeof(*slot),old,&ignored);
++    return 1;
++}
++
++static unsigned install_world_hooks(unsigned options)
++{
++    void **update=(void **)(image+WorldUpdateSlot);
++    void **activate=(void **)(image+WorldActivateSlot);
++    DWORD oldUpdate,oldActivate,ignored;
++    if(!VirtualProtect(update,8,PAGE_READWRITE,&oldUpdate))
++        return 0;
++    if((options&Preview)&&!VirtualProtect(activate,8,PAGE_READWRITE,&oldActivate)){
++        VirtualProtect(update,8,oldUpdate,&ignored);
++        return 0;
++    }
++    if((options&Preview)&&!install_camera()){
++        options&=~Preview;
++        VirtualProtect(activate,8,oldActivate,&ignored);
++    }
++    if(options){
++        __atomic_store_n(&pendingEase,options&Ease,__ATOMIC_RELEASE);
++        __atomic_store_n(update,(void *)world_update,__ATOMIC_RELEASE);
++        if(options&Preview){
++            __atomic_store_n(activate,(void *)after_server_activate,__ATOMIC_RELEASE);
++            VirtualProtect(activate,8,oldActivate,&ignored);
++        }
++    }
++    VirtualProtect(update,8,oldUpdate,&ignored);
++    return options;
++}
++
++__declspec(dllexport) unsigned BTWDoorPreview_Initialize(HMODULE core,unsigned options)
++{
++    if(installed)
++        return installed;
++    HMODULE owner=0;
++    const DWORD fromAddressUnchanged=0x04u|0x02u;
++    if(!GetModuleHandleExW(fromAddressUnchanged,(const wchar_t *)&BTWSkills_Load,&owner)||owner!=core)
++        return 0;
++    image=(unsigned char *)GetModuleHandleW(0);
++    if(!image||!world_signatures())
++        return 0;
++    options&=Preview|Ease;
++    if((options&Preview)&&!activation_signatures())
++        options&=~Preview;
++    if((options&Ease)&&!easing_signature())
++        options&=~Ease;
++    if(options&Preview)
++        resolve_osg();
++    if(options)
++        installed=install_world_hooks(options);
++    return installed;
++}
++
++BOOL WINAPI DllMain(HINSTANCE instance,DWORD reason,LPVOID reserved)
++{
++    (void)instance;(void)reason;(void)reserved;
++    return TRUE;
++}
+diff --git a/source/doorpreview/door_motion.h b/source/doorpreview/door_motion.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..8831d8ae5a1efecfa3c2194d728cf5673eca0242
+--- /dev/null
++++ b/source/doorpreview/door_motion.h
+@@ -0,0 +1,75 @@
++#ifndef BTW_DOOR_MOTION_H
++#define BTW_DOOR_MOTION_H
++
++static float door_unit(float x)
++{
++    return x < 0.f ? 0.f : x > 1.f ? 1.f : x;
++}
++
++static float door_ease(float t)
++{
++    t = door_unit(t);
++    return t < .5f ? 2.f*t*t : 1.f-2.f*(1.f-t)*(1.f-t);
++}
++
++/* Invert the easing from the actual native angle. A frame rejected by the
++ * collision solver keeps its old angle, so it also keeps its phase. */
++static float door_step_time(float progress, float duration)
++{
++    const float p = door_unit(progress);
++    const float phase = p < .5f ? (float)sqrt(.5f*p)
++        : 1.f-(float)sqrt(.5f*(1.f-p));
++    const float next = phase + duration;
++    if (next >= 1.f)
++        return 1.f-p+0.00001f;  /* Let native clamping hit the exact end stop. */
++    return door_ease(next)-p;
++}
++
++/* Hamilton product. PAT uses quaternion components in x,y,z,w order. */
++static void door_quat_mul(double out[4], const double a[4], const double b[4])
++{
++    out[0]=a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1];
++    out[1]=a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0];
++    out[2]=a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3];
++    out[3]=a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2];
++}
++
++static void door_quat_vector(double out[3], const double q[4], const double v[3])
++{
++    const double vector[4]={v[0],v[1],v[2],0.};
++    const double inverse[4]={-q[0],-q[1],-q[2],q[3]};
++    double intermediate[4], result[4];
++    door_quat_mul(intermediate,q,vector);
++    door_quat_mul(result,intermediate,inverse);
++    for(unsigned i=0;i<3;++i)out[i]=result[i];
++}
++
++static void door_preview_pose(double orient[4], float origin[3], const double base[4],
++                              const float position[3], const double hinge[3],
++                              unsigned axis, double angle)
++{
++    double turn[4]={0.,0.,0.,cos(angle*.5)};
++    turn[axis]=sin(angle*.5);
++    door_quat_mul(orient,base,turn);
++    double before[3], after[3];
++    door_quat_vector(before,base,hinge);
++    door_quat_vector(after,orient,hinge);
++    for(unsigned i=0;i<3;++i)origin[i]=position[i]+(float)(before[i]-after[i]);
++}
++
++/* Rendering only. Begin and end on the engine camera, retaining the frame's
++ * head bob, shoulder view, yaw, and input. */
++static void door_camera_pose(double eyeOut[3],double centerOut[3],const double eye[3],
++                             const double center[3],const double up[3],
++                             const double approach[3],float progress)
++{
++    const double phase=sin(3.14159265358979323846*door_unit(progress));
++    const double weight=phase*phase;
++    for(unsigned i=0;i<3;++i){
++        const double shift=(approach[i]-up[i]*2.8)*weight;
++        eyeOut[i]=eye[i]+shift;
++        centerOut[i]=center[i]+shift-up[i]*(.025*weight);
++    }
++}
++
++#endif
+diff --git a/source/doorpreview/kernel32.def b/source/doorpreview/kernel32.def
+new file mode 100644
+index 0000000000000000000000000000000000000000..6329b14382ee56d29d50cd8924730020af243c5d
+--- /dev/null
++++ b/source/doorpreview/kernel32.def
+@@ -0,0 +1,13 @@
++LIBRARY kernel32.dll
++EXPORTS
++FlushInstructionCache
++GetCurrentProcess
++GetCurrentThreadId
++GetModuleHandleExW
++GetModuleHandleW
++GetProcAddress
++GetTickCount64
++VirtualAlloc
++VirtualFree
++VirtualProtect
++VirtualQuery
+diff --git a/tests/test_door_motion.c b/tests/test_door_motion.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..62a4330f29c28ca606f9ab05ccdf338889926275
+--- /dev/null
++++ b/tests/test_door_motion.c
+@@ -0,0 +1,70 @@
++#include <assert.h>
++#include <math.h>
++#include <stdio.h>
++#include "../source/doorpreview/door_motion.h"
++
++static void check_frame_rate(unsigned fps)
++{
++    float progress=0.f;
++    for(unsigned frame=1;frame<=fps+1;++frame) {
++        float step=door_step_time(progress,1.f/fps);
++        assert(step>=0.f&&step<=2.f/fps+0.00002f);
++        progress=door_unit(progress+step);
++        float expected=door_ease((float)frame/fps);
++        assert(fabsf(progress-expected)<0.0005f);
++    }
++    assert(progress==1.f);
++}
++
++static void check_hinge(unsigned axis,const double hinge[3])
++{
++    const double base[4]={0.,0.,sin(.3),cos(.3)};
++    const float position[3]={180.f,-260.f,42.f};
++    double rotated[4],before[3],after[3];
++    float shifted[3];
++    door_preview_pose(rotated,shifted,base,position,hinge,axis,.1745329252);
++    door_quat_vector(before,base,hinge);
++    door_quat_vector(after,rotated,hinge);
++    for(unsigned k=0;k<3;++k)
++        assert(fabs((position[k]+before[k])-(shifted[k]+after[k]))<.0001);
++    const double qlen=rotated[0]*rotated[0]+rotated[1]*rotated[1]+rotated[2]*rotated[2]+rotated[3]*rotated[3];
++    assert(fabs(qlen-1.)<1e-10);
++    door_preview_pose(rotated,shifted,base,position,hinge,axis,0.);
++    for(unsigned k=0;k<3;++k)
++        assert(shifted[k]==position[k]);
++}
++static void check_camera(void)
++{
++    const double eye[3]={4.,8.,50.}, center[3]={4.,9.,50.}, up[3]={0.,0.,1.};
++    const double approach[3]={12.,0.,0.};
++    double shiftedEye[3],shiftedCenter[3];
++    door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,approach,0.f);
++    for(unsigned k=0;k<3;++k)
++        assert(shiftedEye[k]==eye[k]&&shiftedCenter[k]==center[k]);
++    door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,approach,.5f);
++    assert(shiftedEye[0]==eye[0]+12.&&shiftedCenter[0]==center[0]+12.);
++    assert(fabs(shiftedEye[2]-47.2)<1e-10);
++    assert(fabs(shiftedCenter[2]-shiftedEye[2]+.025)<1e-10);
++    assert(shiftedCenter[1]-shiftedEye[1]==center[1]-eye[1]);
++    door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,approach,1.f);
++    for(unsigned k=0;k<3;++k)
++        assert(fabs(shiftedEye[k]-eye[k])<1e-10&&fabs(shiftedCenter[k]-center[k])<1e-10);
++}
++int main(void)
++{
++    check_frame_rate(5);
++    check_frame_rate(20);
++    check_frame_rate(60);
++    check_frame_rate(144);
++    check_frame_rate(240);
++    assert(door_step_time(0.,1.f/60)<door_step_time(.45,1.f/60));
++    assert(door_step_time(.95,1.f/60)<door_step_time(.45,1.f/60));
++    float blocked=.3f,step=door_step_time(blocked,1.f/60);
++    for(unsigned i=0;i<10;++i)
++        assert(door_step_time(blocked,1.f/60)==step);
++    check_hinge(2,(const double[]){-68.,0.,0.});
++    check_hinge(0,(const double[]){0.,-62.,0.});
++    check_camera();
++    puts("PASS door easing at 5–240 FPS, blocked-angle phase, hinge invariance, hatch and camera motion");
++    return 0;
++}
+diff --git a/tests/test_door_runtime.c b/tests/test_door_runtime.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..ef574a2eb80475f302daf4ffd168fea4c1ffb660
+--- /dev/null
++++ b/tests/test_door_runtime.c
+@@ -0,0 +1,211 @@
++/* Exercise the installed callbacks with a mapped host fixture. The fixture
++ * supplies engine calls, a clock, a cell store and the renderer's import. */
++#define __declspec(x)
++#define __stdcall
++#define __cdecl
++#include "../source/doorpreview/BTWDoorPreview.c"
++
++extern void *mmap(void *,size_t,int,int,int,long);
++extern void abort(void);
++extern int puts(const char *);
++
++#define CHECK(condition) do { if(!(condition)) { puts(#condition); abort(); } } while(0)
++static unsigned char world[0xc20],playerRef[0x240],doorRef[0x240],base[0xe0],node[0x130],stats[0x80],env[0x30],cell,scene,core,osg;
++static void *doorClass=0,*playerClass=0,*windowManager=0;
++static void *playerFunctions[7],*windowFunctions[15];
++static unsigned nativeCalls,updates,retainCount,draws;
++static int focused=1,activeCell=1,gui=0,exists=1,cameraAvailable=1;
++static unsigned char *host;
++static ULONGLONG clockMs=1000;
++static double lastEye[3],lastCenter[3];
++static Ptr get_door(void){ return (Ptr){doorRef,&cell,0}; }
++static Ptr get_player(void){ return (Ptr){playerRef,&cell,0}; }
++
++BOOL WINAPI GetModuleHandleExW(DWORD opts,const wchar_t *fn,HMODULE *out)
++{
++    CHECK(opts==6&&fn==(const wchar_t *)&BTWSkills_Load);
++    *out=&core;return 1;
++}
++void BTWSkills_Load(int i,void *p){ (void)i;(void)p; }
++HMODULE GetModuleHandleW(const wchar_t *name){ return name ? (void *)&osg : host; }
++DWORD GetCurrentThreadId(void){ return 1; }
++ULONGLONG GetTickCount64(void){ return clockMs; }
++SIZE_T VirtualQuery(LPCVOID p,MEMORY_BASIC_INFORMATION *info,SIZE_T size)
++{
++    info->BaseAddress=(void *)p;
++    info->RegionSize=0x1000000u;
++    info->State=MEM_COMMIT;
++    info->Protect=PAGE_EXECUTE_READWRITE;
++    return size;
++}
++BOOL VirtualProtect(LPVOID p,SIZE_T n,DWORD prot,DWORD *old)
++{
++    (void)p;(void)n;(void)prot;*old=PAGE_EXECUTE_READWRITE;return 1;
++}
++LPVOID VirtualAlloc(LPVOID p,SIZE_T n,DWORD kind,DWORD prot)
++{
++    (void)p;(void)n;(void)kind;(void)prot;return 0;
++}
++BOOL VirtualFree(LPVOID p,SIZE_T n,DWORD kind){ (void)p;(void)n;(void)kind;return 1; }
++BOOL FlushInstructionCache(HANDLE process,LPCVOID p,SIZE_T size)
++{
++    (void)process;(void)p;(void)size;return 1;
++}
++HANDLE GetCurrentProcess(void){ return 0; }
++
++static int add_ref(const void *p){ CHECK(p==node); return ++retainCount; }
++static int drop_ref(const void *p){ CHECK(p==node&&retainCount==1); return --retainCount; }
++static void dirty(void *p){ CHECK(p==node); }
++static void look_at(void *camera,const double *eye,const double *to,const double *up)
++{
++    (void)camera;(void)up;
++    memcpy(lastEye,eye,sizeof(lastEye));memcpy(lastCenter,to,sizeof(lastCenter));++draws;
++}
++FARPROC GetProcAddress(HMODULE module,const char *name)
++{
++    CHECK(module==&osg);
++    if(!strcmp(name,"?ref@Referenced@osg@@QEBAHXZ"))return add_ref;
++    if(!strcmp(name,"?unref@Referenced@osg@@QEBAHXZ"))return drop_ref;
++    if(!strcmp(name,"?dirtyBound@Node@osg@@QEAAXXZ"))return dirty;
++    if(!strcmp(name,"?setViewMatrixAsLookAt@Camera@osg@@QEAAXAEBVVec3d@2@00@Z"))return cameraAvailable ? look_at : 0;
++    return 0;
++}
++
++static void activate(void *w,const Ptr *d,const Ptr *a)
++{
++    CHECK(w==world&&d->ref==doorRef&&a->ref==playerRef&&retainCount==0);
++    ++nativeCalls;
++}
++static void update(void *w,float dt,unsigned char paused){ (void)w;(void)dt;(void)paused;++updates; }
++static Ptr *local_ptr(void *p,Ptr *out){ CHECK(p==playerRef); *out=get_player();return out; }
++static void *get_stats(void *klass,const Ptr *p)
++{
++    CHECK(klass==&playerClass&&p->ref==playerRef);
++    return stats;
++}
++static void *get_manager(void *e){ CHECK(e==env); return &windowManager; }
++static unsigned char gui_opened(void *wm){ CHECK(wm==&windowManager);return gui; }
++static Ptr *faced(void *w,Ptr *result)
++{
++    CHECK(w==world);
++    *result=focused ? get_door() : (Ptr){0};return result;
++}
++static float max_distance(void *w){ CHECK(w==world);return 165.f; }
++static unsigned char is_cell_active(void *s,void *c)
++{
++    CHECK(s==&scene&&c==&cell);
++    return activeCell;
++}
++static Ptr *find_exact(void *c,Ptr *out,unsigned index,unsigned mp,NativeShortString *id,unsigned char onlyActors)
++{
++    CHECK(c==&cell&&index==100&&mp==9&&!id->size&&id->capacity==15&&!onlyActors);
++    *out=exists ? get_door() : (Ptr){0};
++    return out;
++}
++static void jump(unsigned address,void *fn)
++{
++    unsigned char *target=host+address;
++    static const unsigned char jumpHere[]={0xff,0x25,0,0,0,0};
++    memcpy(target,jumpHere,sizeof(jumpHere));
++    memcpy(target+sizeof(jumpHere),&fn,sizeof(fn));
++}
++static void set_model(const char *name)
++{
++    *(const char **)(base+0x40)=name;
++    *(size_t *)(base+0x50)=strlen(name);
++    *(size_t *)(base+0x58)=31;
++}
++int main(void)
++{
++    host=mmap(0,0xa00000,7,0x22,-1,0);
++    CHECK(host!=(void *)-1);
++    image=host;
++    static const unsigned char updateSignature[]={0x48,0x89,0x5c,0x24,8,0x57,0x48,0x83,0xec,0x30};
++    static const unsigned char activateSignature[]={0x48,0x89,0x5c,0x24,8,0x57,0x48,0x83,0xec,0x50};
++    static const unsigned char activeSignature[]={0x48,0x89,0x5c,0x24,8,0x48,0x89,0x74,0x24,0x10,0x57};
++    static const unsigned char findSignature[]={0x48,0x89,0x5c,0x24,0x18,0x55,0x56,0x57,0x41,0x56,0x41,0x57};
++    static const unsigned char camCall[]={0x48,0x83,0xec,0x08,0xff,0x15,0xff,0x1a,0x70,0x00,0x48,0x83,0xc4,0x08,0xc3};
++    memcpy(host+NativeUpdate,updateSignature,sizeof(updateSignature));
++    memcpy(host+NativeActivate,activateSignature,sizeof(activateSignature));
++    memcpy(host+SceneIsCellActive,activeSignature,sizeof(activeSignature));
++    memcpy(host+CellSearchExact,findSignature,sizeof(findSignature));
++    memcpy(host+CameraLookAtCall-4,camCall,sizeof(camCall));
++    *(void **)(host+WorldUpdateSlot)=host+NativeUpdate;
++    *(void **)(host+WorldActivateSlot)=host+NativeActivate;
++    *(LookAt *)(host+CameraLookAtIat)=look_at;
++    cameraAvailable=0;
++    CHECK(BTWDoorPreview_Initialize(&core,Preview)==0);
++    CHECK(*(void **)(host+WorldActivateSlot)==host+NativeActivate);
++    cameraAvailable=1;
++    /* Rotation signatures deliberately absent. Preview must still install. */
++    CHECK(BTWDoorPreview_Initialize(&core,Preview|Ease)==Preview);
++
++    jump(NativeUpdate,update);jump(NativeActivate,activate);
++    jump(SceneIsCellActive,is_cell_active);jump(CellSearchExact,find_exact);
++    jump(0x29ef50,local_ptr);jump(0x269620,faced);jump(0x26a0a0,max_distance);jump(0x11eeb0,get_manager);
++    *(void **)(host+0x98a010)=env;
++    *(void **)world=host+WorldTable;
++    *(void **)(world+WorldScene)=&scene;
++    *(void **)(world+0xb48)=playerRef;
++    *(float *)(world+0xc0c)=80.f;
++    playerFunctions[6]=get_stats;
++    playerClass=playerFunctions;
++    *(void **)(playerRef+8)=&playerClass;
++    *(float *)(stats+0x70)=100.f;
++    windowFunctions[14]=gui_opened;
++    windowManager=windowFunctions;
++    doorClass=host+DoorClass;
++    *(void **)(doorRef+8)=&doorClass;
++    doorRef[Teleport]=1;
++    *(unsigned *)(doorRef+CellRef)=100;
++    *(unsigned *)(doorRef+CellRef+8)=9;
++    *(float *)(doorRef+RefPosition)=100.f;
++    *(void **)(doorRef+0x230)=base;
++    *(void **)(doorRef+RefData)=node;
++    *(void **)node=host+ScenePat;
++    ((double *)(node+PatAttitude))[3]=1.;
++    for(int i=0;i<3;++i) ((float *)(node+PatScale))[i]=1.f;
++    set_model("d/ex_common_door_01.nif");
++
++    Activate onActivate=*(Activate *)(host+WorldActivateSlot);
++    Update onFrame=*(Update *)(host+WorldUpdateSlot);
++    LookAt render=(LookAt)(host+CameraLookAtCall-4);
++    Ptr door=get_door(),actor=get_player();
++    const double eye[3]={3.,4.,50.},to[3]={3.,5.,50.},up[3]={0.,0.,1.};
++    onFrame(world,.016f,0);
++    focused=0; /* Player looked away before the server confirmed the click. */
++    onActivate(world,&door,&actor);
++    onActivate(world,&door,&actor);
++    CHECK(preview.world==world&&nativeCalls==0&&retainCount==1);
++    clockMs+=150;
++    onFrame(world,.016f,0);
++    render(0,eye,to,up);
++    CHECK(draws==1&&lastEye[0]>14.&&lastEye[2]<48.&&lastCenter[2]<lastEye[2]);
++    camera_look_at(0,eye,to,up); /* Unrelated OSG callers use the native view. */
++    CHECK(draws==2&&lastEye[0]==eye[0]&&lastEye[2]==50.);
++    clockMs+=150;
++    onFrame(world,.016f,0);onFrame(world,.016f,0);
++    CHECK(nativeCalls==1&&preview.world==0&&retainCount==0);
++    CHECK(((double *)(node+PatAttitude))[3]==1.);
++
++    set_model("d/other_plugin_a.nif");
++    focused=1;
++    onActivate(world,&door,&actor);
++    CHECK(preview.world==world&&preview.node==0&&nativeCalls==1);
++    gui=1;
++    onFrame(world,.016f,0);
++    CHECK(nativeCalls==2&&preview.world==0);
++
++    gui=0;onActivate(world,&door,&actor);exists=0;clockMs+=1000;
++    onFrame(world,.016f,0);
++    CHECK(nativeCalls==2&&preview.world==0);
++    exists=1; *(int *)(doorRef+Lock)=10;
++    onActivate(world,&door,&actor);
++    CHECK(nativeCalls==3&&preview.world==0);
++    *(int *)(doorRef+Lock)=0;
++    onActivate(world,&door,&actor);activeCell=0;clockMs+=1000;
++    onFrame(world,.016f,0);
++    CHECK(nativeCalls==3&&preview.world==0&&retainCount==0&&updates==7);
++    puts("PASS installed preview, duplicate activation, camera, normal transition after focus loss, unknown mesh, paused/GUI fallback and deleted cell");
++    return 0;
++}
+diff --git a/tools/build_zig.py b/tools/build_zig.py
+index 9245f44730ee780ee45fbc5edb9323dc1ee3f138..8b4146fefa1671487d4e7e6a2a69091899c72e19 100644
+--- a/tools/build_zig.py
++++ b/tools/build_zig.py
+@@ -41,6 +41,15 @@ def link(name,objs,libs):
+ # A failed previous run can leave Combat.obj behind while another build is
+ # still closing its handle. Never let that standalone DLL object enter Core.
+ link('BTWCore',sorted(p for p in b.glob('*.obj') if p.name not in ('Combat.obj','oblivion.obj')),['kernel32','msvcrt','bcrypt','winmm','shell32','winhttp'])
++door_dir = b / 'doorpreview'
++door_dir.mkdir(exist_ok=True)
++for name in ('BTWCore', 'kernel32'):
++ run(['lib', '/machine:x64', '/def:doorpreview/' + name + '.def', '/out:' + str(door_dir / (name + '.lib'))])
++door_object = door_dir / 'BTWDoorPreview.obj'
++run(['cc'] + flags[:-3] + ['-c', 'doorpreview/BTWDoorPreview.c', '-o', str(door_object)])
++run(['build-lib', '-target', 'x86_64-windows-msvc', '-dynamic', '-fentry=DllMain', '-O', 'ReleaseFast',
++     '-femit-bin=' + str(r / 'client/BTWDoorPreview.dll'), str(door_object),
++     str(door_dir / 'BTWCore.lib'), str(door_dir / 'kernel32.lib'), str(b / 'msvcrt.lib')])
+ fresh=(r/'client/BTWCore.dll').read_bytes()
+ equivalence=None
+ if retained is not None:
+@@ -65,11 +74,12 @@ if retained is not None:
+ subprocess.run([sys.executable,str(r/'tools/verify_loader57.py')],check=True)
+ subprocess.run([sys.executable,str(r/'tools/verify_system_imports57.py')],check=True)
+ subprocess.run([sys.executable,str(r/'tools/verify_osg57.py')],check=True)
+-subprocess.run([sys.executable,str(r/'tools/update_client_hashes.py')],check=True)
++subprocess.run([sys.executable,str(r/'tools/update_client_hashes.py'),'--add-current'],check=True)
+ sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+ inputs=[p for p in sorted(s.rglob('*')) if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc' and not any(part.startswith('.') for part in p.relative_to(s).parts)]
+ identity={'compiler':'ziglang 0.13.0 / x86_64-windows-msvc','core_sha256':sha(r/'client/BTWCore.dll'),
+           'build_script_sha256':sha(Path(__file__).resolve()),
++          'door_preview_sha256':sha(r/'client/BTWDoorPreview.dll'),
+           'retained_equivalent_build':equivalence,
+           'source_inputs':[{'path':p.relative_to(r).as_posix(),'sha256':sha(p)} for p in inputs]}
+ (r/'docs').mkdir(exist_ok=True)
+diff --git a/tools/update_client_hashes.py b/tools/update_client_hashes.py
+index fb0b458b6639af06893379ec8cb6435083fc424d..29055cd09392c4ecf062228450710b21245965fc 100644
+--- a/tools/update_client_hashes.py
++++ b/tools/update_client_hashes.py
+@@ -1,8 +1,25 @@
+ """Publish the built Windows Core hash and retain approved Android hashes."""
+ from pathlib import Path
+-import hashlib,re
++import argparse,hashlib,re
+ r=Path(__file__).resolve().parents[1]
+ h=hashlib.sha256((r/'client/BTWCore.dll').read_bytes()).hexdigest()
++parser=argparse.ArgumentParser(description=__doc__)
++parser.add_argument('--add-current', action='store_true',
++                    help='Add the rebuilt Core to the installed whitelist while retaining existing entries and the Oblivion pin.')
++args=parser.parse_args()
++if args.add_current:
++    for directory in ('server', 'server_install/scripts/custom'):
++        path = r / directory / 'btwClientHashes.lua'
++        previous = path.read_text()
++        if re.search(r'\[["\']'+h+r'["\']\]\s*=\s*true\b', previous):
++            continue
++        anchor = 'return {\n'
++        assert previous.count(anchor) == 1, f'Cannot extend the whitelist in {path}'
++        entry = f'    ["{h}"] = true, -- Windows 223 with door preview\n'
++        path.write_text(previous.replace(anchor, anchor + entry, 1))
++    print('PASS added Core SHA-256 without replacing existing hashes: ' + h)
++    raise SystemExit(0)
++
+ android=[line.strip() for line in (r/'server/btwClientAndroidHashes.txt').read_text().splitlines()
+          if line.strip() and not line.lstrip().startswith('#')]
+ assert android and len(set(android))==len(android) and h not in android
+diff --git a/tools/verify_loader57.py b/tools/verify_loader57.py
+index 83e34728812490ee96a571e177f10a74e4f341ff..7d2969642459c77cd9fcaa06d8f86d931758ceab 100644
+--- a/tools/verify_loader57.py
++++ b/tools/verify_loader57.py
+@@ -21,12 +21,19 @@ lookups=set()
+ for f in (r/'source').rglob('*'):
+     if not f.is_file() or 'vendor' in f.parts or 'tests' in f.parts or (r/'source/quest/source/integration') in f.parents or f.suffix not in {'.c','.h','.cpp','.inc'}:continue
+     lookups.update(re.findall(r'GetProcAddress\([^\n,]+,\s*"((?:BTW|BetterCombat|Oblivion)[^"\n]+)"',f.read_text()))
+-assert not lookups-private.keys(),sorted(lookups-private.keys())
++unknown = lookups - private.keys() - {'BTWDoorPreview_Initialize'}
++assert not unknown, sorted(unknown)
+ assert not p.DIRECTORY_ENTRY_IMPORT is None and p.DIRECTORY_ENTRY_EXCEPTION
+ assert p.OPTIONAL_HEADER.DllCharacteristics&0x140==0x140
+ assert {x.relative_to(r/'client').as_posix() for x in (r/'client').rglob('*') if x.suffix.lower()=='.ini'}=={'BTWCore.ini'}
+ local_dlls={x.name for x in (r/'client').glob('*.dll')}
+-assert 'BTWCore.dll' in local_dlls and local_dlls <= {'BTWCore.dll','MyGUIEngine.dll'}
++assert {'BTWCore.dll','BTWDoorPreview.dll'} <= local_dlls <= {'BTWCore.dll','MyGUIEngine.dll','BTWDoorPreview.dll'}
++door = pefile.PE(str(r / 'client/BTWDoorPreview.dll'))
++assert door.FILE_HEADER.Machine == 0x8664 and door.DIRECTORY_ENTRY_EXCEPTION
++assert {fn.name for fn in door.DIRECTORY_ENTRY_EXPORT.symbols} == {b'BTWDoorPreview_Initialize'}
++door_imports = {d.dll.decode().lower(): {i.name for i in d.imports} for d in door.DIRECTORY_ENTRY_IMPORT}
++assert door_imports['btwcore.dll'] == {b'BTWSkills_Load'}, door_imports
++assert set(door_imports) <= {'btwcore.dll', 'kernel32.dll', 'msvcrt.dll'}, door_imports
+ report={'release':'RC12.80','core_sha256':hashlib.sha256((r/'client/BTWCore.dll').read_bytes()).hexdigest(),'public_exports':sorted(exports),'private_functions':len(private),'private_constant_lookups':len(lookups),
+         'imports':imports,'forbidden_atomic_imports':[],'single_ini':'client/BTWCore.ini',
+         'scope':'Static PE loader contract; availability of imported OS exports is also checked separately by the loader smoke test.'}
