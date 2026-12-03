@@ -1228,6 +1228,7 @@ end)
 --  GUI
 -- =====================================================================
 customEventHooks.registerHandler("OnGUIAction", function(_, pid, idGui, data)
+    if idGui ~= -1 and idGui ~= -2 and idGui ~= -3 and idGui ~= -4 then return end
     if not Players[pid] or not Players[pid]:IsLoggedIn() then return customEventHooks.makeEventStatus(false, false) end
     if tonumber(data) ~= 0 then return customEventHooks.makeEventStatus(false, false) end
 

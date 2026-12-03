@@ -4,6 +4,7 @@ local GUI={menu=25180,email=25181,code=25182,target=25183,box=25184}
 local MENU_BUTTONS='Выбрать персонажа;Привязать почту;Открыть коробку;Перейти на Boosty;Закрыть'
 function M.IsGui(id)return type(id)=='number'and id>=GUI.menu and id<=GUI.box end
 local flows,requests,recent={},{},{};local serial=0;local epoch=tostring(os.time())..':'..math.random(1000000,9999999)..':'..math.random(1000000,9999999);local timer
+local generation=1
 local queueDirty=false
 local backendSeen,lastEchoWrite,nextIdleCheck=0,0,0
 
@@ -53,14 +54,14 @@ local function stable(pid,f)return f and player(pid)==f.player and owner(pid)==f
 local function flush(excludePid)
  local out,online,now={},{},os.time();for _,r in pairs(requests)do if r.expires>=now then out[#out+1]=r end end
  for pid in pairs(Players or{})do local name=owner(pid);if name and pid~=excludePid then online[#online+1]=name end end
- queueDirty=not save(FILE,{schema=86,requests=out,online=online,backendSeen=backendSeen})
+ queueDirty=not save(FILE,{schema=86,generation=generation,requests=out,online=online,backendSeen=backendSeen})
  return not queueDirty
 end
 local function enqueue(pid,action,fields,deferred)
  local p=player(pid);if not p or not owner(pid)then return end
  local count=0;for _ in pairs(requests)do count=count+1 end;if count>=100 then if action~='ack'then message(pid,'Сервис занят. Повторите позже.')end;return end
  serial=serial+1
- local rid='game86:'..epoch..':'..tostring(pid)..':'..serial
+ local rid='game86:'..epoch..':'..generation..':'..tostring(pid)..':'..serial
  local r={id=rid,character=owner(pid),name=p.accountName or owner(pid),action=action,created=os.time(),expires=os.time()+600}
  for k,v in pairs(fields or{})do r[k]=v end
  requests[rid]=r;queueDirty=true
@@ -94,13 +95,13 @@ local function apply(pid,id,deltas)
  return a and a.ApplyBoosty86 and a.ApplyBoosty86(pid,id,deltas)==true
 end
 local function item(ref,count)return {item={refId=ref,charge=-1,enchantmentCharge=-1,soul=''},count=count}end
-local function show(pid,r)
+local function show(pid,r,selected)
  local f=flows[pid];if not stable(pid,f)then close(pid);return end
  f.reply=r;f.stage='menu';f.request=nil
  local text='Boosty Morrowind BTW\n'
  f.characters={}
  if r.state=='linked'then
-  text=text..'Почта: '..tostring(r.email)..'\n'
+  text=text..'Почта Boosty подтверждена.\n'
   local chosen='не выбран'
   local rows=type(r.characters)=='table'and r.characters or{}
   for _,c in ipairs(rows)do
@@ -110,7 +111,8 @@ local function show(pid,r)
     if c.character==r.target then chosen=name end
    end
   end
-  text=text..'Получатель новых платежей: '..chosen..'\n'
+  local label=selected and 'Получатель сохранён: ' or 'Получатель новых платежей: '
+  text=text..label..chosen..'\n'
  else text=text..'Привяжите почту Boosty и подтвердите код из письма.\n'end
  local pricing=type(r.pricing)=='table'and r.pricing or{};local unit=tonumber(pricing.unitRub)or 500
  text=text..'Коробок Gift: '..countBox(pid)..'\n'..tostring(pricing.label or'249/499 руб. - 1, 990 руб. - 2, 1990 руб. - 4, 3990 руб. - 8')..'. Округление номинала до ближайших '..unit..' руб.\nВ каждой коробке по 10 единиц каждого ресурса + случайная надбавка до 35%.'
@@ -235,7 +237,7 @@ local function reply(pid,f,r)
   if r.action=='verify'then f.stage='code';tes3mp.InputDialog(pid,GUI.code,'Подтверждение почты','Введите шестизначный код из письма.');f.request=nil
   else f.request=nil;show(pid,f.reply or{})end
  elseif r.state=='code_sent'then f.stage='code';f.request=nil;tes3mp.InputDialog(pid,GUI.code,'Подтверждение почты','Введите шестизначный код из письма (10 минут).')
- else show(pid,r)end
+ else show(pid,r,r.action=='select')end
 end
 function M.Tick()
  local now=os.time()
@@ -323,6 +325,9 @@ customEventHooks.registerHandler('OnPlayerAuthentified',function()flush()end)
 customEventHooks.registerHandler('OnPlayerFinishLogin',function()flush()end)
 customEventHooks.registerHandler('OnServerPostInit',function()
  -- Old process requests are discarded: OTP responses cannot enter another login.
+ local previous=load(FILE).generation
+ -- LuaJIT can repeat its initial PRNG sequence after a same-second restart.
+ if type(previous)=='number' and previous%1==0 and previous>=1 and previous<2147483647 then generation=previous+1 end
  requests={};flush();timer=tes3mp.CreateTimer('BTWBoostyTick86',2000);tes3mp.StartTimer(timer)
 end)
 return M

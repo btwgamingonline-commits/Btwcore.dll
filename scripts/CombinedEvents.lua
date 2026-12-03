@@ -1177,6 +1177,7 @@ end
 
 -- ====================== GUI ======================
 customEventHooks.registerHandler("OnGUIAction", function(eventStatus, pid, idGui, data)
+    if idGui ~= -1 and idGui ~= -2 and idGui ~= -3 and idGui ~= -4 then return end
     if idGui == -1 then -- Цветные комнаты
         if tonumber(data) == 0 and Players[pid] and Players[pid]:IsLoggedIn() then
             tes3mp.SetCell(pid, "Обливион, Цветные Комнаты")
