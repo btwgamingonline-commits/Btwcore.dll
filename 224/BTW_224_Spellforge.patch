@@ -1,0 +1,1401 @@
+diff --git a/client/Data Files/meshes/btw/lightning224/arc.nif b/client/Data Files/meshes/btw/lightning224/arc.nif
+new file mode 100644
+index 0000000000000000000000000000000000000000..cdf4885e1f8a53d4e4f3af653bbdd4d0e1a7a294
+GIT binary patch
+literal 6984
+zcmeHL3s6+o89tyO@&<W7SKc5Xu!>sQd+%PU219`%MvcYTmF$LXR~Oc`QKB&#C1k<~
+z721eR4AsQhsIk-3i3#G~tC>*R;!J9765Ax>gKDE_btEd&$)w*ockgA#N$F&2JDmxK
+zx!-=f_y5j+{&Uan`8ZW(XT_Q|X2&|SZlTo%ushb6ocX$?_{eHstD99=gujwNUqU8F
+z5<>iORavX-PnhXDamg~>BaLR8&0=>vY1SDX^<Q~fDDHZ<XL;{;gnZrm`#)0@lknn$
+zD*#uB@(~HdYn640!}>^rsnJaDAhoXE?l3>N{4_7BCVseR)wE5)MKjRatE}HMIn55M
+z$yVdAH<}&JjWmMZRYy$UkKc0Z!uZpJm6#i)cFH3lsj?bvjSZ#+_O(uj-DWd8Xt%+*
+zF*ZfHb?qD--eg=sOtR2sH#y5qP7@t1oiW;Ik0W26Eu+#tXQ$!FqUrqNU|%lk$RfV3
+zUF2%t*~`(cXlxiRPv-keqWLlT%Gg$j>n#?u<LhF42z~HlkA@Cs4jT+Dl_sHWNMFnn
+zUSAf#C*HZ@rl0jZ@8Z0;+bc#2{3u-_B-}`gNnZCH<12R^<aICok@2e54vmjS+~U+2
+z>GM|35I9Fb??#K|vedLNh4IGk?32zn3}ZY!#%Id=G@e}^AgeKj7146)j%(=u9<&Ff
+z@3(}?l%IE&ODlJmGX7=j28~y>exSvy+;vsD(0msCXNY?Julb7G`xwt#b(e43o5^_M
+zqn~R0;fNQsn2n*2^X;eBV@@i?(}VfK*)2MZp;8>USS4Jq?_vDpr$&vRJ07dWoOwG?
+zc&*WZ8l9rWVv#;RoWc0*q(1lI*`vto6n~Z$DXBd1(O0yXyj8~}EC%%71+Bk)mH&Y8
+z4|@iryT#$Cw@du%!HXJS@l>J~vwBmGtkmm*_JF4rmxy`r)aVj1KN`opX)%~j9?$m#
+zA-$L@y=3hEGivV@<JQb@FZo>y#?UMFe|AFS+m1h{#dN&?ilnTo0g<37Yi2+kTUP_(
+z*t%lev#wZ-q<l%nzEjO}_Of-^v|$~8BC#5|35nYn<IN?n7~G%GPRy0IP9EUepeyeo
+zwx&xbDX;Vs@&w6eYu1nLNdEX?^#Pj#oPxc|7Z?BxAd~PHK&AqxVuP3r^aIkJ%ny5K
+z5HJWje_${$7`iFI5MT&&0l-jTD0EYSfxtkf3?t!S;m`#EBY+Xm1p_02k<f(zrvaxy
+z7YYmmhCvfXqDV9_8oF>`3@`?|2w*HQ7P?4a954>LX}~C86jR2N1h53?qJfFPMCf9G
+zNx&rNVu8uPWa#36@xXX!;z<fg1*Srm0Mr3>&?N$=1E)im1WW^_L6;0n0j4lzI>`Xb
+zfG!o73Cx5}2h0LyK{p+k4a|lv4VVs0hbEomkX&FcbQ!=rU><atz!|_9&}9Mhf%(v7
+z19N~mOj$q*!3v?v1<nM{gf0(Q1T2DX2Cx`d3|&6309XJ`0VyGRpdPwH;4I)Q=w<?E
+z17|~51S|!XLRSnd0hT~R@SMCiZ`D^dm~3`x0BHNqeI0d2Q`t%!^HtQ^(B8-QRdjSd
+zxc+@RJveBnYd?h_bL9s*@T2|QH}F+-c+^wf=d0-VN6k-r#MXl>zWj@}D+X-Y9JXHW
+z$f64d)ldB^E3~JZZpBKwBqlIEfAw{qzwukP<wU%_%bQDHF}N=vUa>+oH{<X=+*mV|
+zD-6F^EK|NAX_Qy_A?{ahHRkL;=vLY)5RVlaes3P*EzPS8H8<y?&mQBUA7o1^FWXrr
+zt1&f0RvGpQ+p=PXPDWftU-yizyCM9$9nT=|J>$V`$!?XG?M#x@n3|yqS+8G!T#6Oq
+zZ=6G}4Ds0F8sRrPM$l)5xNjs)<E<lGIW;Dw?{99sz7z3^6?#2;G2$!5FWf&7YV+cd
+zw^IC5_K!8*da0jRW87<(^LqV@$g5bP+B|{ru*aSJ=P%TvPpA0zm`$9@_l@|<YRs|4
+zMe?5RcuuuKUzB&F-Y#+1lBeCZdCQTvOMI%pDXH9kvRYPSw#RPv)T>w_r52ZndGOTe
+z5-~p-$Gmy!b%~fy>Ga@Xj7_mZ7b|k-Q~ryAPQGPj5c2klpEV6}DnC>`EU7V9H>YFF
+zbX_S{NLe!j;@G+x5XaUP<DPZJVkWH6g!TJBwYmgNu|UIF6IKYeWWoyl@2wCuDD;SF
+zwZpWwzQMeXnibj}j2)uAcpo!St3rDp-wx5^8r6<~j?+?i{D`}glZ4GdwL|IO#17Hn
+zh2y%<4tXCl;Xiop((8!^izSQS^20vEh2}1<w;~u>KjG#beTaiS8pjruusYC(pxTp;
+zWpRujmHMS?eSVC)K0KrGj60)}8q?-KNq((yGh#kAqCzR}Rukhte@l?IFI~m>_Vdd%
+z?r!hYV%|FNDo#CiA|`;IdI&$gM=er-D9?)#wlCen_;(A#H6CUd<<*#ktm`<rpw=de
+zoz!$Jo6C4sPnmG7FO%`ZU8NeoF*#jOW1OQ&!qZVl@I(|_^nCP7j9)%?hTkC9Gk)t-
+zzsA?^f0b8bwzhThO@=^8wMCE3pUXJSd$)Eg<20|zX<jvk=Dm|sClk^j?&*F^XmmZv
+z_-&h2h+fdl_(oH`#*hD@T8k0-E1)ey%r<D_`9{|w#=p9}oR40xg7KJl1&z-i8RFC!
+z>+Ykl%XY-Hu~VM?f1$bB#Fu}6#hr1yh4Ew4f+dyzvUY`}#_WF9A-$9GKI&3Vrru2c
+zgmKKjwCN23ZI_7WqH#PgS&hMSlzj+o6DKtjCpG`wlbW{bTSm6jDAbUfjDNdMYQAl!
+JEn^$-KLNNP6uSTb
+
+literal 0
+HcmV?d00001
+
+diff --git a/server/btwCombatPerks68.lua b/server/btwCombatPerks68.lua
+index b6e7c7dfb49dfa66a9df6137d16da7d050911b9f..1bd4f80f3423f384c238956ddb90623ca3efcc05 100644
+--- a/server/btwCombatPerks68.lua
++++ b/server/btwCombatPerks68.lua
+@@ -171,13 +171,19 @@ function M.Refresh(pid)
+     local blood=bloodBond216(pid,p,class)
+     local spirit=M.SpiritBonus(pid)
+     local key=playerKey(call(tes3mp.GetName,pid))
+-    local mage=class==2 and (
+-        (level(call(levelProvider,pid,2,15))>0 and 1 or 0)+
+-        (level(call(levelProvider,pid,2,16))>0 and 2 or 0)+
+-        (level(call(levelProvider,pid,2,17))>0 and 4 or 0)) or 0
++    local fire,frost,shock=0,0,0
++    if class==2 then
++        fire=level(call(levelProvider,pid,2,15))
++        frost=level(call(levelProvider,pid,2,16))
++        shock=level(call(levelProvider,pid,2,17))
++    end
++    local mage=(fire>0 and 1 or 0)+(frost>0 and 2 or 0)+(shock>0 and 4 or 0)
++    local mageRanks=fire+16*frost+256*shock
+     if key then
+         local mk="btw_cm68_"..key:sub(10)
++        local rk="btw_mr68_"..key:sub(10)
+         if mage>0 or state.keys[mk] then desired[mk]=mage end
++        if mageRanks>0 or state.keys[rk] then desired[rk]=mageRanks end
+         desired[key]=class~=3 and packed or 0
+         desired["btw_ca87_"..key:sub(10)]=class==7 and (
+             level(call(levelProvider,pid,7,11))+16*level(call(levelProvider,pid,7,12))+256*level(call(levelProvider,pid,7,13))) or 0
+@@ -218,12 +224,13 @@ function M.Refresh(pid)
+     send(delta)
+     -- Own profile is independent of display-name/canonical-name storage.
+     local own=class~=3 and packed or 0
+-    if state.own101~=own or state.ownMage134~=mage or state.ownSpirit205~=spirit then
++    if state.own101~=own or state.ownMage224~=mageRanks or state.ownSpirit205~=spirit then
+         tes3mp.ClearClientGlobals();tes3mp.AddClientGlobalInteger('btw_crit101',own,1)
+         tes3mp.AddClientGlobalInteger('btw_critver101',epoch,1);tes3mp.AddClientGlobalInteger('btw_ce68',epoch,1)
+         tes3mp.AddClientGlobalInteger('btw_mage134',mage,1)
++        tes3mp.AddClientGlobalInteger('btw_mage_ranks224',mageRanks,1)
+         tes3mp.AddClientGlobalInteger('btw_spirit205',spirit,1)
+-        tes3mp.SendClientScriptGlobal(pid,false,false);state.own101=own;state.ownMage134=mage;state.ownSpirit205=spirit
++        tes3mp.SendClientScriptGlobal(pid,false,false);state.own101=own;state.ownMage224=mageRanks;state.ownSpirit205=spirit
+     end
+     return true
+ end
+diff --git a/server/btwSkillCatalog.lua b/server/btwSkillCatalog.lua
+index cb01f11f85c9c84bcfa958b7cf10d714ea337659..961dd806bb33730bdf89cef3cb42d858da304e55 100644
+--- a/server/btwSkillCatalog.lua
++++ b/server/btwSkillCatalog.lua
+@@ -990,14 +990,74 @@ return {
+ "До открытия: 1 очк.",
+ "Парное колдовство включено"
+ }},
+-{name="Мастерство огня",effect=0,magnitude=0,arg=-1,duration=0,cooldown=0,active=false,mechanicOnly=true,maxLevel=1,levelStep=0,bookCast=false,description="Усиливает огненные боевые заклинания в обеих руках.",elementMastery134=14,pointCost=1,id="btw_skill_2_15",castId="btw_cast_2_15",rankText={
+-"Урон огнём +20%"
+-}},
+-{name="Мастерство холода",effect=0,magnitude=0,arg=-1,duration=0,cooldown=0,active=false,mechanicOnly=true,maxLevel=1,levelStep=0,bookCast=false,description="Усиливает ледяные боевые заклинания в обеих руках.",elementMastery134=16,pointCost=1,id="btw_skill_2_16",castId="btw_cast_2_16",rankText={
+-"Урон холодом +20%"
+-}},
+-{name="Мастерство молнии",effect=0,magnitude=0,arg=-1,duration=0,cooldown=0,active=false,mechanicOnly=true,maxLevel=1,levelStep=0,bookCast=false,description="Усиливает грозовые боевые заклинания в обеих руках.",elementMastery134=15,pointCost=1,id="btw_skill_2_17",castId="btw_cast_2_17",rankText={
+-"Урон молнией +20%"
++{name="Мастерство огня",effect=0,magnitude=0,arg=-1,duration=0,cooldown=0,active=false,mechanicOnly=true,maxLevel=10,levelStep=0,bookCast=false,description="Повышает урон огнём у боевых заклинаний в обеих руках.",elementMastery134=14,elementMasteryLevels224={
++20,
++25,
++30,
++35,
++40,
++45,
++50,
++55,
++60,
++65
++},pointCost=1,id="btw_skill_2_15",castId="btw_cast_2_15",rankText={
++"Урон огнём +20%",
++"Урон огнём +25%",
++"Урон огнём +30%",
++"Урон огнём +35%",
++"Урон огнём +40%",
++"Урон огнём +45%",
++"Урон огнём +50%",
++"Урон огнём +55%",
++"Урон огнём +60%",
++"Урон огнём +65%"
++}},
++{name="Мастерство холода",effect=0,magnitude=0,arg=-1,duration=0,cooldown=0,active=false,mechanicOnly=true,maxLevel=10,levelStep=0,bookCast=false,description="Повышает урон холодом у боевых заклинаний в обеих руках.",elementMastery134=16,elementMasteryLevels224={
++20,
++25,
++30,
++35,
++40,
++45,
++50,
++55,
++60,
++65
++},pointCost=1,id="btw_skill_2_16",castId="btw_cast_2_16",rankText={
++"Урон холодом +20%",
++"Урон холодом +25%",
++"Урон холодом +30%",
++"Урон холодом +35%",
++"Урон холодом +40%",
++"Урон холодом +45%",
++"Урон холодом +50%",
++"Урон холодом +55%",
++"Урон холодом +60%",
++"Урон холодом +65%"
++}},
++{name="Мастерство молнии",effect=0,magnitude=0,arg=-1,duration=0,cooldown=0,active=false,mechanicOnly=true,maxLevel=10,levelStep=0,bookCast=false,description="Повышает урон молнией у боевых заклинаний в обеих руках.",elementMastery134=15,elementMasteryLevels224={
++20,
++25,
++30,
++35,
++40,
++45,
++50,
++55,
++60,
++65
++},pointCost=1,id="btw_skill_2_17",castId="btw_cast_2_17",rankText={
++"Урон молнией +20%",
++"Урон молнией +25%",
++"Урон молнией +30%",
++"Урон молнией +35%",
++"Урон молнией +40%",
++"Урон молнией +45%",
++"Урон молнией +50%",
++"Урон молнией +55%",
++"Урон молнией +60%",
++"Урон молнией +65%"
+ }},
+ {name="Магический щит",effect=0,magnitude=0,arg=-1,duration=1200,cooldown=36,active=true,mechanicOnly=true,maxLevel=10,levelStep=0,bookCast=true,description="Пока щит действует, урон расходует магию. Срабатывает до её исчерпания.",bookOnly=true,activationLight=true,ratioLevels={
+ 300,
+diff --git a/server/btwSkills.lua b/server/btwSkills.lua
+index 295aeee91ab8ecee67310f71359ce727c1aae542..2e4d46885f0addbf3a70ad79a823fb3ad9de2bc6 100644
+--- a/server/btwSkills.lua
++++ b/server/btwSkills.lua
+@@ -692,22 +692,14 @@ local function oldMageCast134(id)
+ end
+ local function migrateMage134(p,st)
+     if mageChecked134[p]==st then return true end
+-    local oldBook,oldActive,points,revision=p.data.spellbook,p.data.spellsActive,st.points,st.revision
+-    local highest,obsolete,changed={},{},false
++    local oldBook,oldActive,revision=p.data.spellbook,p.data.spellsActive,st.revision
++    local obsolete,changed={},false
+     for _,id in ipairs(spellbookIds(p))do
+-        local n,r=lower(id):match("^btw_skill_2_(%d+)_([ivx]+)$")
+-        n=tonumber(n);local rank=ROMAN_TO_LEVEL[(r or ""):upper()]
+-        if n and n>=15 and n<=17 and rank and rank>1 and M.Effects.catalog[2][n].elementMastery134 then
+-            highest[n]=math.max(highest[n] or 1,rank);obsolete[id]=true
+-        elseif oldMageCast134(id) then obsolete[id]=true end
++        if oldMageCast134(id) then obsolete[id]=true end
+     end
+     if next(obsolete) then
+         p.data.spellbook=copyArray(oldBook)
+         for id in pairs(obsolete) do removeSpellExact(p,id) end
+-        for n,rank in pairs(highest)do
+-            addSpellData(p,M.Effects.catalog[2][n].id.."_I")
+-            st.points=math.min(MAX,st.points+rank-1)
+-        end
+         changed=true
+     end
+     local active
+@@ -721,7 +713,7 @@ local function migrateMage134(p,st)
+     if changed then
+         st.revision=st.revision%(MAX-1)+1
+         if not save(p)then
+-            p.data.spellbook=oldBook;p.data.spellsActive=oldActive;st.points=points;st.revision=revision
++            p.data.spellbook=oldBook;p.data.spellsActive=oldActive;st.revision=revision
+             return false
+         end
+     end
+@@ -1822,10 +1814,12 @@ local function nearCaster118(source,pid)
+         and (ax-bx)^2+(ay-by)^2+(az-bz)^2<=65536^2
+ end
+ local elementalWeakness193={[14]=28,[16]=29,[15]=30}
++local mageMasteryNodes224={}
+ local mageChance193,magePower193
+ for n,d in ipairs(M.Effects.catalog[2])do
+     if d.criticalChance then mageChance193=n end
+     if d.criticalPower then magePower193=n end
++    if d.elementMastery134 then mageMasteryNodes224[d.elementMastery134]=n end
+ end
+ local function activeWeakness193(p,now)
+     local ch=p.data.character or {}
+@@ -1865,8 +1859,12 @@ local function expectedProjectile118(d,rank,source,c,weaknesses,instance)
+         local magnitude=type(effect.magnitudeLevels)=="table" and effect.magnitudeLevels[rank] or effect.magnitude or 0
+         magnitude=tonumber(magnitude) or 0
+         local id=effect.effect
+-        local mastery=c==2 and ({[14]=15,[16]=16,[15]=17})[id]
+-        if mastery and M.GetSkillLevel(source,2,mastery)>0 then magnitude=magnitude*1.20 end
++        local mastery=c==2 and mageMasteryNodes224[id]
++        if mastery then
++            local masteryRank=M.GetSkillLevel(source,2,mastery)
++            local bonus=M.Effects.catalog[2][mastery].elementMasteryLevels224[masteryRank] or 0
++            magnitude=magnitude*(1+bonus*.01)
++        end
+         if poisonSpell and id==27 then
+             local poisonWeakness=weaknesses and weaknesses[35] or 0
+             for _,received in pairs(type(instance.effects)=="table" and instance.effects or {}) do
+diff --git a/server/data/custom/skill_catalog.json b/server/data/custom/skill_catalog.json
+index 689ab91f5d22ae009d5d6ee3ae972451ec7f6554..95481930cddb271653b3e01521dc68c2506104e9 100644
+--- a/server/data/custom/skill_catalog.json
++++ b/server/data/custom/skill_catalog.json
+@@ -1907,16 +1907,37 @@
+       "cooldown": 0,
+       "active": false,
+       "mechanicOnly": true,
+-      "maxLevel": 1,
++      "maxLevel": 10,
+       "levelStep": 0,
+       "bookCast": false,
+-      "description": "Усиливает огненные боевые заклинания в обеих руках.",
++      "description": "Повышает урон огнём у боевых заклинаний в обеих руках.",
+       "elementMastery134": 14,
++      "elementMasteryLevels224": [
++        20,
++        25,
++        30,
++        35,
++        40,
++        45,
++        50,
++        55,
++        60,
++        65
++      ],
+       "pointCost": 1,
+       "id": "btw_skill_2_15",
+       "castId": "btw_cast_2_15",
+       "rankText": [
+-        "Урон огнём +20%"
++        "Урон огнём +20%",
++        "Урон огнём +25%",
++        "Урон огнём +30%",
++        "Урон огнём +35%",
++        "Урон огнём +40%",
++        "Урон огнём +45%",
++        "Урон огнём +50%",
++        "Урон огнём +55%",
++        "Урон огнём +60%",
++        "Урон огнём +65%"
+       ]
+     },
+     {
+@@ -1928,16 +1949,37 @@
+       "cooldown": 0,
+       "active": false,
+       "mechanicOnly": true,
+-      "maxLevel": 1,
++      "maxLevel": 10,
+       "levelStep": 0,
+       "bookCast": false,
+-      "description": "Усиливает ледяные боевые заклинания в обеих руках.",
++      "description": "Повышает урон холодом у боевых заклинаний в обеих руках.",
+       "elementMastery134": 16,
++      "elementMasteryLevels224": [
++        20,
++        25,
++        30,
++        35,
++        40,
++        45,
++        50,
++        55,
++        60,
++        65
++      ],
+       "pointCost": 1,
+       "id": "btw_skill_2_16",
+       "castId": "btw_cast_2_16",
+       "rankText": [
+-        "Урон холодом +20%"
++        "Урон холодом +20%",
++        "Урон холодом +25%",
++        "Урон холодом +30%",
++        "Урон холодом +35%",
++        "Урон холодом +40%",
++        "Урон холодом +45%",
++        "Урон холодом +50%",
++        "Урон холодом +55%",
++        "Урон холодом +60%",
++        "Урон холодом +65%"
+       ]
+     },
+     {
+@@ -1949,16 +1991,37 @@
+       "cooldown": 0,
+       "active": false,
+       "mechanicOnly": true,
+-      "maxLevel": 1,
++      "maxLevel": 10,
+       "levelStep": 0,
+       "bookCast": false,
+-      "description": "Усиливает грозовые боевые заклинания в обеих руках.",
++      "description": "Повышает урон молнией у боевых заклинаний в обеих руках.",
+       "elementMastery134": 15,
++      "elementMasteryLevels224": [
++        20,
++        25,
++        30,
++        35,
++        40,
++        45,
++        50,
++        55,
++        60,
++        65
++      ],
+       "pointCost": 1,
+       "id": "btw_skill_2_17",
+       "castId": "btw_cast_2_17",
+       "rankText": [
+-        "Урон молнией +20%"
++        "Урон молнией +20%",
++        "Урон молнией +25%",
++        "Урон молнией +30%",
++        "Урон молнией +35%",
++        "Урон молнией +40%",
++        "Урон молнией +45%",
++        "Урон молнией +50%",
++        "Урон молнией +55%",
++        "Урон молнией +60%",
++        "Урон молнией +65%"
+       ]
+     },
+     {
+diff --git a/server/tests/test_combat_balance193.lua b/server/tests/test_combat_balance193.lua
+index 10434c1277d46cf89bb8a482f8fe0cee326783b0..200879ae30cc511d81fc98f89d7e7f1fcedfbfdf 100644
+--- a/server/tests/test_combat_balance193.lua
++++ b/server/tests/test_combat_balance193.lua
+@@ -109,6 +109,15 @@ local function hit(node,rank,applied,source)
+ end
+ for _,spec in ipairs({{11,28,14,15,1},{12,29,16,16,2},{13,30,15,17,4}})do
+     local n,weakness,damage,mastery,mask=unpack(spec)
++    for rank=1,10 do
++        local bonus=0.20+0.05*(rank-1)
++        setRanks(caster,2,{[n]=10,[mastery]=rank})
++        perks.Refresh(1)
++        assert(globals.btw_mage134==mask and globals.btw_mage_ranks224==rank*16^(mastery-15))
++        local maximum=500*(1+bonus)
++        assert(hit(n,10,{damageEffect(damage,maximum)}))
++        assert(not hit(n,10,{damageEffect(damage,maximum+2)}))
++    end
+     setRanks(caster,2,{[n]=10,[mastery]=1,[chance]=10,[power]=10})
+     perks.Refresh(1);assert(globals.btw_mage134==mask)
+     assert(hit(n,10,{damageEffect(weakness,250),damageEffect(damage,500*1.2*3.5*4.5)}))
+@@ -119,7 +128,7 @@ for _,spec in ipairs({{11,28,14,15,1},{12,29,16,16,2},{13,30,15,17,4}})do
+     assert(not hit(n,10,{damageEffect(damage,100)}, "Different player"))
+     assert(not hit(n,9,{damageEffect(damage,100)}))
+     setRanks(caster,2,{[n]=10})
+-    perks.Refresh(1);assert(globals.btw_mage134==0)
++    perks.Refresh(1);assert(globals.btw_mage134==0 and globals.btw_mage_ranks224==0)
+     assert(hit(n,10,{damageEffect(weakness,250),damageEffect(damage,1750)}))
+     assert(not hit(n,10,{damageEffect(damage,600)}))
+ end
+diff --git a/server/tests/test_spellbook_ranks194.lua b/server/tests/test_spellbook_ranks194.lua
+index 2eed295f731c5a0d600bdf0e80f9938a16f84b6a..667bef4dd92117e390d6f8cecabe396bf674a0f6 100644
+--- a/server/tests/test_spellbook_ranks194.lua
++++ b/server/tests/test_spellbook_ranks194.lua
+@@ -194,6 +194,30 @@ event("OnPlayerFinishLogin",1)
+ assert(owns(p,"btw_skill_6_1_X") and p.data.btwSkills.points==30)
+ print("PASS capped skills and healer weaving refund old ranks once, unrelated ability preserved")
+ 
++for n=15,17 do
++    local rankI=skills.GetSkillSpellId(2,n,1)
++    local rankX=skills.GetSkillSpellId(2,n,10)
++    local staleCast="btw_cast_2_"..n.."_X"
++    p=login({skills.classes[2].first,rankI,"haste"})
++    assert(live[rankI:lower()])
++    for rank=2,10 do
++        local previous=skills.GetSkillSpellId(2,n,rank-1)
++        local learned=skills.GetSkillSpellId(2,n,rank)
++        assert(run("learn",rank,2,n) and skills.GetSkillLevel(1,2,n)==rank)
++        assert(live[learned:lower()] and not live[previous:lower()] and not owns(p,previous))
++    end
++    assert(p.data.btwSkills.points==21 and live.haste)
++    run("learn",11,2,n)
++    assert(p.data.btwSkills.points==21 and skills.GetSkillLevel(1,2,n)==10)
++    p=login({skills.classes[2].first,rankX,rankI,staleCast,"haste"})
++    assert(owns(p,rankX) and live[rankX:lower()] and not owns(p,rankI) and not owns(p,staleCast))
++    assert(p.data.btwSkills.points==30)
++    initialPackets=#outgoing
++    assert(run("sync",1,0,0) and run("sync",2,0,0))
++    assert(#outgoing==initialPackets and skills.GetSkillLevel(1,2,n)==10 and p.data.btwSkills.points==30)
++end
++print("PASS all three masteries learn to X, replace old ranks, survive relog and don't replay the book")
++
+ local originalFirst={"O_healPower_I","O_mage_baff","O_s_blood_SPEED","O_novice_war_I","O_novice_Def",
+     "O_novice_smith","O_novice_arrow_I","O_novice_thief","O_Tod"}
+ for c,def in ipairs(skills.classes) do
+diff --git a/server_install/scripts/custom/btwCombatPerks68.lua b/server_install/scripts/custom/btwCombatPerks68.lua
+index b6e7c7dfb49dfa66a9df6137d16da7d050911b9f..1bd4f80f3423f384c238956ddb90623ca3efcc05 100644
+--- a/server_install/scripts/custom/btwCombatPerks68.lua
++++ b/server_install/scripts/custom/btwCombatPerks68.lua
+@@ -171,13 +171,19 @@ function M.Refresh(pid)
+     local blood=bloodBond216(pid,p,class)
+     local spirit=M.SpiritBonus(pid)
+     local key=playerKey(call(tes3mp.GetName,pid))
+-    local mage=class==2 and (
+-        (level(call(levelProvider,pid,2,15))>0 and 1 or 0)+
+-        (level(call(levelProvider,pid,2,16))>0 and 2 or 0)+
+-        (level(call(levelProvider,pid,2,17))>0 and 4 or 0)) or 0
++    local fire,frost,shock=0,0,0
++    if class==2 then
++        fire=level(call(levelProvider,pid,2,15))
++        frost=level(call(levelProvider,pid,2,16))
++        shock=level(call(levelProvider,pid,2,17))
++    end
++    local mage=(fire>0 and 1 or 0)+(frost>0 and 2 or 0)+(shock>0 and 4 or 0)
++    local mageRanks=fire+16*frost+256*shock
+     if key then
+         local mk="btw_cm68_"..key:sub(10)
++        local rk="btw_mr68_"..key:sub(10)
+         if mage>0 or state.keys[mk] then desired[mk]=mage end
++        if mageRanks>0 or state.keys[rk] then desired[rk]=mageRanks end
+         desired[key]=class~=3 and packed or 0
+         desired["btw_ca87_"..key:sub(10)]=class==7 and (
+             level(call(levelProvider,pid,7,11))+16*level(call(levelProvider,pid,7,12))+256*level(call(levelProvider,pid,7,13))) or 0
+@@ -218,12 +224,13 @@ function M.Refresh(pid)
+     send(delta)
+     -- Own profile is independent of display-name/canonical-name storage.
+     local own=class~=3 and packed or 0
+-    if state.own101~=own or state.ownMage134~=mage or state.ownSpirit205~=spirit then
++    if state.own101~=own or state.ownMage224~=mageRanks or state.ownSpirit205~=spirit then
+         tes3mp.ClearClientGlobals();tes3mp.AddClientGlobalInteger('btw_crit101',own,1)
+         tes3mp.AddClientGlobalInteger('btw_critver101',epoch,1);tes3mp.AddClientGlobalInteger('btw_ce68',epoch,1)
+         tes3mp.AddClientGlobalInteger('btw_mage134',mage,1)
++        tes3mp.AddClientGlobalInteger('btw_mage_ranks224',mageRanks,1)
+         tes3mp.AddClientGlobalInteger('btw_spirit205',spirit,1)
+-        tes3mp.SendClientScriptGlobal(pid,false,false);state.own101=own;state.ownMage134=mage;state.ownSpirit205=spirit
++        tes3mp.SendClientScriptGlobal(pid,false,false);state.own101=own;state.ownMage224=mageRanks;state.ownSpirit205=spirit
+     end
+     return true
+ end
+diff --git a/server_install/scripts/custom/btwSkillCatalog.lua b/server_install/scripts/custom/btwSkillCatalog.lua
+index cb01f11f85c9c84bcfa958b7cf10d714ea337659..961dd806bb33730bdf89cef3cb42d858da304e55 100644
+--- a/server_install/scripts/custom/btwSkillCatalog.lua
++++ b/server_install/scripts/custom/btwSkillCatalog.lua
+@@ -990,14 +990,74 @@ return {
+ "До открытия: 1 очк.",
+ "Парное колдовство включено"
+ }},
+-{name="Мастерство огня",effect=0,magnitude=0,arg=-1,duration=0,cooldown=0,active=false,mechanicOnly=true,maxLevel=1,levelStep=0,bookCast=false,description="Усиливает огненные боевые заклинания в обеих руках.",elementMastery134=14,pointCost=1,id="btw_skill_2_15",castId="btw_cast_2_15",rankText={
+-"Урон огнём +20%"
+-}},
+-{name="Мастерство холода",effect=0,magnitude=0,arg=-1,duration=0,cooldown=0,active=false,mechanicOnly=true,maxLevel=1,levelStep=0,bookCast=false,description="Усиливает ледяные боевые заклинания в обеих руках.",elementMastery134=16,pointCost=1,id="btw_skill_2_16",castId="btw_cast_2_16",rankText={
+-"Урон холодом +20%"
+-}},
+-{name="Мастерство молнии",effect=0,magnitude=0,arg=-1,duration=0,cooldown=0,active=false,mechanicOnly=true,maxLevel=1,levelStep=0,bookCast=false,description="Усиливает грозовые боевые заклинания в обеих руках.",elementMastery134=15,pointCost=1,id="btw_skill_2_17",castId="btw_cast_2_17",rankText={
+-"Урон молнией +20%"
++{name="Мастерство огня",effect=0,magnitude=0,arg=-1,duration=0,cooldown=0,active=false,mechanicOnly=true,maxLevel=10,levelStep=0,bookCast=false,description="Повышает урон огнём у боевых заклинаний в обеих руках.",elementMastery134=14,elementMasteryLevels224={
++20,
++25,
++30,
++35,
++40,
++45,
++50,
++55,
++60,
++65
++},pointCost=1,id="btw_skill_2_15",castId="btw_cast_2_15",rankText={
++"Урон огнём +20%",
++"Урон огнём +25%",
++"Урон огнём +30%",
++"Урон огнём +35%",
++"Урон огнём +40%",
++"Урон огнём +45%",
++"Урон огнём +50%",
++"Урон огнём +55%",
++"Урон огнём +60%",
++"Урон огнём +65%"
++}},
++{name="Мастерство холода",effect=0,magnitude=0,arg=-1,duration=0,cooldown=0,active=false,mechanicOnly=true,maxLevel=10,levelStep=0,bookCast=false,description="Повышает урон холодом у боевых заклинаний в обеих руках.",elementMastery134=16,elementMasteryLevels224={
++20,
++25,
++30,
++35,
++40,
++45,
++50,
++55,
++60,
++65
++},pointCost=1,id="btw_skill_2_16",castId="btw_cast_2_16",rankText={
++"Урон холодом +20%",
++"Урон холодом +25%",
++"Урон холодом +30%",
++"Урон холодом +35%",
++"Урон холодом +40%",
++"Урон холодом +45%",
++"Урон холодом +50%",
++"Урон холодом +55%",
++"Урон холодом +60%",
++"Урон холодом +65%"
++}},
++{name="Мастерство молнии",effect=0,magnitude=0,arg=-1,duration=0,cooldown=0,active=false,mechanicOnly=true,maxLevel=10,levelStep=0,bookCast=false,description="Повышает урон молнией у боевых заклинаний в обеих руках.",elementMastery134=15,elementMasteryLevels224={
++20,
++25,
++30,
++35,
++40,
++45,
++50,
++55,
++60,
++65
++},pointCost=1,id="btw_skill_2_17",castId="btw_cast_2_17",rankText={
++"Урон молнией +20%",
++"Урон молнией +25%",
++"Урон молнией +30%",
++"Урон молнией +35%",
++"Урон молнией +40%",
++"Урон молнией +45%",
++"Урон молнией +50%",
++"Урон молнией +55%",
++"Урон молнией +60%",
++"Урон молнией +65%"
+ }},
+ {name="Магический щит",effect=0,magnitude=0,arg=-1,duration=1200,cooldown=36,active=true,mechanicOnly=true,maxLevel=10,levelStep=0,bookCast=true,description="Пока щит действует, урон расходует магию. Срабатывает до её исчерпания.",bookOnly=true,activationLight=true,ratioLevels={
+ 300,
+diff --git a/server_install/scripts/custom/btwSkills.lua b/server_install/scripts/custom/btwSkills.lua
+index 295aeee91ab8ecee67310f71359ce727c1aae542..2e4d46885f0addbf3a70ad79a823fb3ad9de2bc6 100644
+--- a/server_install/scripts/custom/btwSkills.lua
++++ b/server_install/scripts/custom/btwSkills.lua
+@@ -692,22 +692,14 @@ local function oldMageCast134(id)
+ end
+ local function migrateMage134(p,st)
+     if mageChecked134[p]==st then return true end
+-    local oldBook,oldActive,points,revision=p.data.spellbook,p.data.spellsActive,st.points,st.revision
+-    local highest,obsolete,changed={},{},false
++    local oldBook,oldActive,revision=p.data.spellbook,p.data.spellsActive,st.revision
++    local obsolete,changed={},false
+     for _,id in ipairs(spellbookIds(p))do
+-        local n,r=lower(id):match("^btw_skill_2_(%d+)_([ivx]+)$")
+-        n=tonumber(n);local rank=ROMAN_TO_LEVEL[(r or ""):upper()]
+-        if n and n>=15 and n<=17 and rank and rank>1 and M.Effects.catalog[2][n].elementMastery134 then
+-            highest[n]=math.max(highest[n] or 1,rank);obsolete[id]=true
+-        elseif oldMageCast134(id) then obsolete[id]=true end
++        if oldMageCast134(id) then obsolete[id]=true end
+     end
+     if next(obsolete) then
+         p.data.spellbook=copyArray(oldBook)
+         for id in pairs(obsolete) do removeSpellExact(p,id) end
+-        for n,rank in pairs(highest)do
+-            addSpellData(p,M.Effects.catalog[2][n].id.."_I")
+-            st.points=math.min(MAX,st.points+rank-1)
+-        end
+         changed=true
+     end
+     local active
+@@ -721,7 +713,7 @@ local function migrateMage134(p,st)
+     if changed then
+         st.revision=st.revision%(MAX-1)+1
+         if not save(p)then
+-            p.data.spellbook=oldBook;p.data.spellsActive=oldActive;st.points=points;st.revision=revision
++            p.data.spellbook=oldBook;p.data.spellsActive=oldActive;st.revision=revision
+             return false
+         end
+     end
+@@ -1822,10 +1814,12 @@ local function nearCaster118(source,pid)
+         and (ax-bx)^2+(ay-by)^2+(az-bz)^2<=65536^2
+ end
+ local elementalWeakness193={[14]=28,[16]=29,[15]=30}
++local mageMasteryNodes224={}
+ local mageChance193,magePower193
+ for n,d in ipairs(M.Effects.catalog[2])do
+     if d.criticalChance then mageChance193=n end
+     if d.criticalPower then magePower193=n end
++    if d.elementMastery134 then mageMasteryNodes224[d.elementMastery134]=n end
+ end
+ local function activeWeakness193(p,now)
+     local ch=p.data.character or {}
+@@ -1865,8 +1859,12 @@ local function expectedProjectile118(d,rank,source,c,weaknesses,instance)
+         local magnitude=type(effect.magnitudeLevels)=="table" and effect.magnitudeLevels[rank] or effect.magnitude or 0
+         magnitude=tonumber(magnitude) or 0
+         local id=effect.effect
+-        local mastery=c==2 and ({[14]=15,[16]=16,[15]=17})[id]
+-        if mastery and M.GetSkillLevel(source,2,mastery)>0 then magnitude=magnitude*1.20 end
++        local mastery=c==2 and mageMasteryNodes224[id]
++        if mastery then
++            local masteryRank=M.GetSkillLevel(source,2,mastery)
++            local bonus=M.Effects.catalog[2][mastery].elementMasteryLevels224[masteryRank] or 0
++            magnitude=magnitude*(1+bonus*.01)
++        end
+         if poisonSpell and id==27 then
+             local poisonWeakness=weaknesses and weaknesses[35] or 0
+             for _,received in pairs(type(instance.effects)=="table" and instance.effects or {}) do
+diff --git a/source/core.c b/source/core.c
+index d7af03798522a15fb83630b5957c8110da2cfd25..12d5683d2d3c4edc8201f5bb0a679fcdb9850f06 100644
+--- a/source/core.c
++++ b/source/core.c
+@@ -1,4 +1,5 @@
+ #include "integration/module_api.h"
++#include "integration/build_version.h"
+ #include "skills/win_min.h"
+ int BTWIntegration_Initialize(void);
+ int BTWSkills_Initialize(void);
+@@ -37,7 +38,7 @@ int BTWCore_CombatEnabled(void){return GetPrivateProfileIntW(L"Modules",L"Combat
+ 
+ BTW_MODULE_API int BTWCore_IsReady(void){return __atomic_load_n(&coreReady,__ATOMIC_ACQUIRE)==1;}
+ BTW_MODULE_API unsigned BTWCore_GetModuleStatus(void){return BTWCore_IsReady()?moduleStatus:0;}
+-BTW_MODULE_API unsigned BTWCore_GetVersion(void){return 0x00030667;}
++BTW_MODULE_API unsigned BTWCore_GetVersion(void){return BTW_CORE_VERSION;}
+ void BTWCore_Tick(void){
+  if(!BTWCore_IsReady())return;
+  if(tickThread&&tickThread!=GetCurrentThreadId())return;
+@@ -96,7 +97,7 @@ static DWORD WINAPI core_worker(void *self){
+  DWORD n=GetModuleFileNameW(0,coreIni,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
+  wchar_t *sep=wcsrchr(coreIni,L'\\');if(!sep)return 0;sep[1]=0;if(wcslen(coreIni)>MAX_PATH-32)return 0;
+  wcscpy(coreLog,coreIni);wcscat(coreLog,L"BTWCore.log");wcscat(coreIni,L"BTWCore.ini");
+- core_log("BOOT BTWCore 3.6.103 RC12.103: Archer full-surface animated ammunition materials; elemental arrows; tier bosses1..5: Spellforge actor profiles, alternating native hands, encounter cue and red pulse.");
++ core_log("BOOT BTWCore 224 (3.6.104): Spellforge elemental masteries I-X and lightning beam.");
+  /* One worker; no concurrent IAT rewrites. Skills validates exact EXE and MyGUI first. */
+  if(!BTWSkills_Initialize()){core_log("REFUSED Skills ABI/hash check; no other module will initialize.");__atomic_store_n(&coreReady,-1,__ATOMIC_RELEASE);return 0;}
+  moduleStatus=1;
+diff --git a/source/integration/build_version.h b/source/integration/build_version.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..575bb9ff3863d723b3901d264c6fb630e66433fe
+--- /dev/null
++++ b/source/integration/build_version.h
+@@ -0,0 +1,4 @@
++#ifndef BTW_BUILD_VERSION_H
++#define BTW_BUILD_VERSION_H
++#define BTW_CORE_VERSION 0x00030668u
++#endif
+diff --git a/source/oblivion/oblivion_native152.h b/source/oblivion/oblivion_native152.h
+index 804a67adc4359c7854bc01cfb565cbb4b54fd8e3..c8502b8c34c51309ee3f714b4d99d0d892743058 100644
+--- a/source/oblivion/oblivion_native152.h
++++ b/source/oblivion/oblivion_native152.h
+@@ -1,7 +1,8 @@
+ /* Recompiled host uses typed callbacks; no old executable addresses. */
++#include "../integration/build_version.h"
+ static int nativeAttached152,nativeTime152;
+ static BtwOblivionHost152 nativeHost152;
+-static unsigned nativeVersion152(void) { return 0x00030667u; }
++static unsigned nativeVersion152(void) { return BTW_CORE_VERSION; }
+ static unsigned nativeValue152(const char* name) {
+  int value=0;
+  return nativeHost152.global(name,&value)&&value>0?(unsigned)value:0;
+diff --git a/source/skills/BTWCombat_embedded.c b/source/skills/BTWCombat_embedded.c
+index 8ceef9ed38f0573fafb86aa34f95dc4651c2eb71..168b06820bd527f7459fd069a21317ac1f65bd2e 100644
+--- a/source/skills/BTWCombat_embedded.c
++++ b/source/skills/BTWCombat_embedded.c
+@@ -1623,12 +1623,12 @@ static void smith_creature_hit178(const PtrABI *actor,const PtrABI *target,const
+ }
+ #define CRITICAL_CREATURE_SMITH178(a,v,s,p) smith_creature_hit178(a,v,s,p)
+ #include "damage_math134.h"
+-unsigned BTWSkills_MageProfile134(const void*);
++unsigned BTWSkills_MageRanks224(const void*);
+ static float mage_magic134(short e,const PtrABI*t,const PtrABI*c,const void*s,float n){
+  if(!sf_mage_bit134(e)||!gGameplayThread||GetCurrentThreadId()!=gGameplayThread||
+     !readable(t,sizeof(*t))||!readable(c,sizeof(*c))||!t->mRef||!c->mRef||t->mRef==c->mRef||
+     !readable(s,sizeof(int))||*(const int*)s!=0||!(n>0.f&&n<1.e29f))return n;
+- return sf_mage_damage134(n,BTWSkills_MageProfile134(c),e);
++ return sf_mage_damage224(n,BTWSkills_MageRanks224(c),e);
+ }
+ #define CRITICAL_MAGE_MULT134(e,t,c,s,n) mage_magic134(e,t,c,s,n)
+ static void weapon_elements205(const PtrABI*,const PtrABI*,const float*,float,int);
+diff --git a/source/skills/damage_math134.h b/source/skills/damage_math134.h
+index 3b780a222e5db74e421f8ea8162463c2eed0a8e4..d4a6a677496cfba6693fa723f075c885bb8e7e6a 100644
+--- a/source/skills/damage_math134.h
++++ b/source/skills/damage_math134.h
+@@ -9,8 +9,19 @@ enum {SF_FIRE134=14,SF_SHOCK134=15,SF_FROST134=16,SF_DRAIN134=18,SF_DAMAGE134=23
+ static unsigned sf_mage_bit134(short effect){
+     return effect==SF_FIRE134?1u:effect==SF_FROST134?2u:effect==SF_SHOCK134?4u:0u;
+ }
+-static float sf_mage_damage134(float base,unsigned profile,short effect){
+-    return (profile&sf_mage_bit134(effect))?1.20f*base:base;
++static unsigned sf_mage_legacy_ranks224(unsigned mask){
++    return (mask&1u)|((mask&2u)<<3)|((mask&4u)<<6);
++}
++static int sf_mage_ranks_valid224(int ranks){
++    return ranks>=0&&ranks<=0xfff&&(ranks&15)<=10&&((ranks>>4)&15)<=10&&(ranks>>8)<=10;
++}
++static unsigned sf_mage_bonus224(unsigned ranks,short effect){
++    const unsigned bit=sf_mage_bit134(effect);
++    const unsigned rank=bit?((ranks>>(bit==1?0u:bit==2?4u:8u))&15u):0;
++    return rank&&rank<=10?20u+5u*(rank-1u):0;
++}
++static float sf_mage_damage224(float base,unsigned ranks,short effect){
++    return base*(1.f+.01f*(float)sf_mage_bonus224(ranks,effect));
+ }
+ static void sf_arrow_damage134(float base,const int levels[3],float out[4]){
+     float shares[3];float converted=arrow_shares87(levels,shares);
+diff --git a/source/skills/damage_tooltip134.h b/source/skills/damage_tooltip134.h
+index 03184915787486d49af166b28c0f7986b83d20d3..609c47cfdb3498a6c5a6f811ec6a697e12ca9506 100644
+--- a/source/skills/damage_tooltip134.h
++++ b/source/skills/damage_tooltip134.h
+@@ -7,23 +7,27 @@ int BTWCombat_PreviewSkill166(const void*,int,int,float*);
+ 
+ /* The locally authenticated profile does not depend on the menu or on the
+    spelling of the local player name. Remote profiles use the existing epoch. */
+-unsigned BTWSkills_MageProfile134(const void*ptr){
++unsigned BTWSkills_MageRanks224(const void*ptr){
+     if(!ptr||!host||!enabled||!uiThread||GetCurrentThreadId()!=uiThread||
+        !readable(ptr,sizeof(SfPtr))||!sf_critical_profile_abi68())return 0;
+-    const SfPtr*a=ptr;SfPtr own={0};int epoch=0,version=0,bits=0;
++    const SfPtr*a=ptr;SfPtr own={0};int epoch=0,version=0,bits=0,ranks=0;
+     if(!a->mRef||!global("btw_ce68",&epoch)||epoch<=0||epoch>8388607)return 0;
+     if(sf_world_player_ptr(&own)&&own.mRef==a->mRef){
+-        if(!global("btw_critver101",&version)||version!=epoch||!global("btw_mage134",&bits))return 0;
++        if(!global("btw_critver101",&version)||version!=epoch)return 0;
++        if(global("btw_mage_ranks224",&ranks)&&sf_mage_ranks_valid224(ranks))return (unsigned)ranks;
++        if(!global("btw_mage134",&bits))return 0;
+     }else{
+         if(!CRIT68_NATIVE(unsigned char(*)(const SfPtr*),0x3df000u)(a))return 0;
+         void *p=CRIT68_NATIVE(void*(*)(const SfPtr*),0x3deb30u)(a);
+         char suffix[64],key[96];if(!sf_critical_name_key68(p,suffix))return 0;
+         _snprintf(key,sizeof(key),"btw_cv68_%s",suffix);
+         if(!global(key,&version)||version!=epoch)return 0;
++        _snprintf(key,sizeof(key),"btw_mr68_%s",suffix);
++        if(global(key,&ranks)&&sf_mage_ranks_valid224(ranks))return (unsigned)ranks;
+         _snprintf(key,sizeof(key),"btw_cm68_%s",suffix);
+         if(!global(key,&bits))return 0;
+     }
+-    return bits>=0&&bits<=7?(unsigned)bits:0u;
++    return bits>=0&&bits<=7?sf_mage_legacy_ranks224((unsigned)bits):0u;
+ }
+ 
+ enum PreviewKind {
+@@ -102,10 +106,13 @@ static float preview_effect_time(short id,int sec){
+     return id==SF_DRAIN134||sec<=0?1.f:(float)sec;
+ }
+ static const short previewMageEffects[]={SF_FIRE134,SF_FROST134,SF_SHOCK134};
+-static unsigned preview_mage_mask(int changed,int rank){
+-    unsigned mask=0;
+-    for(int i=0;i<3;i++)if(i==changed?rank:levels[1][14+i])mask|=sf_mage_bit134(previewMageEffects[i]);
+-    return mask;
++static unsigned preview_mage_ranks(int changed,int rank){
++    unsigned ranks=0;
++    for(int i=0;i<3;i++){
++        int level=i==changed?rank:levels[1][14+i];
++        if(level>0&&level<=10)ranks|=(unsigned)level<<(4*i);
++    }
++    return ranks;
+ }
+ static int preview_print_amounts(char*b,size_t cap,const PreviewAmount a[P_COLORS]){
+     int wrote=0;
+@@ -114,7 +121,7 @@ static int preview_print_amounts(char*b,size_t cap,const PreviewAmount a[P_COLOR
+     }
+     return wrote;
+ }
+-static void preview_read_spell(const SfEffectList*fx,unsigned mask,int targetOnly,int onlyEffect,float mult,PreviewAmount out[P_COLORS]){
++static void preview_read_spell(const SfEffectList*fx,unsigned ranks,int targetOnly,int onlyEffect,float mult,PreviewAmount out[P_COLORS]){
+     if(!fx)return;
+     /* cb_spell_record has already checked the range, count and memory of ENAM. */
+     for(const SfEnam*e=fx->begin;e!=fx->end;e++){
+@@ -122,7 +129,7 @@ static void preview_read_spell(const SfEffectList*fx,unsigned mask,int targetOnl
+            e->magnMin<0||e->magnMax<e->magnMin||e->magnMax>100000||e->duration<0||e->duration>86400)continue;
+         int color=preview_effect(e->effectId);
+         if(color<0)continue;
+-        float scale=sf_mage_damage134(preview_effect_time(e->effectId,e->duration),mask,e->effectId)*mult;
++        float scale=sf_mage_damage224(preview_effect_time(e->effectId,e->duration),ranks,e->effectId)*mult;
+         out[color].lo+=e->magnMin*scale;out[color].hi+=e->magnMax*scale;
+     }
+ }
+@@ -148,13 +155,13 @@ static void preview_load_hands(PreviewHands *hands){
+         memcpy(hands->name[i],label,count);
+     }
+ }
+-static int preview_hand_spells(char*b,size_t cap,const PreviewHands*hands,unsigned mask,int targetOnly,int onlyEffect,float mult){
++static int preview_hand_spells(char*b,size_t cap,const PreviewHands*hands,unsigned ranks,int targetOnly,int onlyEffect,float mult){
+     int shown=0;
+     for(int i=0;i<2;i++){
+         if(!hands->effects[i])continue;
+         PreviewAmount out[P_COLORS]={0};
+         APPEND(b,cap,"\n%s · %s",previewHand134[i],hands->name[i]);
+-        preview_read_spell(hands->effects[i],mask,targetOnly,onlyEffect,mult,out);
++        preview_read_spell(hands->effects[i],ranks,targetOnly,onlyEffect,mult,out);
+         if(!preview_print_amounts(b,cap,out))APPEND(b,cap,"\nПодходящего урона нет.");
+         shown=1;
+     }
+@@ -249,13 +256,13 @@ static int preview_desc134(char*b,size_t cap,int c,int n,int rank,int max){
+         }
+         if(c==6)mult=sf_archer_damage205(mult,n==17?lv:levels[c][17]);
+         if(type==P_PROJECTILE||type==P_POISON_MASTERY){
+-            unsigned mastery=c==1?preview_mage_mask(-1,0):0;
++            unsigned mastery=c==1?preview_mage_ranks(-1,0):0;
+             int castRank=type==P_POISON_MASTERY?levels[8][16]:lv;
+             if(!castRank){APPEND(b,cap,"\nИзучите Отравление для расчёта урона.");continue;}
+             int poison=c==8?(type==P_POISON_MASTERY?lv:levels[c][3]):0;
+             for(const SkillDamageCast*d=skillDamageCasts[c][type==P_POISON_MASTERY?16:n];d->effect;++d){
+                 int color=preview_effect(d->effect);
+-                float base=(float)d->ranks[castRank-1],perSecond=sf_mage_damage134(base,mastery,d->effect);
++                float base=(float)d->ranks[castRank-1],perSecond=sf_mage_damage224(base,mastery,d->effect);
+                 if(poison&&d->effect==27)perSecond*=1.f+.1f*poison;
+                 int seconds=d->duration[castRank-1]?d->duration[castRank-1]:d->seconds;
+                 float damage=perSecond*preview_effect_time(d->effect,seconds);
+@@ -266,7 +273,8 @@ static int preview_desc134(char*b,size_t cap,int c,int n,int rank,int max){
+                     APPEND(b,cap," · ");
+                     preview_number134(b,cap,color,perSecond,perSecond);
+                     APPEND(b,cap,"/с на %d с",seconds);
+-                    if(perSecond>base)APPEND(b,cap,c==8?" · Бодрящий настрой +%d%%":" · мастерство +%d%%",c==8?10*poison:20);
++                    if(perSecond>base)APPEND(b,cap,c==8?" · Бодрящий настрой +%u%%":" · мастерство +%u%%",
++                                             c==8?(unsigned)(10*poison):sf_mage_bonus224(mastery,d->effect));
+                     APPEND(b,cap,"\nУязвимость +%d%% · радиус %d",weak,d->area[castRank-1]);
+                     float exposed=damage*(1.f+.01f*weak);
+                     APPEND(b,cap,"\nПри полной уязвимости от этого удара: ");
+@@ -298,7 +306,7 @@ static int preview_desc134(char*b,size_t cap,int c,int n,int rank,int max){
+                 float lo=w[hand],hi=w[hand];
+                 if(c==1&&hands.effects[hand]){
+                     PreviewAmount amounts[P_COLORS]={0};
+-                    preview_read_spell(hands.effects[hand],preview_mage_mask(-1,0),0,-1,1.f,amounts);
++                    preview_read_spell(hands.effects[hand],preview_mage_ranks(-1,0),0,-1,1.f,amounts);
+                     lo=hi=0.f;
+                     for(int elem=0;elem<P_COLORS;elem++)if(elem!=P_DRAIN){
+                         lo+=amounts[elem].lo;hi+=amounts[elem].hi;
+@@ -379,7 +387,7 @@ static int preview_desc134(char*b,size_t cap,int c,int n,int rank,int max){
+             }
+             if(ownedSpells){
+                 int changed=type==P_ELEMENT?n-14:-1;
+-                unsigned mask=c==1?preview_mage_mask(changed,lv):0;
++                unsigned mask=c==1?preview_mage_ranks(changed,lv):0;
+                 int targetOnly=type==P_SPELL||type==P_SPELL_VOLLEY;
+                 if(!preview_hand_spells(b,cap,&hands,mask,targetOnly,changed<0?-1:previewMageEffects[changed],mult)&&!haveWeapon)
+                     APPEND(b,cap,"\nВыберите боевое заклинание в книге или назначьте его на руку.");
+diff --git a/source/skills/generate_catalog.py b/source/skills/generate_catalog.py
+index 9ac3ce5187dd1768680c2f31c76aa39e241bd8cd..ba898364a279fe3ed317abee1a7ae9f9db73d99e 100644
+--- a/source/skills/generate_catalog.py
++++ b/source/skills/generate_catalog.py
+@@ -295,7 +295,7 @@ def mage_strike(name,element,weakness,damage):
+     d=rc11_projectile(name,(
+         f'{name}\nНакладывает уязвимость к {element} и наносит урон этой стихией в течение 3 секунд. '
+         'I: уязвимость 25%, 50 урона в секунду, радиус 2. II: 50%, 100 в секунду, радиус 3. '
+-        'X: 250%, 500 в секунду, радиус 12. Мастерство стихии добавляет 20% к урону.'
++        'X: 250%, 500 в секунду, радиус 12. Мастерство повышает урон этой стихией.'
+     ),None,weakness,damage,_strike_weak,_strike_dmg,_mage_area,30)
+     d['elementalStrike']=True
+     return d
+@@ -313,8 +313,8 @@ catalog[1].extend([
+ # Slots 2_15–2_17 used to contain the Great Orbs. Keep their saved IDs.
+ for _label,_effect in (('огня',14),('холода',16),('молнии',15)):
+     _name=f'Мастерство {_label}'
+-    _mastery=node(_name,maxLevel=1,description=f'{_name}\nДаёт +20% к урону этой стихией у боевых заклинаний. Действует в обеих руках; не усиливает другие стихии и зачарования.')
+-    _mastery.update(elementMastery134=_effect,pointCost=1)
++    _mastery=node(_name,maxLevel=10,description=f'{_name}\nУсиливает боевые заклинания этой стихии в обеих руках.')
++    _mastery.update(elementMastery134=_effect,elementMasteryLevels224=list(range(20,66,5)),pointCost=1)
+     catalog[1].append(_mastery)
+ 
+ # Воин / Защитник / Кузнец / Стрелок / Убийца: двадцатиминутные боевые ауры.
+diff --git a/source/skills/sf_lightning_policy22.h b/source/skills/sf_lightning_policy22.h
+index ab7710403e1344c4b2f75c43a0b9ae44cbbb15f7..d423ea8b8403c43de18f9343f9ba6fd172954e46 100644
+--- a/source/skills/sf_lightning_policy22.h
++++ b/source/skills/sf_lightning_policy22.h
+@@ -7,9 +7,9 @@
+ #define SF22_SHOCK_DAMAGE 15
+ #define SF22_TARGET_RANGE 2
+ #define SF22_BEAM_RANGE 4000.f
++#define SF22_BEAM_MESH_LENGTH 100.
+ #define SF22_CHAIN_RANGE 1400.f
+ #define SF22_VISITED_MAX 4
+-#define SF22_EFFECT_KEYS_MAX 128
+ static int sf22_finite(float v){uint32_t bits=0;__builtin_memcpy(&bits,&v,sizeof(bits));return (bits&0x7f800000u)!=0x7f800000u&&v>=-10000000.f&&v<=10000000.f;}
+ static int sf22_segment_valid(const float start[3],const float end[3]){
+  float d2=0.f;for(int i=0;i<3;i++){if(!sf22_finite(start[i])||!sf22_finite(end[i]))return 0;float d=end[i]-start[i];d2+=d*d;}
+@@ -26,6 +26,15 @@ static int sf22_beam_quaternion(const float direction[3],double q[4]){
+  double w=d[1]<0.?cross2/(1.-d[1]):1.+d[1];double scale=1./__builtin_sqrt(cross2+w*w);
+  q[0]=d[2]*scale;q[1]=0.;q[2]=-d[0]*scale;q[3]=w*scale;return 1;
+ }
++static int sf22_beam_transform224(const float start[3],const float end[3],double rotation[4],double scale[3]){
++ if(!sf22_segment_valid(start,end))return 0;
++ float direction[3]={end[0]-start[0],end[1]-start[1],end[2]-start[2]};
++ if(!sf22_beam_quaternion(direction,rotation))return 0;
++ double dx=direction[0],dy=direction[1],dz=direction[2];
++ scale[0]=scale[2]=1.;
++ scale[1]=__builtin_sqrt(dx*dx+dy*dy+dz*dz)/SF22_BEAM_MESH_LENGTH;
++ return 1;
++}
+ static int sf22_pure_target_shock(const SfEnam *effects,size_t count){
+  if(!effects||!count||count>64)return 0;int target=0;
+  for(size_t i=0;i<count;i++){
+@@ -60,16 +69,4 @@ static int sf22_visit(void **visited,unsigned char *count,void *ref){
+ static int sf22_chain_candidate(void *ref,void *caster,void *const *visited,unsigned count,int alive){
+  return ref&&ref!=caster&&alive&&!sf22_visited(visited,count,ref);
+ }
+-/* Identify exactly one new renderer-owned key. Ambiguity fails closed. */
+-static void *sf22_unique_new_key(void *const *before,size_t beforeCount,void *const *after,size_t afterCount){
+- if(beforeCount>SF22_EFFECT_KEYS_MAX||afterCount!=beforeCount+1||afterCount>SF22_EFFECT_KEYS_MAX)return 0;
+- void *added=0;unsigned found=0;
+- for(size_t i=0;i<afterCount;i++){
+-  if(!after[i])return 0;for(size_t j=0;j<i;j++)if(after[j]==after[i])return 0;int known=0;
+-  for(size_t k=0;k<beforeCount;k++)if(before[k]==after[i]){known=1;break;}
+-  if(!known){added=after[i];found++;}
+- }
+- for(size_t k=0;k<beforeCount;k++){int present=0;for(size_t i=0;i<afterCount;i++)if(before[k]&&before[k]==after[i]){present=1;break;}if(!present)return 0;}
+- return found==1?added:0;
+-}
+ #endif
+diff --git a/source/skills/sf_lightning_runtime22.h b/source/skills/sf_lightning_runtime22.h
+index cac4cfe756c2a3770c9f8f8abc634e8ac30cff26..2436fa90e56168499c554c18dddcad368aa092ae 100644
+--- a/source/skills/sf_lightning_runtime22.h
++++ b/source/skills/sf_lightning_runtime22.h
+@@ -9,7 +9,6 @@
+ #define SF22_MAGIC_CLEANUP_RVA 0x30cbd0u
+ #define SF22_VALID_TARGETS_RVA 0x326290u
+ #define SF22_RENDER_HALF_EXTENTS_RVA 0x31c970u
+-#define SF22_DIRTY_BOUND_IAT 0x78a5a0u
+ #define SF22_PAT_VTABLE_RVA 0x7910a0u
+ #define SF22_NET_INSTANT_BIT (1u<<19)
+ #define SF22_NET_ACTOR_SENTINEL 22.125f
+@@ -73,47 +72,59 @@ static int sf_lightning_target_position(const SfPtr *actor,float out[3]){
+  for(int i=0;i<3;i++){if(!sf22_finite(pos[i]))return 0;out[i]=pos[i];}
+  out[2]+=half[2]*1.5f;return sf22_finite(out[2]);
+ }
+-static int sf_lightning_map_keys(void *manager,void **keys,size_t *count){
+- *count=0;if(!readable(manager,0x20))return 0;
+- size_t expected=*(size_t*)((char*)manager+8);if(expected>=SF22_EFFECT_KEYS_MAX)return 0;
+- void *head=*(void**)manager;if(!readable(head,0x20))return 0;
+- void *node=*(void**)head;
+- while(node!=head){
+-  if(!readable(node,0x40)||*((unsigned char*)node+0x19)||*count>=expected)return 0;
+-  keys[(*count)++]=*(void**)((char*)node+0x20);
+-  void *right=*(void**)((char*)node+0x10);if(!readable(right,0x20))return 0;
+-  if(!*((unsigned char*)right+0x19)){
+-   node=right;unsigned hops=0;
+-   while(1){if(!readable(node,0x20)||++hops>SF22_EFFECT_KEYS_MAX)return 0;void *left=*(void**)node;if(!readable(left,0x20))return 0;if(*((unsigned char*)left+0x19))break;node=left;}
+-  }else{
+-   void *parent=*(void**)((char*)node+8);unsigned hops=0;
+-   while(parent!=head){if(!readable(parent,0x20)||++hops>SF22_EFFECT_KEYS_MAX)return 0;if(node!=*(void**)((char*)parent+0x10))break;node=parent;parent=*(void**)((char*)parent+8);}
+-   node=parent;
+-  }
+- }
+- return *count==expected;
++typedef struct {
++ unsigned (*childCount)(const void *);
++ void *(*child)(void *,unsigned);
++ void (*attitude)(void *,const double *);
++ void (*scale)(void *,const double *);
++} SfBeamOsg224;
++static const SfBeamOsg224 *sf_lightning_osg224(void){
++ static SfBeamOsg224 api;
++ static HMODULE checked;
++ if(api.scale)return &api;
++ HMODULE osg=GetModuleHandleW(L"osg.dll");
++ if(!osg||osg==checked)return 0;
++ checked=osg;
++ SfBeamOsg224 resolved={0};
++ FARPROC fn=GetProcAddress(osg,"?getNumChildren@Group@osg@@UEBAIXZ");
++ memcpy(&resolved.childCount,&fn,sizeof(fn));
++ fn=GetProcAddress(osg,"?getChild@Group@osg@@QEAAPEAVNode@2@I@Z");
++ memcpy(&resolved.child,&fn,sizeof(fn));
++ fn=GetProcAddress(osg,"?setAttitude@PositionAttitudeTransform@osg@@QEAAXAEBVQuat@2@@Z");
++ memcpy(&resolved.attitude,&fn,sizeof(fn));
++ fn=GetProcAddress(osg,"?setScale@PositionAttitudeTransform@osg@@QEAAXAEBVVec3d@2@@Z");
++ memcpy(&resolved.scale,&fn,sizeof(fn));
++ if(!resolved.childCount||!resolved.child||!resolved.attitude||!resolved.scale)return 0;
++ api=resolved;return &api;
++}
++static int sf_lightning_spawn224(void *world,const float start[3]){
++ NativeString model=borrowed("meshes\\btw\\lightning224\\arc.nif"),empty=borrowed("");
++ typedef void (*Spawn)(void *,const NativeString *,const NativeString *,const float *,float,unsigned char);
++ Spawn spawn=(Spawn)(host+0x2728c0);
++#ifdef _WIN32
++ __try{spawn(world,&model,&empty,start,1.f,0);}
++ __except(_exception_code()==0xe06d7363u?1:0){return 0;}
++#else
++ spawn(world,&model,&empty,start,1.f,0);
++#endif
++ return 1;
+ }
+ static void sf_lightning_beam(const float start[3],const float end[3]){
+- float d[3]={end[0]-start[0],end[1]-start[1],end[2]-start[2]},len=sf_len3(d);if(!(len>.5f&&len<=SF22_BEAM_RANGE+1.f)||!sf_norm3(d))return;
+- void *world=current_world();if(!readable(world,0xb68))return;void *render=*(void**)((char*)world+0xb60);
+- if(!readable(render,0xe8))return;void *manager=*(void**)((char*)render+0xe0);
+- void *before[SF22_EFFECT_KEYS_MAX],*after[SF22_EFFECT_KEYS_MAX];size_t beforeCount=0,afterCount=0;
+- if(!sf_lightning_map_keys(manager,before,&beforeCount)||beforeCount+1>=SF22_EFFECT_KEYS_MAX)return;
+- /* RC43: MW-native Valkyrie flipbook, authored along +Y, 0..100 units.
+-    Keep the collision endpoints, network segment and renderer ownership. */
+- NativeString model=borrowed("meshes\\btw\\lightning43\\Dark_Valkyrie_Projectile.nif"),empty=borrowed("");
+- ((void(*)(void*,const NativeString*,const NativeString*,const float*,float,unsigned char))(host+0x2728c0))(world,&model,&empty,start,1.f,0);
+- if(!sf_lightning_map_keys(manager,after,&afterCount))return;
+- void *node=sf22_unique_new_key(before,beforeCount,after,afterCount);
+- if(!readable(node,0x158)||*(void**)node!=host+SF22_PAT_VTABLE_RVA||!readable(host+SF22_DIRTY_BOUND_IAT,sizeof(void*)))return;
+- double q[4];if(!sf22_beam_quaternion(d,q))return;
+- /* Bind both transform endpoints explicitly; do not inherit a camera-space
+-    placement from the instantiated effect's transform. */
+- for(int i=0;i<3;i++)*(double*)((char*)node+0xf0+i*8)=start[i];
+- for(int i=0;i<4;i++)*(double*)((char*)node+0x108+i*8)=q[i];
+- *(double*)((char*)node+0x128)=1.;*(double*)((char*)node+0x130)=(double)len/100.;*(double*)((char*)node+0x138)=1.;
+- void (*dirty)(void*)=0;memcpy(&dirty,host+SF22_DIRTY_BOUND_IAT,sizeof(dirty));if(dirty)dirty(node);
+- /* No renderer pointer survives this call; EffectManager owns/removes it. */
++ double rotation[4],scale[3];
++ if(!sf22_beam_transform224(start,end,rotation,scale))return;
++ const SfBeamOsg224 *osg=sf_lightning_osg224();if(!osg)return;
++ void *world=current_world();if(!readable(world,0xb68))return;
++ void *render=*(void **)((char*)world+0xb60);if(!readable(render,0xe8))return;
++ void *manager=*(void **)((char*)render+0xe0);if(!readable(manager,0x20))return;
++ void *parent=*(void **)((char*)manager+0x10);if(!readable(parent,8))return;
++ /* EffectManager appends one PAT to its native scene group and manages its
++    lifetime. Read only that new child, without a scan of active effects. */
++ unsigned count=osg->childCount(parent);
++ if(count==~0u||!sf_lightning_spawn224(world,start)||osg->childCount(parent)!=count+1u)return;
++ void *node=osg->child(parent,count);
++ if(!readable(node,8)||*(void**)node!=host+SF22_PAT_VTABLE_RVA)return;
++ osg->attitude(node,rotation);
++ osg->scale(node,scale);
+ }
+ typedef struct {void *manager,*physics,*projectile;unsigned char *state;int id;Sf22SweepCapture *capture,*previous;} Sf22NativeTrace;
+ static void sf22_native_sweep(void *p,const float *end){Sf22NativeTrace *c=(Sf22NativeTrace*)p;((void(*)(void*,int,const float*))(host+SF22_PHYSICS_SWEEP_RVA))(c->physics,c->id,end);sf22_capture_end(c->capture,c->previous);}
+diff --git a/source/skills/skill_catalog.h b/source/skills/skill_catalog.h
+index f683b88aaf65fa490a95596e6d416814d23c09b2..5167e25c294eaa2b8aef81ade7aa1ba8a5b6322d 100644
+--- a/source/skills/skill_catalog.h
++++ b/source/skills/skill_catalog.h
+@@ -14,7 +14,7 @@ static const unsigned char meleePairModes[9]={0,0,0,2,0,2,0,1,1};
+ static const unsigned char leechSkillNode212[9]={27,24,16,26,27,26,26,6,26};
+ static const int skillMaxLevels[9][31]={
+ {10,10,10,2,10,1,10,10,10,10,10,10,10,10,10,10,10,10,10,10,5,5,10,10,10,10,10,0,0,0,0},
+-{10,10,10,10,10,2,5,10,10,10,10,10,10,5,1,1,1,10,1,10,5,10,10,10,0,0,0,0,0,0,0},
++{10,10,10,10,10,2,5,10,10,10,10,10,10,5,10,10,10,10,1,10,5,10,10,10,0,0,0,0,0,0,0},
+ {10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,1,1,10,5,5,10,10,10,10,10,10,10,10,10},
+ {10,10,10,10,10,10,10,10,10,10,10,10,10,10,5,1,10,10,10,10,10,5,10,10,10,10,10,10,0,0,0},
+ {10,10,10,10,10,10,10,10,10,10,1,10,1,10,10,10,10,10,10,10,5,5,10,10,10,10,10,0,0,0,0},
+@@ -54,7 +54,7 @@ static const unsigned char skillHidden81[9][31]={
+ {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}};
+ static const char *skillDescriptions[9][31]={
+ {"Лечит всю группу и повышает запас здоровья.","Лечит удалённого союзника и временно повышает запас здоровья.","Усиливает ближние атаки, стихии, ловушки и приспешников всей группы.","Вложите 2 очка, чтобы снимать с группы болезни, кроме корпруса, и временные вредные эффекты.","Постоянный эффект.","С обнажённым оружием или готовыми чарами даёт 1 ед. Силы за 2 уровня боевого навыка.","Восстанавливает магию и запас сил всей группы.","Постоянный эффект.","Постоянно восстанавливает магию.","Восстанавливает здоровье, магию и запас сил всей группы.","Призывает алтарь для исцеления союзников.","Оживляет ближайшего погибшего союзника в радиусе 500 ед.","Поднимает вас после смерти.","Постоянный эффект.","Рукопашное попадание наносит дополнительный урон. Требуется Мастер кулачного боя.","Ослабляет три навыка брони и повышает уязвимость к обычному оружию.","Замедляет цель, повреждая её Скорость.","Наносит цели урон здоровью.","Защищает ближайших союзников от стихий.","Ускоряет ближайших союзников.","Сплетение заклинаний\nI: подготовка правой руки. II: подготовка левой руки. III–IV: развитие потоков. V: открывает бонус сплетения и выбор разных известных заклинаний для правой и левой руки. ЛКМ и ПКМ запускают каждую руку независимо. Бонус доступен только при V уровне навыка и 5-м уровне персонажа.","Мастерство боя двумя руками\nI: подготовка стойки. II: синхронизация стойки. III–IV: развитие парного ритма. V: открывает второй слот оружия и синхронизированный бой двумя руками. Два оружия доступны только на V уровне.","Поднятый щит блокирует урон и сохраняет прочность, пока хватает запаса сил.","Даёт шанс критического попадания и критического исцеления.","Усиливает критический урон и исцеление.","Отнимает запас сил и обращает в бегство NPC и существ.","Возвращает часть нанесённого урона в виде здоровья. Для вампира эффект вдвое сильнее.","","","",""},
+-{"Расширяет веер залпа и повышает надбавку к цене заклинания.","Ускоряет колдовство и повышает надбавку к цене заклинания.","Первый отскок открывается за 3 очка. Отскоки повышают расход маны.","Первое разветвление открывается за 3 очка. Ветви повышают расход маны.","Первый переход между целями открывается за 3 очка. Цепи повышают расход маны.","Вложите 2 очка, чтобы снаряд падал на цель сверху.","Вложите 5 очков, чтобы снаряды автоматически доворачивали к цели.","Повышает скорость полёта и надбавку к цене заклинания.","Больше снарядов за одно заклинание. Весь залп повышает расход маны.","Снижает надбавку к цене модифицированного заклинания.","Поражает цель стихией и повышает её уязвимость.","Поражает цель стихией и повышает её уязвимость.","Поражает цель стихией и повышает её уязвимость.","Вложите 5 очков, чтобы назначать разные заклинания на обе руки.","Усиливает огненные боевые заклинания в обеих руках.","Усиливает ледяные боевые заклинания в обеих руках.","Усиливает грозовые боевые заклинания в обеих руках.","Пока щит действует, урон расходует магию. Срабатывает до её исчерпания.","В боевой стойке восстанавливает магию: 1 единица за 3 уровня магического навыка.","Ослабляет сопротивление огню, холоду и молнии у целей рядом с попаданием. Доступно сразу после предыдущего каста.","Мастерство боя двумя руками\nI: подготовка стойки. II: синхронизация стойки. III–IV: развитие парного ритма. V: открывает второй слот оружия и синхронизированный бой двумя руками. Два оружия доступны только на V уровне.","Даёт шанс критического попадания.","Усиливает критические попадания.","Возвращает часть нанесённого урона в виде магии. Для вампира эффект вдвое сильнее.","","","","","","",""},
++{"Расширяет веер залпа и повышает надбавку к цене заклинания.","Ускоряет колдовство и повышает надбавку к цене заклинания.","Первый отскок открывается за 3 очка. Отскоки повышают расход маны.","Первое разветвление открывается за 3 очка. Ветви повышают расход маны.","Первый переход между целями открывается за 3 очка. Цепи повышают расход маны.","Вложите 2 очка, чтобы снаряд падал на цель сверху.","Вложите 5 очков, чтобы снаряды автоматически доворачивали к цели.","Повышает скорость полёта и надбавку к цене заклинания.","Больше снарядов за одно заклинание. Весь залп повышает расход маны.","Снижает надбавку к цене модифицированного заклинания.","Поражает цель стихией и повышает её уязвимость.","Поражает цель стихией и повышает её уязвимость.","Поражает цель стихией и повышает её уязвимость.","Вложите 5 очков, чтобы назначать разные заклинания на обе руки.","Повышает урон огнём у боевых заклинаний в обеих руках.","Повышает урон холодом у боевых заклинаний в обеих руках.","Повышает урон молнией у боевых заклинаний в обеих руках.","Пока щит действует, урон расходует магию. Срабатывает до её исчерпания.","В боевой стойке восстанавливает магию: 1 единица за 3 уровня магического навыка.","Ослабляет сопротивление огню, холоду и молнии у целей рядом с попаданием. Доступно сразу после предыдущего каста.","Мастерство боя двумя руками\nI: подготовка стойки. II: синхронизация стойки. III–IV: развитие парного ритма. V: открывает второй слот оружия и синхронизированный бой двумя руками. Два оружия доступны только на V уровне.","Даёт шанс критического попадания.","Усиливает критические попадания.","Возвращает часть нанесённого урона в виде магии. Для вампира эффект вдвое сильнее.","","","","","","",""},
+ {"Призывает слуг на 10 мин. Колдовство определяет их ступень.","Призывает слуг на 10 мин. Колдовство определяет их ступень.","Призывает слуг на 10 мин. Колдовство определяет их ступень.","Усиливает приспешников.","Постоянно усиливает слуг.","Интеллект колдуна усиливает физический урон его приспешников.","Защищает колдуна и его приспешников от ловушек убийцы.","Постоянно усиливает слуг.","Усиливает приспешников.","Усиливает приспешников.","Усиливает приспешников.","Усиливает приспешников.","Усиливает приспешников.","Усиливает приспешников.","При получении урона возможен взрыв и призыв скелета. От 500 Колдовства, шанс 1% за каждые 30 Колдовства.","Возвращает часть нанесённого урона в виде здоровья. Для вампира эффект вдвое сильнее.","Усиливает приспешников.","С обнажённым оружием или готовыми чарами даёт 1 ед. Силы за 2 уровня боевого навыка.","Приказ: атака\nВсе слуги атакуют последнюю поражённую хозяином враждебную цель. Хозяин, группа и их слуги исключены.","Восстановление слуг\nЗдоровье/с: I 10, II 15, X 55. Длительность 4 с.; перезарядка 25 с.","Сплетение заклинаний\nI: подготовка правой руки. II: подготовка левой руки. III–IV: развитие потоков. V: открывает бонус сплетения и выбор разных известных заклинаний для правой и левой руки. ЛКМ и ПКМ запускают каждую руку независимо. Бонус доступен только при V уровне навыка и 5-м уровне персонажа.","Вложите 5 очков, чтобы вооружить приспешников двумя клинками.","Даёт слугам шанс критического попадания.","Усиливает критические попадания слуг.","Ускоряет атаки и боевое колдовство прислужников.","Поднимает ближайшего погибшего NPC в радиусе 660 ед.","Призывает слуг на 10 мин. Колдовство определяет их ступень.","Усиливает приспешников.","Усиливает приспешников.","Усиливает приспешников.","Усиливает приспешников."},
+ {"Постоянный эффект.","Ускоряет ближние атаки обеими руками.","Дробящее оружие может оглушить противника. Не чаще раза в 8 с. Навык оружия добавляет до 25 п. п. к шансу.","Длинный клинок вызывает кровотечение. Шанс: 1% за каждые 100 навыка.","Топор может разрушать прочность брони. Навык оружия добавляет до 25 п. п. к шансу.","Копьё может истощать противника. Навык оружия добавляет до 25 п. п. к шансу.","При получении удара и Силе от 500 шанс лечения составляет 1% за 30 Силы.","Постоянный эффект.","Временно увеличивает запас здоровья.","Постоянный эффект.","Постоянный эффект.","Постоянный эффект.","Постоянный эффект.","Постоянный эффект.","Вложите 5 очков, чтобы открыть тяжёлую пару оружия.","С обнажённым оружием или готовыми чарами даёт 1 ед. Силы за 2 уровня боевого навыка.","Лечит ближайших союзников.","Постоянный эффект.","Постоянный эффект.","Постоянный эффект.","Удар ногой отключён в текущей сборке. ПКМ без оружия больше не запускает его, ЛКМ выполняет обычный удар рукой. Ранее изученные уровни, в том числе I и II, сохранены. Новые очки на это умение не расходуются.","Сплетение заклинаний\nI: подготовка правой руки. II: подготовка левой руки. III–IV: развитие потоков. V: открывает бонус сплетения и выбор разных известных заклинаний для правой и левой руки. ЛКМ и ПКМ запускают каждую руку независимо. Бонус доступен только при V уровне навыка и 5-м уровне персонажа.","Расширяет зону ближнего удара.","Даёт шанс критического попадания.","Усиливает критические попадания.","Возвращает часть нанесённого урона в виде здоровья. Для вампира эффект вдвое сильнее.","Сила увеличивает урон, включая зачарования оружия.","Замедляет ближайших противников и существ в радиусе 600. Союзники по группе сохраняют скорость. Повторное применение в одиночку снимает свой эффект. Умение также снимает вражеское замедление.","","",""},
+ {"Постоянный эффект.","При получении удара без блока может ударить молнией. От 500 Блока, 1% за каждые 25 навыка. Урон может быть критическим и восстанавливать ресурсы.","Постоянный эффект.","Временно усиливает персонажа.","Постоянно уменьшает входящий урон.","Постоянный эффект.","Ускоряет ближние атаки обеими руками.","Постоянный эффект.","Постоянный эффект.","После успешного блока может ударить атакующего молнией. Урон может быть критическим и восстанавливать ресурсы.","Разрешает Защитнику экипировать тяжёлые щиты.","Поглощает урон за счёт магии в течение 20 мин. Исчезает при исчерпании магии.","С обнажённым оружием или готовыми чарами даёт 1 ед. Силы за 2 уровня боевого навыка.","Укрепляет защиту ближайших союзников.","Постоянный эффект.","Временно усиливает персонажа.","Временно усиливает персонажа.","Временно увеличивает запас здоровья.","Постоянный эффект.","Временно поглощает чары и обращает их в магию.","Сплетение заклинаний\nI: подготовка правой руки. II: подготовка левой руки. III–IV: развитие потоков. V: открывает бонус сплетения и выбор разных известных заклинаний для правой и левой руки. ЛКМ и ПКМ запускают каждую руку независимо. Бонус доступен только при V уровне навыка и 5-м уровне персонажа.","Мастерство боя двумя руками\nI: подготовка стойки. II: синхронизация стойки. III–IV: развитие парного ритма. V: открывает второй слот оружия и синхронизированный бой двумя руками. Два оружия доступны только на V уровне.","Поднятый щит блокирует урон и сохраняет прочность, пока хватает запаса сил.","Даёт шанс критического попадания.","Усиливает критические попадания.","Расширяет зону ближнего удара.","Возвращает часть нанесённого урона в виде здоровья и магии. Для вампира эффект вдвое сильнее.","","","",""},
+@@ -64,7 +64,7 @@ static const char *skillDescriptions[9][31]={
+ {"Постоянный эффект.","Снимает отравление.","При получении удара может снять яд. Требуется Алхимия от 800.","Усиливает яд заклинания Отравление.","При получении удара может дать сопротивление яду. Требуется Алхимия от 500.","При получении удара может снять обычные болезни и паралич. Требуется Алхимия от 650.","Постоянный эффект.","Постоянный эффект.","Делится выпитым зельем с участниками группы в радиусе 1000 ед.","Постоянный эффект.","Больше магических снарядов за одно заклинание. Залп требует больше маны.","Ускоряет колдовство и повышает цену модифицированных заклинаний.","Постоянный эффект.","Постоянный эффект.","С обнажённым оружием или готовыми чарами даёт 1 ед. Силы за 2 уровня боевого навыка.","Может вернуть бутылку после питья зелья.","Поражает цель стихией и повышает её уязвимость.","Вложите 5 очков, чтобы снаряды автоматически доворачивали к цели.","Постоянный эффект.","Каждая полная сотня Алхимии усиливает зелья.","Вложите 5 очков, чтобы назначать разные заклинания на обе руки.","Вложите 5 очков, чтобы открыть бой двумя лёгкими одноручными оружиями.","Даёт шанс критического попадания.","Усиливает критические попадания.","Позволяет поддерживать больше зелий одновременно до 10 мин. на эффект.","Возвращает часть нанесённого урона в виде здоровья. Для вампира эффект вдвое сильнее.","","","","",""}};
+ static const char *const skillRankText211[9][31][10]={
+ {{"Лечение 50, здоровье +80, 5 с\nМагия 100\nОткат 28 с","Лечение 156, здоровье +293, 5 с\nМагия 200\nОткат 26 с","Лечение 261, здоровье +507, 5 с\nМагия 300\nОткат 24 с","Лечение 367, здоровье +720, 5 с\nМагия 400\nОткат 22 с","Лечение 472, здоровье +933, 5 с\nМагия 500\nОткат 20 с","Лечение 578, здоровье +1147, 5 с\nМагия 600\nОткат 18 с","Лечение 683, здоровье +1360, 5 с\nМагия 700\nОткат 16 с","Лечение 789, здоровье +1573, 5 с\nМагия 800\nОткат 14 с","Лечение 894, здоровье +1787, 5 с\nМагия 900\nОткат 12 с","Лечение 1000, здоровье +2000, 5 с\nМагия 1000\nОткат 10 с"},{"Запас здоровья 80, 5 с, Восстановление здоровья 50/с, 1 с\nМагия 25","Запас здоровья 293, 5 с, Восстановление здоровья 156/с, 1 с\nМагия 50","Запас здоровья 507, 5 с, Восстановление здоровья 261/с, 1 с\nМагия 75","Запас здоровья 720, 5 с, Восстановление здоровья 367/с, 1 с\nМагия 100","Запас здоровья 933, 5 с, Восстановление здоровья 472/с, 1 с\nМагия 125","Запас здоровья 1147, 5 с, Восстановление здоровья 578/с, 1 с\nМагия 150","Запас здоровья 1360, 5 с, Восстановление здоровья 683/с, 1 с\nМагия 175","Запас здоровья 1573, 5 с, Восстановление здоровья 789/с, 1 с\nМагия 200","Запас здоровья 1787, 5 с, Восстановление здоровья 894/с, 1 с\nМагия 225","Запас здоровья 2000, 5 с, Восстановление здоровья 1000/с, 1 с\nМагия 250"},{"Урон +5%, 20 мин.\nОткат 1 мин.","Урон +10%, 20 мин.\nОткат 1 мин.","Урон +15%, 20 мин.\nОткат 1 мин.","Урон +20%, 20 мин.\nОткат 1 мин.","Урон +25%, 20 мин.\nОткат 1 мин.","Урон +30%, 20 мин.\nОткат 1 мин.","Урон +35%, 20 мин.\nОткат 1 мин.","Урон +40%, 20 мин.\nОткат 1 мин.","Урон +45%, 20 мин.\nОткат 1 мин.","Урон +50%, 20 мин.\nОткат 1 мин."},{"До открытия: 1 очк.\nОткат 30 с","Очищение включено\nОткат 30 с"},{"Сопротивление болезням +18%, Сопротивление мору +8%, Сопротивление огню +5%, Сопротивление холоду +5%, Сопротивление молнии +5%, Сопротивление яду +5%, Сопротивление параличу +5%","Сопротивление болезням +24%, Сопротивление мору +12%, Сопротивление огню +5%, Сопротивление холоду +5%, Сопротивление молнии +5%, Сопротивление яду +5%, Сопротивление параличу +5%","Сопротивление болезням +30%, Сопротивление мору +16%, Сопротивление огню +5%, Сопротивление холоду +5%, Сопротивление молнии +5%, Сопротивление яду +5%, Сопротивление параличу +5%","Сопротивление болезням +36%, Сопротивление мору +20%, Сопротивление огню +5%, Сопротивление холоду +5%, Сопротивление молнии +5%, Сопротивление яду +5%, Сопротивление параличу +5%","Сопротивление болезням +42%, Сопротивление мору +24%, Сопротивление огню +5%, Сопротивление холоду +5%, Сопротивление молнии +5%, Сопротивление яду +5%, Сопротивление параличу +5%","Сопротивление болезням +48%, Сопротивление мору +28%, Сопротивление огню +5%, Сопротивление холоду +5%, Сопротивление молнии +5%, Сопротивление яду +5%, Сопротивление параличу +5%","Сопротивление болезням +54%, Сопротивление мору +32%, Сопротивление огню +5%, Сопротивление холоду +5%, Сопротивление молнии +5%, Сопротивление яду +5%, Сопротивление параличу +5%","Сопротивление болезням +60%, Сопротивление мору +36%, Сопротивление огню +5%, Сопротивление холоду +5%, Сопротивление молнии +5%, Сопротивление яду +5%, Сопротивление параличу +5%","Сопротивление болезням +66%, Сопротивление мору +40%, Сопротивление огню +5%, Сопротивление холоду +5%, Сопротивление молнии +5%, Сопротивление яду +5%, Сопротивление параличу +5%","Сопротивление болезням +72%, Сопротивление мору +44%, Сопротивление огню +5%, Сопротивление холоду +5%, Сопротивление молнии +5%, Сопротивление яду +5%, Сопротивление параличу +5%"},{"Действует с I ранга"},{"Магия +100, запас сил +100\nОткат 28 с","Магия +2311, запас сил +311\nОткат 26 с","Магия +4522, запас сил +522\nОткат 24 с","Магия +6733, запас сил +733\nОткат 22 с","Магия +8944, запас сил +944\nОткат 20 с","Магия +11156, запас сил +1156\nОткат 18 с","Магия +13367, запас сил +1367\nОткат 16 с","Магия +15578, запас сил +1578\nОткат 14 с","Магия +17789, запас сил +1789\nОткат 12 с","Магия +20000, запас сил +2000\nОткат 10 с"},{"Сопротивление магии +5%","Сопротивление магии +10%","Сопротивление магии +15%","Сопротивление магии +20%","Сопротивление магии +25%","Сопротивление магии +30%","Сопротивление магии +35%","Сопротивление магии +40%","Сопротивление магии +45%","Сопротивление магии +50%"},{"Восстановление магии 5/с","Восстановление магии 27/с","Восстановление магии 48/с","Восстановление магии 70/с","Восстановление магии 92/с","Восстановление магии 113/с","Восстановление магии 135/с","Восстановление магии 157/с","Восстановление магии 178/с","Восстановление магии 200/с"},{"К каждому ресурсу +12/с, 20 мин.\nОткат 30 с","К каждому ресурсу +24/с, 20 мин.\nОткат 30 с","К каждому ресурсу +36/с, 20 мин.\nОткат 30 с","К каждому ресурсу +48/с, 20 мин.\nОткат 30 с","К каждому ресурсу +60/с, 20 мин.\nОткат 30 с","К каждому ресурсу +72/с, 20 мин.\nОткат 30 с","К каждому ресурсу +84/с, 20 мин.\nОткат 30 с","К каждому ресурсу +96/с, 20 мин.\nОткат 30 с","К каждому ресурсу +108/с, 20 мин.\nОткат 30 с","К каждому ресурсу +120/с, 20 мин.\nОткат 30 с"},{"Ступень алтаря 1, откат 30 с","Ступень алтаря 1, откат 30 с","Ступень алтаря 2, откат 30 с","Ступень алтаря 2, откат 30 с","Ступень алтаря 3, откат 30 с","Ступень алтаря 3, откат 30 с","Ступень алтаря 4, откат 30 с","Ступень алтаря 4, откат 30 с","Ступень алтаря 5, откат 30 с","Ступень алтаря 5, откат 30 с"},{"Возврат 10% здоровья, откат 45 с","Возврат 20% здоровья, откат 45 с","Возврат 30% здоровья, откат 45 с","Возврат 40% здоровья, откат 45 с","Возврат 50% здоровья, откат 45 с","Возврат 60% здоровья, откат 45 с","Возврат 70% здоровья, откат 45 с","Возврат 80% здоровья, откат 45 с","Возврат 90% здоровья, откат 45 с","Возврат 100% здоровья, откат 45 с"},{"Через 18 с, 5% здоровья","Через 16,33 с, 15,56% здоровья","Через 14,67 с, 26,11% здоровья","Через 13 с, 36,67% здоровья","Через 11,33 с, 47,22% здоровья","Через 9,67 с, 57,78% здоровья","Через 8 с, 68,33% здоровья","Через 6,33 с, 78,89% здоровья","Через 4,67 с, 89,44% здоровья","Через 3 с, 100% здоровья"},{"Рукопашный бой +50","Рукопашный бой +100","Рукопашный бой +150","Рукопашный бой +200","Рукопашный бой +250","Рукопашный бой +300","Рукопашный бой +350","Рукопашный бой +400","Рукопашный бой +450","Рукопашный бой +500"},{"Урон здоровью +5","Урон здоровью +10","Урон здоровью +15","Урон здоровью +20","Урон здоровью +25","Урон здоровью +30","Урон здоровью +35","Урон здоровью +40","Урон здоровью +45","Урон здоровью +50"},{"Уязвимость к обычному оружию 25%, 24 с, Снижение навыка: Лёгкие доспехи 50, 24 с, Снижение навыка: Средние доспехи 50, 24 с, Снижение навыка: Тяжёлые доспехи 50, 24 с\nМагия 20","Уязвимость к обычному оружию 32%, 24 с, Снижение навыка: Лёгкие доспехи 100, 24 с, Снижение навыка: Средние доспехи 100, 24 с, Снижение навыка: Тяжёлые доспехи 100, 24 с\nМагия 20","Уязвимость к обычному оружию 38%, 24 с, Снижение навыка: Лёгкие доспехи 150, 24 с, Снижение навыка: Средние доспехи 150, 24 с, Снижение навыка: Тяжёлые доспехи 150, 24 с\nМагия 20","Уязвимость к обычному оружию 45%, 24 с, Снижение навыка: Лёгкие доспехи 200, 24 с, Снижение навыка: Средние доспехи 200, 24 с, Снижение навыка: Тяжёлые доспехи 200, 24 с\nМагия 20","Уязвимость к обычному оружию 52%, 24 с, Снижение навыка: Лёгкие доспехи 250, 24 с, Снижение навыка: Средние доспехи 250, 24 с, Снижение навыка: Тяжёлые доспехи 250, 24 с\nМагия 20","Уязвимость к обычному оружию 58%, 24 с, Снижение навыка: Лёгкие доспехи 300, 24 с, Снижение навыка: Средние доспехи 300, 24 с, Снижение навыка: Тяжёлые доспехи 300, 24 с\nМагия 20","Уязвимость к обычному оружию 65%, 24 с, Снижение навыка: Лёгкие доспехи 350, 24 с, Снижение навыка: Средние доспехи 350, 24 с, Снижение навыка: Тяжёлые доспехи 350, 24 с\nМагия 20","Уязвимость к обычному оружию 72%, 24 с, Снижение навыка: Лёгкие доспехи 400, 24 с, Снижение навыка: Средние доспехи 400, 24 с, Снижение навыка: Тяжёлые доспехи 400, 24 с\nМагия 20","Уязвимость к обычному оружию 78%, 24 с, Снижение навыка: Лёгкие доспехи 450, 24 с, Снижение навыка: Средние доспехи 450, 24 с, Снижение навыка: Тяжёлые доспехи 450, 24 с\nМагия 20","Уязвимость к обычному оружию 85%, 24 с, Снижение навыка: Лёгкие доспехи 500, 24 с, Снижение навыка: Средние доспехи 500, 24 с, Снижение навыка: Тяжёлые доспехи 500, 24 с\nМагия 20"},{"Вред: Скорость 10/с, 1 мин.\nМагия 20","Вред: Скорость 20/с, 1 мин.\nМагия 20","Вред: Скорость 30/с, 1 мин.\nМагия 20","Вред: Скорость 40/с, 1 мин.\nМагия 20","Вред: Скорость 50/с, 1 мин.\nМагия 20","Вред: Скорость 60/с, 1 мин.\nМагия 20","Вред: Скорость 70/с, 1 мин.\nМагия 20","Вред: Скорость 80/с, 1 мин.\nМагия 20","Вред: Скорость 90/с, 1 мин.\nМагия 20","Вред: Скорость 100/с, 1 мин.\nМагия 20"},{"Магия 25","Магия 25","Магия 25","Магия 25","Магия 25","Магия 25","Магия 25","Магия 25","Магия 25","Магия 25"},{"Огонь, холод, молния: сопротивление +25%, 20 мин.\nОткат 30 с","Огонь, холод, молния: сопротивление +40%, 20 мин.\nОткат 30 с","Огонь, холод, молния: сопротивление +55%, 20 мин.\nОткат 30 с","Огонь, холод, молния: сопротивление +70%, 20 мин.\nОткат 30 с","Огонь, холод, молния: сопротивление +85%, 20 мин.\nОткат 30 с","Огонь, холод, молния: сопротивление +100%, 20 мин.\nОткат 30 с","Огонь, холод, молния: сопротивление +115%, 20 мин.\nОткат 30 с","Огонь, холод, молния: сопротивление +125%, 20 мин.\nОткат 30 с","Огонь, холод, молния: сопротивление +140%, 20 мин.\nОткат 30 с","Огонь, холод, молния: сопротивление +150%, 20 мин.\nОткат 30 с"},{"Скорость +50, 20 мин.\nОткат 30 с","Скорость +75, 20 мин.\nОткат 30 с","Скорость +100, 20 мин.\nОткат 30 с","Скорость +125, 20 мин.\nОткат 30 с","Скорость +150, 20 мин.\nОткат 30 с","Скорость +175, 20 мин.\nОткат 30 с","Скорость +200, 20 мин.\nОткат 30 с","Скорость +220, 20 мин.\nОткат 30 с","Скорость +235, 20 мин.\nОткат 30 с","Скорость +250, 20 мин.\nОткат 30 с"},{0},{0},{"Цена блока: 30 запаса сил","Цена блока: 27 запаса сил","Цена блока: 24 запаса сил","Цена блока: 21 запаса сил","Цена блока: 18 запаса сил","Цена блока: 15 запаса сил","Цена блока: 12 запаса сил","Цена блока: 9 запаса сил","Цена блока: 6 запаса сил","Цена блока: 3 запаса сил"},{"Шанс 2%","Шанс 4,56%","Шанс 7,11%","Шанс 9,67%","Шанс 12,22%","Шанс 14,78%","Шанс 17,33%","Шанс 19,89%","Шанс 22,44%","Шанс 25%"},{"Множитель крита x2,25","Множитель крита x2,5","Множитель крита x2,75","Множитель крита x3","Множитель крита x3,25","Множитель крита x3,5","Множитель крита x3,75","Множитель крита x4","Множитель крита x4,25","Множитель крита x4,5"},{"Истощение запаса сил 70, 12 с, Страх гуманоида 50, 12 с, Страх существа 50, 12 с\nМагия 25","Истощение запаса сил 100, 12 с, Страх гуманоида 66, 12 с, Страх существа 66, 12 с\nМагия 25","Истощение запаса сил 130, 12 с, Страх гуманоида 84, 12 с, Страх существа 84, 12 с\nМагия 25","Истощение запаса сил 160, 12 с, Страх гуманоида 100, 12 с, Страх существа 100, 12 с\nМагия 25","Истощение запаса сил 190, 12 с, Страх гуманоида 116, 12 с, Страх существа 116, 12 с\nМагия 25","Истощение запаса сил 220, 12 с, Страх гуманоида 134, 12 с, Страх существа 134, 12 с\nМагия 25","Истощение запаса сил 250, 12 с, Страх гуманоида 150, 12 с, Страх существа 150, 12 с\nМагия 25","Истощение запаса сил 280, 12 с, Страх гуманоида 166, 12 с, Страх существа 166, 12 с\nМагия 25","Истощение запаса сил 310, 12 с, Страх гуманоида 184, 12 с, Страх существа 184, 12 с\nМагия 25","Истощение запаса сил 340, 12 с, Страх гуманоида 200, 12 с, Страх существа 200, 12 с\nМагия 25"},{"Восстановление здоровья: 1% от урона","Восстановление здоровья: 2% от урона","Восстановление здоровья: 3% от урона","Восстановление здоровья: 4% от урона","Восстановление здоровья: 5% от урона","Восстановление здоровья: 6% от урона","Восстановление здоровья: 7% от урона","Восстановление здоровья: 8% от урона","Восстановление здоровья: 9% от урона","Восстановление здоровья: 10% от урона"}},
+-{{"Веер +4 град.","Веер +8 град.","Веер +12 град.","Веер +16 град.","Веер +20 град.","Веер +24 град.","Веер +28 град.","Веер +32 град.","Веер +36 град.","Веер +40 град."},{"Скорость +8%","Скорость +16%","Скорость +24%","Скорость +32%","Скорость +40%","Скорость +48%","Скорость +56%","Скорость +64%","Скорость +72%","Скорость +80%"},{"До первого срабатывания: 2 очк.","До первого срабатывания: 1 очк.","Дополнительных срабатываний: 1","Дополнительных срабатываний: 1","Дополнительных срабатываний: 1","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 3"},{"До первого срабатывания: 2 очк.","До первого срабатывания: 1 очк.","Дополнительных срабатываний: 1","Дополнительных срабатываний: 1","Дополнительных срабатываний: 1","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 3"},{"До первого срабатывания: 2 очк.","До первого срабатывания: 1 очк.","Дополнительных срабатываний: 1","Дополнительных срабатываний: 1","Дополнительных срабатываний: 1","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 3"},{"До открытия: 1 очк.","Удар сверху включено"},{"До открытия: 4 очк.","До открытия: 3 очк.","До открытия: 2 очк.","До открытия: 1 очк.","Самонаведение включено"},{"Скорость снаряда +20%","Скорость снаряда +40%","Скорость снаряда +60%","Скорость снаряда +80%","Скорость снаряда +100%","Скорость снаряда +120%","Скорость снаряда +140%","Скорость снаряда +160%","Скорость снаряда +180%","Скорость снаряда +200%"},{"Снарядов: 1","Снарядов: 2","Снарядов: 2","Снарядов: 3","Снарядов: 3","Снарядов: 4","Снарядов: 4","Снарядов: 5","Снарядов: 5","Снарядов: 6"},{"От надбавки остаётся 70%","От надбавки остаётся 49%","От надбавки остаётся 34,3%","От надбавки остаётся 24,01%","От надбавки остаётся 16,81%","От надбавки остаётся 11,76%","От надбавки остаётся 8,24%","От надбавки остаётся 5,76%","От надбавки остаётся 4,04%","От надбавки остаётся 2,82%"},{"Уязвимость к огню 25%, 3 с\nМагия 30","Уязвимость к огню 50%, 3 с\nМагия 30","Уязвимость к огню 75%, 3 с\nМагия 30","Уязвимость к огню 100%, 3 с\nМагия 30","Уязвимость к огню 125%, 3 с\nМагия 30","Уязвимость к огню 150%, 3 с\nМагия 30","Уязвимость к огню 175%, 3 с\nМагия 30","Уязвимость к огню 200%, 3 с\nМагия 30","Уязвимость к огню 225%, 3 с\nМагия 30","Уязвимость к огню 250%, 3 с\nМагия 30"},{"Уязвимость к холоду 25%, 3 с\nМагия 30","Уязвимость к холоду 50%, 3 с\nМагия 30","Уязвимость к холоду 75%, 3 с\nМагия 30","Уязвимость к холоду 100%, 3 с\nМагия 30","Уязвимость к холоду 125%, 3 с\nМагия 30","Уязвимость к холоду 150%, 3 с\nМагия 30","Уязвимость к холоду 175%, 3 с\nМагия 30","Уязвимость к холоду 200%, 3 с\nМагия 30","Уязвимость к холоду 225%, 3 с\nМагия 30","Уязвимость к холоду 250%, 3 с\nМагия 30"},{"Уязвимость к молнии 25%, 3 с\nМагия 30","Уязвимость к молнии 50%, 3 с\nМагия 30","Уязвимость к молнии 75%, 3 с\nМагия 30","Уязвимость к молнии 100%, 3 с\nМагия 30","Уязвимость к молнии 125%, 3 с\nМагия 30","Уязвимость к молнии 150%, 3 с\nМагия 30","Уязвимость к молнии 175%, 3 с\nМагия 30","Уязвимость к молнии 200%, 3 с\nМагия 30","Уязвимость к молнии 225%, 3 с\nМагия 30","Уязвимость к молнии 250%, 3 с\nМагия 30"},{"До открытия: 4 очк.","До открытия: 3 очк.","До открытия: 2 очк.","До открытия: 1 очк.","Парное колдовство включено"},{"Урон огнём +20%"},{"Урон холодом +20%"},{"Урон молнией +20%"},{"Магии за единицу урона: 3, 20 мин.\nОткат 36 с","Магии за единицу урона: 2,76, 20 мин.\nОткат 36 с","Магии за единицу урона: 2,51, 20 мин.\nОткат 36 с","Магии за единицу урона: 2,27, 20 мин.\nОткат 36 с","Магии за единицу урона: 2,02, 20 мин.\nОткат 36 с","Магии за единицу урона: 1,78, 20 мин.\nОткат 36 с","Магии за единицу урона: 1,53, 20 мин.\nОткат 36 с","Магии за единицу урона: 1,29, 20 мин.\nОткат 36 с","Магии за единицу урона: 1,04, 20 мин.\nОткат 36 с","Магии за единицу урона: 0,8, 20 мин.\nОткат 36 с"},{"Действует с I ранга"},{"Уязвимость к огню 25%, 12 с, Уязвимость к холоду 25%, 12 с, Уязвимость к молнии 25%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 50%, 12 с, Уязвимость к холоду 50%, 12 с, Уязвимость к молнии 50%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 75%, 12 с, Уязвимость к холоду 75%, 12 с, Уязвимость к молнии 75%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 100%, 12 с, Уязвимость к холоду 100%, 12 с, Уязвимость к молнии 100%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 125%, 12 с, Уязвимость к холоду 125%, 12 с, Уязвимость к молнии 125%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 150%, 12 с, Уязвимость к холоду 150%, 12 с, Уязвимость к молнии 150%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 175%, 12 с, Уязвимость к холоду 175%, 12 с, Уязвимость к молнии 175%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 200%, 12 с, Уязвимость к холоду 200%, 12 с, Уязвимость к молнии 200%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 225%, 12 с, Уязвимость к холоду 225%, 12 с, Уязвимость к молнии 225%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 250%, 12 с, Уязвимость к холоду 250%, 12 с, Уязвимость к молнии 250%, 12 с, Радиус 5 фт\nМагия 35"},{0},{"Шанс 2%","Шанс 4,56%","Шанс 7,11%","Шанс 9,67%","Шанс 12,22%","Шанс 14,78%","Шанс 17,33%","Шанс 19,89%","Шанс 22,44%","Шанс 25%"},{"Множитель крита x2,25","Множитель крита x2,5","Множитель крита x2,75","Множитель крита x3","Множитель крита x3,25","Множитель крита x3,5","Множитель крита x3,75","Множитель крита x4","Множитель крита x4,25","Множитель крита x4,5"},{"Восстановление магии: 1% от урона","Восстановление магии: 2% от урона","Восстановление магии: 3% от урона","Восстановление магии: 4% от урона","Восстановление магии: 5% от урона","Восстановление магии: 6% от урона","Восстановление магии: 7% от урона","Восстановление магии: 8% от урона","Восстановление магии: 9% от урона","Восстановление магии: 10% от урона"}},
++{{"Веер +4 град.","Веер +8 град.","Веер +12 град.","Веер +16 град.","Веер +20 град.","Веер +24 град.","Веер +28 град.","Веер +32 град.","Веер +36 град.","Веер +40 град."},{"Скорость +8%","Скорость +16%","Скорость +24%","Скорость +32%","Скорость +40%","Скорость +48%","Скорость +56%","Скорость +64%","Скорость +72%","Скорость +80%"},{"До первого срабатывания: 2 очк.","До первого срабатывания: 1 очк.","Дополнительных срабатываний: 1","Дополнительных срабатываний: 1","Дополнительных срабатываний: 1","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 3"},{"До первого срабатывания: 2 очк.","До первого срабатывания: 1 очк.","Дополнительных срабатываний: 1","Дополнительных срабатываний: 1","Дополнительных срабатываний: 1","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 3"},{"До первого срабатывания: 2 очк.","До первого срабатывания: 1 очк.","Дополнительных срабатываний: 1","Дополнительных срабатываний: 1","Дополнительных срабатываний: 1","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 2","Дополнительных срабатываний: 3"},{"До открытия: 1 очк.","Удар сверху включено"},{"До открытия: 4 очк.","До открытия: 3 очк.","До открытия: 2 очк.","До открытия: 1 очк.","Самонаведение включено"},{"Скорость снаряда +20%","Скорость снаряда +40%","Скорость снаряда +60%","Скорость снаряда +80%","Скорость снаряда +100%","Скорость снаряда +120%","Скорость снаряда +140%","Скорость снаряда +160%","Скорость снаряда +180%","Скорость снаряда +200%"},{"Снарядов: 1","Снарядов: 2","Снарядов: 2","Снарядов: 3","Снарядов: 3","Снарядов: 4","Снарядов: 4","Снарядов: 5","Снарядов: 5","Снарядов: 6"},{"От надбавки остаётся 70%","От надбавки остаётся 49%","От надбавки остаётся 34,3%","От надбавки остаётся 24,01%","От надбавки остаётся 16,81%","От надбавки остаётся 11,76%","От надбавки остаётся 8,24%","От надбавки остаётся 5,76%","От надбавки остаётся 4,04%","От надбавки остаётся 2,82%"},{"Уязвимость к огню 25%, 3 с\nМагия 30","Уязвимость к огню 50%, 3 с\nМагия 30","Уязвимость к огню 75%, 3 с\nМагия 30","Уязвимость к огню 100%, 3 с\nМагия 30","Уязвимость к огню 125%, 3 с\nМагия 30","Уязвимость к огню 150%, 3 с\nМагия 30","Уязвимость к огню 175%, 3 с\nМагия 30","Уязвимость к огню 200%, 3 с\nМагия 30","Уязвимость к огню 225%, 3 с\nМагия 30","Уязвимость к огню 250%, 3 с\nМагия 30"},{"Уязвимость к холоду 25%, 3 с\nМагия 30","Уязвимость к холоду 50%, 3 с\nМагия 30","Уязвимость к холоду 75%, 3 с\nМагия 30","Уязвимость к холоду 100%, 3 с\nМагия 30","Уязвимость к холоду 125%, 3 с\nМагия 30","Уязвимость к холоду 150%, 3 с\nМагия 30","Уязвимость к холоду 175%, 3 с\nМагия 30","Уязвимость к холоду 200%, 3 с\nМагия 30","Уязвимость к холоду 225%, 3 с\nМагия 30","Уязвимость к холоду 250%, 3 с\nМагия 30"},{"Уязвимость к молнии 25%, 3 с\nМагия 30","Уязвимость к молнии 50%, 3 с\nМагия 30","Уязвимость к молнии 75%, 3 с\nМагия 30","Уязвимость к молнии 100%, 3 с\nМагия 30","Уязвимость к молнии 125%, 3 с\nМагия 30","Уязвимость к молнии 150%, 3 с\nМагия 30","Уязвимость к молнии 175%, 3 с\nМагия 30","Уязвимость к молнии 200%, 3 с\nМагия 30","Уязвимость к молнии 225%, 3 с\nМагия 30","Уязвимость к молнии 250%, 3 с\nМагия 30"},{"До открытия: 4 очк.","До открытия: 3 очк.","До открытия: 2 очк.","До открытия: 1 очк.","Парное колдовство включено"},{"Урон огнём +20%","Урон огнём +25%","Урон огнём +30%","Урон огнём +35%","Урон огнём +40%","Урон огнём +45%","Урон огнём +50%","Урон огнём +55%","Урон огнём +60%","Урон огнём +65%"},{"Урон холодом +20%","Урон холодом +25%","Урон холодом +30%","Урон холодом +35%","Урон холодом +40%","Урон холодом +45%","Урон холодом +50%","Урон холодом +55%","Урон холодом +60%","Урон холодом +65%"},{"Урон молнией +20%","Урон молнией +25%","Урон молнией +30%","Урон молнией +35%","Урон молнией +40%","Урон молнией +45%","Урон молнией +50%","Урон молнией +55%","Урон молнией +60%","Урон молнией +65%"},{"Магии за единицу урона: 3, 20 мин.\nОткат 36 с","Магии за единицу урона: 2,76, 20 мин.\nОткат 36 с","Магии за единицу урона: 2,51, 20 мин.\nОткат 36 с","Магии за единицу урона: 2,27, 20 мин.\nОткат 36 с","Магии за единицу урона: 2,02, 20 мин.\nОткат 36 с","Магии за единицу урона: 1,78, 20 мин.\nОткат 36 с","Магии за единицу урона: 1,53, 20 мин.\nОткат 36 с","Магии за единицу урона: 1,29, 20 мин.\nОткат 36 с","Магии за единицу урона: 1,04, 20 мин.\nОткат 36 с","Магии за единицу урона: 0,8, 20 мин.\nОткат 36 с"},{"Действует с I ранга"},{"Уязвимость к огню 25%, 12 с, Уязвимость к холоду 25%, 12 с, Уязвимость к молнии 25%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 50%, 12 с, Уязвимость к холоду 50%, 12 с, Уязвимость к молнии 50%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 75%, 12 с, Уязвимость к холоду 75%, 12 с, Уязвимость к молнии 75%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 100%, 12 с, Уязвимость к холоду 100%, 12 с, Уязвимость к молнии 100%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 125%, 12 с, Уязвимость к холоду 125%, 12 с, Уязвимость к молнии 125%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 150%, 12 с, Уязвимость к холоду 150%, 12 с, Уязвимость к молнии 150%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 175%, 12 с, Уязвимость к холоду 175%, 12 с, Уязвимость к молнии 175%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 200%, 12 с, Уязвимость к холоду 200%, 12 с, Уязвимость к молнии 200%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 225%, 12 с, Уязвимость к холоду 225%, 12 с, Уязвимость к молнии 225%, 12 с, Радиус 5 фт\nМагия 35","Уязвимость к огню 250%, 12 с, Уязвимость к холоду 250%, 12 с, Уязвимость к молнии 250%, 12 с, Радиус 5 фт\nМагия 35"},{0},{"Шанс 2%","Шанс 4,56%","Шанс 7,11%","Шанс 9,67%","Шанс 12,22%","Шанс 14,78%","Шанс 17,33%","Шанс 19,89%","Шанс 22,44%","Шанс 25%"},{"Множитель крита x2,25","Множитель крита x2,5","Множитель крита x2,75","Множитель крита x3","Множитель крита x3,25","Множитель крита x3,5","Множитель крита x3,75","Множитель крита x4","Множитель крита x4,25","Множитель крита x4,5"},{"Восстановление магии: 1% от урона","Восстановление магии: 2% от урона","Восстановление магии: 3% от урона","Восстановление магии: 4% от урона","Восстановление магии: 5% от урона","Восстановление магии: 6% от урона","Восстановление магии: 7% от урона","Восстановление магии: 8% от урона","Восстановление магии: 9% от урона","Восстановление магии: 10% от урона"}},
+ {{"Прислужников: 1\nОткат 15 с","Прислужников: 2\nОткат 15 с","Прислужников: 2\nОткат 15 с","Прислужников: 3\nОткат 15 с","Прислужников: 3\nОткат 15 с","Прислужников: 4\nОткат 15 с","Прислужников: 4\nОткат 15 с","Прислужников: 5\nОткат 15 с","Прислужников: 5\nОткат 15 с","Прислужников: 6\nОткат 15 с"},{"Прислужников: 1\nОткат 15 с","Прислужников: 2\nОткат 15 с","Прислужников: 2\nОткат 15 с","Прислужников: 3\nОткат 15 с","Прислужников: 3\nОткат 15 с","Прислужников: 4\nОткат 15 с","Прислужников: 4\nОткат 15 с","Прислужников: 5\nОткат 15 с","Прислужников: 5\nОткат 15 с","Прислужников: 6\nОткат 15 с"},{"Прислужников: 1\nОткат 15 с","Прислужников: 2\nОткат 15 с","Прислужников: 2\nОткат 15 с","Прислужников: 3\nОткат 15 с","Прислужников: 3\nОткат 15 с","Прислужников: 4\nОткат 15 с","Прислужников: 4\nОткат 15 с","Прислужников: 5\nОткат 15 с","Прислужников: 5\nОткат 15 с","Прислужников: 6\nОткат 15 с"},{"Попадание оружием +20 п. п.","Попадание оружием +40 п. п.","Попадание оружием +60 п. п.","Попадание оружием +80 п. п.","Попадание оружием +95 п. п.","Попадание оружием +95 п. п.","Попадание оружием +95 п. п.","Попадание оружием +95 п. п.","Попадание оружием +95 п. п.","Попадание оружием +95 п. п."},{"Здоровье +350","Здоровье +2533","Здоровье +4717","Здоровье +6900","Здоровье +9083","Здоровье +11267","Здоровье +13450","Здоровье +15633","Здоровье +17817","Здоровье +20000"},{"Физический урон +1% за каждые 100 Интеллекта","Физический урон +2% за каждые 100 Интеллекта","Физический урон +3% за каждые 100 Интеллекта","Физический урон +4% за каждые 100 Интеллекта","Физический урон +5% за каждые 100 Интеллекта","Физический урон +6% за каждые 100 Интеллекта","Физический урон +7% за каждые 100 Интеллекта","Физический урон +8% за каждые 100 Интеллекта","Физический урон +9% за каждые 100 Интеллекта","Физический урон +10% за каждые 100 Интеллекта"},{"Урон ловушек −5%, запас сил приспешников +60","Урон ловушек −10%, запас сил приспешников +120","Урон ловушек −15%, запас сил приспешников +180","Урон ловушек −20%, запас сил приспешников +240","Урон ловушек −25%, запас сил приспешников +300","Урон ловушек −30%, запас сил приспешников +360","Урон ловушек −35%, запас сил приспешников +420","Урон ловушек −40%, запас сил приспешников +480","Урон ловушек −45%, запас сил приспешников +540","Урон ловушек −50%, запас сил приспешников +600"},{"Щит +300","Щит +600","Щит +900","Щит +1200","Щит +1500","Щит +1800","Щит +2100","Щит +2400","Щит +2700","Щит +3000"},{"Сопротивление огню +20%","Сопротивление огню +40%","Сопротивление огню +60%","Сопротивление огню +80%","Сопротивление огню +110%","Сопротивление огню +130%","Сопротивление огню +150%","Сопротивление огню +180%","Сопротивление огню +225%","Сопротивление огню +300%"},{"Сопротивление холоду +20%","Сопротивление холоду +40%","Сопротивление холоду +60%","Сопротивление холоду +80%","Сопротивление холоду +110%","Сопротивление холоду +130%","Сопротивление холоду +150%","Сопротивление холоду +180%","Сопротивление холоду +225%","Сопротивление холоду +300%"},{"Сопротивление молнии +50%","Сопротивление молнии +100%","Сопротивление молнии +150%","Сопротивление молнии +200%","Сопротивление молнии +250%","Сопротивление молнии +300%","Сопротивление молнии +350%","Сопротивление молнии +400%","Сопротивление молнии +450%","Сопротивление молнии +500%"},{"Сопротивление магии +10%","Сопротивление магии +20%","Сопротивление магии +30%","Сопротивление магии +40%","Сопротивление магии +50%","Сопротивление магии +60%","Сопротивление магии +65%","Сопротивление магии +70%","Сопротивление магии +75%","Сопротивление магии +80%"},{"Скорость +25","Скорость +50","Скорость +75","Скорость +100","Скорость +125","Скорость +150","Скорость +175","Скорость +200","Скорость +225","Скорость +250"},{"Здоровье +20/с","Здоровье +40/с","Здоровье +60/с","Здоровье +80/с","Здоровье +100/с","Здоровье +120/с","Здоровье +140/с","Здоровье +160/с","Здоровье +180/с","Здоровье +200/с"},{"Урон взрыва 100, радиус 350","Урон взрыва 200, радиус 350","Урон взрыва 300, радиус 350","Урон взрыва 400, радиус 350","Урон взрыва 500, радиус 350","Урон взрыва 600, радиус 350","Урон взрыва 700, радиус 350","Урон взрыва 800, радиус 350","Урон взрыва 900, радиус 350","Урон взрыва 1000, радиус 350"},{"Восстановление здоровья: 1% от урона","Восстановление здоровья: 2% от урона","Восстановление здоровья: 3% от урона","Восстановление здоровья: 4% от урона","Восстановление здоровья: 5% от урона","Восстановление здоровья: 6% от урона","Восстановление здоровья: 7% от урона","Восстановление здоровья: 8% от урона","Восстановление здоровья: 9% от урона","Восстановление здоровья: 10% от урона"},{"Поглощение чар +3%","Поглощение чар +6%","Поглощение чар +9%","Поглощение чар +12%","Поглощение чар +15%","Поглощение чар +18%","Поглощение чар +21%","Поглощение чар +24%","Поглощение чар +27%","Поглощение чар +30%"},{"Действует с I ранга"},{0},{0},{0},{"До открытия: 4 очк.","До открытия: 3 очк.","До открытия: 2 очк.","До открытия: 1 очк.","Парное оружие включено"},{"Шанс 4%","Шанс 9,12%","Шанс 14,22%","Шанс 19,34%","Шанс 24,44%","Шанс 29,56%","Шанс 34,66%","Шанс 39,78%","Шанс 44,88%","Шанс 50%"},{"Множитель крита x3,5","Множитель крита x4","Множитель крита x4,5","Множитель крита x5","Множитель крита x5,5","Множитель крита x6","Множитель крита x6,5","Множитель крита x7","Множитель крита x7,5","Множитель крита x8"},{"Скорость +8%","Скорость +16%","Скорость +24%","Скорость +32%","Скорость +40%","Скорость +48%","Скорость +56%","Скорость +64%","Скорость +72%","Скорость +80%"},{"Действует 20 с","Действует 30 с","Действует 40 с","Действует 50 с","Действует 60 с","Действует 70 с","Действует 80 с","Действует 90 с","Действует 100 с","Действует 110 с"},{"Прислужников: 1\nОткат 15 с","Прислужников: 2\nОткат 15 с","Прислужников: 2\nОткат 15 с","Прислужников: 3\nОткат 15 с","Прислужников: 3\nОткат 15 с","Прислужников: 4\nОткат 15 с","Прислужников: 4\nОткат 15 с","Прислужников: 5\nОткат 15 с","Прислужников: 5\nОткат 15 с","Прислужников: 6\nОткат 15 с"},{"Уклонение +20","Уклонение +40","Уклонение +60","Уклонение +80","Уклонение +120","Уклонение +160","Уклонение +180","Уклонение +210","Уклонение +240","Уклонение +280"},{"Хамелеон +10%","Хамелеон +20%","Хамелеон +30%","Хамелеон +40%","Хамелеон +50%","Хамелеон +60%","Хамелеон +70%","Хамелеон +80%","Хамелеон +90%","Хамелеон +95%"},{"Свет +5","Свет +10","Свет +15","Свет +20","Свет +25","Свет +30","Свет +35","Свет +40","Свет +45","Свет +50"},{"Сопротивление яду +20%","Сопротивление яду +40%","Сопротивление яду +60%","Сопротивление яду +80%","Сопротивление яду +110%","Сопротивление яду +130%","Сопротивление яду +150%","Сопротивление яду +180%","Сопротивление яду +225%","Сопротивление яду +300%"}},
+ {{"Сила +35","Сила +70","Сила +105","Сила +140","Сила +175","Сила +210","Сила +245","Сила +280","Сила +315","Сила +350"},{"Скорость +8%","Скорость +16%","Скорость +24%","Скорость +32%","Скорость +40%","Скорость +48%","Скорость +56%","Скорость +64%","Скорость +72%","Скорость +80%"},{"Шанс 10%, Оглушение 1 с","Шанс 13%, Оглушение 1 с","Шанс 16%, Оглушение 1 с","Шанс 18%, Оглушение 1 с","Шанс 21%, Оглушение 1 с","Шанс 24%, Оглушение 1 с","Шанс 27%, Оглушение 1 с","Шанс 29%, Оглушение 2 с","Шанс 32%, Оглушение 2 с","Шанс 35%, Оглушение 2 с"},{"Урон здоровью 110 за 2 с","Урон здоровью 110 за 2 с","Урон здоровью 420 за 4 с","Урон здоровью 420 за 4 с","Урон здоровью 930 за 6 с","Урон здоровью 930 за 6 с","Урон здоровью 1640 за 8 с","Урон здоровью 1640 за 8 с","Урон здоровью 2550 за 10 с","Урон здоровью 2550 за 10 с"},{"Шанс 16%, Износ брони 105 за 3 с","Шанс 20%, Износ брони 150 за 3 с","Шанс 24%, Износ брони 195 за 3 с","Шанс 27%, Износ брони 240 за 3 с","Шанс 31%, Износ брони 285 за 3 с","Шанс 35%, Износ брони 330 за 3 с","Шанс 39%, Износ брони 375 за 3 с","Шанс 42%, Износ брони 420 за 3 с","Шанс 46%, Износ брони 465 за 3 с","Шанс 50%, Износ брони 510 за 3 с"},{"Шанс 16%, Потеря запаса сил 120 за 4 с","Шанс 20%, Потеря запаса сил 180 за 4 с","Шанс 24%, Потеря запаса сил 240 за 4 с","Шанс 27%, Потеря запаса сил 300 за 4 с","Шанс 31%, Потеря запаса сил 360 за 4 с","Шанс 35%, Потеря запаса сил 420 за 4 с","Шанс 39%, Потеря запаса сил 480 за 4 с","Шанс 42%, Потеря запаса сил 540 за 4 с","Шанс 46%, Потеря запаса сил 600 за 4 с","Шанс 50%, Потеря запаса сил 660 за 4 с"},{"Лечение 105 за 3 с","Лечение 105 за 3 с","Лечение 150 за 3 с","Лечение 150 за 3 с","Лечение 195 за 3 с","Лечение 195 за 3 с","Лечение 240 за 3 с","Лечение 240 за 3 с","Лечение 285 за 3 с","Лечение 285 за 3 с"},{"Сопротивление огню +20%","Сопротивление огню +40%","Сопротивление огню +60%","Сопротивление огню +80%","Сопротивление огню +100%","Сопротивление огню +120%","Сопротивление огню +140%","Сопротивление огню +160%","Сопротивление огню +180%","Сопротивление огню +200%"},{"Запас здоровья 100, 20 мин.\nОткат 1 мин.","Запас здоровья 200, 20 мин.\nОткат 1 мин.","Запас здоровья 400, 20 мин.\nОткат 1 мин.","Запас здоровья 600, 20 мин.\nОткат 1 мин.","Запас здоровья 800, 20 мин.\nОткат 1 мин.","Запас здоровья 1000, 20 мин.\nОткат 1 мин.","Запас здоровья 1250, 20 мин.\nОткат 1 мин.","Запас здоровья 1500, 20 мин.\nОткат 1 мин.","Запас здоровья 1750, 20 мин.\nОткат 1 мин.","Запас здоровья 2000, 20 мин.\nОткат 1 мин."},{"Сопротивление молнии +20%","Сопротивление молнии +40%","Сопротивление молнии +60%","Сопротивление молнии +80%","Сопротивление молнии +100%","Сопротивление молнии +120%","Сопротивление молнии +140%","Сопротивление молнии +160%","Сопротивление молнии +180%","Сопротивление молнии +200%"},{"Длинные клинки +50","Длинные клинки +100","Длинные клинки +150","Длинные клинки +200","Длинные клинки +250","Длинные клинки +300","Длинные клинки +350","Длинные клинки +400","Длинные клинки +450","Длинные клинки +500"},{"Топоры +50","Топоры +100","Топоры +150","Топоры +200","Топоры +250","Топоры +300","Топоры +350","Топоры +400","Топоры +450","Топоры +500"},{"Дробящее оружие +50","Дробящее оружие +100","Дробящее оружие +150","Дробящее оружие +200","Дробящее оружие +250","Дробящее оружие +300","Дробящее оружие +350","Дробящее оружие +400","Дробящее оружие +450","Дробящее оружие +500"},{"Копья +50","Копья +100","Копья +150","Копья +200","Копья +250","Копья +300","Копья +350","Копья +400","Копья +450","Копья +500"},{"До открытия: 4 очк.","До открытия: 3 очк.","До открытия: 2 очк.","До открытия: 1 очк.","Парное оружие включено"},{"Действует с I ранга"},{"Здоровье +10/с, 20 мин.\nОткат 45 с","Здоровье +20/с, 20 мин.\nОткат 45 с","Здоровье +40/с, 20 мин.\nОткат 45 с","Здоровье +70/с, 20 мин.\nОткат 45 с","Здоровье +100/с, 20 мин.\nОткат 45 с","Здоровье +140/с, 20 мин.\nОткат 45 с","Здоровье +180/с, 20 мин.\nОткат 45 с","Здоровье +220/с, 20 мин.\nОткат 45 с","Здоровье +260/с, 20 мин.\nОткат 45 с","Здоровье +300/с, 20 мин.\nОткат 45 с"},{"Сопротивление яду +20%","Сопротивление яду +40%","Сопротивление яду +60%","Сопротивление яду +80%","Сопротивление яду +100%","Сопротивление яду +120%","Сопротивление яду +140%","Сопротивление яду +160%","Сопротивление яду +180%","Сопротивление яду +200%"},{"Сопротивление магии +4%","Сопротивление магии +8%","Сопротивление магии +12%","Сопротивление магии +16%","Сопротивление магии +20%","Сопротивление магии +24%","Сопротивление магии +28%","Сопротивление магии +32%","Сопротивление магии +36%","Сопротивление магии +40%"},{"Сопротивление холоду +20%","Сопротивление холоду +40%","Сопротивление холоду +60%","Сопротивление холоду +80%","Сопротивление холоду +100%","Сопротивление холоду +120%","Сопротивление холоду +140%","Сопротивление холоду +160%","Сопротивление холоду +180%","Сопротивление холоду +200%"},{0},{0},{"Дальность x1,15, урон +5%","Дальность x1,3, урон +10%","Дальность x1,45, урон +15%","Дальность x1,6, урон +20%","Дальность x1,75, урон +25%","Дальность x1,9, урон +30%","Дальность x2,05, урон +35%","Дальность x2,2, урон +40%","Дальность x2,35, урон +45%","Дальность x2,5, урон +50%"},{"Шанс 2%","Шанс 4,56%","Шанс 7,11%","Шанс 9,67%","Шанс 12,22%","Шанс 14,78%","Шанс 17,33%","Шанс 19,89%","Шанс 22,44%","Шанс 25%"},{"Множитель крита x2,25","Множитель крита x2,5","Множитель крита x2,75","Множитель крита x3","Множитель крита x3,25","Множитель крита x3,5","Множитель крита x3,75","Множитель крита x4","Множитель крита x4,25","Множитель крита x4,5"},{"Восстановление здоровья: 1% от урона","Восстановление здоровья: 2% от урона","Восстановление здоровья: 3% от урона","Восстановление здоровья: 4% от урона","Восстановление здоровья: 5% от урона","Восстановление здоровья: 6% от урона","Восстановление здоровья: 7% от урона","Восстановление здоровья: 8% от урона","Восстановление здоровья: 9% от урона","Восстановление здоровья: 10% от урона"},{"+1% за каждые 100 Силы","+1% за каждые 100 Силы","+2% за каждые 100 Силы","+2% за каждые 100 Силы","+3% за каждые 100 Силы","+3% за каждые 100 Силы","+4% за каждые 100 Силы","+4% за каждые 100 Силы","+5% за каждые 100 Силы","+5% за каждые 100 Силы"},{"Замедление 3 с\nОткат 30 с","Замедление 4 с\nОткат 30 с","Замедление 5 с\nОткат 30 с","Замедление 6 с\nОткат 30 с","Замедление 7 с\nОткат 30 с","Замедление 8 с\nОткат 30 с","Замедление 9 с\nОткат 30 с","Замедление 10 с\nОткат 30 с","Замедление 11 с\nОткат 30 с","Замедление 12 с\nОткат 30 с"}},
+ {{"Выносливость +30, Ловкость +30, Удача +30","Выносливость +60, Ловкость +60, Удача +60","Выносливость +90, Ловкость +90, Удача +90","Выносливость +120, Ловкость +120, Удача +120","Выносливость +150, Ловкость +150, Удача +150","Выносливость +180, Ловкость +180, Удача +180","Выносливость +210, Ловкость +210, Удача +210","Выносливость +240, Ловкость +240, Удача +240","Выносливость +270, Ловкость +270, Удача +270","Выносливость +300, Ловкость +300, Удача +300"},{"молния 30 за 3 с","молния 42 за 3 с","молния 57 за 3 с","молния 69 за 3 с","молния 84 за 3 с","молния 96 за 3 с","молния 111 за 3 с","молния 123 за 3 с","молния 138 за 3 с","молния 150 за 3 с"},{"Щит +180","Щит +321","Щит +462","Щит +603","Щит +744","Щит +886","Щит +1027","Щит +1168","Щит +1309","Щит +1450"},{"Сопротивление параличу 100%, 10 с\nОткат 30 с","Сопротивление параличу 100%, 10 с\nОткат 30 с","Сопротивление параличу 100%, 10 с\nОткат 30 с","Сопротивление параличу 100%, 10 с\nОткат 30 с","Сопротивление параличу 100%, 10 с\nОткат 30 с","Сопротивление параличу 100%, 10 с\nОткат 30 с","Сопротивление параличу 100%, 10 с\nОткат 30 с","Сопротивление параличу 100%, 10 с\nОткат 30 с","Сопротивление параличу 100%, 10 с\nОткат 30 с","Сопротивление параличу 100%, 10 с\nОткат 30 с"},{"Весь урон −4%, урон ловушек −8%","Весь урон −8%, урон ловушек −16%","Весь урон −12%, урон ловушек −24%","Весь урон −16%, урон ловушек −32%","Весь урон −20%, урон ловушек −40%","Весь урон −24%, урон ловушек −48%","Весь урон −28%, урон ловушек −56%","Весь урон −32%, урон ловушек −64%","Весь урон −36%, урон ловушек −72%","Весь урон −40%, урон ловушек −80%"},{"Сопротивление огню +20%","Сопротивление огню +40%","Сопротивление огню +60%","Сопротивление огню +80%","Сопротивление огню +100%","Сопротивление огню +120%","Сопротивление огню +140%","Сопротивление огню +160%","Сопротивление огню +180%","Сопротивление огню +200%"},{"Скорость +8%","Скорость +16%","Скорость +24%","Скорость +32%","Скорость +40%","Скорость +48%","Скорость +56%","Скорость +64%","Скорость +72%","Скорость +80%"},{"Сопротивление холоду +20%","Сопротивление холоду +40%","Сопротивление холоду +60%","Сопротивление холоду +80%","Сопротивление холоду +100%","Сопротивление холоду +120%","Сопротивление холоду +140%","Сопротивление холоду +160%","Сопротивление холоду +180%","Сопротивление холоду +200%"},{"Сопротивление магии +4%","Сопротивление магии +8%","Сопротивление магии +12%","Сопротивление магии +16%","Сопротивление магии +20%","Сопротивление магии +24%","Сопротивление магии +28%","Сопротивление магии +32%","Сопротивление магии +36%","Сопротивление магии +40%"},{"Шанс 10%, молния 30 за 3 с","Шанс 20%, молния 60 за 3 с","Шанс 30%, молния 90 за 3 с","Шанс 40%, молния 120 за 3 с","Шанс 50%, молния 150 за 3 с","Шанс 60%, молния 180 за 3 с","Шанс 70%, молния 210 за 3 с","Шанс 80%, молния 240 за 3 с","Шанс 90%, молния 270 за 3 с","Шанс 100%, молния 300 за 3 с"},{"Тяжёлые щиты доступны"},{"Магии за единицу урона: 3","Магии за единицу урона: 2,76","Магии за единицу урона: 2,51","Магии за единицу урона: 2,27","Магии за единицу урона: 2,02","Магии за единицу урона: 1,78","Магии за единицу урона: 1,53","Магии за единицу урона: 1,29","Магии за единицу урона: 1,04","Магии за единицу урона: 0,8"},{"Действует с I ранга"},{"Щит +200, 20 мин.\nОткат 45 с","Щит +500, 20 мин.\nОткат 45 с","Щит +1000, 20 мин.\nОткат 45 с","Щит +1600, 20 мин.\nОткат 45 с","Щит +2200, 20 мин.\nОткат 45 с","Щит +3000, 20 мин.\nОткат 45 с","Щит +3800, 20 мин.\nОткат 45 с","Щит +4600, 20 мин.\nОткат 45 с","Щит +5300, 20 мин.\nОткат 45 с","Щит +6000, 20 мин.\nОткат 45 с"},{"Сопротивление молнии +20%","Сопротивление молнии +40%","Сопротивление молнии +60%","Сопротивление молнии +80%","Сопротивление молнии +100%","Сопротивление молнии +120%","Сопротивление молнии +140%","Сопротивление молнии +160%","Сопротивление молнии +180%","Сопротивление молнии +200%"},{"Отражение чар 30%, 6 с\nОткат 45 с","Отражение чар 36%, 7 с\nОткат 45 с","Отражение чар 41%, 7 с\nОткат 45 с","Отражение чар 47%, 8 с\nОткат 45 с","Отражение чар 52%, 9 с\nОткат 45 с","Отражение чар 58%, 9 с\nОткат 45 с","Отражение чар 63%, 10 с\nОткат 45 с","Отражение чар 69%, 11 с\nОткат 45 с","Отражение чар 74%, 11 с\nОткат 45 с","Отражение чар 80%, 12 с\nОткат 45 с"},{"Огненный щит 50, Грозовой щит 50, Ледяной щит 50, 10 с\nОткат 15 с","Огненный щит 100, Грозовой щит 100, Ледяной щит 100, 10 с\nОткат 15 с","Огненный щит 150, Грозовой щит 150, Ледяной щит 150, 10 с\nОткат 15 с","Огненный щит 200, Грозовой щит 200, Ледяной щит 200, 10 с\nОткат 15 с","Огненный щит 250, Грозовой щит 250, Ледяной щит 250, 10 с\nОткат 15 с","Огненный щит 300, Грозовой щит 300, Ледяной щит 300, 10 с\nОткат 15 с","Огненный щит 350, Грозовой щит 350, Ледяной щит 350, 10 с\nОткат 15 с","Огненный щит 400, Грозовой щит 400, Ледяной щит 400, 10 с\nОткат 15 с","Огненный щит 450, Грозовой щит 450, Ледяной щит 450, 10 с\nОткат 15 с","Огненный щит 500, Грозовой щит 500, Ледяной щит 500, 10 с\nОткат 15 с"},{"Запас здоровья 200, 20 мин.\nОткат 1 мин.","Запас здоровья 400, 20 мин.\nОткат 1 мин.","Запас здоровья 800, 20 мин.\nОткат 1 мин.","Запас здоровья 1200, 20 мин.\nОткат 1 мин.","Запас здоровья 1600, 20 мин.\nОткат 1 мин.","Запас здоровья 2000, 20 мин.\nОткат 1 мин.","Запас здоровья 2500, 20 мин.\nОткат 1 мин.","Запас здоровья 3000, 20 мин.\nОткат 1 мин.","Запас здоровья 3500, 20 мин.\nОткат 1 мин.","Запас здоровья 4000, 20 мин.\nОткат 1 мин."},{"Воля +30, Сопротивление параличу +10%","Воля +60, Сопротивление параличу +10%","Воля +90, Сопротивление параличу +10%","Воля +120, Сопротивление параличу +10%","Воля +150, Сопротивление параличу +10%","Воля +180, Сопротивление параличу +10%","Воля +210, Сопротивление параличу +10%","Воля +240, Сопротивление параличу +10%","Воля +270, Сопротивление параличу +10%","Воля +300, Сопротивление параличу +10%"},{"Поглощение чар 100%, 6 с\nОткат 1 мин.","Поглощение чар 100%, 9 с\nОткат 1 мин.","Поглощение чар 100%, 11 с\nОткат 1 мин.","Поглощение чар 100%, 14 с\nОткат 1 мин.","Поглощение чар 100%, 17 с\nОткат 1 мин.","Поглощение чар 100%, 19 с\nОткат 1 мин.","Поглощение чар 100%, 22 с\nОткат 1 мин.","Поглощение чар 100%, 25 с\nОткат 1 мин.","Поглощение чар 100%, 27 с\nОткат 1 мин.","Поглощение чар 100%, 30 с\nОткат 1 мин."},{0},{0},{"Цена блока: 30 запаса сил","Цена блока: 27 запаса сил","Цена блока: 24 запаса сил","Цена блока: 21 запаса сил","Цена блока: 18 запаса сил","Цена блока: 15 запаса сил","Цена блока: 12 запаса сил","Цена блока: 9 запаса сил","Цена блока: 6 запаса сил","Цена блока: 3 запаса сил"},{"Шанс 2%","Шанс 4,56%","Шанс 7,11%","Шанс 9,67%","Шанс 12,22%","Шанс 14,78%","Шанс 17,33%","Шанс 19,89%","Шанс 22,44%","Шанс 25%"},{"Множитель крита x2,25","Множитель крита x2,5","Множитель крита x2,75","Множитель крита x3","Множитель крита x3,25","Множитель крита x3,5","Множитель крита x3,75","Множитель крита x4","Множитель крита x4,25","Множитель крита x4,5"},{"Дальность x1,15, урон +5%","Дальность x1,3, урон +10%","Дальность x1,45, урон +15%","Дальность x1,6, урон +20%","Дальность x1,75, урон +25%","Дальность x1,9, урон +30%","Дальность x2,05, урон +35%","Дальность x2,2, урон +40%","Дальность x2,35, урон +45%","Дальность x2,5, урон +50%"},{"Восстановление здоровья и магии: 1% от урона","Восстановление здоровья и магии: 2% от урона","Восстановление здоровья и магии: 3% от урона","Восстановление здоровья и магии: 4% от урона","Восстановление здоровья и магии: 5% от урона","Восстановление здоровья и магии: 6% от урона","Восстановление здоровья и магии: 7% от урона","Восстановление здоровья и магии: 8% от урона","Восстановление здоровья и магии: 9% от урона","Восстановление здоровья и магии: 10% от урона"}},
+diff --git a/source/skills/skill_text211.py b/source/skills/skill_text211.py
+index 01c22b9a6276a53f635318ba6d93a02b6a4b1191..93fc39027fda1e1ccb5f469cf14fc608eee0473f 100644
+--- a/source/skills/skill_text211.py
++++ b/source/skills/skill_text211.py
+@@ -122,9 +122,6 @@ MECHANICS = {
+         9:forge('Больше снарядов за одно заклинание. Весь залп повышает расход маны.',multicast),
+         10:forge('Снижает надбавку к цене модифицированного заклинания.',lambda r:f'От надбавки остаётся {number(100*.7**r)}%'),
+         14:weave,
+-        15:fixed('Усиливает огненные боевые заклинания в обеих руках.', 'Урон огнём +20%'),
+-        16:fixed('Усиливает ледяные боевые заклинания в обеих руках.', 'Урон холодом +20%'),
+-        17:fixed('Усиливает грозовые боевые заклинания в обеих руках.', 'Урон молнией +20%'),
+     },
+     3:{
+         1:summon,2:summon,3:summon,27:summon,
+@@ -263,6 +260,10 @@ def spell(d,r):
+ 
+ 
+ def describe(c,n,d,r):
++    if d.get('elementMastery134'):
++        element={14:'огнём',16:'холодом',15:'молнией'}[d['elementMastery134']]
++        return (f'Повышает урон {element} у боевых заклинаний в обеих руках.',
++                f'Урон {element} +{d["elementMasteryLevels224"][r-1]}%')
+     if d.get('gladiatorSlow'):
+         return d['description'], 'Замедление ' + seconds(d['durationLevels'][r-1])
+     if d.get('hidden81') or d.get('disabled'):
+diff --git a/tests/test_combat_balance193.c b/tests/test_combat_balance193.c
+index 5597ba5cf8438eccb103c87465b9a3c28ed00e8f..7ded3c47019dc8fd4c287eedd9b9f5cac24099f7 100644
+--- a/tests/test_combat_balance193.c
++++ b/tests/test_combat_balance193.c
+@@ -70,6 +70,7 @@ static void test_elemental(void){
+     currentClass=2;
+     for(int i=0;i<3;i++){
+         int node=10+i;
++        assert(skillMaxLevels[1][14+i]==10);
+         const SkillDamageCast *d=skillDamageCasts[1][node];
+         assert(d&&d->effect==damage[i]&&d->seconds==3&&d[1].effect==0);
+         for(int rank=0;rank<10;rank++){
+@@ -84,9 +85,12 @@ static void test_elemental(void){
+             assert(!sf22_target_shock_spell(old,3)&&sf22_spellforge_element_marker(old,3)==damage[i]);
+             SfEffectList fx={current,current+2,current+2};
+             PreviewAmount a[P_COLORS]={0};
+-            preview_read_spell(&fx,1u<<i,1,-1,1.f,a);
+-            assert(fabsf(a[preview_effect(damage[i])].hi-180.f*(rank+1))<.001f&&a[P_POISON].hi==0.f);
+-            assert(sf_mage_damage134(100.f,7u,weakness[i])==100.f);
++            unsigned profile=(unsigned)(rank+1)<<(4*i);
++            unsigned bonus=20u+5u*(unsigned)rank;
++            preview_read_spell(&fx,profile,1,-1,1.f,a);
++            assert(fabsf(a[preview_effect(damage[i])].hi-1.5f*(rank+1)*(100+bonus))<.001f&&a[P_POISON].hi==0.f);
++            assert(sf_mage_bonus224(profile,damage[(i+1)%3])==0);
++            assert(sf_mage_damage224(100.f,0xaaau,weakness[i])==100.f);
+         }
+         char tip[3200]={0};
+         assert(preview_desc134(tip,sizeof(tip),1,node,10,10));
+@@ -97,8 +101,15 @@ static void test_elemental(void){
+         assert(strstr(tip,"Сейчас")&&strstr(tip,"Следующий уровень")&&strstr(tip,"1800"));
+         assert(strstr(tip,"600#FFFFFF/с на 3 с"));
+         assert(strstr(tip,"6300")&&strstr(tip,"радиус 12")&&strstr(tip,"мастерство +20%"));
++        memset(tip,0,sizeof(tip));
++        levels[1][14+i]=10;
++        assert(preview_desc134(tip,sizeof(tip),1,node,10,10));
++        assert(strstr(tip,"825#FFFFFF/с на 3 с")&&strstr(tip,"мастерство +65%"));
+         levels[1][14+i]=0;
+     }
++    assert(sf_mage_legacy_ranks224(7u)==0x111u);
++    assert(sf_mage_ranks_valid224(0xaaau)&&!sf_mage_ranks_valid224(0xbu));
++    assert(!sf_mage_ranks_valid224(0xbbbu)&&!sf_mage_ranks_valid224(-1));
+     assert(preview_kind(3,19)==P_NONE);
+     assert(preview_kind(3,22)==P_FORGE);
+     assert(meleeTempoNodes[3]==2&&meleeTempoNodes[4]==7&&meleeTempoNodes[5]==19);
+diff --git a/tests/test_projectile210.c b/tests/test_projectile210.c
+index 61df17fbc6f63ed146673ed300550262b23aba1d..98fc8ed588a10bac9e0655a628f9bdb839680105 100644
+--- a/tests/test_projectile210.c
++++ b/tests/test_projectile210.c
+@@ -1,9 +1,63 @@
+ #include <assert.h>
+ #include <math.h>
+ #include <stdio.h>
++#include <string.h>
+ #include "../source/skills/projectile_lifetime182.h"
+ #include "../source/skills/cast_hand_sync_codec.h"
++typedef struct { short effectId; signed char skill,attribute; int range,area,duration,magnMin,magnMax; } SfEnam;
++#include "../source/skills/sf_lightning_policy22.h"
++#include "../source/skills/sf_lightning_trace22.h"
++
++static void check_beam(const float start[3],const float end[3]){
++ double q[4],scale[3];
++ assert(sf22_beam_transform224(start,end,q,scale));
++ assert(scale[0]==1.&&scale[2]==1.);
++ double tip=SF22_BEAM_MESH_LENGTH*scale[1];
++ /* Image of the mesh tip after rotating its local +Y axis. */
++ double direction[]={2*(q[0]*q[1]-q[3]*q[2]),1-2*(q[0]*q[0]+q[2]*q[2]),2*(q[1]*q[2]+q[3]*q[0])};
++ for(int i=0;i<3;i++)assert(fabs(start[i]+tip*direction[i]-end[i])<.0001);
++}
++typedef struct {
++ float position[3],impact[3];
++ int hit,beamCount,cleanupCount;
++} BeamTrace;
++static void sweep(void *context,const float *requested){
++ BeamTrace *trace=context;
++ memcpy(trace->position,trace->hit?trace->impact:requested,sizeof(trace->position));
++}
++static void position(void *context,float *out){
++ BeamTrace *trace=context;
++ memcpy(out,trace->position,sizeof(trace->position));
++}
++static int active(void *context){return !((BeamTrace *)context)->hit;}
++static void cleanup(void *context){((BeamTrace *)context)->cleanupCount++;}
++static void beam(void *context,const float *start,const float *end){
++ BeamTrace *trace=context;
++ assert(memcmp(end,trace->position,sizeof(trace->position))==0);
++ check_beam(start,end);
++ trace->beamCount++;
++}
++static void test_lightning(void){
++ const float start[]={15.f,45.f,70.f};
++ const float ends[][3]={{15,245,70},{15,-155,70},{15.01f,-155,70.001f},{3010,809,97},{15,45,140}};
++ for(unsigned i=0;i<sizeof(ends)/sizeof(ends[0]);i++)check_beam(start,ends[i]);
++ double q[4],scale[3];
++ assert(!sf22_beam_transform224(start,start,q,scale));
++ assert(!sf22_beam_transform224(start,(float[]){NAN,45,70},q,scale));
++ assert(!sf22_beam_transform224(start,(float[]){15,4047,70},q,scale));
++ const Sf22TraceOps ops={sweep,position,active,cleanup,beam};
++ BeamTrace trace={.impact={36,90,82},.hit=1};
++ float actual[3],next[3];
++ assert(sf22_trace(&ops,&trace,start,ends[3],actual)==1);
++ assert(actual[0]==36&&trace.beamCount==1&&!trace.cleanupCount);
++ trace.hit=0;
++ assert(sf22_trace(&ops,&trace,actual,ends[3],next)==0);
++ assert(next[0]==ends[3][0]&&trace.beamCount==2&&trace.cleanupCount==1);
++ puts("PASS lightning beam: physical endpoint, next segment, miss, stretch and antipodal rotation");
++}
++
+ int main(void){
++ test_lightning();
+  float origin[]={1,2,3,0,0,0,1};
+  assert(sf_valid_projectile_origin182(origin));origin[0]=NAN;assert(!sf_valid_projectile_origin182(origin));
+  origin[0]=0;origin[6]=0;assert(!sf_valid_projectile_origin182(origin));
+diff --git a/tools/make_lightning224.py b/tools/make_lightning224.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..f551ce1756aa23bacdd26e367b8d05e3a814d94f
+--- /dev/null
++++ b/tools/make_lightning224.py
+@@ -0,0 +1,126 @@
++"""Generate the texture-free, finite Spellforge arc in native Morrowind NIF."""
++from math import cos, sin, tau, sqrt
++from pathlib import Path
++import time
++
++if not hasattr(time, "clock"):
++    time.clock = time.perf_counter
++
++from pyffi.formats.nif import NifFormat as Nif
++
++
++def identity(node):
++    node.flags = 14
++    node.scale = 1.0
++    node.rotation.m_11 = node.rotation.m_22 = node.rotation.m_33 = 1.0
++    return node
++
++
++def mesh(name, paths, radius, rgb, pulse, blend, depth):
++    shape = identity(Nif.NiTriShape())
++    shape.name = name.encode("ascii")
++    data = shape.data = Nif.NiTriShapeData()
++    vertices, normals, triangles = [], [], []
++    sides = 5
++    for path in paths:
++        first = len(vertices)
++        for x, y, z in path:
++            for side in range(sides):
++                angle = tau * side / sides
++                nx, nz = cos(angle), sin(angle)
++                vertices.append((x + radius * nx, y, z + radius * nz))
++                normals.append((nx, 0, nz))
++        for index in range(len(path) - 1):
++            for side in range(sides):
++                a = first + index * sides + side
++                b = first + index * sides + (side + 1) % sides
++                triangles.extend(((a, a + sides, b + sides), (a, b + sides, b)))
++    data.num_vertices = len(vertices)
++    data.has_vertices = data.has_normals = True
++    data.vertices.update_size()
++    data.normals.update_size()
++    for target, xyz in zip(data.vertices, vertices):
++        target.x, target.y, target.z = xyz
++    for target, xyz in zip(data.normals, normals):
++        target.x, target.y, target.z = xyz
++    data.center.y = 50
++    data.radius = sqrt(max(x*x + (y-50)**2 + z*z for x,y,z in vertices))
++    data.num_triangles, data.num_triangle_points = len(triangles), 3 * len(triangles)
++    data.triangles.update_size()
++    for target, indices in zip(data.triangles, triangles):
++        target.v_1, target.v_2, target.v_3 = indices
++
++    material = Nif.NiMaterialProperty()
++    material.flags, material.alpha = 1, pulse[0][1]
++    material.emissive_color.r, material.emissive_color.g, material.emissive_color.b = rgb
++    alpha = material.controller = Nif.NiAlphaController()
++    alpha.target = material
++    alpha.flags, alpha.frequency = 12, 1.0
++    alpha.start_time, alpha.stop_time = 0.0, pulse[-1][0]
++    alpha.data = Nif.NiFloatData()
++    group = alpha.data.data
++    group.num_keys, group.interpolation = len(pulse), 1
++    group.keys.update_size()
++    for key, (when, opacity) in zip(group.keys, pulse):
++        key.time, key.value = when, opacity
++
++    shape.num_properties = 3
++    shape.properties.update_size()
++    for idx, prop in enumerate((material, blend, depth)):
++        shape.properties[idx] = prop
++    return shape
++
++
++def write(path):
++    main = [(0, 0, 0), (-1.2, 9, 0.8), (2.3, 20, -1.8), (-2.4, 31, -1.3),
++            (1.1, 41, 1.4), (-0.8, 51, 2.7), (2.4, 61, -0.9), (-1.8, 74, -2.1),
++            (1.1, 84, 1.3), (-0.6, 93, -0.7), (0, 100, 0)]
++    branches = [
++        [main[2], (3.7, 27, -1.0), (4.2, 34, 2.1), (2.8, 37, 2.7), main[4]],
++        [main[5], (-3.7, 58, 3.4), (-3.2, 65, 0.6), (-4.0, 70, -0.7), main[7]],
++    ]
++    blend = Nif.NiAlphaProperty()
++    blend.flags = 1 | (6 << 1)  # SRC_ALPHA, ONE
++    depth = Nif.NiZBufferProperty()
++    depth.flags = 1  # Depth test on, writes off.
++
++    root = identity(Nif.NiNode())
++    root.name = b"BTW Spellforge Arc"
++    children = (
++        mesh("Arc core", [main], 0.56, (.56, .80, 1.0),
++             [(0, .8), (.026, 1.0), (.072, .63), (.127, .78),
++              (.190, .31), (.280, 0)], blend, depth),
++        mesh("Arc halo", [main], 1.95, (.10, .38, 1.0),
++             [(0, .32), (.035, .51), (.113, .24), (.185, .11), (.280, 0)], blend, depth),
++        mesh("Arc branches", branches, 0.26, (.23, .61, 1.0),
++             [(0, .16), (.038, .65), (.092, .29), (.137, .43),
++              (.196, .06), (.280, 0)], blend, depth),
++    )
++    root.num_children = len(children)
++    root.children.update_size()
++    for idx, child in enumerate(children):
++        root.children[idx] = child
++    file = Nif.Data(version=0x04000002)
++    file.roots = [root]
++    path.parent.mkdir(parents=True, exist_ok=True)
++    with path.open("wb") as out:
++        file.write(out)
++
++    check = Nif.Data()
++    with path.open("rb") as inp:
++        check.read(inp)
++        assert inp.tell() == path.stat().st_size
++    assert check.version == 0x04000002
++    for child in check.roots[0].children:
++        assert child.data.num_vertices <= 55
++        assert 0 <= min(v.y for v in child.data.vertices)
++        assert max(v.y for v in child.data.vertices) <= 100
++        assert abs(child.properties[0].controller.stop_time - 0.280) < 1.e-5
++        assert child.properties[0].controller.data.data.keys[-1].value == 0
++    core = check.roots[0].children[0].data.vertices
++    assert core[0].y == 0 and core[-1].y == 100
++
++
++if __name__ == "__main__":
++    path = Path(__file__).resolve().parents[1] / "client/Data Files/meshes/btw/lightning224/arc.nif"
++    write(path)
+diff --git a/tools/update_client_hashes.py b/tools/update_client_hashes.py
+index 29055cd09392c4ecf062228450710b21245965fc..aa5c01cc6b9763ba63a48ce6107e69e843788829 100644
+--- a/tools/update_client_hashes.py
++++ b/tools/update_client_hashes.py
+@@ -15,7 +15,7 @@ if args.add_current:
+             continue
+         anchor = 'return {\n'
+         assert previous.count(anchor) == 1, f'Cannot extend the whitelist in {path}'
+-        entry = f'    ["{h}"] = true, -- Windows 223 with door preview\n'
++        entry = f'    ["{h}"] = true, -- Windows BTWCore build\n'
+         path.write_text(previous.replace(anchor, anchor + entry, 1))
+     print('PASS added Core SHA-256 without replacing existing hashes: ' + h)
+     raise SystemExit(0)
+diff --git a/tools/verify_loader57.py b/tools/verify_loader57.py
+index d3b5e1fe21508c2a44a9f9b83d111e0ce93de4d3..7cd2e0f796a1add94b1ad8ebec3238f332f65642 100644
+--- a/tools/verify_loader57.py
++++ b/tools/verify_loader57.py
+@@ -19,6 +19,8 @@ for rva,signature in {
+     0x29ec72:'41ffd0488b4c2438', 0x87073:'ff15ff1a7000',
+     0x28f4b0:'488b014883c010c3', 0x0c35e0:'488d4108c3', 0x2285a0:'8b4110c3',
+     0x3956f5:'ff9080000000', 0x33fa0b:'e860000d00', 0x33490d:'e85eb10d00',
++    0x2728c0:'0fb6442430488b89600b0000', 0x42260:'0fb6442430488b89e0000000',
++    0x70ecb:'498b4e10488b01',
+ }.items():
+     pattern=bytes.fromhex(signature)
+     assert exe.get_data(rva,len(pattern))==pattern,hex(rva)
+diff --git a/tools/verify_osg57.py b/tools/verify_osg57.py
+index e7598fe3b377e77da151e51aed6b6803e8bf108f..90b90df42648e42ac69735e3d5324e0927a8643f 100644
+--- a/tools/verify_osg57.py
++++ b/tools/verify_osg57.py
+@@ -6,12 +6,14 @@ fixture=json.loads((root/'tests/osg_exports53.json').read_text())
+ assert fixture['provider_sha256']=='ed3d12296862755a3ca0f71c32556e64fc00c98e62dfc5c5a988fc6001b7aa07'
+ exports=set(fixture['provider_exports']);assert len(exports)==7558
+ source='\n'.join(p.read_text() for p in (root/'source/weather').iterdir() if p.is_file() and p.suffix in {'.c','.h'})+'\n'+(root/'source/skills/forge_material55.h').read_text()+'\n'+(root/'source/bridge/osg_copyop62.h').read_text()
++source+='\n'+(root/'source/skills/sf_lightning_runtime22.h').read_text()
+ lookups=set(re.findall(r'(?:RESOLVE|OPTIONAL|FLOCK_RESOLVE55|FORGE_RESOLVE55|FX_RESOLVE55|FL55|BIRD63|SKY_RESOLVE64)\([^,]+,"([^"]+)"',source))
+ lookups.update(re.findall(r'GetProcAddress\(osg,"([^"]+)"',source))
+ lookups={name for name in lookups if '@osg@@' in name}
+ missing=sorted(lookups-exports);assert not missing,missing
+ assert '?getInverseViewMatrix@Camera@osg@@QEBA?AVMatrixd@2@XZ' in lookups
+ assert '?set@Uniform@osg@@QEAA_NAEBVVec4f@2@@Z' in lookups
++assert '?setScale@PositionAttitudeTransform@osg@@QEAAXAEBVVec3d@2@@Z' in lookups
+ report={'release':'RC12.80','result':'PASS','core_sha256':hashlib.sha256((root/'client/BTWCore.dll').read_bytes()).hexdigest(),
+  'provider':fixture['provider'],'provider_sha256':fixture['provider_sha256'],'provider_export_count':len(exports),
+  'source_archive':'https://github.com/TES3MP/TES3MP/releases/download/tes3mp-0.8.1/tes3mp.Win64.release.0.8.1.zip',
+@@ -21,4 +23,4 @@ report={'release':'RC12.80','result':'PASS','core_sha256':hashlib.sha256((root/'
+  'limits':['Reference non-MatrixTransform OSG3.6.5 Win64 symbol resolution only, not user-installed osg.dll identity.',
+            'No OSG provider DLL is bundled/replaced; no native Windows process execution.']}
+ (root/'docs/OSG_EXPORTS_RC12_80.json').write_text(json.dumps(report,indent=2)+'\n')
+-print('PASS',len(lookups),'Weather OSG symbol lookups in actual official Win64 PE provider exports')
++print('PASS',len(lookups),'OSG symbol lookups, including the Spellforge arc, in Win64 PE provider exports')
