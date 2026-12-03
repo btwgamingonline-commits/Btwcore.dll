@@ -29,6 +29,255 @@ index d7989456e4975cf5644296f304161b5e5ffd2593..8b5d04b172c629c81302ec8997e852a5
          return oldNpc(id,r)
      end
      local oldSpawn=builder.AddObjectSpawn
+diff --git a/server/btwSkills.lua b/server/btwSkills.lua
+index 989f961cbff61b971921c6d0dcaae041c78ff517..295aeee91ab8ecee67310f71359ce727c1aae542 100644
+--- a/server/btwSkills.lua
++++ b/server/btwSkills.lua
+@@ -199,23 +199,31 @@ local function copyArray(t)
+     return out
+ end
+ 
+--- SET only replaces ordinary spells in TES3MP. REMOVE resolves each ID
+--- through Store::find, so never send ranks that were not defined on this peer.
+-local function removeClientSpells(pid,ids)
++local function sendClientSpellChanges(pid,action,ids)
+     if #ids==0 then return end
+     tes3mp.ClearSpellbookChanges(pid)
+-    tes3mp.SetSpellbookChangesAction(pid,enumerations.spellbook.REMOVE)
++    tes3mp.SetSpellbookChangesAction(pid,action)
+     for _,id in ipairs(ids) do tes3mp.AddSpell(pid,id) end
+     tes3mp.SendSpellbookChanges(pid)
+ end
+-local function removeClientRanks(pid, oldRank, rankId)
+-    local ids={}
+-    for rank=1,oldRank do
+-        local id=rankId(rank)
+-        if id and (rank==oldRank or M.Effects.WasPublished and M.Effects.WasPublished(pid,id)) then
+-            ids[#ids+1]=id
++
++-- REMOVE resolves each ID through Store::find. Do not send old dynamic ranks
++-- that were never defined on this connection.
++local function removeClientSpells(pid,ids)
++    sendClientSpellChanges(pid,enumerations.spellbook.REMOVE,ids)
++end
++local function removeClientRanks(pid,oldRank,rankId,castId,retainedCast)
++    local ids,seen={},{}
++    local function add(id,known)
++        if not id or id==retainedCast or seen[id] then return end
++        if known or M.Effects.WasPublished and M.Effects.WasPublished(pid,id) then
++            ids[#ids+1]=id;seen[id]=true
+         end
+     end
++    for rank=1,oldRank do
++        add(rankId(rank),not castId and rank==oldRank)
++        if castId then add(castId(rank),false) end
++    end
+     removeClientSpells(pid,ids)
+ end
+ 
+@@ -999,12 +1007,82 @@ local function session(pid)
+     if not sessions[pid] or sessions[pid].player121~=p then sessions[pid]={last=0,quote=nil,player121=p} end
+     return sessions[pid]
+ end
+-local function loadPreparedSpellbook189(pid,p)
+-    -- Publish definitions before the book/next cast can reference a new rank.
+-    -- Each observer receives only IDs not already delivered this connection.
++-- Upgrade saved quick keys only to a cast already owned by the character.
++-- Older plugins exposed some rank markers themselves as castable spells.
++local legacyQuickTraps={thief_trap_1=8,thief_trap_2=11,thief_trap_4=13}
++local function repairCastBindings(p)
++    local keys=type(p.data.quickKeys)=="table" and p.data.quickKeys or {}
++    local misc=type(p.data.miscellaneous)=="table" and p.data.miscellaneous
++    if not next(keys) and not (misc and misc.selectedSpell) then return {} end
++    local index=spellbookIndex(p)
++    local function replacement(id)
++        if type(id)~="string" then return end
++        local key=lower(id)
++        local c,n,roman=key:match("^btw_cast_([1-9])_(%d+)_([ivx]+)$")
++        if c then
++            if not ROMAN_TO_LEVEL[roman:upper()] then return end
++            c,n=tonumber(c),tonumber(n)
++            local d=M.Effects.catalog[c] and M.Effects.catalog[c][n]
++            if not d or key~=lower(d.castId).."_"..roman then return end
++        elseif key=="btw_cast_3_26" then
++            c,n=3,26
++        else
++            n=legacyQuickTraps[key]
++            if n then
++                c=8
++            else
++                c,n=parseClassSkill(id)
++                local d=c and M.Effects.catalog[c][n]
++                if not d or d.disabled or not (d.active or d.projectile or d.bookCast) then return end
++            end
++        end
++        local rank=classSkillLevel(p,c,n,index)
++        local cast=classSkillCastId(c,n,rank)
++        if cast and lower(cast)~=key and hasSpell(p,cast,index) then return cast end
++    end
++    local changes={}
++    for _,slot in pairs(keys) do
++        if type(slot)=="table" and tonumber(slot.keyType)==1 then
++            local cast=replacement(slot.itemId)
++            if cast then
++                changes[#changes+1]={slot,"itemId",slot.itemId}
++                slot.itemId=cast
++            end
++        end
++    end
++    local selected=misc and replacement(misc.selectedSpell)
++    if selected then
++        changes[#changes+1]={misc,"selectedSpell",misc.selectedSpell}
++        misc.selectedSpell=selected
++    end
++    return changes
++end
++local function restoreCastBindings(changes)
++    for _,change in ipairs(changes) do change[1][change[2]]=change[3] end
++end
++local function sendCastBindings(p,changes)
++    local quick,selected=false,false
++    for _,change in ipairs(changes) do
++        if change[2]=="selectedSpell" then selected=true else quick=true end
++    end
++    if quick and p.LoadQuickKeys then p:LoadQuickKeys() end
++    if selected and p.LoadSelectedSpell then p:LoadSelectedSpell() end
++end
++
++local function loadPreparedSpellbook189(pid,p,previousBook)
++    -- A second SET can hang TES3MP 0.8.1 when a dynamic record shadows the
++    -- static spell object already added by the first book packet. Leave the
++    -- stock initial SET to CoreScripts and use explicit spellbook deltas.
+     M.Effects.Publish(pid,M)
+-    p.LoadSpellbook(p)
+-    session(pid).normalizedBook194=table.concat(spellbookIds(p),"\0")
++    local ids=spellbookIds(p)
++    local known,added={},{}
++    for _,entry in pairs(previousBook or {}) do known[lower(entryId(entry))]=true end
++    for _,id in ipairs(ids) do
++        local key=lower(id)
++        if not known[key] then added[#added+1]=id;known[key]=true end
++    end
++    sendClientSpellChanges(pid,enumerations.spellbook.ADD,added)
++    session(pid).normalizedBook194=table.concat(ids,"\0")
+ end
+ 
+ local function pruneReplacedEffects193(p)
+@@ -1036,8 +1114,8 @@ local function pruneReplacedEffects193(p)
+     return removed
+ end
+ 
+--- A stock login sends the stored book before custom dynamic records exist.
+--- Replay once after Prepare even when the save already has the correct IDs.
++-- Replay the saved IDs once after publication. Only add newly normalized
++-- spells if the initial book was already replayed on this connection.
+ local function prepareSpellbook121(pid,p)
+     local st=state(pid);if not st then return false end
+     local ss=session(pid)
+@@ -1049,17 +1127,24 @@ local function prepareSpellbook121(pid,p)
+     if normalizeSign133(p) then changed=true end
+     local removed
+     if not ss.bookReady121 then removed=pruneReplacedEffects193(p) end
+-    if (changed or removed) and not save(p) then
++    local bindings=repairCastBindings(p)
++    if (changed or removed or #bindings>0) and not save(p) then
+         p.data.spellbook=book;st.points=points;st.revision=revision
+         p.data.spellsActive=active
++        restoreCastBindings(bindings)
+         return false
+     end
+     if not changed then p.data.spellbook=book end
+     if changed then removeBookDelta194(pid,book,p.data.spellbook) end
+     M.Effects.Prepare(pid,M)
+     ss.recordsPrepared121=true
+-    if changed or not ss.bookReady121 then loadPreparedSpellbook189(pid,p);ss.bookReady121=true
++    if changed or not ss.bookReady121 then
++        local previousBook
++        if ss.bookReady121 then previousBook=book end
++        loadPreparedSpellbook189(pid,p,previousBook)
++        ss.bookReady121=true
+     else ss.normalizedBook194=table.concat(spellbookIds(p),"\0") end
++    sendCastBindings(p,bindings)
+     if removed then
+         local action=enumerations.spellbook.REMOVE
+         tes3mp.ClearSpellsActiveChanges(pid)
+@@ -1440,12 +1525,17 @@ function M.Request(pid,action,nonce,a,b,confirmed)
+         removeSpellExact(p,M.classSkillIds[c][n]);removeSpellExact(p,c.."_"..n)
+         addSpellData(p,classSkillLevelId(c,n,nextLevel))
+         local cast=classSkillCastId(c,n,nextLevel);if cast then addSpellData(p,cast) end
++        local bindings=cast and repairCastBindings(p) or {}
+         s.points=s.points-cost;s.revision=s.revision+1
+-        if not save(p) then p.data.spellbook=oldSpellbook;s.points=oldPoints;s.revision=oldRevision;return fail(pid,nonce,9) end
+-        if not M.Effects.catalog[c][n].active or M.Effects.catalog[c][n].bookOnly then
+-            removeClientRanks(pid,level,function(rank) return classSkillLevelId(c,n,rank) end)
++        if not save(p) then
++            p.data.spellbook=oldSpellbook;s.points=oldPoints;s.revision=oldRevision
++            restoreCastBindings(bindings)
++            return fail(pid,nonce,9)
+         end
+-        loadPreparedSpellbook189(pid,p);return M.Sync(pid,nonce,13)
++        removeClientRanks(pid,level,function(rank) return classSkillLevelId(c,n,rank) end,
++            function(rank) return classSkillCastId(c,n,rank) end,cast)
++        loadPreparedSpellbook189(pid,p,oldSpellbook);sendCastBindings(p,bindings)
++        return M.Sync(pid,nonce,13)
+     elseif action=="mastery" then
+         local c=tonumber(a);if not integer(c,1,9) then return fail(pid,nonce,7) end
+         local level=masteryLevel(p,c)
+@@ -1461,7 +1551,7 @@ function M.Request(pid,action,nonce,a,b,confirmed)
+         addSpellData(p,masteryId(c,nextLevel));s.points=s.points-1;s.revision=s.revision+1
+         if not save(p) then p.data.spellbook=oldSpellbook;s.points=oldPoints;s.revision=oldRevision;return fail(pid,nonce,9) end
+         removeBookDelta194(pid,oldSpellbook,p.data.spellbook)
+-        loadPreparedSpellbook189(pid,p);return M.Sync(pid,nonce,18)
++        loadPreparedSpellbook189(pid,p,oldSpellbook);return M.Sync(pid,nonce,18)
+     elseif action=="common" then
+         local k=tonumber(a);if not integer(k,1,#M.commonSkills) then return fail(pid,nonce,7) end
+         if k==4 or M.commonSkills[k].disabled then return fail(pid,nonce,21) end
+@@ -1488,7 +1578,7 @@ function M.Request(pid,action,nonce,a,b,confirmed)
+             return fail(pid,nonce,9)
+         end
+         removeClientRanks(pid,level,function(rank) return commonId(k,rank) end)
+-        sendInventoryRemove(p,removed);loadPreparedSpellbook189(pid,p);return M.Sync(pid,nonce,20)
++        sendInventoryRemove(p,removed);loadPreparedSpellbook189(pid,p,oldSpellbook);return M.Sync(pid,nonce,20)
+     elseif action=="reset" then
+         local rcost=resetCosts();if not hasCosts(p,rcost) then return fail(pid,nonce,16) end
+         if currentClass==0 or masteryLevel(p,currentClass)<1 then return fail(pid,nonce,22) end
+@@ -1502,7 +1592,7 @@ function M.Request(pid,action,nonce,a,b,confirmed)
+         s.points=s.points+refund;s.revision=s.revision+1
+         if not save(p) then p.data.inventory=oldInventory;p.data.spellbook=oldSpellbook;s.points=oldPoints;s.revision=oldRevision;s.paidHoming125=oldPaid;return fail(pid,nonce,9) end
+         removeBookDelta194(pid,oldSpellbook,p.data.spellbook)
+-        sendInventoryRemove(p,removed);loadPreparedSpellbook189(pid,p);return M.Sync(pid,nonce,15)
++        sendInventoryRemove(p,removed);loadPreparedSpellbook189(pid,p,oldSpellbook);return M.Sync(pid,nonce,15)
+     end
+     return fail(pid,nonce,7)
+ end
+@@ -1954,11 +2044,26 @@ customEventHooks.registerHandler("OnPlayerLevel",function(status,pid)
+     if player(pid) then M.SyncSpellforge(pid,nil,0) end
+ end)
+ 
++-- CoreScripts has verified the password before calling FinishLogin. Queue
++-- definitions before the stock player packets so the initial book can use
++-- dynamic definitions even when their IDs also exist in an ESP.
++customEventHooks.registerHandler("OnPlayerConnect",function(status,pid)
++    if status and (status.validDefaultHandler==false or status.validCustomHandlers==false) then return end
++    local p=Players[pid]
++    if not p or type(p.FinishLogin)~="function" or session(pid).loginWrapped then return end
++    local finish=p.FinishLogin
++    session(pid).loginWrapped=true
++    p.FinishLogin=function(self,...)
++        if self.hasAccount then M.Effects.Prepare(self.pid,M) end
++        return finish(self,...)
++    end
++end)
++
+ local function finishLogin121(status,pid)
+     if status and (status.validDefaultHandler==false or status.validCustomHandlers==false) then return end
+     local p=player(pid);if not p then return end
+     local ss=session(pid);if ss.loginReady121 then return end
+-    sfSessions[pid]=nil;pendingConfirm[pid]=nil;M.Effects.Disconnect(pid)
++    sfSessions[pid]=nil;pendingConfirm[pid]=nil
+     ss.recordsPrepared121=nil;ss.bookReady121=nil
+     if prepareSpellbook121(pid,p) then M.Sync(pid);ss.loginReady121=true end
+ end
 diff --git a/server/tests/test_reanimate73.lua b/server/tests/test_reanimate73.lua
 index 4b7306c6bb8506c59f108ec9b5f210d1a4982ea0..8e1b708cf18e9d716589b9fc6cafbb5aa0facac6 100644
 --- a/server/tests/test_reanimate73.lua
@@ -170,6 +419,265 @@ index 4b7306c6bb8506c59f108ec9b5f210d1a4982ea0..8e1b708cf18e9d716589b9fc6cafbb5a
 - print('PASS actual btwSkills/btwSkillEffects:all four summons I-X/point debit,legacy migration,alias singleton,stable crit/reanimation IDs,active dispatch and harmless records')
 + print('PASS actual btwSkills/btwSkillEffects: summons I-X, point debit, legacy aliases, cast IDs and spellbook-only reanimation')
  end
+diff --git a/server/tests/test_skill_update205.lua b/server/tests/test_skill_update205.lua
+index 5a65fc38e1a129a6fc9c1281cfd21a54bfb0a389..08b68d81b1c9389a541188e7479babf9443a5ffc 100644
+--- a/server/tests/test_skill_update205.lua
++++ b/server/tests/test_skill_update205.lua
+@@ -94,12 +94,13 @@ end
+ local function emit(name,...)
+     for _,fn in ipairs(hooks[name]or{})do fn({},...)end
+ end
+-local function book(pid,c,n,rank)
+-    local id=skills.GetSkillCastId(c,n,rank)
++local function book(pid,c,n,rank,upperCase)
++    local canonical=skills.GetSkillCastId(c,n,rank)
++    local id=upperCase and canonical:upper() or canonical
+     local packet={action=1,spellsActive={[id]={active(pid,id,0,1)}}}
+     local validator=assert(validators.OnPlayerSpellsActive[1])
+     assert(not validator({},pid,packet))
+-    assert(packet.btwCastSignals118[id])
++    assert(packet.btwCastSignals118[canonical])
+     emit("OnPlayerSpellsActive",pid,packet)
+ end
+ local function last(pid,id,i)
+@@ -139,7 +140,7 @@ assert(remoteHeal(2).validDefaultHandler==false)
+ book(1,1,1,10)
+ for pid=1,3 do assert(last(pid,"Class_RC11_healer_life").magnitude==2000 and last(pid,"Class_RC11_healer_life",2).magnitude==1000) end
+ assert(not Players[4].data.spellsActive.Class_RC11_healer_life)
+-book(1,1,7,10)
++book(1,1,7,10,true)
+ assert(last(3,"Class_RC11_healer_vigor").id==76 and last(3,"Class_RC11_healer_vigor").magnitude==20000 and last(3,"Class_RC11_healer_vigor",2).magnitude==2000)
+ local before=#packets;book(1,1,4,1);assert(#packets==before)
+ ranks(1,1,{[1]=10,[3]=10,[4]=2,[7]=10})
+@@ -513,3 +514,23 @@ local enchant=active(1,"star",50,2);enchant.effects[1].id=14
+ emit("OnPlayerSpellsActive",2,{action=1,spellsActive={star={enchant}}})
+ assert(last(1,"Class_BTWLifesteal").magnitude==10)
+ print("PASS both shield reactions roll learned criticals and leech; exact elemental shields, passive ranks, no exposure cooldown and enchanted-item leech")
++
++ranks(1,7,{[15]=3})
++local archer=Players[1]
++Players={[1]=archer}
++local failedSave=true
++local grants={}
++function archer:QuicksaveToDrive() return not failedSave end
++function archer:LoadSpellbook() error("a tier grant must not reload the spellbook") end
++tes3mp.ClearSpellbookChanges=function(pid) assert(pid==1) end
++tes3mp.SetSpellbookChangesAction=function(pid,mode) assert(pid==1 and mode==enumerations.spellbook.ADD) end
++tes3mp.AddSpell=function(pid,id) assert(pid==1);grants[#grants+1]=id end
++local bookPackets=0
++tes3mp.SendSpellbookChanges=function(pid) assert(pid==1);bookPackets=bookPackets+1 end
++WeaponMasteryPoll()
++assert(#grants==0 and not tableHelper.containsValue(archer.data.spellbook,"arrow_tier_2"))
++failedSave=false
++for _=1,10 do WeaponMasteryPoll() end
++assert(#grants==1 and grants[1]=="arrow_tier_2" and bookPackets==1)
++assert(tableHelper.containsValue(archer.data.spellbook,"arrow_tier_2"))
++print("PASS WeaponMastery publishes one archer rank delta after saving it, without replaying the book")
+diff --git a/server/tests/test_spellbook_ranks194.lua b/server/tests/test_spellbook_ranks194.lua
+index 245cb3fdf1c8b19ac3e9d0a06caf2a3783a27f0a..2eed295f731c5a0d600bdf0e80f9938a16f84b6a 100644
+--- a/server/tests/test_spellbook_ranks194.lua
++++ b/server/tests/test_spellbook_ranks194.lua
+@@ -12,6 +12,17 @@ local now=10000
+ os.time=function()return now end
+ local live,defined,outgoing,globals={}, {}, {}, {}
+ local recordId,recordType,recordBatch,packet,action
++local currentObjects,liveObjects,dynamicObjects
++local delayedRecords
++local function installRecords(records)
++    for id,t in pairs(records)do
++        defined[id]=t
++        if currentObjects then
++            dynamicObjects[id]=dynamicObjects[id] or {}
++            currentObjects[id]=dynamicObjects[id]
++        end
++    end
++end
+ local prepared,globalPackets=0,0
+ local originalPrepare=effects.Prepare
+ function effects.Prepare(...)prepared=prepared+1;return originalPrepare(...)end
+@@ -22,7 +33,13 @@ local function itemId(entry)return type(entry)=="table" and entry.spellId or ent
+ local function reply(mode,ids)
+     if mode==0 then
+         for id in pairs(live)do
+-            if defined[id]==0 then live[id]=nil end
++            if defined[id]==0 then
++                -- CoreScripts sends SET first. The native SET loop cannot remove
++                -- the original pointer once lookup returns its dynamic override.
++                assert(not liveObjects or liveObjects[id]==currentObjects[id],"SET cannot remove shadowed spell: "..id)
++                live[id]=nil
++                if liveObjects then liveObjects[id]=nil end
++            end
+         end
+     end
+     for _,entry in ipairs(ids)do
+@@ -32,14 +49,21 @@ local function reply(mode,ids)
+             -- unavailable record and interrupts processing its batch.
+             assert(defined[id]~=nil,"REMOVE targeted a record missing on this client: "..id)
+             live[id]=nil
+-        elseif defined[id]~=nil then live[id]=true end
++            if liveObjects then liveObjects[id]=nil end
++        elseif defined[id]~=nil then
++            live[id]=true
++            if liveObjects and not liveObjects[id] then liveObjects[id]=currentObjects[id] end
++        end
+     end
+     outgoing[#outgoing+1]={mode=mode,ids=ids}
+ end
+ tes3mp=setmetatable({
+     ClearRecords=function()recordBatch={}end,SetRecordId=function(id)recordId=id:lower()end,
+     SetRecordSubtype=function(t)recordType=t end,AddRecord=function()recordBatch[recordId]=recordType end,
+-    SendRecordDynamic=function()for id,t in pairs(recordBatch)do defined[id]=t end end,
++    SendRecordDynamic=function()
++        if delayedRecords then for id,t in pairs(recordBatch)do delayedRecords[id]=t end
++        else installRecords(recordBatch) end
++    end,
+     ClearSpellbookChanges=function()packet={}end,
+     SetSpellbookChangesAction=function(_,value)action=value end,
+     AddSpell=function(_,id)packet[#packet+1]=id end,
+@@ -58,11 +82,13 @@ local function makePlayer(book)
+ end
+ local status=customEventHooks.makeEventStatus(true,true)
+ local function event(name,...)customEventHooks.triggerHandlers(name,status,{...})end
+-local function login(book)
++local function login(book,quick,selected)
+     event("OnPlayerDisconnect",1)
+     live,defined,outgoing={}, {}, {}
+     for id,t in pairs(static)do defined[id]=t end
+     local p=makePlayer(book);Players={[1]=p}
++    p.data.quickKeys=quick
++    if selected then p.data.miscellaneous={selectedSpell=selected} end
+     p:LoadSpellbook()  -- stock load before the add-on sends dynamic definitions
+     event("OnPlayerFinishLogin",1)
+     return p
+@@ -89,8 +115,10 @@ local initialCalls,initialPackets=prepared,#outgoing
+ assert(run("sync",1,0,0) and run("sync",2,0,0))
+ assert(prepared==initialCalls and #outgoing==initialPackets)
+ assert(run("learn",3,4,11));onlyLiveRank(10)
+-assert(outgoing[#outgoing-1].mode==2 and #outgoing[#outgoing-1].ids==1)
++assert(outgoing[#outgoing-1].mode==2 and #outgoing[#outgoing-1].ids==2)
+ assert(outgoing[#outgoing-1].ids[1]:lower()==rankId(9))
++assert(outgoing[#outgoing-1].ids[2]:lower()=="btw_cast_4_11_ix")
++assert(not live.btw_cast_4_11_ix and live.btw_cast_4_11_x)
+ assert(live.magicka_ability and live.haste and skills.GetPassiveBonus116(1,83,5)==500)
+ for _,resource in ipairs(skills.resources)do
+     p.data.inventory[#p.data.inventory+1]={refId=resource.id,count=resource.resetCost}
+@@ -207,3 +235,91 @@ p=login({"haste",effects.MasteryPassiveId(3,1)})
+ assert(run("mastery",1,3,0))
+ assert(owns(p,first) and live[first:lower()] and live.haste and #p.data.spellbook==2)
+ print("PASS nine original masteries, 206 cleanup, static REMOVE before X, relog, save rollback and reset to I")
++
++-- A changed addon can still supply a rank with the same ID as Spellforge.
++-- Test both arrival orders across the player and world-state packet channels.
++local trap3="btw_cast_8_8_iii"
++local function relogTrap(delayed)
++    event("OnPlayerDisconnect",1)
++    live,defined,outgoing={}, {}, {}
++    currentObjects,liveObjects,dynamicObjects={}, {}, {}
++    for id,t in pairs(static)do defined[id]=t;currentObjects[id]={} end
++    defined[trap3]=0;currentObjects[trap3]={}
++    local account=makePlayer({skills.classes[8].first,skills.GetSkillSpellId(8,8,3),trap3,"haste"})
++    account.pid=1;account.hasAccount=true
++    account.data.quickKeys={[2]={keyType=1,itemId="BTW_CAST_8_8_II"},[8]={keyType=0,itemId="haste"}}
++    account.data.miscellaneous={selectedSpell="btw_cast_8_8_II"}
++    function account:LoadQuickKeys()
++        assert(owns(self,self.data.quickKeys[2].itemId))
++        assert(live[self.data.quickKeys[2].itemId:lower()])
++        self.quickSends=(self.quickSends or 0)+1
++    end
++    function account:LoadSelectedSpell()
++        assert(live[self.data.miscellaneous.selectedSpell:lower()])
++        self.selectionSends=(self.selectionSends or 0)+1
++    end
++    Players={[1]=account}
++    function account:FinishLogin()
++        self:LoadSpellbook()
++        if delayedRecords then installRecords(delayedRecords);delayedRecords=nil end
++        event("OnPlayerFinishLogin",1)
++        event("OnPlayerAuthentified",1)
++    end
++    delayedRecords=delayed and {} or nil
++    event("OnPlayerConnect",1)
++    account:FinishLogin()
++    assert(defined[trap3]==0 and live[trap3] and live.haste)
++    assert(skills.GetSkillLevel(1,8,8)==3 and account.data.btwSkills.points==30)
++    assert(#outgoing==2 and outgoing[1].mode==0 and outgoing[2].mode==1)
++    -- The server fixture models the legacy native client. The matching native
++    -- regression lives in tests/test_spellbook_runtime.c.
++    assert((liveObjects[trap3]~=currentObjects[trap3])==delayed)
++    assert(account.data.quickKeys[2].itemId:lower()==trap3 and account.data.quickKeys[8].itemId=="haste")
++    assert(account.data.miscellaneous.selectedSpell:lower()==trap3)
++    assert(account.quickSends==1 and account.selectionSends==1)
++    return account
++end
++local account=relogTrap(false)
++account.failSave=true
++assert(not run("learn",1,8,8))
++assert(account.data.quickKeys[2].itemId:lower()==trap3 and account.quickSends==1)
++assert(account.data.miscellaneous.selectedSpell:lower()==trap3 and account.selectionSends==1)
++account.failSave=false
++assert(run("learn",2,8,8))
++assert(not live[trap3] and live.btw_cast_8_8_iv and live.haste)
++assert(outgoing[3].mode==2 and outgoing[4].mode==1)
++assert(account.data.quickKeys[2].itemId:lower()=="btw_cast_8_8_iv" and account.quickSends==2)
++assert(account.data.miscellaneous.selectedSpell:lower()=="btw_cast_8_8_iv" and account.selectionSends==2)
++relogTrap(true)
++print("PASS relog with overlapping static and dynamic spell IDs and delayed definitions, quick keys and selection follow rank, save rollback")
++
++p=login({skills.classes[8].first,skills.GetSkillSpellId(8,8,3),trap3,"haste"},{
++    [1]={keyType=1,itemId="btw_skill_8_8_III"},[2]={keyType="1",itemId="thief_trap_1"},
++    [3]={keyType=1,itemId="btw_cast_8_8_X"},[4]={keyType=1,itemId="thief_trap_2"},
++    [5]={keyType=2,itemId="thief_trap_1"},[6]={keyType=1,itemId="haste"},
++},"btw_skill_8_8_III")
++for i=1,3 do assert(p.data.quickKeys[i].itemId:lower()==trap3) end
++assert(p.data.quickKeys[4].itemId=="thief_trap_2" and p.data.quickKeys[5].itemId=="thief_trap_1")
++assert(p.data.quickKeys[6].itemId=="haste" and p.data.miscellaneous.selectedSpell:lower()==trap3)
++local reanimate=assert(skills.GetSkillCastId(3,26,1))
++p=login({skills.classes[3].first,skills.GetSkillSpellId(3,26,1)},
++    {[1]={keyType=1,itemId="btw_cast_3_26"}})
++assert(p.data.quickKeys[1].itemId:lower()==reanimate:lower() and owns(p,reanimate))
++print("PASS legacy trap and resurrection slots follow the owned active cast without changing other bindings")
++
++local activeMarker=assert(skills.GetSkillSpellId(1,1,2))
++local activeCast=assert(skills.GetSkillCastId(1,1,2))
++local passiveMarker
++for node,d in ipairs(effects.catalog[1]) do
++    if not d.active and not d.projectile and not d.bookCast then
++        passiveMarker=skills.GetSkillSpellId(1,node,1)
++        if passiveMarker then break end
++    end
++end
++assert(passiveMarker)
++p=login({skills.classes[1].first,activeMarker,passiveMarker},{
++    [1]={keyType=1,itemId=activeMarker},[2]={keyType=1,itemId=passiveMarker},
++},activeMarker)
++assert(p.data.quickKeys[1].itemId==activeCast and p.data.miscellaneous.selectedSpell==activeCast and owns(p,activeCast))
++assert(p.data.quickKeys[2].itemId==passiveMarker)
++print("PASS old active markers use the learned cast while passive entries retain their identity")
+diff --git a/server/weaponMastery.lua b/server/weaponMastery.lua
+index 2a5f56341f3c45726c0cd56e4746e8259b9fd602..a6bb8c05300f5148e850b69009b1233bd55c92cf 100644
+--- a/server/weaponMastery.lua
++++ b/server/weaponMastery.lua
+@@ -1107,7 +1107,19 @@ local function rc9SyncArcherBranch(pid)
+     local lv=nodeLevel(pid,7,15);if lv<=0 then return end
+     local tier=legacyTier(lv);local spell="arrow_tier_"..tier
+     p.data.spellbook=p.data.spellbook or {}
+-    if not tableHelper.containsValue(p.data.spellbook,spell) then table.insert(p.data.spellbook,spell);p:QuicksaveToDrive();p:LoadSpellbook() end
++    local book=p.data.spellbook
++    if tableHelper.containsValue(book,spell) then return end
++    local added=#book+1
++    book[added]=spell
++    local ok,saved=pcall(p.QuicksaveToDrive,p)
++    if not ok or saved==false then
++        book[added]=nil
++        return
++    end
++    tes3mp.ClearSpellbookChanges(pid)
++    tes3mp.SetSpellbookChangesAction(pid,enumerations.spellbook.ADD)
++    tes3mp.AddSpell(pid,spell)
++    tes3mp.SendSpellbookChanges(pid)
+ end
+ 
+ rc9Tick=function(pid)
 diff --git a/server_install/scripts/custom/btwReanimate73.lua b/server_install/scripts/custom/btwReanimate73.lua
 index d7989456e4975cf5644296f304161b5e5ffd2593..8b5d04b172c629c81302ec8997e852a597fedd4b 100644
 --- a/server_install/scripts/custom/btwReanimate73.lua
@@ -201,6 +709,280 @@ index d7989456e4975cf5644296f304161b5e5ffd2593..8b5d04b172c629c81302ec8997e852a5
          return oldNpc(id,r)
      end
      local oldSpawn=builder.AddObjectSpawn
+diff --git a/server_install/scripts/custom/btwSkills.lua b/server_install/scripts/custom/btwSkills.lua
+index 989f961cbff61b971921c6d0dcaae041c78ff517..295aeee91ab8ecee67310f71359ce727c1aae542 100644
+--- a/server_install/scripts/custom/btwSkills.lua
++++ b/server_install/scripts/custom/btwSkills.lua
+@@ -199,23 +199,31 @@ local function copyArray(t)
+     return out
+ end
+ 
+--- SET only replaces ordinary spells in TES3MP. REMOVE resolves each ID
+--- through Store::find, so never send ranks that were not defined on this peer.
+-local function removeClientSpells(pid,ids)
++local function sendClientSpellChanges(pid,action,ids)
+     if #ids==0 then return end
+     tes3mp.ClearSpellbookChanges(pid)
+-    tes3mp.SetSpellbookChangesAction(pid,enumerations.spellbook.REMOVE)
++    tes3mp.SetSpellbookChangesAction(pid,action)
+     for _,id in ipairs(ids) do tes3mp.AddSpell(pid,id) end
+     tes3mp.SendSpellbookChanges(pid)
+ end
+-local function removeClientRanks(pid, oldRank, rankId)
+-    local ids={}
+-    for rank=1,oldRank do
+-        local id=rankId(rank)
+-        if id and (rank==oldRank or M.Effects.WasPublished and M.Effects.WasPublished(pid,id)) then
+-            ids[#ids+1]=id
++
++-- REMOVE resolves each ID through Store::find. Do not send old dynamic ranks
++-- that were never defined on this connection.
++local function removeClientSpells(pid,ids)
++    sendClientSpellChanges(pid,enumerations.spellbook.REMOVE,ids)
++end
++local function removeClientRanks(pid,oldRank,rankId,castId,retainedCast)
++    local ids,seen={},{}
++    local function add(id,known)
++        if not id or id==retainedCast or seen[id] then return end
++        if known or M.Effects.WasPublished and M.Effects.WasPublished(pid,id) then
++            ids[#ids+1]=id;seen[id]=true
+         end
+     end
++    for rank=1,oldRank do
++        add(rankId(rank),not castId and rank==oldRank)
++        if castId then add(castId(rank),false) end
++    end
+     removeClientSpells(pid,ids)
+ end
+ 
+@@ -999,12 +1007,82 @@ local function session(pid)
+     if not sessions[pid] or sessions[pid].player121~=p then sessions[pid]={last=0,quote=nil,player121=p} end
+     return sessions[pid]
+ end
+-local function loadPreparedSpellbook189(pid,p)
+-    -- Publish definitions before the book/next cast can reference a new rank.
+-    -- Each observer receives only IDs not already delivered this connection.
++-- Upgrade saved quick keys only to a cast already owned by the character.
++-- Older plugins exposed some rank markers themselves as castable spells.
++local legacyQuickTraps={thief_trap_1=8,thief_trap_2=11,thief_trap_4=13}
++local function repairCastBindings(p)
++    local keys=type(p.data.quickKeys)=="table" and p.data.quickKeys or {}
++    local misc=type(p.data.miscellaneous)=="table" and p.data.miscellaneous
++    if not next(keys) and not (misc and misc.selectedSpell) then return {} end
++    local index=spellbookIndex(p)
++    local function replacement(id)
++        if type(id)~="string" then return end
++        local key=lower(id)
++        local c,n,roman=key:match("^btw_cast_([1-9])_(%d+)_([ivx]+)$")
++        if c then
++            if not ROMAN_TO_LEVEL[roman:upper()] then return end
++            c,n=tonumber(c),tonumber(n)
++            local d=M.Effects.catalog[c] and M.Effects.catalog[c][n]
++            if not d or key~=lower(d.castId).."_"..roman then return end
++        elseif key=="btw_cast_3_26" then
++            c,n=3,26
++        else
++            n=legacyQuickTraps[key]
++            if n then
++                c=8
++            else
++                c,n=parseClassSkill(id)
++                local d=c and M.Effects.catalog[c][n]
++                if not d or d.disabled or not (d.active or d.projectile or d.bookCast) then return end
++            end
++        end
++        local rank=classSkillLevel(p,c,n,index)
++        local cast=classSkillCastId(c,n,rank)
++        if cast and lower(cast)~=key and hasSpell(p,cast,index) then return cast end
++    end
++    local changes={}
++    for _,slot in pairs(keys) do
++        if type(slot)=="table" and tonumber(slot.keyType)==1 then
++            local cast=replacement(slot.itemId)
++            if cast then
++                changes[#changes+1]={slot,"itemId",slot.itemId}
++                slot.itemId=cast
++            end
++        end
++    end
++    local selected=misc and replacement(misc.selectedSpell)
++    if selected then
++        changes[#changes+1]={misc,"selectedSpell",misc.selectedSpell}
++        misc.selectedSpell=selected
++    end
++    return changes
++end
++local function restoreCastBindings(changes)
++    for _,change in ipairs(changes) do change[1][change[2]]=change[3] end
++end
++local function sendCastBindings(p,changes)
++    local quick,selected=false,false
++    for _,change in ipairs(changes) do
++        if change[2]=="selectedSpell" then selected=true else quick=true end
++    end
++    if quick and p.LoadQuickKeys then p:LoadQuickKeys() end
++    if selected and p.LoadSelectedSpell then p:LoadSelectedSpell() end
++end
++
++local function loadPreparedSpellbook189(pid,p,previousBook)
++    -- A second SET can hang TES3MP 0.8.1 when a dynamic record shadows the
++    -- static spell object already added by the first book packet. Leave the
++    -- stock initial SET to CoreScripts and use explicit spellbook deltas.
+     M.Effects.Publish(pid,M)
+-    p.LoadSpellbook(p)
+-    session(pid).normalizedBook194=table.concat(spellbookIds(p),"\0")
++    local ids=spellbookIds(p)
++    local known,added={},{}
++    for _,entry in pairs(previousBook or {}) do known[lower(entryId(entry))]=true end
++    for _,id in ipairs(ids) do
++        local key=lower(id)
++        if not known[key] then added[#added+1]=id;known[key]=true end
++    end
++    sendClientSpellChanges(pid,enumerations.spellbook.ADD,added)
++    session(pid).normalizedBook194=table.concat(ids,"\0")
+ end
+ 
+ local function pruneReplacedEffects193(p)
+@@ -1036,8 +1114,8 @@ local function pruneReplacedEffects193(p)
+     return removed
+ end
+ 
+--- A stock login sends the stored book before custom dynamic records exist.
+--- Replay once after Prepare even when the save already has the correct IDs.
++-- Replay the saved IDs once after publication. Only add newly normalized
++-- spells if the initial book was already replayed on this connection.
+ local function prepareSpellbook121(pid,p)
+     local st=state(pid);if not st then return false end
+     local ss=session(pid)
+@@ -1049,17 +1127,24 @@ local function prepareSpellbook121(pid,p)
+     if normalizeSign133(p) then changed=true end
+     local removed
+     if not ss.bookReady121 then removed=pruneReplacedEffects193(p) end
+-    if (changed or removed) and not save(p) then
++    local bindings=repairCastBindings(p)
++    if (changed or removed or #bindings>0) and not save(p) then
+         p.data.spellbook=book;st.points=points;st.revision=revision
+         p.data.spellsActive=active
++        restoreCastBindings(bindings)
+         return false
+     end
+     if not changed then p.data.spellbook=book end
+     if changed then removeBookDelta194(pid,book,p.data.spellbook) end
+     M.Effects.Prepare(pid,M)
+     ss.recordsPrepared121=true
+-    if changed or not ss.bookReady121 then loadPreparedSpellbook189(pid,p);ss.bookReady121=true
++    if changed or not ss.bookReady121 then
++        local previousBook
++        if ss.bookReady121 then previousBook=book end
++        loadPreparedSpellbook189(pid,p,previousBook)
++        ss.bookReady121=true
+     else ss.normalizedBook194=table.concat(spellbookIds(p),"\0") end
++    sendCastBindings(p,bindings)
+     if removed then
+         local action=enumerations.spellbook.REMOVE
+         tes3mp.ClearSpellsActiveChanges(pid)
+@@ -1440,12 +1525,17 @@ function M.Request(pid,action,nonce,a,b,confirmed)
+         removeSpellExact(p,M.classSkillIds[c][n]);removeSpellExact(p,c.."_"..n)
+         addSpellData(p,classSkillLevelId(c,n,nextLevel))
+         local cast=classSkillCastId(c,n,nextLevel);if cast then addSpellData(p,cast) end
++        local bindings=cast and repairCastBindings(p) or {}
+         s.points=s.points-cost;s.revision=s.revision+1
+-        if not save(p) then p.data.spellbook=oldSpellbook;s.points=oldPoints;s.revision=oldRevision;return fail(pid,nonce,9) end
+-        if not M.Effects.catalog[c][n].active or M.Effects.catalog[c][n].bookOnly then
+-            removeClientRanks(pid,level,function(rank) return classSkillLevelId(c,n,rank) end)
++        if not save(p) then
++            p.data.spellbook=oldSpellbook;s.points=oldPoints;s.revision=oldRevision
++            restoreCastBindings(bindings)
++            return fail(pid,nonce,9)
+         end
+-        loadPreparedSpellbook189(pid,p);return M.Sync(pid,nonce,13)
++        removeClientRanks(pid,level,function(rank) return classSkillLevelId(c,n,rank) end,
++            function(rank) return classSkillCastId(c,n,rank) end,cast)
++        loadPreparedSpellbook189(pid,p,oldSpellbook);sendCastBindings(p,bindings)
++        return M.Sync(pid,nonce,13)
+     elseif action=="mastery" then
+         local c=tonumber(a);if not integer(c,1,9) then return fail(pid,nonce,7) end
+         local level=masteryLevel(p,c)
+@@ -1461,7 +1551,7 @@ function M.Request(pid,action,nonce,a,b,confirmed)
+         addSpellData(p,masteryId(c,nextLevel));s.points=s.points-1;s.revision=s.revision+1
+         if not save(p) then p.data.spellbook=oldSpellbook;s.points=oldPoints;s.revision=oldRevision;return fail(pid,nonce,9) end
+         removeBookDelta194(pid,oldSpellbook,p.data.spellbook)
+-        loadPreparedSpellbook189(pid,p);return M.Sync(pid,nonce,18)
++        loadPreparedSpellbook189(pid,p,oldSpellbook);return M.Sync(pid,nonce,18)
+     elseif action=="common" then
+         local k=tonumber(a);if not integer(k,1,#M.commonSkills) then return fail(pid,nonce,7) end
+         if k==4 or M.commonSkills[k].disabled then return fail(pid,nonce,21) end
+@@ -1488,7 +1578,7 @@ function M.Request(pid,action,nonce,a,b,confirmed)
+             return fail(pid,nonce,9)
+         end
+         removeClientRanks(pid,level,function(rank) return commonId(k,rank) end)
+-        sendInventoryRemove(p,removed);loadPreparedSpellbook189(pid,p);return M.Sync(pid,nonce,20)
++        sendInventoryRemove(p,removed);loadPreparedSpellbook189(pid,p,oldSpellbook);return M.Sync(pid,nonce,20)
+     elseif action=="reset" then
+         local rcost=resetCosts();if not hasCosts(p,rcost) then return fail(pid,nonce,16) end
+         if currentClass==0 or masteryLevel(p,currentClass)<1 then return fail(pid,nonce,22) end
+@@ -1502,7 +1592,7 @@ function M.Request(pid,action,nonce,a,b,confirmed)
+         s.points=s.points+refund;s.revision=s.revision+1
+         if not save(p) then p.data.inventory=oldInventory;p.data.spellbook=oldSpellbook;s.points=oldPoints;s.revision=oldRevision;s.paidHoming125=oldPaid;return fail(pid,nonce,9) end
+         removeBookDelta194(pid,oldSpellbook,p.data.spellbook)
+-        sendInventoryRemove(p,removed);loadPreparedSpellbook189(pid,p);return M.Sync(pid,nonce,15)
++        sendInventoryRemove(p,removed);loadPreparedSpellbook189(pid,p,oldSpellbook);return M.Sync(pid,nonce,15)
+     end
+     return fail(pid,nonce,7)
+ end
+@@ -1954,11 +2044,26 @@ customEventHooks.registerHandler("OnPlayerLevel",function(status,pid)
+     if player(pid) then M.SyncSpellforge(pid,nil,0) end
+ end)
+ 
++-- CoreScripts has verified the password before calling FinishLogin. Queue
++-- definitions before the stock player packets so the initial book can use
++-- dynamic definitions even when their IDs also exist in an ESP.
++customEventHooks.registerHandler("OnPlayerConnect",function(status,pid)
++    if status and (status.validDefaultHandler==false or status.validCustomHandlers==false) then return end
++    local p=Players[pid]
++    if not p or type(p.FinishLogin)~="function" or session(pid).loginWrapped then return end
++    local finish=p.FinishLogin
++    session(pid).loginWrapped=true
++    p.FinishLogin=function(self,...)
++        if self.hasAccount then M.Effects.Prepare(self.pid,M) end
++        return finish(self,...)
++    end
++end)
++
+ local function finishLogin121(status,pid)
+     if status and (status.validDefaultHandler==false or status.validCustomHandlers==false) then return end
+     local p=player(pid);if not p then return end
+     local ss=session(pid);if ss.loginReady121 then return end
+-    sfSessions[pid]=nil;pendingConfirm[pid]=nil;M.Effects.Disconnect(pid)
++    sfSessions[pid]=nil;pendingConfirm[pid]=nil
+     ss.recordsPrepared121=nil;ss.bookReady121=nil
+     if prepareSpellbook121(pid,p) then M.Sync(pid);ss.loginReady121=true end
+ end
+diff --git a/server_install/scripts/custom/weaponMastery.lua b/server_install/scripts/custom/weaponMastery.lua
+index 2a5f56341f3c45726c0cd56e4746e8259b9fd602..a6bb8c05300f5148e850b69009b1233bd55c92cf 100644
+--- a/server_install/scripts/custom/weaponMastery.lua
++++ b/server_install/scripts/custom/weaponMastery.lua
+@@ -1107,7 +1107,19 @@ local function rc9SyncArcherBranch(pid)
+     local lv=nodeLevel(pid,7,15);if lv<=0 then return end
+     local tier=legacyTier(lv);local spell="arrow_tier_"..tier
+     p.data.spellbook=p.data.spellbook or {}
+-    if not tableHelper.containsValue(p.data.spellbook,spell) then table.insert(p.data.spellbook,spell);p:QuicksaveToDrive();p:LoadSpellbook() end
++    local book=p.data.spellbook
++    if tableHelper.containsValue(book,spell) then return end
++    local added=#book+1
++    book[added]=spell
++    local ok,saved=pcall(p.QuicksaveToDrive,p)
++    if not ok or saved==false then
++        book[added]=nil
++        return
++    end
++    tes3mp.ClearSpellbookChanges(pid)
++    tes3mp.SetSpellbookChangesAction(pid,enumerations.spellbook.ADD)
++    tes3mp.AddSpell(pid,spell)
++    tes3mp.SendSpellbookChanges(pid)
+ end
+ 
+ rc9Tick=function(pid)
 diff --git a/source/core.c b/source/core.c
 index 8bc0745a5aa03d57e708303cd014939e3f52d779..6aebb313d639b8e29cfb21b3b1ad697afb3ff132 100644
 --- a/source/core.c
@@ -878,6 +1660,321 @@ index 0000000000000000000000000000000000000000..6329b14382ee56d29d50cd8924730020
 +VirtualFree
 +VirtualProtect
 +VirtualQuery
+diff --git a/source/skills/BTWSkills_native.c b/source/skills/BTWSkills_native.c
+index 03356aa539d3c955e1606929043b0d2e10981e2d..76c941c6907f7c79a1ec4966a3a5c9f80672b0fe 100644
+--- a/source/skills/BTWSkills_native.c
++++ b/source/skills/BTWSkills_native.c
+@@ -1501,6 +1501,7 @@ static void set_description(const char *buf){set_description_text207(buf,0);}
+ static void describe_point(void){char buf[1200]={0};_snprintf(buf,sizeof(buf),"Купить 1 очко навыков\n\nКнопка расходует реальные ресурсы персонажа. Формула: S = 10 + округление(0,45 × (5p + 2p²)), где p — уже купленные очки. Дрейки = 10000×S, остальные ресурсы = S.\n\nСтоимость следующего очка:");append_costs(buf,sizeof(buf),pointCost);APPEND(buf,sizeof(buf),"\n\n%s",point_available()?"Доступно — нажмите иконку.":"Недоступно — не хватает ресурсов или сервер ещё синхронизируется.");set_description(buf);}
+ static void describe_class(int c){char buf[1000]={0};int ml=masteryLevels[c];_snprintf(buf,sizeof(buf),"%s\n\nМастерство: %s\nУровень мастерства: %d/10\n\n%s",classes[c],masteryNames[c],ml,(currentClass==c+1)?"Это текущий класс персонажа.":(currentClass==0?"Класс ещё не выбран. Изучение I уровня мастерства выбирает этот класс.":"Класс можно просматривать, но развивать его навыки другим классом нельзя."));set_description(buf);}
+ static int cb_spell_abi(void);
++static int sf_install_spellbook_runtime(void);
+ static int mastery_spell_record207(const char *id,MasterySpell207 *out){
+  /* Same guarded Store<Spell>::search as combat, with no ownership/type filter. */
+  if(!cb_spell_abi())return 0;
+@@ -2407,6 +2408,7 @@ static DWORD WINAPI worker(void *unused){(void)unused;
+  int peoff=*(int *)((char *)gui+0x3c);DWORD imageSize=*(DWORD *)((char *)gui+peoff+0x50);guiLo=(uintptr_t)gui;guiHi=guiLo+imageSize;
+  if(!resolve_gui(gui)){log_line("REFUSED: required MyGUI export missing.");return 0;}
+  sf_install_magic_hook();sf_install_projectile_hook();sf_install_mana_hook();sf_install_anim_hook();sf_install_move_hook();sf_install_move_projectile_hook();sf_install_hits_hook();if(sfNetReplication)sf_install_processcast_hook();else log_line("SPELLFORGE NET DISABLED by BTWSkills.ini.");
++ if(!sf_install_spellbook_runtime())log_line("SPELLFORGE: spellbook binding hooks unavailable.");
+  sf_install_stealth_client();sf_hud_initialize(gui);
+  leech_install_icon212();
+  for(int c=0;c<CLASS_COUNT;c++)memcpy(skillIconPath[c][leechSkillNode212[c]-1],leechIcon212,sizeof(leechIcon212));
+@@ -2461,6 +2463,7 @@ __declspec(dllexport) void BTWSkills_Load(int eventCode,void* request){
+ int BTWSkills_Initialize(void){worker(0);return enabled?1:0;}
+ 
+ #include "combat_spell_bridge.h"
++#include "spellbook_runtime.h"
+ static void sign_prune_runtime194(void *spells,const SfSign136 *kept,const SfSignRecords194 *matches){
+  /* MWMechanics::Spells::remove, also called by LocalPlayer::removeSpells.
+     Check the entry, Store::find call and native map location before use. */
+diff --git a/source/skills/spellbook_runtime.h b/source/skills/spellbook_runtime.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..e6c7296d1d35d02830cdb36a09858110d00f3115
+--- /dev/null
++++ b/source/skills/spellbook_runtime.h
+@@ -0,0 +1,281 @@
++#ifndef BTW_SPELLBOOK_RUNTIME_H
++#define BTW_SPELLBOOK_RUNTIME_H
++
++/* ClassicGrid/TES3MP 0.8.1. The spell store resolves an ID to a record
++ * pointer. Spells keeps the learned pointer, while the quick menu resolves
++ * the ID again. Rebind the existing ownership if a server record replaces
++ * a plugin record. Spell records and spellbook packets use different
++ * channels, so remember a managed grant until its definition is available. */
++enum {
++    SF_BOOK_OVERRIDE=0x41a7e0, SF_BOOK_PROCESSOR=0x429800, SF_BOOK_SLOT=0x7c8570,
++    SF_BOOK_REQUEST=0x98a540, SF_BOOK_STORE=0x768, SF_BOOK_CHANGES=0x128,
++    SF_BOOK_ACTION=0x140, SF_BOOK_QUICKKEYS=0x180, SF_BOOK_RECEIVING_KEYS=0x17cb,
++    SF_BOOK_ID=0x10, SF_BOOK_RECORD_SIZE=0x68,
++    SF_BOOK_ADD_POINTER=0x36cb80, SF_BOOK_REMOVE_POINTER=0x36ee60,
++    SF_BOOK_ADD_ID=0x36c9a0, SF_BOOK_REMOVE_ID=0x36eaa0,
++    SF_BOOK_MAX_IDS=256, SF_BOOK_MAX_ID=64
++};
++
++typedef struct { const unsigned char *begin,*end; } SfBookRange;
++typedef struct { NativeString id; unsigned short slot; unsigned int type; } SfBookQuickKey;
++typedef void (*SfBookProcessor)(void *,void *,void *);
++typedef void (*SfBookOverride)(const void *);
++typedef void (*SfBookById)(void *,const NativeString *);
++typedef void (*SfBookByRecord)(void *,const void *);
++static SfBookProcessor sfBookProcessOriginal;
++static SfBookOverride sfBookOverrideOriginal;
++static struct {
++    void *client,*world;
++    uint64_t guid;
++    unsigned count;
++    char ids[SF_BOOK_MAX_IDS][SF_BOOK_MAX_ID];
++} sfBookPending;
++
++static const char *sf_book_owned_family(const NativeString *key)
++{
++    const char *id=sf_native_string_data(key);
++    if(!id||!key->size||key->size>=SF_BOOK_MAX_ID||id[key->size]||strlen(id)!=key->size)
++        return 0;
++    static const char *prefixes[]={
++        "btw_skill_","btw_cast_","summon_necr_","o_s_summon_","trade_tier_",
++        "btw_sphere_drop116_","btw_scroll_drop116_","btw_evasion77_",
++        "btw_alchemy_adept120_","btw_best_attack82_"
++    };
++    for(unsigned i=0;i<sizeof(prefixes)/sizeof(prefixes[0]);++i){
++        const char *suffix=sign_prefix136(id,prefixes[i]);
++        if(suffix&&*suffix)
++            return id;
++    }
++    return 0;
++}
++
++static void sf_book_set_session(void *client,void *world)
++{
++    uint64_t guid=0;
++    if(client)
++        memcpy(&guid,(const unsigned char *)client+8,sizeof(guid));
++    if(sfBookPending.client==client&&sfBookPending.world==world&&sfBookPending.guid==guid)
++        return;
++    sfBookPending.client=client;
++    sfBookPending.world=world;
++    sfBookPending.guid=guid;
++    sfBookPending.count=0;
++}
++
++static unsigned sf_book_pending_index(const char *id)
++{
++    unsigned i=0;
++    for(;i<sfBookPending.count;++i)
++        if(!_stricmp(sfBookPending.ids[i],id))
++            break;
++    return i;
++}
++
++static void sf_book_pending_forget(unsigned index)
++{
++    if(index<sfBookPending.count){
++        --sfBookPending.count;
++        if(index<sfBookPending.count)
++            memcpy(sfBookPending.ids[index],sfBookPending.ids[sfBookPending.count],SF_BOOK_MAX_ID);
++    }
++}
++
++static const void *sf_book_definition(void *world,const NativeString *key)
++{
++    return ((const void *(*)(void *,const NativeString *))(host+0x2f55b0))(
++        (unsigned char *)world+SF_BOOK_STORE,key);
++}
++
++static void *sf_book_player_spells(void)
++{
++    SfPtr actor={0};
++    if(!sf_world_player_ptr(&actor))
++        return 0;
++    void *stats=cb_spell_stats(&actor);
++    void *spells=stats ? ((void *(*)(void *))(host+0xe0450))(stats) : 0;
++    return readable(spells,0x51) ? spells : 0;
++}
++
++static unsigned sf_book_count(const SfBookRange *range,size_t stride,unsigned limit)
++{
++    const uintptr_t begin=(uintptr_t)range->begin,end=(uintptr_t)range->end;
++    if(end<=begin)
++        return 0;
++    const size_t bytes=end-begin;
++    return bytes%stride==0&&bytes/stride<=limit&&readable(range->begin,bytes) ?
++        (unsigned)(bytes/stride) : 0;
++}
++
++static void sf_book_restore_key(void *client,const NativeString *key,const char *id)
++{
++    void *wm=manager();
++    if(!wm)
++        return;
++    void **vt=*(void ***)wm;
++    if(!readable(vt,0x230))
++        return;
++    const SfBookRange *range=(const SfBookRange *)((unsigned char *)client+SF_BOOK_QUICKKEYS);
++    const unsigned count=sf_book_count(range,sizeof(SfBookQuickKey),10);
++    const SfBookQuickKey *keys=(const SfBookQuickKey *)range->begin;
++    const SfPtr empty={0};
++    unsigned char *receiving=(unsigned char *)client+SF_BOOK_RECEIVING_KEYS;
++    if(!readable(receiving,1))
++        return;
++    const unsigned char previous=*receiving;
++    *receiving=1;
++    for(unsigned i=0;i<count;++i){
++        if(keys[i].type!=1||keys[i].slot<1||keys[i].slot>9)
++            continue;
++        const char *assigned=sf_native_string_data(&keys[i].id);
++        if(assigned&&keys[i].id.size==key->size&&!_stricmp(assigned,id))
++            ((void (*)(void *,int,int,const SfPtr *,const NativeString *))vt[0x228/8])(
++                wm,keys[i].slot,1,&empty,key);
++    }
++    *receiving=previous;
++}
++
++static void sf_book_override(const void *record)
++{
++    const NativeString *key=(const NativeString *)((const unsigned char *)record+SF_BOOK_ID);
++    const char *id=sf_book_owned_family(key);
++    if(!id){
++        sfBookOverrideOriginal(record);
++        return;
++    }
++    void *world=current_world();
++    void *client=world ? sf_local_player() : 0;
++    sf_book_set_session(client,world);
++    const void *before=client ? sf_book_definition(world,key) : 0;
++    const unsigned queued=client ? sf_book_pending_index(id) : sfBookPending.count;
++    void *spells=(before||queued<sfBookPending.count) ? sf_book_player_spells() : 0;
++    const int learned=before&&spells&&
++        ((unsigned char (*)(void *,const NativeString *))(host+0x36d1c0))(spells,key);
++
++    sfBookOverrideOriginal(record);
++
++    if(!spells||(!learned&&queued>=sfBookPending.count))
++        return;
++    const void *after=sf_book_definition(world,key);
++    if(!after)
++        return;
++    if(learned&&before!=after){
++        ((SfBookByRecord)(host+SF_BOOK_REMOVE_POINTER))(spells,before);
++        ((SfBookByRecord)(host+SF_BOOK_ADD_POINTER))(spells,after);
++    }
++    if(queued<sfBookPending.count){
++        sf_book_pending_forget(queued);
++        if(!learned)
++            ((SfBookById)(host+SF_BOOK_ADD_ID))(spells,key);
++        sf_book_restore_key(client,key,id);
++    }
++}
++
++static void sf_book_remove_available(void *spells,void *world,const SfBookRange *range,unsigned count)
++{
++    void *wm=manager();
++    NativeString selected=borrowed("");
++    if(wm&&readable(*(void **)wm,0x238))
++        ((void (*)(void *,NativeString *))(*(void ***)wm)[0x230/8])(wm,&selected);
++    const char *selectedId=sf_native_string_data(&selected);
++    int clearSelected=0;
++    for(unsigned i=0;i<count;++i){
++        const NativeString *key=(const NativeString *)(range->begin+i*SF_BOOK_RECORD_SIZE+SF_BOOK_ID);
++        const char *id=sf_native_string_data(key);
++        if(!id||!key->size||!sf_book_definition(world,key))
++            continue;
++        ((SfBookById)(host+SF_BOOK_REMOVE_ID))(spells,key);
++        if(selectedId&&selected.size==key->size&&!_stricmp(selectedId,id))
++            clearSelected=1;
++    }
++    if(clearSelected){
++        NativeString empty=borrowed("");
++        cb_spell_window_selection(wm,&empty);
++    }
++    ((void (*)(NativeString *))(host+0x3d670))(&selected);
++}
++
++static void sf_book_process(void *processor,void *packet,void *basePlayer)
++{
++    void *client=sf_local_player(),*world=current_world();
++    if(!client||!world||basePlayer!=(unsigned char *)client+8||host[SF_BOOK_REQUEST]){
++        sfBookProcessOriginal(processor,packet,basePlayer);
++        return;
++    }
++    sf_book_set_session(client,world);
++    const int action=*(const int *)((unsigned char *)client+SF_BOOK_ACTION);
++    if(action==0)
++        sfBookPending.count=0;
++    const SfBookRange *range=(const SfBookRange *)((unsigned char *)client+SF_BOOK_CHANGES);
++    const unsigned count=sf_book_count(range,SF_BOOK_RECORD_SIZE,4096);
++    int absentRemoval=0;
++    for(unsigned i=0;i<count;++i){
++        const NativeString *key=(const NativeString *)(range->begin+i*SF_BOOK_RECORD_SIZE+SF_BOOK_ID);
++        const char *id=sf_book_owned_family(key);
++        if(!id)
++            continue;
++        const unsigned pending=sf_book_pending_index(id);
++        const int defined=sf_book_definition(world,key)!=0;
++        if(action==2){
++            sf_book_pending_forget(pending);
++            if(!defined)
++                absentRemoval=1;
++        }else if(defined){
++            sf_book_pending_forget(pending);
++        }else if(pending==sfBookPending.count&&pending<SF_BOOK_MAX_IDS){
++            memcpy(sfBookPending.ids[pending],id,key->size+1);
++            ++sfBookPending.count;
++        }
++    }
++    void *spells=absentRemoval ? sf_book_player_spells() : 0;
++    if(spells)
++        sf_book_remove_available(spells,world,range,count);
++    else
++        sfBookProcessOriginal(processor,packet,basePlayer);
++}
++
++static int sf_install_spellbook_runtime(void)
++{
++    static const unsigned char record[]={0x48,0x89,0x5c,0x24,0x10,0x48,0x89,0x74,0x24,0x18,
++        0x48,0x89,0x7c,0x24,0x20,0x41,0x56};
++    static const unsigned char worldDispatch[]={0x48,0x8b,0xcf,0xe8,0x05,0xed,0x01,0x00,0x48,0x81,0xc7,0xc0};
++    static const unsigned char processor[]={0x40,0x53,0x48,0x83,0xec,0x30,0x48,0x8d,0x15,0x63,0x0d,0x56,0x00};
++    static const unsigned char request[]={0x40,0x38,0x3d,0xe5,0x0c,0x56,0x00,0x48,0x8d,0x4b,0xf8};
++    static const unsigned char vector[]={0x48,0x8b,0xb7,0x30,0x01,0,0,0x48,0x8b,0xe8,0x48,0x8b,0xbf,0x28,0x01,0,0};
++    static const unsigned char quick[]={0x48,0x8b,0xb3,0x80,1,0,0,0x4c,0x8b,0xab,0x88,1,0,0};
++    static const unsigned char replay[]={0xc6,0x83,0xcb,0x17,0,0,1};
++    static const unsigned char add[]={0x48,0x8b,0xc4,0x48,0x89,0x58,0x10,0x48,0x89,0x70,0x18};
++    static const unsigned char remove[]={0x40,0x53,0x48,0x83,0xec,0x20,0x4c,0x8b,0x49,0x10};
++    static const unsigned char addId[]={0x40,0x53,0x48,0x83,0xec,0x20,0x48,0x8b,0xd9};
++    static const unsigned char removeId[]={0x48,0x89,0x5c,0x24,0x10,0x48,0x89,0x74,0x24,0x18,0x57};
++    SfBookProcessor *slot=(SfBookProcessor *)(host+SF_BOOK_SLOT);
++    if(!cb_spell_abi()||!sig_at(SF_BOOK_OVERRIDE,record,sizeof(record))||
++        !sig_at(0x3fbad3,worldDispatch,sizeof(worldDispatch))||
++        !sig_at(SF_BOOK_PROCESSOR,processor,sizeof(processor))||
++        !sig_at(0x429854,request,sizeof(request))||!sig_at(0x3d01b3,vector,sizeof(vector))||
++        !sig_at(0x3d6b77,quick,sizeof(quick))||!sig_at(0x4294fc,replay,sizeof(replay))||
++        !sig_at(SF_BOOK_ADD_POINTER,add,sizeof(add))||!sig_at(SF_BOOK_REMOVE_POINTER,remove,sizeof(remove))||
++        !sig_at(SF_BOOK_ADD_ID,addId,sizeof(addId))||!sig_at(SF_BOOK_REMOVE_ID,removeId,sizeof(removeId))||
++        !readable(slot,sizeof(*slot))||*slot!=(SfBookProcessor)(host+SF_BOOK_PROCESSOR))
++        return 0;
++    void *trampoline=sf_make_trampoline(host+SF_BOOK_OVERRIDE,sizeof(record));
++    if(!trampoline)
++        return 0;
++    DWORD old,ignored;
++    if(!VirtualProtect(slot,sizeof(*slot),PAGE_READWRITE,&old)){
++        VirtualFree(trampoline,0,0x8000u);
++        return 0;
++    }
++    sfBookProcessOriginal=*slot;
++    memcpy(&sfBookOverrideOriginal,&trampoline,sizeof(trampoline));
++    if(!sf_patch_jump(host+SF_BOOK_OVERRIDE,sizeof(record),(void *)sf_book_override)){
++        sfBookOverrideOriginal=0;
++        VirtualProtect(slot,sizeof(*slot),old,&ignored);
++        VirtualFree(trampoline,0,0x8000u);
++        return 0;
++    }
++    __atomic_store_n(slot,sf_book_process,__ATOMIC_RELEASE);
++    VirtualProtect(slot,sizeof(*slot),old,&ignored);
++    return 1;
++}
++
++#endif
 diff --git a/tests/test_door_motion.c b/tests/test_door_motion.c
 new file mode 100644
 index 0000000000000000000000000000000000000000..62a4330f29c28ca606f9ab05ccdf338889926275
@@ -1169,6 +2266,221 @@ index 0000000000000000000000000000000000000000..ef574a2eb80475f302daf4ffd168fea4
 +    onFrame(world,.016f,0);
 +    CHECK(nativeCalls==3&&preview.world==0&&retainCount==0&&updates==7);
 +    puts("PASS installed preview, duplicate activation, camera, normal transition after focus loss, unknown mesh, paused/GUI fallback and deleted cell");
++    return 0;
++}
+diff --git a/tests/test_spellbook_runtime.c b/tests/test_spellbook_runtime.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..db6a009adbde576fe2d08afdb33e578e954d4323
+--- /dev/null
++++ b/tests/test_spellbook_runtime.c
+@@ -0,0 +1,209 @@
++/* Run the production handlers against the two TES3MP packet channels.
++ * The fake store deliberately uses a different pointer after an ESP
++ * record is overridden, just like the ClassicGrid spell store. */
++#define __stdcall
++#define __cdecl
++#include "../source/skills/win_min.h"
++extern void *mmap(void *,size_t,int,int,int,long);
++extern void abort(void);
++extern int puts(const char *);
++extern int strcasecmp(const char *,const char *);
++int _stricmp(const char *a,const char *b){ return strcasecmp(a,b); }
++
++#define CHECK(condition) do { if(!(condition)) { puts(#condition); abort(); } } while(0)
++typedef struct { union { char small[16]; char *heap; } data; size_t size,capacity; } NativeString;
++typedef struct { void *mRef,*cell,*container; } SfPtr;
++static unsigned char *host;
++static unsigned char world[0x800],client[0x17cc],stats[0x60];
++static void *keysVtable[0x270/8],**window=keysVtable;
++static NativeString borrowed(const char *id)
++{
++    NativeString key={0};
++    key.size=strlen(id);
++    key.capacity=key.size<16 ? 15 : key.size;
++    if(key.size<16) memcpy(key.data.small,id,key.size+1);
++    else key.data.heap=(char *)id;
++    return key;
++}
++static int readable(const void *ptr,size_t size){ return ptr!=0||size==0; }
++static const char *sf_native_string_data(const NativeString *s)
++{
++    return s->capacity<16 ? s->data.small : s->data.heap;
++}
++static const char *sign_prefix136(const char *id,const char *prefix)
++{
++    while(*prefix){
++        const int ch=(*id>='A'&&*id<='Z') ? *id+32 : *id;
++        if(ch!=*prefix)
++            return 0;
++        ++id;++prefix;
++    }
++    return id;
++}
++static void *current_world(void){ return world; }
++static void *sf_local_player(void){ return client; }
++static void *manager(void){ return &window; }
++static int sf_world_player_ptr(SfPtr *out){ out->mRef=client;return 1; }
++static void *cb_spell_stats(const SfPtr *ptr){ return ptr->mRef==client ? stats : 0; }
++static int cb_spell_abi(void){ return 1; }
++static int sig_at(unsigned rva,const unsigned char *sig,size_t n){ (void)rva;(void)sig;(void)n;return 0; }
++static void *sf_make_trampoline(void *entry,size_t n){ (void)entry;(void)n;return 0; }
++static int sf_patch_jump(void *entry,size_t n,void *to){ (void)entry;(void)n;(void)to;return 0; }
++static BOOL VirtualFree(void *p,SIZE_T size,DWORD flags){ (void)p;(void)size;(void)flags;return 1; }
++BOOL VirtualProtect(void *p,SIZE_T n,DWORD mode,DWORD *old){ (void)p;(void)n;(void)mode;(void)old;return 0; }
++static int cb_spell_window_selection(void *wm,const NativeString *key){ (void)wm;(void)key;return 1; }
++
++#include "../source/skills/spellbook_runtime.h"
++
++typedef struct { unsigned char fields[SF_BOOK_ID]; NativeString id; unsigned char more[0x38]; } Spell;
++_Static_assert(sizeof(Spell)==SF_BOOK_RECORD_SIZE,"Spell stride");
++_Static_assert(sizeof(SfBookQuickKey)==0x28,"quick key stride");
++static Spell espTrap, runtimeTrap, heater, lateGladiator, cancelledRank, oldSessionRank, unrelated;
++static const Spell *definitions[8],*learned[8];
++static unsigned replacements,added,removed,engraved,normalPackets;
++static void *spell_container(void *ptr){ CHECK(ptr==stats);return stats; }
++static const void *definition(void *store,const NativeString *key)
++{
++    CHECK(store==world+SF_BOOK_STORE);
++    for(unsigned i=0;i<sizeof(definitions)/sizeof(definitions[0]);++i)
++        if(definitions[i]&&!_stricmp(sf_native_string_data(&definitions[i]->id),sf_native_string_data(key)))
++            return definitions[i];
++    return 0;
++}
++static unsigned char have(void *spells,const NativeString *key)
++{
++    CHECK(spells==stats);
++    const void *expected=definition(world+SF_BOOK_STORE,key);
++    for(unsigned i=0;i<sizeof(learned)/sizeof(learned[0]);++i)
++        if(expected&&learned[i]==expected)
++            return 1;
++    return 0;
++}
++static void add_record(void *spells,const void *record)
++{
++    CHECK(spells==stats&&record);
++    unsigned freeSlot=sizeof(learned)/sizeof(learned[0]);
++    for(unsigned i=0;i<sizeof(learned)/sizeof(learned[0]);++i){
++        if(learned[i]==record) return;
++        if(!learned[i]&&i<freeSlot) freeSlot=i;
++    }
++    CHECK(freeSlot<sizeof(learned)/sizeof(learned[0]));
++    learned[freeSlot]=record;
++    ++added;
++}
++static void remove_record(void *spells,const void *record)
++{
++    CHECK(spells==stats&&record);
++    for(unsigned i=0;i<sizeof(learned)/sizeof(learned[0]);++i)
++        if(learned[i]==record){ learned[i]=0;++removed;return; }
++}
++static void add_id(void *spells,const NativeString *key)
++{ add_record(spells,definition(world+SF_BOOK_STORE,key)); }
++static void remove_id(void *spells,const NativeString *key)
++{ remove_record(spells,definition(world+SF_BOOK_STORE,key)); }
++static void choose_key(void *wm,int slot,int kind,const SfPtr *item,const NativeString *id)
++{
++    CHECK(wm==&window&&slot==4&&kind==1&&!item->mRef&&have(stats,id));
++    CHECK(client[SF_BOOK_RECEIVING_KEYS]==1);
++    ++engraved;
++}
++static void select_id(void *wm,NativeString *dst){ CHECK(wm==&window);*dst=borrowed(""); }
++static void destroy_id(NativeString *str){ (void)str; }
++
++static void override(const void *value)
++{
++    const Spell *spell=value;
++    for(unsigned i=0;i<sizeof(definitions)/sizeof(definitions[0]);++i){
++        if(!definitions[i]||!_stricmp(sf_native_string_data(&definitions[i]->id),sf_native_string_data(&spell->id))){
++            definitions[i]=spell;++replacements;return;
++        }
++    }
++    abort();
++}
++
++static void process(void *processor,void *packet,void *base)
++{
++    (void)processor;(void)packet;
++    CHECK(base==client+8);
++    ++normalPackets;
++    const SfBookRange *range=(const SfBookRange *)(client+SF_BOOK_CHANGES);
++    const Spell *items=(const Spell *)range->begin;
++    const int action=*(const int *)(client+SF_BOOK_ACTION);
++    for(unsigned i=0;i<sf_book_count(range,sizeof(*items),100);++i){
++        if(action==2)
++            remove_id(stats,&items[i].id);
++        else if(definition(world+SF_BOOK_STORE,&items[i].id))
++            add_id(stats,&items[i].id);
++    }
++}
++
++static void jump(unsigned rva,void *fn)
++{
++    const unsigned char code[]={0xff,0x25,0,0,0,0};
++    memcpy(host+rva,code,sizeof(code));memcpy(host+rva+sizeof(code),&fn,sizeof(fn));
++}
++
++static void notify(int action,const Spell *spells,unsigned n)
++{
++    SfBookRange *range=(SfBookRange *)(client+SF_BOOK_CHANGES);
++    range->begin=(const unsigned char *)spells;
++    range->end=range->begin+n*sizeof(*spells);
++    *(int *)(client+SF_BOOK_ACTION)=action;
++    sf_book_process(0,0,client+8);
++}
++
++int main(void)
++{
++    host=mmap(0,0xa00000,7,0x22,-1,0);
++    CHECK(host!=(void *)-1&&!sf_install_spellbook_runtime());
++    sfBookProcessOriginal=process;sfBookOverrideOriginal=override;
++    jump(0x2f55b0,definition);jump(0xe0450,spell_container);jump(0x36d1c0,have);
++    jump(SF_BOOK_ADD_POINTER,add_record);jump(SF_BOOK_REMOVE_POINTER,remove_record);
++    jump(SF_BOOK_ADD_ID,add_id);jump(SF_BOOK_REMOVE_ID,remove_id);jump(0x3d670,destroy_id);
++    keysVtable[0x228/8]=choose_key;keysVtable[0x230/8]=select_id;
++    espTrap.id=runtimeTrap.id=borrowed("btw_cast_8_8_III");
++    heater.id=borrowed("fire_bite");
++    lateGladiator.id=borrowed("btw_cast_4_28_I");
++    cancelledRank.id=borrowed("btw_cast_4_28_II");
++    oldSessionRank.id=borrowed("btw_cast_4_28_III");
++    unrelated.id=borrowed("irrelevant_record");
++    definitions[0]=&espTrap;definitions[1]=&heater;
++    notify(0,&espTrap,1);
++    CHECK(have(stats,&espTrap.id)&&learned[0]==&espTrap);
++    override(&runtimeTrap);
++    CHECK(!have(stats,&espTrap.id)); /* Original quick menu fails on the new pointer. */
++    override(&espTrap);
++    sf_book_override(&runtimeTrap);
++    CHECK(have(stats,&runtimeTrap.id)&&learned[0]==&runtimeTrap&&added==2&&removed==1);
++    sf_book_override(&runtimeTrap);
++    CHECK(have(stats,&runtimeTrap.id)&&added==2&&removed==1);
++
++    const SfBookQuickKey savedKey={lateGladiator.id,4,1};
++    SfBookRange *quick=(SfBookRange *)(client+SF_BOOK_QUICKKEYS);
++    quick->begin=(const unsigned char *)&savedKey;quick->end=quick->begin+sizeof(savedKey);
++    notify(1,&lateGladiator,1);
++    CHECK(!have(stats,&lateGladiator.id)&&sfBookPending.count==1);
++    sf_book_override(&unrelated);
++    CHECK(sfBookPending.count==1);
++    sf_book_override(&lateGladiator);
++    CHECK(have(stats,&lateGladiator.id)&&engraved==1&&sfBookPending.count==0&&!client[SF_BOOK_RECEIVING_KEYS]);
++    sf_book_override(&lateGladiator);
++    CHECK(engraved==1);
++
++    notify(1,&heater,1);
++    const Spell removedList[]={cancelledRank,heater};
++    notify(1,&cancelledRank,1);
++    CHECK(sfBookPending.count==1);
++    notify(2,removedList,2);
++    CHECK(sfBookPending.count==0&&!have(stats,&heater.id));
++    sf_book_override(&cancelledRank);
++    CHECK(!have(stats,&cancelledRank.id)&&engraved==1);
++    notify(1,&oldSessionRank,1);
++    CHECK(sfBookPending.count==1);
++    *(uint64_t *)(client+8)=2;
++    sf_book_override(&oldSessionRank);
++    CHECK(sfBookPending.count==0&&!have(stats,&oldSessionRank.id)&&engraved==1);
++    CHECK(normalPackets==5);
++    puts("PASS quick-key membership after ESP override, delayed grant, saved slot, cancelled grant and relog isolation");
 +    return 0;
 +}
 diff --git a/tools/build_zig.py b/tools/build_zig.py
