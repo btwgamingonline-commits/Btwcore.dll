@@ -24,7 +24,8 @@ local E=dofile(root..'/server/btwSkillEffects.lua')
 E.SendRecords(1)
 local count,abilities=0,0
 for _,r in pairs(all)do count=count+1;if r.Subtype==1 then abilities=abilities+1 end end
-assert(count==4221 and abilities==2309 and packets==5)
+local hasRift=E.catalog[4][28] and E.catalog[4][28].gladiatorSlow or false
+assert(count==(hasRift and 4241 or 4221) and abilities==(hasRift and 2319 or 2309) and packets==5)
 assert(all['btw_skill_5_11_i'].effects[1].Id==82)
 assert(all['btw_skill_5_11_i'].Subtype==1)
 assert(all['btw_arrow87'].Subtype==0)
@@ -35,10 +36,14 @@ tes3mp.GetDataFileEnforcementState=function()return true end
 local crc='0x9CC5DC4A'
 jsonInterface={load=function()return {{['Morrowind.esm']={'0xE51A367F'}},{['addon.esp']={crc}}}end}
 reset();E=dofile(root..'/server/btwSkillEffects.lua');E.SendRecords(2)
-assert(packets==0 and next(all)==nil)
+assert(packets==(hasRift and 1 or 0))
+assert((next(all)~=nil)==hasRift)
+if hasRift then
+ assert(all.btw_cast_4_28_i and all.btw_skill_4_28_x and not all.btw_cast_8_8_iii)
+end
 assert(E.WasPublished(2,'btw_skill_5_11_I'))
 crc='0x00000000';reset();E=dofile(root..'/server/btwSkillEffects.lua')
 E.SendRecords(3,{['btw_skill_5_11_i']=true})
 assert(packets==1 and all['btw_skill_5_11_i'].effects[1].Duration==0)
 E.SendRecords(3,{['btw_skill_5_11_i']=true});assert(packets==1)
-print('PASS 4221 Spellforge definitions, 2309 passive, correct CRC suppresses dynamic records, wrong CRC fallback valid')
+print('PASS Spellforge catalog, legacy overlay optimization, and dynamic definitions for the new Time Rift ranks')

@@ -199,22 +199,30 @@ local function copyArray(t)
     return out
 end
 
--- SET only replaces ordinary spells in TES3MP. REMOVE resolves each ID
--- through Store::find, so never send ranks that were not defined on this peer.
-local function removeClientSpells(pid,ids)
+local function sendClientSpellChanges(pid,action,ids)
     if #ids==0 then return end
     tes3mp.ClearSpellbookChanges(pid)
-    tes3mp.SetSpellbookChangesAction(pid,enumerations.spellbook.REMOVE)
+    tes3mp.SetSpellbookChangesAction(pid,action)
     for _,id in ipairs(ids) do tes3mp.AddSpell(pid,id) end
     tes3mp.SendSpellbookChanges(pid)
 end
-local function removeClientRanks(pid, oldRank, rankId)
-    local ids={}
-    for rank=1,oldRank do
-        local id=rankId(rank)
-        if id and (rank==oldRank or M.Effects.WasPublished and M.Effects.WasPublished(pid,id)) then
-            ids[#ids+1]=id
+
+-- REMOVE resolves each ID through Store::find. Do not send old dynamic ranks
+-- that were never defined on this connection.
+local function removeClientSpells(pid,ids)
+    sendClientSpellChanges(pid,enumerations.spellbook.REMOVE,ids)
+end
+local function removeClientRanks(pid,oldRank,rankId,castId,retainedCast)
+    local ids,seen={},{}
+    local function add(id,known)
+        if not id or id==retainedCast or seen[id] then return end
+        if known or M.Effects.WasPublished and M.Effects.WasPublished(pid,id) then
+            ids[#ids+1]=id;seen[id]=true
         end
+    end
+    for rank=1,oldRank do
+        add(rankId(rank),not castId and rank==oldRank)
+        if castId then add(castId(rank),false) end
     end
     removeClientSpells(pid,ids)
 end
@@ -999,12 +1007,78 @@ local function session(pid)
     if not sessions[pid] or sessions[pid].player121~=p then sessions[pid]={last=0,quote=nil,player121=p} end
     return sessions[pid]
 end
-local function loadPreparedSpellbook189(pid,p)
-    -- Publish definitions before the book/next cast can reference a new rank.
-    -- Each observer receives only IDs not already delivered this connection.
+-- Upgrade saved quick keys only to a cast already owned by the character.
+-- Older plugins exposed the trap rank marker itself as a castable spell.
+local legacyQuickTraps={thief_trap_1=8,thief_trap_2=11,thief_trap_4=13}
+local function repairCastBindings(p)
+    local keys=type(p.data.quickKeys)=="table" and p.data.quickKeys or {}
+    local misc=type(p.data.miscellaneous)=="table" and p.data.miscellaneous
+    if not next(keys) and not (misc and misc.selectedSpell) then return {} end
+    local index=spellbookIndex(p)
+    local function replacement(id)
+        if type(id)~="string" then return end
+        local key=lower(id)
+        local c,n,roman=key:match("^btw_cast_([1-9])_(%d+)_([ivx]+)$")
+        if c then
+            if not ROMAN_TO_LEVEL[roman:upper()] then return end
+            c,n=tonumber(c),tonumber(n)
+            local d=M.Effects.catalog[c] and M.Effects.catalog[c][n]
+            if not d or key~=lower(d.castId).."_"..roman then return end
+        elseif key=="btw_cast_3_26" then
+            c,n=3,26
+        else
+            local trap=key:match("^btw_skill_8_(%d+)_[ivx]+$")
+            n=legacyQuickTraps[key] or tonumber(trap)
+            if n~=8 and n~=11 and n~=13 then return end
+            c=8
+        end
+        local rank=classSkillLevel(p,c,n,index)
+        local cast=classSkillCastId(c,n,rank)
+        if cast and lower(cast)~=key and hasSpell(p,cast,index) then return cast end
+    end
+    local changes={}
+    for _,slot in pairs(keys) do
+        if type(slot)=="table" and tonumber(slot.keyType)==1 then
+            local cast=replacement(slot.itemId)
+            if cast then
+                changes[#changes+1]={slot,"itemId",slot.itemId}
+                slot.itemId=cast
+            end
+        end
+    end
+    local selected=misc and replacement(misc.selectedSpell)
+    if selected then
+        changes[#changes+1]={misc,"selectedSpell",misc.selectedSpell}
+        misc.selectedSpell=selected
+    end
+    return changes
+end
+local function restoreCastBindings(changes)
+    for _,change in ipairs(changes) do change[1][change[2]]=change[3] end
+end
+local function sendCastBindings(p,changes)
+    local quick,selected=false,false
+    for _,change in ipairs(changes) do
+        if change[2]=="selectedSpell" then selected=true else quick=true end
+    end
+    if quick and p.LoadQuickKeys then p:LoadQuickKeys() end
+    if selected and p.LoadSelectedSpell then p:LoadSelectedSpell() end
+end
+
+local function loadPreparedSpellbook189(pid,p,previousBook)
+    -- A second SET can hang TES3MP 0.8.1 when a dynamic record shadows the
+    -- static spell object already added by the first book packet. Leave the
+    -- stock initial SET to CoreScripts and use explicit spellbook deltas.
     M.Effects.Publish(pid,M)
-    p.LoadSpellbook(p)
-    session(pid).normalizedBook194=table.concat(spellbookIds(p),"\0")
+    local ids=spellbookIds(p)
+    local known,added={},{}
+    for _,entry in pairs(previousBook or {}) do known[lower(entryId(entry))]=true end
+    for _,id in ipairs(ids) do
+        local key=lower(id)
+        if not known[key] then added[#added+1]=id;known[key]=true end
+    end
+    sendClientSpellChanges(pid,enumerations.spellbook.ADD,added)
+    session(pid).normalizedBook194=table.concat(ids,"\0")
 end
 
 local function pruneReplacedEffects193(p)
@@ -1036,8 +1110,8 @@ local function pruneReplacedEffects193(p)
     return removed
 end
 
--- A stock login sends the stored book before custom dynamic records exist.
--- Replay once after Prepare even when the save already has the correct IDs.
+-- Replay the saved IDs once after publication. Only add newly normalized
+-- spells if the initial book was already replayed on this connection.
 local function prepareSpellbook121(pid,p)
     local st=state(pid);if not st then return false end
     local ss=session(pid)
@@ -1049,17 +1123,24 @@ local function prepareSpellbook121(pid,p)
     if normalizeSign133(p) then changed=true end
     local removed
     if not ss.bookReady121 then removed=pruneReplacedEffects193(p) end
-    if (changed or removed) and not save(p) then
+    local bindings=repairCastBindings(p)
+    if (changed or removed or #bindings>0) and not save(p) then
         p.data.spellbook=book;st.points=points;st.revision=revision
         p.data.spellsActive=active
+        restoreCastBindings(bindings)
         return false
     end
     if not changed then p.data.spellbook=book end
     if changed then removeBookDelta194(pid,book,p.data.spellbook) end
     M.Effects.Prepare(pid,M)
     ss.recordsPrepared121=true
-    if changed or not ss.bookReady121 then loadPreparedSpellbook189(pid,p);ss.bookReady121=true
+    if changed or not ss.bookReady121 then
+        local previousBook
+        if ss.bookReady121 then previousBook=book end
+        loadPreparedSpellbook189(pid,p,previousBook)
+        ss.bookReady121=true
     else ss.normalizedBook194=table.concat(spellbookIds(p),"\0") end
+    sendCastBindings(p,bindings)
     if removed then
         local action=enumerations.spellbook.REMOVE
         tes3mp.ClearSpellsActiveChanges(pid)
@@ -1440,12 +1521,17 @@ function M.Request(pid,action,nonce,a,b,confirmed)
         removeSpellExact(p,M.classSkillIds[c][n]);removeSpellExact(p,c.."_"..n)
         addSpellData(p,classSkillLevelId(c,n,nextLevel))
         local cast=classSkillCastId(c,n,nextLevel);if cast then addSpellData(p,cast) end
+        local bindings=cast and repairCastBindings(p) or {}
         s.points=s.points-cost;s.revision=s.revision+1
-        if not save(p) then p.data.spellbook=oldSpellbook;s.points=oldPoints;s.revision=oldRevision;return fail(pid,nonce,9) end
-        if not M.Effects.catalog[c][n].active or M.Effects.catalog[c][n].bookOnly then
-            removeClientRanks(pid,level,function(rank) return classSkillLevelId(c,n,rank) end)
+        if not save(p) then
+            p.data.spellbook=oldSpellbook;s.points=oldPoints;s.revision=oldRevision
+            restoreCastBindings(bindings)
+            return fail(pid,nonce,9)
         end
-        loadPreparedSpellbook189(pid,p);return M.Sync(pid,nonce,13)
+        removeClientRanks(pid,level,function(rank) return classSkillLevelId(c,n,rank) end,
+            function(rank) return classSkillCastId(c,n,rank) end,cast)
+        loadPreparedSpellbook189(pid,p,oldSpellbook);sendCastBindings(p,bindings)
+        return M.Sync(pid,nonce,13)
     elseif action=="mastery" then
         local c=tonumber(a);if not integer(c,1,9) then return fail(pid,nonce,7) end
         local level=masteryLevel(p,c)
@@ -1461,7 +1547,7 @@ function M.Request(pid,action,nonce,a,b,confirmed)
         addSpellData(p,masteryId(c,nextLevel));s.points=s.points-1;s.revision=s.revision+1
         if not save(p) then p.data.spellbook=oldSpellbook;s.points=oldPoints;s.revision=oldRevision;return fail(pid,nonce,9) end
         removeBookDelta194(pid,oldSpellbook,p.data.spellbook)
-        loadPreparedSpellbook189(pid,p);return M.Sync(pid,nonce,18)
+        loadPreparedSpellbook189(pid,p,oldSpellbook);return M.Sync(pid,nonce,18)
     elseif action=="common" then
         local k=tonumber(a);if not integer(k,1,#M.commonSkills) then return fail(pid,nonce,7) end
         if k==4 or M.commonSkills[k].disabled then return fail(pid,nonce,21) end
@@ -1488,7 +1574,7 @@ function M.Request(pid,action,nonce,a,b,confirmed)
             return fail(pid,nonce,9)
         end
         removeClientRanks(pid,level,function(rank) return commonId(k,rank) end)
-        sendInventoryRemove(p,removed);loadPreparedSpellbook189(pid,p);return M.Sync(pid,nonce,20)
+        sendInventoryRemove(p,removed);loadPreparedSpellbook189(pid,p,oldSpellbook);return M.Sync(pid,nonce,20)
     elseif action=="reset" then
         local rcost=resetCosts();if not hasCosts(p,rcost) then return fail(pid,nonce,16) end
         if currentClass==0 or masteryLevel(p,currentClass)<1 then return fail(pid,nonce,22) end
@@ -1502,7 +1588,7 @@ function M.Request(pid,action,nonce,a,b,confirmed)
         s.points=s.points+refund;s.revision=s.revision+1
         if not save(p) then p.data.inventory=oldInventory;p.data.spellbook=oldSpellbook;s.points=oldPoints;s.revision=oldRevision;s.paidHoming125=oldPaid;return fail(pid,nonce,9) end
         removeBookDelta194(pid,oldSpellbook,p.data.spellbook)
-        sendInventoryRemove(p,removed);loadPreparedSpellbook189(pid,p);return M.Sync(pid,nonce,15)
+        sendInventoryRemove(p,removed);loadPreparedSpellbook189(pid,p,oldSpellbook);return M.Sync(pid,nonce,15)
     end
     return fail(pid,nonce,7)
 end
@@ -1954,11 +2040,26 @@ customEventHooks.registerHandler("OnPlayerLevel",function(status,pid)
     if player(pid) then M.SyncSpellforge(pid,nil,0) end
 end)
 
+-- CoreScripts has verified the password before calling FinishLogin. Queue
+-- definitions before the stock player packets so the initial book can use
+-- dynamic definitions even when their IDs also exist in an ESP.
+customEventHooks.registerHandler("OnPlayerConnect",function(status,pid)
+    if status and (status.validDefaultHandler==false or status.validCustomHandlers==false) then return end
+    local p=Players[pid]
+    if not p or type(p.FinishLogin)~="function" or session(pid).loginWrapped then return end
+    local finish=p.FinishLogin
+    session(pid).loginWrapped=true
+    p.FinishLogin=function(self,...)
+        if self.hasAccount then M.Effects.Prepare(self.pid,M) end
+        return finish(self,...)
+    end
+end)
+
 local function finishLogin121(status,pid)
     if status and (status.validDefaultHandler==false or status.validCustomHandlers==false) then return end
     local p=player(pid);if not p then return end
     local ss=session(pid);if ss.loginReady121 then return end
-    sfSessions[pid]=nil;pendingConfirm[pid]=nil;M.Effects.Disconnect(pid)
+    sfSessions[pid]=nil;pendingConfirm[pid]=nil
     ss.recordsPrepared121=nil;ss.bookReady121=nil
     if prepareSpellbook121(pid,p) then M.Sync(pid);ss.loginReady121=true end
 end

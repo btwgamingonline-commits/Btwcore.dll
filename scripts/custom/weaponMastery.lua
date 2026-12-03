@@ -1912,8 +1912,8 @@ local function rc10CastBookSkill(pid,classId,nodeId,level)
     local d=btwSkills.Effects.catalog[classId] and btwSkills.Effects.catalog[classId][nodeId]
     if not d or d.disabled then return false end
     if classId==6 and d.smithSlam102 then return false end
-    --118: book and GUI must reach the same existing healer executor.
-    if classId==1 and (nodeId==11 or nodeId==12) then
+    -- Book and GUI use the same class executor and cooldown.
+    if (classId==1 and (nodeId==11 or nodeId==12)) or (classId==4 and d.gladiatorSlow) then
         local ok,msg=btwSkills.ActivateExternalSkill(pid,classId,nodeId,level,d)
         if msg then tes3mp.MessageBox(pid,-1,msg)end
         return ok

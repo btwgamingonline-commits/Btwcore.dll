@@ -36,15 +36,20 @@ E.LevelMagnitude116=levelMagnitude
 local definitionIndex189,indexedCatalog189
 local function definitions189()
     if definitionIndex189 and indexedCatalog189==E.catalog then return definitionIndex189 end
-    local all,shared={},{}
-    local function add(id,isShared)
+    local all,shared,addedAfterOverlay={},{},{}
+    local function add(id,isShared,dynamicOnly)
         if type(id)~="string" then return end
-        local key=id:lower();all[key]=true;if isShared then shared[key]=true end
+        local key=id:lower()
+        all[key]=true
+        if isShared then shared[key]=true end
+        if dynamicOnly then addedAfterOverlay[key]=true end
     end
     for c,group in ipairs(E.catalog)do for n,d in ipairs(group)do
         for level=1,(tonumber(d.maxLevel)or 10)do
-            add(skillId(d,level),(c==1 or c==5)and n==23)
-            if not d.potionCapacity120 and not d.elementMastery134 and not d.passiveOnly211 then add(castId(d,level))end
+            add(skillId(d,level),(c==1 or c==5)and n==23,d.gladiatorSlow)
+            if not d.potionCapacity120 and not d.elementMastery134 and not d.passiveOnly211 then
+                add(castId(d,level),false,d.gladiatorSlow)
+            end
         end
         if c==3 then
             if d.summon75 then add(d.summon75,true)end
@@ -58,10 +63,10 @@ local function definitions189()
         if level<=3 then add("btw_alchemy_adept120_"..ROMAN[level]);add("btw_best_attack82_"..ROMAN[level])end
     end
     add("btw_arrow87",true)
-    definitionIndex189={all=all,shared=shared};indexedCatalog189=E.catalog
+    definitionIndex189={all=all,shared=shared,addedAfterOverlay=addedAfterOverlay};indexedCatalog189=E.catalog
     return definitionIndex189
 end
--- The complete catalog was checked against the exact static overlay.
+-- The legacy catalog was checked against the exact static overlay.
 -- Skip dynamic publication only when both files are enforced by CRC.
 local staticCRC={["morrowind.esm"]=0xE51A367F,["addon.esp"]=0x9CC5DC4A}
 local verifiedStatic
@@ -91,7 +96,9 @@ local function staticReady()
     return verifiedStatic
 end
 local function staticRecord(id)
-    return type(id)=="string" and staticReady() and definitions189().all[id:lower()]==true
+    if type(id)~="string" or not staticReady() then return false end
+    local key,definitions=id:lower(),definitions189()
+    return definitions.all[key]==true and not definitions.addedAfterOverlay[key]
 end
 local function sent189(pid)
     local p=Players and Players[pid]

@@ -232,7 +232,9 @@ local function actorHit178(pid,cell,target,hit)
  live[id]={token=id,actor=o,actorUid=uid,actorRef=o.refId,cell=cell,victimPid=target,victim=victim,
   kind=npcTrapKind[level],level=level,x=x,y=y,z=z,radius=88+16*level,damage=8+3*level,
   pulse=0,next=stamp+1000,expires=stamp+8500,placedAt131=stamp}
- allPublish();armTimer();return true
+ allPublish();armTimer()
+ if H.actorSlow then H.actorSlow(cell,uid,x,y,z,level) end
+ return true
 end
 local function targetKind(cell,uid,o,stamp)
  local c=classes[cell..'|'..uid];if c and c.authority==LoadedCells[cell].authority and c.untilAt>=stamp then return c.kind end

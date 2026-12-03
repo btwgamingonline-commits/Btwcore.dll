@@ -1501,6 +1501,7 @@ static void set_description(const char *buf){set_description_text207(buf,0);}
 static void describe_point(void){char buf[1200]={0};_snprintf(buf,sizeof(buf),"Купить 1 очко навыков\n\nКнопка расходует реальные ресурсы персонажа. Формула: S = 10 + округление(0,45 × (5p + 2p²)), где p — уже купленные очки. Дрейки = 10000×S, остальные ресурсы = S.\n\nСтоимость следующего очка:");append_costs(buf,sizeof(buf),pointCost);APPEND(buf,sizeof(buf),"\n\n%s",point_available()?"Доступно — нажмите иконку.":"Недоступно — не хватает ресурсов или сервер ещё синхронизируется.");set_description(buf);}
 static void describe_class(int c){char buf[1000]={0};int ml=masteryLevels[c];_snprintf(buf,sizeof(buf),"%s\n\nМастерство: %s\nУровень мастерства: %d/10\n\n%s",classes[c],masteryNames[c],ml,(currentClass==c+1)?"Это текущий класс персонажа.":(currentClass==0?"Класс ещё не выбран. Изучение I уровня мастерства выбирает этот класс.":"Класс можно просматривать, но развивать его навыки другим классом нельзя."));set_description(buf);}
 static int cb_spell_abi(void);
+static int sf_install_spellbook_runtime(void);
 static int mastery_spell_record207(const char *id,MasterySpell207 *out){
  /* Same guarded Store<Spell>::search as combat, with no ownership/type filter. */
  if(!cb_spell_abi())return 0;
@@ -2436,6 +2437,7 @@ static DWORD WINAPI worker(void *unused){(void)unused;
  int peoff=*(int *)((char *)gui+0x3c);DWORD imageSize=*(DWORD *)((char *)gui+peoff+0x50);guiLo=(uintptr_t)gui;guiHi=guiLo+imageSize;
  if(!resolve_gui(gui)){log_line("REFUSED: required MyGUI export missing.");return 0;}
  sf_install_magic_hook();sf_install_projectile_hook();sf_install_mana_hook();sf_install_anim_hook();sf_install_move_hook();sf_install_move_projectile_hook();sf_install_hits_hook();if(sfNetReplication)sf_install_processcast_hook();else log_line("SPELLFORGE NET DISABLED by BTWSkills.ini.");
+ if(!sf_install_spellbook_runtime())log_line("SPELLFORGE: spellbook binding hooks unavailable.");
  sf_install_stealth_client();sf_hud_initialize(gui);
  leech_install_icon212();
  for(int c=0;c<CLASS_COUNT;c++)memcpy(skillIconPath[c][leechSkillNode212[c]-1],leechIcon212,sizeof(leechIcon212));
@@ -2490,6 +2492,7 @@ __declspec(dllexport) void BTWSkills_Load(int eventCode,void* request){
 int BTWSkills_Initialize(void){worker(0);return enabled?1:0;}
 
 #include "combat_spell_bridge.h"
+#include "spellbook_runtime.h"
 static void sign_prune_runtime194(void *spells,const SfSign136 *kept,const SfSignRecords194 *matches){
  /* MWMechanics::Spells::remove, also called by LocalPlayer::removeSpells.
     Check the entry, Store::find call and native map location before use. */

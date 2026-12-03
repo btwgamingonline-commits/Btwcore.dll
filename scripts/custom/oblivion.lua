@@ -30,7 +30,7 @@ local config = {
 }
 
 -- BEGIN GENERATED CORE HASH96
-local publishedCoreHash96 = "7a35056233b2d99591d98c7794f363a70a10ae510c515606acbaa84b1fe2e25e"
+local publishedCoreHash96 = "9d8f3a78f315c21392b0fcd2a6d508718b96b64b1d48661d0c38b6c2b35acb5c"
 -- END GENERATED CORE HASH96
 local allowedCoreHashes = require("custom.btwClientHashes")
 assert(allowedCoreHashes[publishedCoreHash96]==true,"Oblivion: DLL whitelist and oblivion.lua are from different builds")
