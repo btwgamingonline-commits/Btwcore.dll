@@ -43,7 +43,9 @@ function BTW230Finish()
         tes3mp.FreeTimer(finish)
         tes3mp.StopServer(0)
     elseif checks>=40 then
-        tes3mp.LogMessage(3,"FAIL BTW230 native timer regression")
+        tes3mp.LogMessage(3,"FAIL BTW230 native timer regression: pulses=" .. pulses ..
+            " children=" .. childCalls .. " text=" .. tostring(gotString) ..
+            " stopped=" .. tostring(gotStopped) .. " errors=" .. errorCalls)
         tes3mp.StopServer(1)
     else tes3mp.RestartTimer(finish,50) end
 end

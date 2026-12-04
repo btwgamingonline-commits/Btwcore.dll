@@ -301,7 +301,10 @@ boost::any LangLua::Call(const char *name, const char *argl, const std::vector<b
                 break;
 
             case 'b':
-                luabridge::Stack<bool>::push(lua, boost::any_cast<int>(args.at(index)));
+                if(args.at(index).type()==typeid(bool))
+                    luabridge::Stack<bool>::push(lua, boost::any_cast<bool>(args.at(index)));
+                else
+                    luabridge::Stack<bool>::push(lua, boost::any_cast<int>(args.at(index))!=0);
                 break;
             default:
                 throw std::runtime_error("Lua call: Unknown argument identifier " + argl[index]);
