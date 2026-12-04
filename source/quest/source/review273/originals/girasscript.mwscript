@@ -1,0 +1,55 @@
+Begin girasScript
+
+short postDuel
+;for dialogue
+float timer
+
+if ( timer == -1 )
+	return
+endif
+
+if ( timer > 0 )
+	Set timer to ( timer + GetSecondsPassed )
+	if ( timer > 2 )
+		ForceGreeting
+		StopCombat
+		SetFight 30
+		Set timer to -1
+	endif
+	return
+endif
+
+if ( GetJournalIndex HR_BillCollect != 70 )
+	if ( OnDeath == 1 )
+		AddItem "Gold_001" 2000
+	endif
+	return
+endif
+
+if ( OnDeath == 1 )
+	"Tidros Indaram"->SetFight 100
+	"Birer Indaram"->SetFight 100
+	Journal HR_BillCollect 90
+	AddItem "Gold_001" 2000
+	return
+endif
+
+if ( OnKnockout == 1 )
+	StopCombat
+	SetFight 30
+	SetHealth 175
+	Journal HR_BillCollect 90
+	Set timer to 1
+	return
+endif
+
+if ( GetHealth < 75 )
+	StopCombat
+	SetFight 30
+	SetHealth 175
+	Journal HR_BillCollect 90
+	Set timer to 1
+	return
+endif
+
+End

@@ -1,0 +1,48 @@
+Begin TR_m3_Kha_SY_Ritual
+
+short control
+
+float timer
+
+if ( MenuMode )
+	return
+endif
+
+set timer to ( timer + GetSecondsPassed )
+
+if ( control == 0 )
+	Player->RemoveItem TR_m3_Kha_SY_Summon 1
+	Journal TR_m3_TT_SeeYou 30
+
+	set control to 1
+
+elseif ( control == 1 )
+
+	if ( timer < 5 )
+		return
+	endif
+
+	FadeOut 1.0
+
+	set timer to 0
+	set control to 2
+
+elseif ( control == 2 )
+
+	if ( timer < 1 )
+		return
+	endif
+	
+	PlaySound "mysticism area"
+	Player->PositionCell 3457, 3652, 14547, 280, "Khalaan, Drothril Ancestral Tomb"
+	
+	set control to 3
+	return
+
+elseif ( control == 3 )
+	FadeIn 1.0
+	Journal TR_m3_TT_SeeYou_Kha 10
+	StopScript TR_m3_Kha_SY_Ritual
+endif
+
+End

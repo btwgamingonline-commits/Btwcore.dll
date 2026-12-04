@@ -1,0 +1,96 @@
+Begin TR_m4_NPC_HH_RedoranHead
+; Script for the head of the Redoran workers in Omaynis. Will only be enabled during certain stages of the Omaynis Inn quest.
+; Also has some additional mechanics
+
+short TR_Map
+short control
+short controlQ
+short T_Local_NPC
+short NoLore
+short TR_m4_HH_RedoranWorker ; identifier
+short prepareToLeave
+short setDisable
+short doOnce
+float frameHour ; timestamp of previous frame
+
+if ( MenuMode )
+	return
+endif
+
+if ( TR_m4_Oma_InnStage < 1 )
+	Set setDisable to 1
+elseif ( TR_m4_HH_WorkerDisable == 1 )
+	Set setDisable to 1
+elseif ( GetDisabled )
+	Enable
+	Set setDisable to 0
+endif
+
+if ( setDisable )
+	if ( GetHealth >= 1 )
+		if ( GetDisabled == 0 )
+			Disable
+		endif
+	endif
+	return
+endif
+
+if ( OnKnockOut )
+	if ( prepareToLeave == -1 )
+		; workers brawl flag
+		StopCombat
+		"TR_m4_q_Balen Romayen"->StopCombat
+		"TR_m4_q_Duni Llothren"->StopCombat
+		"TR_m4_q_Jeryn"->StopCombat
+		Set prepareToLeave to 1
+	endif
+endif
+
+if ( OnDeath )
+	; count the number of dead workers
+	Set TR_m4_HH_WorkerDeathCounter to ( TR_m4_HH_WorkerDeathCounter + 1 )
+	if ( TR_m4_HH_WorkerDeathCounter == 4 )
+		; all dead
+		ModPCFacRep -3 "Redoran"
+		Journal TR_m4_HH_AND_OmaynisInn2 70
+	endif
+endif
+
+if ( prepareToLeave != 0 )
+	if ( doOnce == 0 )
+		Set frameHour to GameHour
+		Set doOnce to 1
+	endif
+	if ( TR_m4_HH_WorkerDeathCounter > 0 ) ; do not disable workers if having initiated a fight
+		return
+	endif
+	if ( prepareToLeave == 1 )
+		if ( TR_m4_HH_WorkerDisable == 0 )
+			Set TR_m4_HH_WorkerDisable to -1
+			; used for dialogue purposes
+		endif
+	endif
+	if ( CellChanged )
+		if ( prepareToLeave == 1 )
+			Set TR_m4_HH_WorkerDisable to 1
+		endif
+	elseif ( GetDistance Player > 6500 )
+		; require a bit more than a cell change if they are still fighting
+		Set TR_m4_HH_WorkerDisable to 1
+	elseif ( GameHour >= ( frameHour + 1 ) ) ; player rested
+		Set TR_m4_HH_WorkerDisable to 1
+	elseif ( GameHour < frameHour )
+		if ( GameHour >= ( frameHour - 23 ) )
+			Set TR_m4_HH_WorkerDisable to 1
+		endif
+	endif
+	Set frameHour to GameHour
+endif
+
+if ( TR_Map > 0 )
+	return
+endif
+
+set TR_Map to 4
+
+End

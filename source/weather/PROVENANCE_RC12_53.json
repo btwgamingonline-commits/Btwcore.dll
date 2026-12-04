@@ -1,0 +1,48 @@
+{
+  "component": "BTW Weather 1.2.0 / RC12.53",
+  "replacement": "The old native-texture 2D relief shader is replaced with procedural 3D value-noise density, analytic altitude slab intersections, bounded front-to-back ray integration and sun transmittance marches.",
+  "reference": {
+    "repository": "https://github.com/diharaw/volumetric-clouds",
+    "commit": "96f46c73111fbc3379a5c098794e1cc23d864e65",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2020 Dihara Wijetunga",
+    "local_license": "vendor/diharaw/LICENSE",
+    "exact_source_and_hashes": "vendor/diharaw/PROVENANCE_RC12_53.json",
+    "scope": "Ray integration and light transmittance concepts adapted for GLSL120. Native bridge, procedural polynomial hash/value-noise density, portable weather policy and camera integration are local. No modern compute/postprocess wrapper, extra render DLL or external cloud textures are required."
+  },
+  "native_host": {
+    "exe_sha256": "84ba024348c281cfcc5cb55a6c288a2f5f9befa7f124b4db5ab77fa2c631a133",
+    "weather_entry": "0x61720",
+    "weather_result_native_caller_return": "0x30ad5e",
+    "weather_owner": "result-0x158, checked RenderingManager+0xc8==SkyManager",
+    "camera_callback_entry": "0x86eb0",
+    "camera_callback_abi": "void(callbackThis, osgCameraNode, NodeVisitor), RCX/RDX/R8, no hidden SRET",
+    "uniform_timing": "AFTER original UpdateRenderCameraCallback, which traverses then writes master camera view matrix at native call0x87073. Sky/RenderingManager update is earlier and is not used as the final uniform-update stage.",
+    "camera_ray": "Eye ray from native ModelView times complete vertex, including nested NIF transforms, rotated by explicit camera inverse basis. Eye position from same aligned member-SRET Matrixd snapshot.",
+    "live_inputs": ["all10 native current/next IDs", "linear native weather transition distinct from nonlinear texture blend", "native accumulated cloud timer/cloud speed", "blended wind and storm direction", "solar direction", "sun/ambient/fog colours", "current camera inverse orientation and eye"],
+    "unwind": "Both relocation-free partial prologues registered with RtlAddFunctionTable; only actual PUSH unwind codes. RBX unchanged throughout copied prologues; redundant SAVE omitted to avoid partial-PC final-SP offsets. R11 continuation avoids FF25 epilogue recognition. Every instruction boundary checked by independent forward-stack and unwind interpretation; not live Windows RtlVirtualUnwind.",
+    "proof": "../vendor/tes3mp_0_8_1/rc53_weather_abi/verify_abi.py and tools/verify_host.py"
+  },
+  "render_policy": {
+    "profile_minus1": "native renderer and original secondary mask restored",
+    "profile0_default": {"ray_steps_max":12,"light_steps_max":1},
+    "profile1": {"ray_steps_max":20,"light_steps_max":2},
+    "profile2": {"ray_steps_max":32,"light_steps_max":3},
+    "single_volume": "Native first mesh draws the volume; second native mesh mask is hidden while owned and restored from live native texture-blend policy on detach. No double opacity during weather crossfade.",
+    "alpha": "Native 2D texture, material and TexEnv alpha do not control volume density. Native geometry vertex horizon alpha is retained.",
+    "ownership": "All11 owned uniforms are restored after removal/replacement. Empty protected native Programs are preserved and repaired with bounded paired buffer audits; nonempty foreign shaders are retained. No per-frame allocation or world-tree scan.",
+    "advection": "Integrate native timer deltas and current wind direction continuously. Paused timer holds; backward timer/reset rebases without changing accumulated spatial travel. No velocity-times-wallclock jump."
+  },
+  "validation": [
+    "tests/run_volume53.py: actual bridge and callback, all10 policy endpoints, uniform ownership, secondary mask rollback, transactional two-entry failure paths, partial-PC dynamic-unwind metadata under GCC O2 UBSan",
+    "tests/test_runtime.c:100000 ownership updates, StateSet/program recovery, both buffer audit phases, bounded protected-program repair and rollback, thread guards, native fallback",
+    "tests/test_gl.py:9 genuine GLSL120 quality/relief variants driver compile and actual Mesa EGL pixels",
+    "../../tests/test_weather_osg53.py:226 actual OSG3.6.5/Mesa frames, all10 weather types,3qualities,transition endpoints,camera/wind/night,secondary rollback,both buffers,nested-transform positive/negative controls"
+  ],
+  "limits": [
+    "Actual OSG driver tests use synthetic cloud dome geometry and native-like state; supplied game sky NIF/BSA is unavailable.",
+    "Windows TES3MP process and user's GPU are not executed here; successful compile/attach is not a claim of live in-game visual verification.",
+    "Horizontal procedural layer, bounded12/20/32 samples: no terrain shadow casting, planetary atmosphere or modern postprocess-port claim.",
+    "Shader draw timings are technical software-renderer measurements, not game FPS."
+  ]
+}

@@ -1,0 +1,50 @@
+begin TR_m7_sc_BridgeTroll
+
+short burning		 	;variable to determine if the troll has a fire damage effect on itself
+short hasregen		 	;variable to determine if the troll has its regen ability
+float timer				;variable to add a delay after adding the regen before continuing the script
+
+if ( MenuMode )	;don't run this script while in a menu
+	return 
+endif 
+
+if ( GetEffect sEffectFireDamage )
+	if ( burning == 0 )
+		set burning to 1			;burning? set variable to 1. this is used to remove the regen below
+		set timer to 0				;burning? reset timer to 0.
+	endif
+elseif ( burning == 1 )
+	set burning to 0				;not burning? set variable to 0. this is used to add the regen below
+endif
+
+if ( burning == 1 )												;if burning, and if regen is there, remove it
+	if ( hasregen == 1 )									
+		RemoveSpell "TR_m7_BridgeTrollRegen"				;remove regen
+		set hasregen to 0											;set regen variable to 0
+	endif
+else																	;if not burning, and if regen is not there, add it
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 5 )
+		if ( hasregen == 0 )
+			AddSpell "TR_m7_BridgeTrollRegen"
+			set hasregen to 1
+		endif
+	endif
+endif
+
+if ( GetDistance player <= 2000 ) 
+	if ( GetJournalIndex "TR_m7_wil_LurkerInTheMangrove" == 10 )
+		Journal "TR_m7_wil_LurkerInTheMangrove" 20						;journal entry for spotting the troll
+	endif
+endif
+
+if ( OnDeath )
+	if ( GetJournalIndex "TR_m7_wil_LurkerInTheMangrove" >= 10 )
+		if ( GetJournalIndex "TR_m7_wil_LurkerInTheMangrove" <= 20 )
+			AddTopic "bridge troll"
+			Journal "TR_m7_wil_LurkerInTheMangrove" 40					;journal entry for killing the troll
+		endif
+	endif
+endif
+
+end TR_m7_sc_BridgeTroll

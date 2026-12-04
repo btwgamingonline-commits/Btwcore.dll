@@ -1,0 +1,63 @@
+begin TR_m2_q_38_s_decline
+
+	; this script governs what happens if you decline to participate in the ritual
+
+	short controlvar
+	float myhour
+
+	if ( controlvar == 0 )
+		; are we in the Temple?
+		if ( GetPCCell "Akamora, Temple" == 0 )
+			; no - great!
+			; start the timer
+			set controlvar to 1
+			if ( GameHour < 22.5 )
+				; 22.5 could really be 23, but better be safe than sorry
+				set myhour to (	GameHour + 1 )
+			else
+				; ritual started after 11pm
+				set myhour to ( GameHour - 23 )
+			endif
+		endif
+	elseif ( controlvar == 1 )
+		; set controlvar to 3 once (about) an hour has passed
+		if ( myhour >= 1 )
+			if ( GameHour > myhour )
+				set controlvar to 3
+			endif
+		else
+			; need to make sure this doesn't return true immediately
+			if ( GameHour <= 2 )
+				if ( GameHour > myhour )
+					set controlvar to 3
+				endif
+			endif
+		endif
+		if ( ( GetPCCell "Akamora, Temple" ) == 1 )
+			; brute force keeping the player from entering the Temple - couldn't attach a script to the door, had to do something about Recall in any case
+			MessageBox "Могущественная магия не позволяет вам войти в храм прямо сейчас..."
+			Player->PositionCell 252030 -94527 3103 0 "Akamora"		;TR_m2_MARK_AkNameless
+		endif
+	elseif ( controlvar == 3 )
+		; ritual is finished, without the player having been part of it
+		journal "TR_m2_Ak_Nameless" 90
+		; status change means all candles etc. disabled next time you enter
+		set TR_m2_q_38_status to 140
+		; the next script resets people to the appropriate places, minus Favryn if sabotaged
+		StartScript TR_m2_q_38_s_ritend
+		if ( TR_m2_q_38_sabotage <= 2 )
+			; if we haven't sabotaged, only timer remaining
+			StartScript TR_m2_q_38_s_timer
+			StopScript TR_m2_q_38_s_decline
+		else
+			set controlvar to 4
+		endif
+	elseif ( controlvar == 4 )
+		if ( GetPCCell "Akamora, the Laughing Goblin" == 0 )
+			; wait until the PC isn't in the Laughing Goblin
+			StartScript TR_m2_q_38_s_Favstorm
+			StartScript TR_m2_q_38_s_timer
+			StopScript TR_m2_q_38_s_decline
+		endif
+	endif
+end

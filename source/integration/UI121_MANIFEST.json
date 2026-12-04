@@ -1,0 +1,2890 @@
+{
+  "images": [
+    {
+      "path": "textures/btw_skills/back_disabled.png",
+      "width": 96,
+      "height": 96,
+      "pixel_bytes": 36864,
+      "packed_bytes": 2447,
+      "rgba_sha256": "ac442d535c1d23fcf16d492e51966d22dbb996371d8bb07820ae8b861fcfe8a3",
+      "index": 0
+    },
+    {
+      "path": "textures/btw_skills/back_enabled.png",
+      "width": 96,
+      "height": 96,
+      "pixel_bytes": 36864,
+      "packed_bytes": 1211,
+      "rgba_sha256": "f3914ee282ca819706147e0634dee25f4ef7ca8693e32f8989eef9ab1b074d93",
+      "index": 1
+    },
+    {
+      "path": "textures/btw_skills/daedric_strip.png",
+      "width": 768,
+      "height": 64,
+      "pixel_bytes": 196608,
+      "packed_bytes": 135066,
+      "rgba_sha256": "f644612508ed790b0011a391b8a33596c22b979760ecd097c8fc5c64ef91943b",
+      "index": 2
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/mastery.png",
+      "width": 512,
+      "height": 512,
+      "pixel_bytes": 1048576,
+      "packed_bytes": 477406,
+      "rgba_sha256": "ca3a6e50fedaf0e5c0369c3ac955ce9168c4a7eaee1ad7f50579688dcbd56a86",
+      "index": 3
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/mastery_64.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8703,
+      "rgba_sha256": "8639fce1565e47944284a0fa152898c128b2d3a8c1b8d6fad187357d5742860f",
+      "index": 4
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_01.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9914,
+      "rgba_sha256": "c52e868bc552dee1444cb52c61768925bfb7df541678b92ff20186716dd652f5",
+      "index": 5
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_02.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 6707,
+      "rgba_sha256": "68a583e7e78f4a485aab1b6084594c0e1743ae6e82bf6303330ed0eb0a7f0a90",
+      "index": 6
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_03.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9263,
+      "rgba_sha256": "2be34b0c3f93bd12f5bc5102f427088b2c0030dfd2c44e9dee15ccdfbf43d4ad",
+      "index": 7
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_04.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 6363,
+      "rgba_sha256": "b477c5fec2192f00184bbf6c5d23b95bab1bc579ab20603f3ad4a3c94e5b1032",
+      "index": 8
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_05.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10113,
+      "rgba_sha256": "1b8ff6d61db3bf4817db66b3ee45cfce37f4fd0f8e417cf26127a65cf18da307",
+      "index": 9
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_06.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9985,
+      "rgba_sha256": "5c13637f5a1fc6816edd8fcf596f001166d6160d44181c888984815ee4cd8648",
+      "index": 10
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_07.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9809,
+      "rgba_sha256": "17ecbdad654ba81d46b94e6332e946d9676ae536c99ff04da06f72c8100d7411",
+      "index": 11
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_08.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9821,
+      "rgba_sha256": "9abf22dba94ff3f94b6119ae76dbfb8299f348553320cf7020ec9ae10faa42fc",
+      "index": 12
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_09.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8400,
+      "rgba_sha256": "3a5036ab0ed75b163c06d39bba127fbde0c620865d09d1bf9d9b4ee3e835632c",
+      "index": 13
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_10.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 6161,
+      "rgba_sha256": "a0b5eaf2f256990dea6e7b5d65ea6db18edddcb1e1fa3bb4a9a15e53e075a6bb",
+      "index": 14
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_11.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 6989,
+      "rgba_sha256": "496488f2f7e1d923979fad951c53ab318062504b794b40b0af4836ac054ac2cd",
+      "index": 15
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_12.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9237,
+      "rgba_sha256": "b326d605cb59c71658c6870bea2074a7f8c4ff22a69b9f7dec3130a90f757c46",
+      "index": 16
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_13.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 6966,
+      "rgba_sha256": "c08c13a40756460266f74f77173f9c37e4ed547b186ae95c503ddc03aad06099",
+      "index": 17
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_14.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8375,
+      "rgba_sha256": "412b75eefa06726968e28fe357ab7decd7cfe46cac4b419dc11e2b8621f6015b",
+      "index": 18
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_15.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 5867,
+      "rgba_sha256": "052a1f47e60589c4d0ad8a6db612e2c8ccd5ed7b45e481dd337152cc032a5dab",
+      "index": 19
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_16.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7549,
+      "rgba_sha256": "ccb49cc3f1e719ad1fbcd47a112d3ef2703c28460363889a1720228ed1535f91",
+      "index": 20
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_17.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7418,
+      "rgba_sha256": "15bfd405d8c89838c321dd4d635869cf402cffa09cdb1cd7525b867738c4031a",
+      "index": 21
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_18.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 5561,
+      "rgba_sha256": "9fae39bf7a35869b4d5e3d0e1d2689df5962cf7679251c467781bd25bc068ea7",
+      "index": 22
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_19.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9829,
+      "rgba_sha256": "a10fffdb79934cb3b0791d130691864e9a93736e8d7e7660517dc1d5749e3d79",
+      "index": 23
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_20.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 5399,
+      "rgba_sha256": "d59fc2bbe117bd7622be8343575c38a92d665aef883848bbfba099910d3bba17",
+      "index": 24
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_21.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10293,
+      "rgba_sha256": "aa7da5802d5f8e932ef970f7480d2ef36fd65c97253a3605ee38f56aad297dba",
+      "index": 25
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/alchemist/skill_22.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8922,
+      "rgba_sha256": "8531d23f8c9ed3c40e34d245facc4cbf84db5be0a91fb0ca7cba9fb5a78ae5c2",
+      "index": 26
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/mastery.png",
+      "width": 512,
+      "height": 512,
+      "pixel_bytes": 1048576,
+      "packed_bytes": 418441,
+      "rgba_sha256": "0baf7effca8a6c435fad886ce836f7a57cf6be688a30b6b006d45cedf370291b",
+      "index": 27
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/mastery_64.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7955,
+      "rgba_sha256": "5f2a030ba17213c0313819cc83afcbafbf8cd7cc337b9e6f25ebec28bb5e3947",
+      "index": 28
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_01.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7863,
+      "rgba_sha256": "ef7a51192815708c9dad307b554cf43d1ec9d18bcdfe03edd542afd00e73e385",
+      "index": 29
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_02.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 6907,
+      "rgba_sha256": "5ba3853191ad20a882d8d6543df1fef19101e3d8c0abe5ffb9a2b64420971b72",
+      "index": 30
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_03.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8427,
+      "rgba_sha256": "3f1282164585ae30135d41badc8908c818bd001eb4df49b603f76c5e65294f23",
+      "index": 31
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_04.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 6070,
+      "rgba_sha256": "e0552e0d4cf213f1bcbdeb76a412ade9a4a76b78233e2805e172cafc414da61a",
+      "index": 32
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_05.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 6220,
+      "rgba_sha256": "113bd4f8d121e7ff10e18e07d63aef35a76493c8c8aceb9a9b12f23eb5969648",
+      "index": 33
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_06.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7483,
+      "rgba_sha256": "323ca862aa18854def1bd71c7c7c53a1fd0f9ce1e999ffb655a87b15afb0f870",
+      "index": 34
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_07.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 6454,
+      "rgba_sha256": "2d0f418acc20af780d1fabd189316d0c9a54a93cdc7746397b8b9f990a0c82b5",
+      "index": 35
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_08.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7275,
+      "rgba_sha256": "b52cc4cb03f5204014291aec62e3cfd602867e1c91387602622fe9618c001c35",
+      "index": 36
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_09.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9716,
+      "rgba_sha256": "85705d5af649bfed9823d16fa98d180fb221d904645007af1c2c49e86c46c79f",
+      "index": 37
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_10.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8003,
+      "rgba_sha256": "5b431742e01e5c4a7dd593ae9bb0d12a9d8502f8bf90394f8c4f2edb94afb0aa",
+      "index": 38
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_11.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8195,
+      "rgba_sha256": "bbbfd540f0bd4f4293d5813a25fa0316960be477771b54fe4c62e891f874e095",
+      "index": 39
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_12.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8487,
+      "rgba_sha256": "6dcab5657568ddc387e069eef95718f1eaaeb7c6e178bb283de7e61f4307d1af",
+      "index": 40
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_13.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7828,
+      "rgba_sha256": "d9337c64dd1fa018c15358969c83e7eaa094a2b94ae1b5d4287c2c8ac76e19c9",
+      "index": 41
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_14.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9153,
+      "rgba_sha256": "ca24916dd88e9fc8e77d4446e819aa145ef6ff6b64a213bb01c22b08d07a1fd2",
+      "index": 42
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_15.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 6937,
+      "rgba_sha256": "55ef023cff86b86f623ef7aa60da94b04f9218c24b6929dfaf6e6917d63457a5",
+      "index": 43
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_16.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11854,
+      "rgba_sha256": "ba6fa0a1a1c18ee2021300ca86d8fadae8976d4987b37d5455c9195e56f3d458",
+      "index": 44
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_17.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7163,
+      "rgba_sha256": "d2040f0029c86978bd8aa3db38090544ddc5685c0838e8056b1fbe250040d607",
+      "index": 45
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_18.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7310,
+      "rgba_sha256": "3aa73588824a466b38052faf9c25ca3e42b67a83a5bd2bdb2b9caa0957045901",
+      "index": 46
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_19.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11350,
+      "rgba_sha256": "a7932b786e6177e20d30af42b706a95b179098241a687862ccdeb5d656b13855",
+      "index": 47
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_20.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8363,
+      "rgba_sha256": "cd83aa9297d3617045fb95f9d3f7855de7bfbcc04efbdfaf33dee14057bb669a",
+      "index": 48
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_21.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9348,
+      "rgba_sha256": "02b6bf78fce7c93957eaee15d05bc2fdf3bfd6ef4ba2ba1f6b5482b9563590b3",
+      "index": 49
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_22.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9416,
+      "rgba_sha256": "10a45d9ea33dd4272edfd5b616f27dbbbfb8c42b068633fb444a5ebf86bc38e8",
+      "index": 50
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_23.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9559,
+      "rgba_sha256": "b433e8f8700084322071fc49ab35b3f1b807cb637c116125ea61f6cfc55263df",
+      "index": 51
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_24.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7531,
+      "rgba_sha256": "2ae708d679c187cd5270c06c980d5d3fe4a0efb4d2f11d119d19b05aa71c7acc",
+      "index": 52
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/archer/skill_25.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8956,
+      "rgba_sha256": "b4c528d6d7e18cf55b4e19a0d9cb036288c6bfe9f89280147ccb937a0bb9cc2e",
+      "index": 53
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/mastery.png",
+      "width": 256,
+      "height": 256,
+      "pixel_bytes": 262144,
+      "packed_bytes": 143538,
+      "rgba_sha256": "0c210286865325599d998377b99696c6545204e4e916360840bbab4e47166751",
+      "index": 54
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/mastery_64.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7527,
+      "rgba_sha256": "fefd874a5700d3c60e6cfaa1bf629cc843a9102eb0f923c4d490f82ae8b7f992",
+      "index": 55
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_01.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 5513,
+      "rgba_sha256": "3caf4b61e87fe82a69dd9363c0b8b9568f3b9b3f6fa87c21cc293b6d7539d51c",
+      "index": 56
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_02.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11065,
+      "rgba_sha256": "8efb702864ce9a82dcdb7419617df9cf188cd727d07a9c1d2b2099fde058c4cc",
+      "index": 57
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_03.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 6873,
+      "rgba_sha256": "595f42fc1cd81d3f0361e0665f0038ac467a014f7ec464737d7565c59a03ead8",
+      "index": 58
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_04.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 5637,
+      "rgba_sha256": "36aa753d4d2d410ed409c2bb4921d6de621bbadae1b7f051fb0e83ffac9def73",
+      "index": 59
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_05.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8303,
+      "rgba_sha256": "c92bb8e1d9e4c7ad38ad11aea2493c71325490c040f33f4b134a8ec0ac26b1e4",
+      "index": 60
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_06.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9336,
+      "rgba_sha256": "a01a3b96c2f09c18e15cd0c80d295f661bc16c39b49f897b6b9e71e044901d1a",
+      "index": 61
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_07.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8224,
+      "rgba_sha256": "5c41434454f822144ba9b0398d6e0245ed409b5e222d442b31c5887eeb439952",
+      "index": 62
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_08.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10196,
+      "rgba_sha256": "5a219d374abe864eb9081f57367433d10480ec4d7013ea0ec013cf672c86e7d8",
+      "index": 63
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_09.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7815,
+      "rgba_sha256": "d6ea4eef1e7e4e360b4efe76d33e0046137c6ad07e5a4350f68abb887361d7d9",
+      "index": 64
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_10.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10769,
+      "rgba_sha256": "40d0f671d6e35e30c90ea8ee44325f4aeb75c30dded7b31ebd4437bf355ada06",
+      "index": 65
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_11.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8920,
+      "rgba_sha256": "99833cd2f2ef3c4109706c415683fb59544cc08e2c377683f690a3564dce1378",
+      "index": 66
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_12.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8789,
+      "rgba_sha256": "c90d6f918b0b6a3ca590be8c089798b50e4e4b7d3b442a10f117f243cb24ec34",
+      "index": 67
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_13.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8963,
+      "rgba_sha256": "2556d8be046e211c94e48ab8cd75fdce3db4e51b7f6a51c6caf713efd16adeff",
+      "index": 68
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_14.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8287,
+      "rgba_sha256": "c87b866ea1fba0341aaea404200616d6bac8b8bd6a152913ffb3bf29f0ea6f88",
+      "index": 69
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_15.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7363,
+      "rgba_sha256": "03367d0d786f434bcf8428a18945b7769a87f6617e97c61422f27a9aef8ba43f",
+      "index": 70
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_16.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 3785,
+      "rgba_sha256": "77493e461c4af0d51b6b62d2ba8da9f9d039a327882f4b2c289f7af35e8eedd0",
+      "index": 71
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_17.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7902,
+      "rgba_sha256": "e14be30b0bad60a3071f2b31c05e120266c99c51c545657cdc6d553ccafe30c2",
+      "index": 72
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_18.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9609,
+      "rgba_sha256": "f02234a0d2ddb987f95ed6a758bc219b0affc8ac62357045bdbb3d997e8f5c83",
+      "index": 73
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_19.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11273,
+      "rgba_sha256": "3d655feb781f3d55e4927f58b2d171cfd7ecf0eed55d98a10f4126eac052e1ee",
+      "index": 74
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_20.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7832,
+      "rgba_sha256": "99e2b4706dd2256109070c0273f88e7a4f00b940c61b9184dd534eb9b13990f8",
+      "index": 75
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_21.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9235,
+      "rgba_sha256": "43e7c78cec15b61011afa20e531143e23437d329b640c1cadfdee909f4bada1f",
+      "index": 76
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_22.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7785,
+      "rgba_sha256": "9163a47c4b911c1da9f987fb14be81bbe58719ec5374080af2fdb9fc96badd31",
+      "index": 77
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_23.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7385,
+      "rgba_sha256": "e9dc736ac69dd057c044baa1e0ca9ef049c3c951ad5d9863741282bbeac3497f",
+      "index": 78
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/assassin/skill_24.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8397,
+      "rgba_sha256": "fd3e3b08be0316e7b35f80fa088cca5c76fcc3dab713bbaced4d61782e8d126c",
+      "index": 79
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/mastery.png",
+      "width": 512,
+      "height": 512,
+      "pixel_bytes": 1048576,
+      "packed_bytes": 608022,
+      "rgba_sha256": "ad3e86795df7f6f9bfe09f0c9e7377706d7ee4e9df61b6cb4c661e975099ceca",
+      "index": 80
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/mastery_64.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10537,
+      "rgba_sha256": "c5ef45398a2052cde8b9f97c275858e9f4ff96c6a09b578b8b2a70832b6ad7ca",
+      "index": 81
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_01.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10287,
+      "rgba_sha256": "5c4dce4999486be9d5a8c03f3b16d173c28440966d7b786efe59d586b67798d0",
+      "index": 82
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_02.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9489,
+      "rgba_sha256": "b2a297ae51285aef510a2dc8436aa9872d27373eb88f8f4c1eb79793bf283a0b",
+      "index": 83
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_03.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10302,
+      "rgba_sha256": "0a74df7413ab476bac00b81d9d87a974acc5254f4ae6f18eb3b073de998890ec",
+      "index": 84
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_04.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 12388,
+      "rgba_sha256": "6ce4d5d4138cc7b3222eb3b4b22ee51677b93dbba7a8ce0c4e33beb2e14e6716",
+      "index": 85
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_05.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9131,
+      "rgba_sha256": "d349fff7c473392af2fb338de7a78be4510d692f3ed93bdaad737b0dd95bed5f",
+      "index": 86
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_06.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10747,
+      "rgba_sha256": "d5391943d4eee8be71d8b2ace9df3d502dcf9d91386a2a71d0c759ff283a7e66",
+      "index": 87
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_07.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8594,
+      "rgba_sha256": "f55290123a11d03a848c0d52d097df8d4efc35dcce45d9517df9b8f18f0bf06e",
+      "index": 88
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_08.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9785,
+      "rgba_sha256": "ef598354702f6ab648fd389554f1a414cdc1641879a964d4b2196a0cadbcb7dc",
+      "index": 89
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_09.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7843,
+      "rgba_sha256": "fb691253ee38f656c3780ad65d5d34eb517304802550c3d77823af1991df450b",
+      "index": 90
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_10.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9377,
+      "rgba_sha256": "49c5f23ed627627ae6c63e843fa130fc2503b523054c0641371f7e1492c235b6",
+      "index": 91
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_11.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10646,
+      "rgba_sha256": "14a25cb6f05deda949eb2715118104bcf2ea4a428d148f4dc5f347aaf63320a8",
+      "index": 92
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_12.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8422,
+      "rgba_sha256": "7d22200080255211ce9419177ca573fcd3635b6c582fafb654a71b93aef90e31",
+      "index": 93
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_13.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8554,
+      "rgba_sha256": "0a9001240daa2887ed39130a8cc817aa5e7250b04e0eacbaf53883010927f244",
+      "index": 94
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_14.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9572,
+      "rgba_sha256": "190c9c6bbfef1d6d0bbe47500ef3f9b898ae6600d8e9487b6f9d6b2c0b7dd353",
+      "index": 95
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_15.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9220,
+      "rgba_sha256": "0f589dee8e5c57629d826f436621196534867a45ef281ab92c44cc9c7b5f45ea",
+      "index": 96
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_16.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8259,
+      "rgba_sha256": "1e8b4add7e4c5c1b73e40455b7c0e5a2b06f0e3bd9d5d3d772f9f7a9bfd68f19",
+      "index": 97
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_17.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9248,
+      "rgba_sha256": "02531364745668864a840366e34c329c7ec3f8d578de8097cf473acb6ed0ec99",
+      "index": 98
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_18.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9631,
+      "rgba_sha256": "196353597455301f66cd7b636fe5cf3fce974e65ea161b3a8c441723ec24b5fc",
+      "index": 99
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_19.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7419,
+      "rgba_sha256": "00063abc76eeebea26600816ab46b02ffbfdc7db490e8c94c2cd297dc48915a1",
+      "index": 100
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_20.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8796,
+      "rgba_sha256": "6fdff569efd75c7d84dbdf9d7f6f18cbfaff43346a97febb5eb49cffd62aa8fd",
+      "index": 101
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_21.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9746,
+      "rgba_sha256": "ff57a9d6baa450b781e5243d9014b02d1eae8c72fd30dc88bd77ff76f0e81c15",
+      "index": 102
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_22.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7945,
+      "rgba_sha256": "c85d8a1973d77c84277872e37039961738cdc728a7df0587761610182d6fb6f2",
+      "index": 103
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_23.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8696,
+      "rgba_sha256": "9c03ff4a1640b35aaf7f12be112f4f204a4a81321aa73302ac6248feb7991a76",
+      "index": 104
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_24.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7787,
+      "rgba_sha256": "7c8bb041fcbe62b8da6327339d9568971914424990f4b9acb947a545fe9a6f3a",
+      "index": 105
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/defender/skill_25.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9133,
+      "rgba_sha256": "73416d97c105fe6ecc1af2c99603b00d5ff04bd4e5d751c3c8684085a4eca16c",
+      "index": 106
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/mastery.png",
+      "width": 256,
+      "height": 256,
+      "pixel_bytes": 262144,
+      "packed_bytes": 147426,
+      "rgba_sha256": "796aeb5c95cb82707b3427401f2fbc3b4977e096dc1b144a5d6d9bebfc10b7f7",
+      "index": 107
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/mastery_64.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8213,
+      "rgba_sha256": "bd406b126dfbe46b2159c02a47a626a2f6ffffb548a074dcb77b7fbb1f2b8238",
+      "index": 108
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_01.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8677,
+      "rgba_sha256": "21beb207904cef49cba840690f8b3598cceb2d476cd1e961c381ab58a218f211",
+      "index": 109
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_02.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9686,
+      "rgba_sha256": "a08cd3355ddf3c415ad30b8602cd5ebc10560297864a952a99324cbc9b9ad374",
+      "index": 110
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_03.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9701,
+      "rgba_sha256": "1a46f3e5bf8539f5db048965013ddbd57dcdee1385db269e105b81143cee8eb7",
+      "index": 111
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_04.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8803,
+      "rgba_sha256": "a1e3d5faba58f99c114be4971b86a0c0062765ed815d2fbebf48e3ec5372ae71",
+      "index": 112
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_05.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9333,
+      "rgba_sha256": "07b2a9e2a07776dfc8f2926a9fe12d4b1881b87fd0e21e0d7f551fb26fbaf51b",
+      "index": 113
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_06.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10990,
+      "rgba_sha256": "8db7d502301c1f519cc4ac15def899123bd141605c35859dc46621be018db165",
+      "index": 114
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_07.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10748,
+      "rgba_sha256": "45229b0dc96b1a2c24cc2ba985a1603bb360d11039b69d8ac45b85bcbd9b1696",
+      "index": 115
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_08.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8697,
+      "rgba_sha256": "16bfd08a772f3aef85b35b2bf3e72c1941c2da5c666a7646b86755b1b079f042",
+      "index": 116
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_09.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11799,
+      "rgba_sha256": "1948289e4058aadcc3cf88da3e2d84ab182d77b0cf4f10f98bd586139f6cf660",
+      "index": 117
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_10.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7783,
+      "rgba_sha256": "853bec3ae88b24a67d7e4bda7fbb7ce41adcb7b17abf66361599a02abe7a9966",
+      "index": 118
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_11.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7587,
+      "rgba_sha256": "33e2d29b17bf51d2cf67c7c1e9b44d0b6959be3b50b244f44ffbb05832bd1df8",
+      "index": 119
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_12.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8545,
+      "rgba_sha256": "0b0c43c2fd032ab15ae1bbca5e2d633099740c69506b8575127be63a64530908",
+      "index": 120
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_13.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 12031,
+      "rgba_sha256": "c5ec6b849064247f44621c6e124f4bf35b3e908d6a70b1787a2859448bd09db5",
+      "index": 121
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_14.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10396,
+      "rgba_sha256": "e2e22948271e506c087b3892b568bf49718a02f25d1ab51356e8eb18e56ff883",
+      "index": 122
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_15.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9871,
+      "rgba_sha256": "5295c591218d2a8d8cde8773bc000c5ed9be877dd9f671d742a49af1ec110ac4",
+      "index": 123
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_16.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8895,
+      "rgba_sha256": "931a88a00094ba5b182ab1860256b3af3cbad89d4e8dbc8e793a161e9eeaebe1",
+      "index": 124
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_17.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9225,
+      "rgba_sha256": "d903d872bbc589845509b749d5d156ee590d0f66414a6d9abcae4039c92c33d3",
+      "index": 125
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_18.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9377,
+      "rgba_sha256": "508062e2ef6cbec146f5023e6dfd35a430c8a4f4a6b9c46f8ad6f6884180e34a",
+      "index": 126
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_19.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8129,
+      "rgba_sha256": "76afdf9459f09c0ab996c177113702ac0492a97fbf3afc7560719deb751bdd13",
+      "index": 127
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_20.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9687,
+      "rgba_sha256": "2d6a9eb6616b8bb49b516e42acbb3be739748691c2f414ddb468ba8f19957600",
+      "index": 128
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_21.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9367,
+      "rgba_sha256": "5cd037e88aa4118eddb22c6c9536ad8322b8aba90c2f72d04b93bea060904f33",
+      "index": 129
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_22.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7569,
+      "rgba_sha256": "7d5b70688bbc69707f6efff4de665cc029a01eb300e97900cb6c8aab92aeb35f",
+      "index": 130
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_23.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9537,
+      "rgba_sha256": "467169775f41e29084753002333ec8e9d2b3166ea62fb0816bc0e318bfcf9a1b",
+      "index": 131
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_24.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7171,
+      "rgba_sha256": "f8a97b15a539ea7ebaa202bef7d01f45731c19c8466c675c914b513c282b1ef1",
+      "index": 132
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/healer/skill_25.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8817,
+      "rgba_sha256": "33b861d82aad9eb69c77fd9794f8e0c01e76082d69c5c3403c8640273077169f",
+      "index": 133
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/mastery.png",
+      "width": 512,
+      "height": 512,
+      "pixel_bytes": 1048576,
+      "packed_bytes": 443525,
+      "rgba_sha256": "4735f457f6c6c3578a1bed5396b783020ceaf27331c1a1186975041bc875f344",
+      "index": 134
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/mastery_64.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11662,
+      "rgba_sha256": "e635ba2490b3a2520b2672adca003b77ab7039a6aa73fd992063c84620c45589",
+      "index": 135
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_01.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8643,
+      "rgba_sha256": "bfc15d4ec2d0daefee4d082fc8c4efc7b95fb53e8e2ba98c755b9650ce7adc00",
+      "index": 136
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_02.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10698,
+      "rgba_sha256": "1cb43cf3a44106a856ea99a341558a24e24f1a16aa011acfbd47aacfc2ec979e",
+      "index": 137
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_03.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9393,
+      "rgba_sha256": "0dc42417a01eaabdac283fac39920faca2a3aa1bcd1e86810abfad4b0eebc2bb",
+      "index": 138
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_04.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 5903,
+      "rgba_sha256": "58528679ac0c47f25e9a3e4d9a4f80efbc911cfa07d6d9cac19c6bbb089bc6d0",
+      "index": 139
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_05.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7004,
+      "rgba_sha256": "e65cbc31b466881dcb66a5a079105a129671a76760e4925b181be2b66ca758fc",
+      "index": 140
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_06.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 6143,
+      "rgba_sha256": "c0594aa3cb98d18c550bdfc514502629fa14c3264a2e22a546927b07fd7202e6",
+      "index": 141
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_07.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8015,
+      "rgba_sha256": "26c7d777840cca27966efc711245eab8bab526a07d6e5efe580ec35ba8dedee8",
+      "index": 142
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_08.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 4914,
+      "rgba_sha256": "2ab69696b57b38b846665ee74afeadc7f78c9d6b1d5efe7262e8e0679a27c2bc",
+      "index": 143
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_09.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8151,
+      "rgba_sha256": "c43efa29890a1d247f7ed7a8fea20b37b9d655fb1b86376ffb10dadb9e4c828a",
+      "index": 144
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_10.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8877,
+      "rgba_sha256": "5bb6ba5e4debab6b7462fb923f8f5d9ae7b07cde102e26bc9cbb876dea7b13d6",
+      "index": 145
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_11.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9872,
+      "rgba_sha256": "e972467e51aefd62da817c2c0af2d4eb519941640c2ae49b6441ad3e3b00f667",
+      "index": 146
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_12.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8010,
+      "rgba_sha256": "4758389759504cdd3265634b7edca9c91f734259ecb3925ab2b1a57106ab9ea3",
+      "index": 147
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_13.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10489,
+      "rgba_sha256": "765c71119db61ad27a971249e4ce340c4abbba31a355e609cfd88536b579809a",
+      "index": 148
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_14.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9693,
+      "rgba_sha256": "fd45e030abbf1d7584052dc43ddf99a7210cea87d7094237d2f5d3aec71b6f41",
+      "index": 149
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_15.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11857,
+      "rgba_sha256": "9de3a4bba1676dbd76c02b4044d2cefe4d71450017fdc45b4d1ec60bc614cd13",
+      "index": 150
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_16.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11125,
+      "rgba_sha256": "02ef941ef922eb6d028cd3467c4395a916042bb2b3734afa5461a1672e9a389f",
+      "index": 151
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_17.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11949,
+      "rgba_sha256": "066f2cc622ad2184912559e395f4bad3a1095cad17f24ee563a4a9cf1c2deb0d",
+      "index": 152
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_18.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8888,
+      "rgba_sha256": "1c6057522e1525fe710a974f228d629f5b70aa5cc8a462a70f42add8d36fac85",
+      "index": 153
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_19.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10363,
+      "rgba_sha256": "9a749a0383c986c8c9d3c76893ad0a937e20e02e7ae1611910b38c765220b92c",
+      "index": 154
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_20.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8237,
+      "rgba_sha256": "523691fd94e53e893a678c37b7a55b99f2106e88e10737b8d995a77b8f0b657b",
+      "index": 155
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_21.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7187,
+      "rgba_sha256": "1475b46fdc10bdfebeb88c300d98bfcd1c51f195d0cc7c8351fc64db4bb31d20",
+      "index": 156
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_22.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7686,
+      "rgba_sha256": "71e86a0403d89ce5d77bdda1c70b7faee0e7f8b8fd3b06844bade68cfcc5c7df",
+      "index": 157
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/mage/skill_23.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7930,
+      "rgba_sha256": "6e60106f494b670e25b21acee2737a09946c4031208634ab99193f2dbbb0061d",
+      "index": 158
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/mastery.png",
+      "width": 512,
+      "height": 512,
+      "pixel_bytes": 1048576,
+      "packed_bytes": 612348,
+      "rgba_sha256": "bf176944f8bf3397e9bf6954b30858956d36a37017253eaa0ad979e432983802",
+      "index": 159
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/mastery_64.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10280,
+      "rgba_sha256": "8b69c6f6683f64f79fc3a98c9bc34503e7d5d972c0fc59077784db7ea84c1203",
+      "index": 160
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_01.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8172,
+      "rgba_sha256": "71b2c036be9f8b3516b4efa10c89a708d757930125f262e1d6834b941b04d643",
+      "index": 161
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_02.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9396,
+      "rgba_sha256": "e9d1aeb4de8edd41deb3175caa5753b9b7f6140f2a0f4c947feb0391d95fe1e0",
+      "index": 162
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_03.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10438,
+      "rgba_sha256": "15199ffc8c0ba34c7555bb8952846144348715b76b8762e9506f37a261a0e54a",
+      "index": 163
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_04.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11868,
+      "rgba_sha256": "d24372a6d237871c39572aef673b5e78ac3919ea3844677de4c3006b3df28b45",
+      "index": 164
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_05.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8703,
+      "rgba_sha256": "41cc93e64c51284265860f7c48cb22d3ea6d8f71ae4974319e65fca878fee1fe",
+      "index": 165
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_06.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10329,
+      "rgba_sha256": "abac0e7617d3ec2f1503e2509f104cc293f78be2c67f9133a5067ec8e28b1ac6",
+      "index": 166
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_07.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8573,
+      "rgba_sha256": "90e787ea8657cb1afdacf3c0ee7fb03b63e24323cdd3dbebea4ee33a7d053d2b",
+      "index": 167
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_08.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11423,
+      "rgba_sha256": "db04cc703f724b620259ba09febd54c821c2c7fd492dbd034b16ce0ceb447eb3",
+      "index": 168
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_09.png",
+      "width": 128,
+      "height": 128,
+      "pixel_bytes": 65536,
+      "packed_bytes": 24771,
+      "rgba_sha256": "fe6f5fc3200f6db90f00e76d1819713989641129c4ff8ba5f63408f9606f4e2f",
+      "index": 169
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_10.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8760,
+      "rgba_sha256": "b28901e22992d4c95f5b7a1cb5ab5dcca0983872a6fc20bb93b63753bf35c3c7",
+      "index": 170
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_11.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8958,
+      "rgba_sha256": "a03e0dc88b876f48b760181a119a0c676b6b1b0eb0c5a02efd6f7702d26f87ef",
+      "index": 171
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_12.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9439,
+      "rgba_sha256": "f80cbbe345ccec0517ff5e1c037c7603f87433ee42f444087c4a9f04995edc7a",
+      "index": 172
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_13.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10017,
+      "rgba_sha256": "122eab4dcb67b79836d6715afd73bc8a9c85d1c3ae4ced74362bf1c1208ce47e",
+      "index": 173
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_14.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8963,
+      "rgba_sha256": "1b6b2ae2dc5508874666ca0dff1317214b4a7fbc1f91fcf50fdbc3a6650cb879",
+      "index": 174
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_15.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7901,
+      "rgba_sha256": "b7f62323ff571d3d539f49c1d8d3965b922c9db19a81d0e88e7533460c2ed4e2",
+      "index": 175
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_16.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9589,
+      "rgba_sha256": "4bea06f58ca685a8ccba281c7cac86df4ed0fbc9160be6b8c3e7a5992d11e8e9",
+      "index": 176
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_17.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8711,
+      "rgba_sha256": "9c7174ccb572eef6f3dadd510bf53c0c259ae153a43fee9d5144f69a3ceeead5",
+      "index": 177
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_18.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10777,
+      "rgba_sha256": "12d6e58556ed0b5050d986e632fbd7ceb562670e0ffa77938a5792b8305a325c",
+      "index": 178
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/smith/skill_19.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9495,
+      "rgba_sha256": "5f908997f5b93cf691bef26da2cf53aa3c1d575c1e550f740e49b50c0abe1f9e",
+      "index": 179
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/mastery.png",
+      "width": 256,
+      "height": 256,
+      "pixel_bytes": 262144,
+      "packed_bytes": 141116,
+      "rgba_sha256": "d6ae8216285a0681cd575f58a6a5878d81c227aee0c99dc7cf5ddf1a6a194d6d",
+      "index": 180
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/mastery_64.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7753,
+      "rgba_sha256": "5049122bec28e890863e8b017a0d00b8de6de0e9270dc180c18f1686fa39a0c9",
+      "index": 181
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_01.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9405,
+      "rgba_sha256": "05d0e4ef23975b0cb4752df40d0bec2b2e6604d3430d8cac86af2cbbf1167191",
+      "index": 182
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_02.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10318,
+      "rgba_sha256": "886c16579b1f8d82b3564d9fc7f0c429d43141e77ed50cbb046f80fd5ddcb8ff",
+      "index": 183
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_03.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11197,
+      "rgba_sha256": "59eb61aa0f4abd8e48249b0a8866ebd034328b1dc0885c3cd283d5078a351ebf",
+      "index": 184
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_04.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8875,
+      "rgba_sha256": "8e134afe27422885c219d112ddfbbb3bdd5c4c63e8b52deed433cb83a557bff4",
+      "index": 185
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_05.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9981,
+      "rgba_sha256": "905022a26cd16da015051f4c5d431546fab1428c2a2b9795ef62f352b7229b67",
+      "index": 186
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_06.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8979,
+      "rgba_sha256": "0190f1270b528e4e76d909dff3f827de3d5df47e7f35c41437691222677e1cf3",
+      "index": 187
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_07.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8191,
+      "rgba_sha256": "0d6b24f6ed8bcf2859a4287f3451de72570d696dbce8173693c3ffe33ee42f40",
+      "index": 188
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_08.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11169,
+      "rgba_sha256": "edc534dc6f9ab568b3301c1b21590786597f12d7ee2e94d712ce5184abd2d6d4",
+      "index": 189
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_09.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8655,
+      "rgba_sha256": "aae946211867c5b1d8b6a889b883f8a10447d4b9f02a93b6d0f92f33d7d476ac",
+      "index": 190
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_10.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9075,
+      "rgba_sha256": "e9c0a7055cca007270e9ac2114119f36bb657d42abe3d459bd97a09c4bac780a",
+      "index": 191
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_11.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10439,
+      "rgba_sha256": "de59c299149e5e7edfaed467cb3befa4b7afead48edf2ea33c97fd6b3a242036",
+      "index": 192
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_12.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10801,
+      "rgba_sha256": "2be84f54e7821cb2840630b6eb77b07ef878ac11a329885090a1bea4bdce715c",
+      "index": 193
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_13.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8261,
+      "rgba_sha256": "59a3d693136f8bcba6db1f5eb48de7dcfb3990abfa693be779216a5c7a2d561f",
+      "index": 194
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_14.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9355,
+      "rgba_sha256": "7c3ab97b321dcf531655cce00486465a23422ccad97fc8f9266d8e4a78adcfe7",
+      "index": 195
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_15.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9546,
+      "rgba_sha256": "a96dad8d1e444c2ab38c088b8fd231710fb9788e5cfa3035ded289e0823cf822",
+      "index": 196
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_16.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8252,
+      "rgba_sha256": "c66b82a3c3b0bcbab51f68599f23783770836664fa6502bdfeb5206e742e7c3b",
+      "index": 197
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_17.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7984,
+      "rgba_sha256": "bc6787250e383589e7d38fbaa896c56465c677450d21fdd7b91fcafb0d54ae3e",
+      "index": 198
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_18.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7461,
+      "rgba_sha256": "003c2025fa2f6ed51e64044de263d45204679d81a2ae514114339df7ed7f72c4",
+      "index": 199
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_19.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9436,
+      "rgba_sha256": "47cbed28eefdf9a35077d4d366b8667525a230c5aee8c51c1cb01c26c96b150f",
+      "index": 200
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_20.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10405,
+      "rgba_sha256": "c577137166b3c63168dc9510803e629d9a58def63571d224b316bc434dcc98f2",
+      "index": 201
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_21.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10415,
+      "rgba_sha256": "c3f18a94c041b664a9a76c93f87b357547d11206e87abc0e512646cf1ec39f20",
+      "index": 202
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_22.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7349,
+      "rgba_sha256": "98588454afcd19c963a970f78781cb1e21eed32f76f4ea08026d0127a787950c",
+      "index": 203
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_23.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 6643,
+      "rgba_sha256": "10e42804e0ab4f16d4d6c4912f102e4339e6b318c87af0b60ca504254a052414",
+      "index": 204
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_24.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9051,
+      "rgba_sha256": "d67860a1fc8b3e8fcc063155839505c858ea963c415f64bec3e561d34be18cfa",
+      "index": 205
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_25.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9334,
+      "rgba_sha256": "7ee4c2df4755543cdc905cfa98c4947bbfd8a880c02ad9a2ad47b6ec5746b599",
+      "index": 206
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_26.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9245,
+      "rgba_sha256": "14e4764db62e74a34d1975f456b550cd4e6c8495f79fbc5eba4f8bf13d60a974",
+      "index": 207
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_27.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9283,
+      "rgba_sha256": "1d2bad9cb806ee642069e52ec4405188d5bc0b68a0ef6c1eb564d630d05a6a2b",
+      "index": 208
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_28.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11164,
+      "rgba_sha256": "bfc7e1c8cde13829a1aedd64bddabbbe53929783988177c8a8405e8fc99db399",
+      "index": 209
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_29.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10132,
+      "rgba_sha256": "e51040460891776d2226939985cc6ac391b52a967ea0286b47fec2b93fd595dc",
+      "index": 210
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_30.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8989,
+      "rgba_sha256": "7ac7d721de859198c3732025b259e631837194211e5276ae7227734455d62fc2",
+      "index": 211
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/sorcerer/skill_31.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11676,
+      "rgba_sha256": "22150f8dcfd6451b13f9167259eeff1cfa71a74c8e97f79e5264225e7f4ad329",
+      "index": 212
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/mastery.png",
+      "width": 256,
+      "height": 256,
+      "pixel_bytes": 262144,
+      "packed_bytes": 137105,
+      "rgba_sha256": "43b74d0f183296fe2d97f220b1bb193382156da86807541b9603bcf18f13adda",
+      "index": 213
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/mastery_64.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8311,
+      "rgba_sha256": "ba072a8ea5228192420e1cd9b2ed30410e033203890f33ef3b9d4da37aec684a",
+      "index": 214
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_01.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7109,
+      "rgba_sha256": "62c502c71d24ae5c4a4b37acd5a84f1b2397ac3ea0e44a3e5475bd7d7c50f211",
+      "index": 215
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_02.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10702,
+      "rgba_sha256": "405b6e1b3bc349b105a009a58948d973ede6c9723ed26ad9646ebcf24bc5369a",
+      "index": 216
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_03.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9571,
+      "rgba_sha256": "9c8d5ceee60c8c2a9ffa251cd5479fe33f114fc7360d28aba1255883a7d1518a",
+      "index": 217
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_04.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 5551,
+      "rgba_sha256": "8af1a6cf3ee687e5dabb251d8468fe75e9e8e753f132c8790a689e077e5a3fba",
+      "index": 218
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_05.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9253,
+      "rgba_sha256": "66eadf3429ca8547f703d8052b8cba8d95ea01223c61995b38ae45bc2b05d8f0",
+      "index": 219
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_06.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 6986,
+      "rgba_sha256": "8b556f1690426abfd7c9529edbd6395768cfaf2818bfdac44c1e9b4306b64696",
+      "index": 220
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_07.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9669,
+      "rgba_sha256": "09e4d2d6b72d269e3805819549cbe5dc5cf76ce057e187627c17e1a5f897aacc",
+      "index": 221
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_08.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8305,
+      "rgba_sha256": "f1d65fb03d78b9af945b20e73fe1f91b17c9fb8014b539117c30fe100d5a6942",
+      "index": 222
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_09.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8589,
+      "rgba_sha256": "b7dc4924142e80329cbf95b3a4246b4b6224f928b482b1c7024a46a9781762c9",
+      "index": 223
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_10.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11102,
+      "rgba_sha256": "ce8bbca08890805e75b985fd6b5eb0b210801d662d95b51f2ba9efd1cd29fba4",
+      "index": 224
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_11.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7627,
+      "rgba_sha256": "fe6b930a1ceefd2327796abb465b09b406c479a29c8ecd9e171ef5bc940c11b5",
+      "index": 225
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_12.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9013,
+      "rgba_sha256": "aba4aff448697b15cc579922fdf39c76497d75e4562c5229be30c2476f84092c",
+      "index": 226
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_13.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7939,
+      "rgba_sha256": "69b028df32a2ad306b129f6dbee779859ad4d2f24dbf5864e4da4c923c960741",
+      "index": 227
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_14.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 6921,
+      "rgba_sha256": "9f7bf5c76a256d1dc7d8c7991de92291df68e06a46ec8405ca3676f2284393d3",
+      "index": 228
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_15.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8207,
+      "rgba_sha256": "e3530cbab758db17735fc660fc43746ea3ed374f095b8abd6841150b1d06c0cc",
+      "index": 229
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_16.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 4537,
+      "rgba_sha256": "02a8918fba61b40bb579212f8db6a0f01fdd81a51c76c7b35d3f5fddbd9efcdc",
+      "index": 230
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_17.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 10765,
+      "rgba_sha256": "e95fecdb479dcc4b7cdbc5e7a54c0586e40daad27a8602a1d5ff1a6d31ef7934",
+      "index": 231
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_18.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9268,
+      "rgba_sha256": "7b0871e2696bb9f545c868bad3e0d082a6249c493adceeddbb0656bf747172f5",
+      "index": 232
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_19.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9338,
+      "rgba_sha256": "6ffb6b954a92e14f482bab0e0fde5db5d6662ffd2d61f3ff431072bf4987e377",
+      "index": 233
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_20.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9216,
+      "rgba_sha256": "aced687aae26c96f91fc27f3151ead8ebabbe012c5e4337278aed2d8e1b37254",
+      "index": 234
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_21.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9130,
+      "rgba_sha256": "45998595cdddb122aa58a45837acbe070ac8120ed313fb3bfab8af7760e67431",
+      "index": 235
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_22.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 9139,
+      "rgba_sha256": "54db8fa804220bef4c119e9a1d3d25f1b2adfb3debfd22f2f36b583db9ceaa66",
+      "index": 236
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_23.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 8112,
+      "rgba_sha256": "99d033fbb1f549a64b734f5d6a9e57c1799f96b38d491099b8d88925743dfa1e",
+      "index": 237
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_24.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7696,
+      "rgba_sha256": "ae48c06f86e835d3f800e4e0ecbfed9fddbbeabd5eecf822fd7045244d398708",
+      "index": 238
+    },
+    {
+      "path": "textures/btw_skills/dunmer64/warrior/skill_25.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 11352,
+      "rgba_sha256": "ff4a23487cc301b27fa5a9ae0021b6a1436a93e9339e13ac9124e116c6a4f35c",
+      "index": 239
+    },
+    {
+      "path": "textures/btw_skills/learn_point_disabled.png",
+      "width": 128,
+      "height": 128,
+      "pixel_bytes": 65536,
+      "packed_bytes": 64564,
+      "rgba_sha256": "bacf627f772154021420d567c8e011cd0752a25734b708f791115354a5259860",
+      "index": 240
+    },
+    {
+      "path": "textures/btw_skills/learn_point_enabled.png",
+      "width": 128,
+      "height": 128,
+      "pixel_bytes": 65536,
+      "packed_bytes": 65583,
+      "rgba_sha256": "567c1fb001692a978676180cb4ea2d83a1d08d6d3f4542f487bd7fd3c8e55ef1",
+      "index": 241
+    },
+    {
+      "path": "textures/btw_skills/learn_point_pressed.png",
+      "width": 128,
+      "height": 128,
+      "pixel_bytes": 65536,
+      "packed_bytes": 65531,
+      "rgba_sha256": "2daad39f6eb16a386dfddab3d736f101ed63bcdbbf8a9fef855dd259c76303eb",
+      "index": 242
+    },
+    {
+      "path": "textures/btw_skills/reset_class.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 1140,
+      "rgba_sha256": "ccd9c1b678d89760189fecdbb22faeba65a858a10b01049e729565b84361da82",
+      "index": 243
+    },
+    {
+      "path": "textures/btw_skills/round_mastery_max.png",
+      "width": 160,
+      "height": 160,
+      "pixel_bytes": 102400,
+      "packed_bytes": 6659,
+      "rgba_sha256": "38887f9f5e2e7b2cb1a0f1a221008cd100ac613cbf76c65dd650ff1c83c138f7",
+      "index": 244
+    },
+    {
+      "path": "textures/btw_skills/round_selected.png",
+      "width": 160,
+      "height": 160,
+      "pixel_bytes": 102400,
+      "packed_bytes": 59165,
+      "rgba_sha256": "568f9849df6d86a6b6a1d29312d4eb1fb729d7eb08b00e85bcbf8bafbc9b2cb3",
+      "index": 245
+    },
+    {
+      "path": "textures/btw_skills/spellforge_triangle_left.png",
+      "width": 32,
+      "height": 32,
+      "pixel_bytes": 4096,
+      "packed_bytes": 567,
+      "rgba_sha256": "56de4f679f981c5008ebf96978763fcb9c15ae99d87ea8b39bf1a3ad42ac16a7",
+      "index": 246
+    },
+    {
+      "path": "textures/btw_skills/spellforge_triangle_left_pressed.png",
+      "width": 32,
+      "height": 32,
+      "pixel_bytes": 4096,
+      "packed_bytes": 562,
+      "rgba_sha256": "979ef079369ceec9325b0c534e15c85fed0e8168ba9cfce3d610e05123c877b7",
+      "index": 247
+    },
+    {
+      "path": "textures/btw_skills/square.png",
+      "width": 160,
+      "height": 160,
+      "pixel_bytes": 102400,
+      "packed_bytes": 58879,
+      "rgba_sha256": "fdd70552a3bb1118db422ccef13cb9b155a4a722b2fdcb844c1f557013fd6534",
+      "index": 248
+    },
+    {
+      "path": "textures/btw_skills/square_selected.png",
+      "width": 160,
+      "height": 160,
+      "pixel_bytes": 102400,
+      "packed_bytes": 58879,
+      "rgba_sha256": "dd7e68ffef709b5db64945e04395ad0808f2a1362362fd53cf9ad7663d0f91f2",
+      "index": 249
+    },
+    {
+      "path": "textures/btwauction/auction_button.png",
+      "width": 64,
+      "height": 64,
+      "pixel_bytes": 16384,
+      "packed_bytes": 7266,
+      "rgba_sha256": "9576b273391ebb36dcf3c7addb24c81c3a096fc46594e0d3fef1200fa8aeb472",
+      "index": 250
+    },
+    {
+      "path": "textures/btwauction/bid_active.png",
+      "width": 32,
+      "height": 32,
+      "pixel_bytes": 4096,
+      "packed_bytes": 3035,
+      "rgba_sha256": "e13bc4003127f5fbf392c78b6a6c22d1a6aff825d936746b829b4002d47f21e1",
+      "index": 251
+    },
+    {
+      "path": "textures/btwauction/page_left119.png",
+      "width": 32,
+      "height": 32,
+      "pixel_bytes": 4096,
+      "packed_bytes": 1303,
+      "rgba_sha256": "3c91d4fa4c4a0347f354a29c4fcb7b9ba04c970bfaf35a42b9e8d0a275b2a354",
+      "index": 252
+    },
+    {
+      "path": "textures/btwauction/page_right119.png",
+      "width": 32,
+      "height": 32,
+      "pixel_bytes": 4096,
+      "packed_bytes": 1319,
+      "rgba_sha256": "98b667f87e8288c24a2227001caf297962050629e64d853114e7efadddaba088",
+      "index": 253
+    },
+    {
+      "path": "textures/ui/btw_emoji_101.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 74358,
+      "rgba_sha256": "bd41e2e0c273113190a090c1d72128199b89d20ffbb16e77e5644399c1b4d105",
+      "index": 254
+    },
+    {
+      "path": "textures/ui/btw_emoji_102.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 35949,
+      "rgba_sha256": "5dbbf1e4200dceda87ed5fd04f33e0f8caf66f4e8a99fa5a0a14a747527fb119",
+      "index": 255
+    },
+    {
+      "path": "textures/ui/btw_emoji_103.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 49458,
+      "rgba_sha256": "b2329785fc1fe788e823527731b1230c16b6c7a76160c988f2cfbdae6c466e70",
+      "index": 256
+    },
+    {
+      "path": "textures/ui/btw_emoji_104.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 74512,
+      "rgba_sha256": "cd1a190b0c095b69396fc689029ea6e1cde64a06417e62b8b87e8de579e64ed7",
+      "index": 257
+    },
+    {
+      "path": "textures/ui/btw_emoji_105.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 77039,
+      "rgba_sha256": "418d06cf674be8a3f318832e892a13aef123a8d1528aabd876c278ea493484b9",
+      "index": 258
+    },
+    {
+      "path": "textures/ui/btw_emoji_106.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 84407,
+      "rgba_sha256": "d46201e201fa4eb112f19adbbb22f1d7947825dde8cbd3380115b7c646031926",
+      "index": 259
+    },
+    {
+      "path": "textures/ui/btw_emoji_107.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 65879,
+      "rgba_sha256": "4cad7c54368f5db00516910510f4dbb9848f017c0cc63eecceffb6499f4b3111",
+      "index": 260
+    },
+    {
+      "path": "textures/ui/btw_emoji_108.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 90139,
+      "rgba_sha256": "9c15ba8a3357ae586242edd1d61d47e6519823e2de231a1d4cbe1030a120e55a",
+      "index": 261
+    },
+    {
+      "path": "textures/ui/btw_emoji_109.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 74736,
+      "rgba_sha256": "fc9e7233fa2cafa31395f738eca4145e24188934ab4cdce1b8bd324eb27758be",
+      "index": 262
+    },
+    {
+      "path": "textures/ui/btw_emoji_110.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 66311,
+      "rgba_sha256": "985e71e8b8ca1bbb8f904e8a5fd8b054b97317ddf08a2732ffe6024de6fd63dd",
+      "index": 263
+    },
+    {
+      "path": "textures/ui/btw_emoji_201.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 41274,
+      "rgba_sha256": "36d798e6b25039cc6c07fc7936ee3003e38df84b16627b41cebc8ddfd020cb04",
+      "index": 264
+    },
+    {
+      "path": "textures/ui/btw_emoji_202.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 44511,
+      "rgba_sha256": "b75782413003fbc39cf331a13ac1559fdedd26f724dfd920a928cadd2d930da8",
+      "index": 265
+    },
+    {
+      "path": "textures/ui/btw_emoji_203.png",
+      "width": 768,
+      "height": 64,
+      "pixel_bytes": 196608,
+      "packed_bytes": 126202,
+      "rgba_sha256": "fac6c1b6210ee1f7311a1c799ab5d610eb3cc07a2caefb6fe9e484ba589e124a",
+      "index": 266
+    },
+    {
+      "path": "textures/ui/btw_emoji_204.png",
+      "width": 768,
+      "height": 64,
+      "pixel_bytes": 196608,
+      "packed_bytes": 63327,
+      "rgba_sha256": "ae14af27d478c262d3a91938f77b1305ac434e46aa9d29e09a7276c48b7e7306",
+      "index": 267
+    },
+    {
+      "path": "textures/ui/btw_emoji_205.png",
+      "width": 768,
+      "height": 64,
+      "pixel_bytes": 196608,
+      "packed_bytes": 30999,
+      "rgba_sha256": "051d4e78371b4af59bb921fed347859a0e11a28843e72e2dbe778db8afb19953",
+      "index": 268
+    },
+    {
+      "path": "textures/ui/btw_emoji_206.png",
+      "width": 768,
+      "height": 64,
+      "pixel_bytes": 196608,
+      "packed_bytes": 60861,
+      "rgba_sha256": "11fbd88a6019118314f89d79f78547cbe81b1d01b15da24495d19c7f752a9ceb",
+      "index": 269
+    },
+    {
+      "path": "textures/ui/btw_emoji_207.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 76043,
+      "rgba_sha256": "5ec795a85ce32b43510e0235beb2e6c1f3ca1d3033498b4e575e28b8ebec91c7",
+      "index": 270
+    },
+    {
+      "path": "textures/ui/btw_emoji_208.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 70514,
+      "rgba_sha256": "2520a3d18852e5c66b20fc9fb8a1edb0475dd3f151d6fe1e992e90bf8cbb105c",
+      "index": 271
+    },
+    {
+      "path": "textures/ui/btw_emoji_209.png",
+      "width": 768,
+      "height": 64,
+      "pixel_bytes": 196608,
+      "packed_bytes": 126057,
+      "rgba_sha256": "04ef65e7c3d30e4b86c8c9d6cb442b23f48ac20d62c98f0c5830c5ed2ddb793c",
+      "index": 272
+    },
+    {
+      "path": "textures/ui/btw_emoji_210.png",
+      "width": 768,
+      "height": 64,
+      "pixel_bytes": 196608,
+      "packed_bytes": 67146,
+      "rgba_sha256": "4ee91297e19cd2a08cfe289a022d52f930fb7c877c5b4b08e268c00dd819d96c",
+      "index": 273
+    },
+    {
+      "path": "textures/ui/btw_emoji_211.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 88028,
+      "rgba_sha256": "c689627bf78f4e686133af509b7adec3cccd99936304501edef994c2821f1b49",
+      "index": 274
+    },
+    {
+      "path": "textures/ui/btw_emoji_212.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 58101,
+      "rgba_sha256": "f92390d6e21e8dadb7940ae82e3df0166f1694fb3c8d027f2f81a39b7bc12334",
+      "index": 275
+    },
+    {
+      "path": "textures/ui/btw_emoji_213.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 58260,
+      "rgba_sha256": "671e4c28ad083c276ac3c87b298aa230df2ea69ddb40f1e83b27522d121ec1f5",
+      "index": 276
+    },
+    {
+      "path": "textures/ui/btw_emoji_214.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 74805,
+      "rgba_sha256": "2b645750c59a558466d18a822a051c886e5e3d41e4e80b2914c36e1df6a2c8eb",
+      "index": 277
+    },
+    {
+      "path": "textures/ui/btw_emoji_215.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 80019,
+      "rgba_sha256": "e377836dfb4d2fc778bab686c5a1dbda8be936908051909745b951d80c0d64ca",
+      "index": 278
+    },
+    {
+      "path": "textures/ui/btw_emoji_216.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 70221,
+      "rgba_sha256": "4c4b2fcbb3378eee54d0bec8d87538f9fe46a44e3ea8d59fad53bd9b3d3e0ea6",
+      "index": 279
+    },
+    {
+      "path": "textures/ui/btw_emoji_217.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 79662,
+      "rgba_sha256": "f317f3f2609da4300a526b719b20b1da62e7335fc51a22178a460e62b520896e",
+      "index": 280
+    },
+    {
+      "path": "textures/ui/btw_emoji_218.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 80390,
+      "rgba_sha256": "b54bb9eebd3caec11bb73f1b565cafffd9a2492250e9f94370f5c3eec6b41a71",
+      "index": 281
+    },
+    {
+      "path": "textures/ui/btw_emoji_219.png",
+      "width": 512,
+      "height": 64,
+      "pixel_bytes": 131072,
+      "packed_bytes": 84836,
+      "rgba_sha256": "bab3f8769cedab4eddf55679d8e3eaaa5d8120e687fe4e1dd87b4451c102308b",
+      "index": 282
+    },
+    {
+      "path": "textures/ui/btw_tabs_closed.png",
+      "width": 20,
+      "height": 20,
+      "pixel_bytes": 1600,
+      "packed_bytes": 485,
+      "rgba_sha256": "287e476688bfab806b4b9cf028f18c553f995ff4a97f907b45efe308e25c31f5",
+      "index": 283
+    },
+    {
+      "path": "textures/ui/btw_tabs_open.png",
+      "width": 20,
+      "height": 20,
+      "pixel_bytes": 1600,
+      "packed_bytes": 499,
+      "rgba_sha256": "f36f3a8dd1f1389364fece069f0d3d14b238693a49fe00e76b7ce4c1650d3d55",
+      "index": 284
+    }
+  ],
+  "aliases": {
+    "textures/btw_skills/spellforge_triangle_left.png": "textures/btw_skills/spellforge_triangle_left.png",
+    "textures/btw_skills/back_enabled.png": "textures/btw_skills/back_enabled.png",
+    "textures/btw_skills/learn_point_pressed.png": "textures/btw_skills/learn_point_pressed.png",
+    "textures/btw_skills/daedric_strip.png": "textures/btw_skills/daedric_strip.png",
+    "textures/btw_skills/round_mastery_max.png": "textures/btw_skills/round_mastery_max.png",
+    "textures/btw_skills/learn_point_disabled.png": "textures/btw_skills/learn_point_disabled.png",
+    "textures/btw_skills/reset_class.png": "textures/btw_skills/reset_class.png",
+    "textures/btw_skills/square_selected.png": "textures/btw_skills/square_selected.png",
+    "textures/btw_skills/square.png": "textures/btw_skills/square.png",
+    "textures/btw_skills/round_selected.png": "textures/btw_skills/round_selected.png",
+    "textures/btw_skills/back_disabled.png": "textures/btw_skills/back_disabled.png",
+    "textures/btw_skills/spellforge_triangle_left_pressed.png": "textures/btw_skills/spellforge_triangle_left_pressed.png",
+    "textures/btw_skills/learn_point_enabled.png": "textures/btw_skills/learn_point_enabled.png",
+    "textures/btw_skills/dunmer64/smith/skill_17.png": "textures/btw_skills/dunmer64/smith/skill_17.png",
+    "textures/btw_skills/dunmer64/smith/skill_03.png": "textures/btw_skills/dunmer64/smith/skill_03.png",
+    "textures/btw_skills/dunmer64/smith/skill_14.png": "textures/btw_skills/dunmer64/smith/skill_14.png",
+    "textures/btw_skills/dunmer64/smith/skill_10.png": "textures/btw_skills/dunmer64/smith/skill_10.png",
+    "textures/btw_skills/dunmer64/smith/skill_01.png": "textures/btw_skills/dunmer64/smith/skill_01.png",
+    "textures/btw_skills/dunmer64/smith/skill_19.png": "textures/btw_skills/dunmer64/smith/skill_19.png",
+    "textures/btw_skills/dunmer64/smith/skill_08.png": "textures/btw_skills/dunmer64/smith/skill_08.png",
+    "textures/btw_skills/dunmer64/smith/skill_05.png": "textures/btw_skills/dunmer64/smith/skill_05.png",
+    "textures/btw_skills/dunmer64/smith/skill_12.png": "textures/btw_skills/dunmer64/smith/skill_12.png",
+    "textures/btw_skills/dunmer64/smith/skill_15.png": "textures/btw_skills/dunmer64/smith/skill_15.png",
+    "textures/btw_skills/dunmer64/smith/skill_09.png": "textures/btw_skills/dunmer64/smith/skill_09.png",
+    "textures/btw_skills/dunmer64/smith/skill_11.png": "textures/btw_skills/dunmer64/smith/skill_11.png",
+    "textures/btw_skills/dunmer64/smith/skill_07.png": "textures/btw_skills/dunmer64/smith/skill_07.png",
+    "textures/btw_skills/dunmer64/smith/skill_04.png": "textures/btw_skills/dunmer64/smith/skill_04.png",
+    "textures/btw_skills/dunmer64/smith/skill_13.png": "textures/btw_skills/dunmer64/smith/skill_13.png",
+    "textures/btw_skills/dunmer64/smith/skill_16.png": "textures/btw_skills/dunmer64/smith/skill_16.png",
+    "textures/btw_skills/dunmer64/smith/mastery.png": "textures/btw_skills/dunmer64/smith/mastery.png",
+    "textures/btw_skills/dunmer64/smith/skill_06.png": "textures/btw_skills/dunmer64/smith/skill_06.png",
+    "textures/btw_skills/dunmer64/smith/mastery_64.png": "textures/btw_skills/dunmer64/smith/mastery_64.png",
+    "textures/btw_skills/dunmer64/smith/skill_02.png": "textures/btw_skills/dunmer64/smith/skill_02.png",
+    "textures/btw_skills/dunmer64/smith/skill_18.png": "textures/btw_skills/dunmer64/smith/skill_18.png",
+    "textures/btw_skills/dunmer64/assassin/skill_17.png": "textures/btw_skills/dunmer64/assassin/skill_17.png",
+    "textures/btw_skills/dunmer64/assassin/skill_03.png": "textures/btw_skills/dunmer64/assassin/skill_03.png",
+    "textures/btw_skills/dunmer64/assassin/skill_14.png": "textures/btw_skills/dunmer64/assassin/skill_14.png",
+    "textures/btw_skills/dunmer64/assassin/skill_10.png": "textures/btw_skills/dunmer64/assassin/skill_10.png",
+    "textures/btw_skills/dunmer64/assassin/skill_01.png": "textures/btw_skills/dunmer64/assassin/skill_01.png",
+    "textures/btw_skills/dunmer64/assassin/skill_19.png": "textures/btw_skills/dunmer64/assassin/skill_19.png",
+    "textures/btw_skills/dunmer64/assassin/skill_08.png": "textures/btw_skills/dunmer64/assassin/skill_08.png",
+    "textures/btw_skills/dunmer64/assassin/skill_20.png": "textures/btw_skills/dunmer64/assassin/skill_20.png",
+    "textures/btw_skills/dunmer64/assassin/skill_05.png": "textures/btw_skills/dunmer64/assassin/skill_05.png",
+    "textures/btw_skills/dunmer64/assassin/skill_12.png": "textures/btw_skills/dunmer64/assassin/skill_12.png",
+    "textures/btw_skills/dunmer64/assassin/skill_15.png": "textures/btw_skills/dunmer64/assassin/skill_15.png",
+    "textures/btw_skills/dunmer64/assassin/skill_09.png": "textures/btw_skills/dunmer64/assassin/skill_09.png",
+    "textures/btw_skills/dunmer64/assassin/skill_11.png": "textures/btw_skills/dunmer64/assassin/skill_11.png",
+    "textures/btw_skills/dunmer64/assassin/skill_21.png": "textures/btw_skills/dunmer64/assassin/skill_21.png",
+    "textures/btw_skills/dunmer64/assassin/skill_07.png": "textures/btw_skills/dunmer64/assassin/skill_07.png",
+    "textures/btw_skills/dunmer64/assassin/skill_24.png": "textures/btw_skills/dunmer64/assassin/skill_24.png",
+    "textures/btw_skills/dunmer64/assassin/skill_04.png": "textures/btw_skills/dunmer64/assassin/skill_04.png",
+    "textures/btw_skills/dunmer64/assassin/skill_23.png": "textures/btw_skills/dunmer64/assassin/skill_23.png",
+    "textures/btw_skills/dunmer64/assassin/skill_13.png": "textures/btw_skills/dunmer64/assassin/skill_13.png",
+    "textures/btw_skills/dunmer64/assassin/skill_16.png": "textures/btw_skills/dunmer64/assassin/skill_16.png",
+    "textures/btw_skills/dunmer64/assassin/mastery.png": "textures/btw_skills/dunmer64/assassin/mastery.png",
+    "textures/btw_skills/dunmer64/assassin/skill_06.png": "textures/btw_skills/dunmer64/assassin/skill_06.png",
+    "textures/btw_skills/dunmer64/assassin/mastery_64.png": "textures/btw_skills/dunmer64/assassin/mastery_64.png",
+    "textures/btw_skills/dunmer64/assassin/skill_22.png": "textures/btw_skills/dunmer64/assassin/skill_22.png",
+    "textures/btw_skills/dunmer64/assassin/skill_02.png": "textures/btw_skills/dunmer64/assassin/skill_02.png",
+    "textures/btw_skills/dunmer64/assassin/skill_18.png": "textures/btw_skills/dunmer64/assassin/skill_18.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_17.png": "textures/btw_skills/dunmer64/alchemist/skill_17.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_03.png": "textures/btw_skills/dunmer64/alchemist/skill_03.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_14.png": "textures/btw_skills/dunmer64/alchemist/skill_14.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_10.png": "textures/btw_skills/dunmer64/alchemist/skill_10.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_01.png": "textures/btw_skills/dunmer64/alchemist/skill_01.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_19.png": "textures/btw_skills/dunmer64/alchemist/skill_19.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_08.png": "textures/btw_skills/dunmer64/alchemist/skill_08.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_20.png": "textures/btw_skills/dunmer64/alchemist/skill_20.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_05.png": "textures/btw_skills/dunmer64/alchemist/skill_05.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_12.png": "textures/btw_skills/dunmer64/alchemist/skill_12.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_15.png": "textures/btw_skills/dunmer64/alchemist/skill_15.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_09.png": "textures/btw_skills/dunmer64/alchemist/skill_09.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_11.png": "textures/btw_skills/dunmer64/alchemist/skill_11.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_21.png": "textures/btw_skills/dunmer64/alchemist/skill_21.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_07.png": "textures/btw_skills/dunmer64/alchemist/skill_07.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_04.png": "textures/btw_skills/dunmer64/alchemist/skill_04.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_13.png": "textures/btw_skills/dunmer64/alchemist/skill_13.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_16.png": "textures/btw_skills/dunmer64/alchemist/skill_16.png",
+    "textures/btw_skills/dunmer64/alchemist/mastery.png": "textures/btw_skills/dunmer64/alchemist/mastery.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_06.png": "textures/btw_skills/dunmer64/alchemist/skill_06.png",
+    "textures/btw_skills/dunmer64/alchemist/mastery_64.png": "textures/btw_skills/dunmer64/alchemist/mastery_64.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_22.png": "textures/btw_skills/dunmer64/alchemist/skill_22.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_02.png": "textures/btw_skills/dunmer64/alchemist/skill_02.png",
+    "textures/btw_skills/dunmer64/alchemist/skill_18.png": "textures/btw_skills/dunmer64/alchemist/skill_18.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_17.png": "textures/btw_skills/dunmer64/sorcerer/skill_17.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_03.png": "textures/btw_skills/dunmer64/sorcerer/skill_03.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_14.png": "textures/btw_skills/dunmer64/sorcerer/skill_14.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_10.png": "textures/btw_skills/dunmer64/sorcerer/skill_10.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_01.png": "textures/btw_skills/dunmer64/sorcerer/skill_01.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_26.png": "textures/btw_skills/dunmer64/sorcerer/skill_26.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_19.png": "textures/btw_skills/dunmer64/sorcerer/skill_19.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_08.png": "textures/btw_skills/dunmer64/sorcerer/skill_08.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_29.png": "textures/btw_skills/dunmer64/sorcerer/skill_29.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_20.png": "textures/btw_skills/dunmer64/sorcerer/skill_20.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_30.png": "textures/btw_skills/dunmer64/sorcerer/skill_30.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_05.png": "textures/btw_skills/dunmer64/sorcerer/skill_05.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_12.png": "textures/btw_skills/dunmer64/sorcerer/skill_12.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_31.png": "textures/btw_skills/dunmer64/sorcerer/skill_31.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_15.png": "textures/btw_skills/dunmer64/sorcerer/skill_15.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_09.png": "textures/btw_skills/dunmer64/sorcerer/skill_09.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_28.png": "textures/btw_skills/dunmer64/sorcerer/skill_28.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_11.png": "textures/btw_skills/dunmer64/sorcerer/skill_11.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_21.png": "textures/btw_skills/dunmer64/sorcerer/skill_21.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_07.png": "textures/btw_skills/dunmer64/sorcerer/skill_07.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_27.png": "textures/btw_skills/dunmer64/sorcerer/skill_27.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_24.png": "textures/btw_skills/dunmer64/sorcerer/skill_24.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_04.png": "textures/btw_skills/dunmer64/sorcerer/skill_04.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_23.png": "textures/btw_skills/dunmer64/sorcerer/skill_23.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_13.png": "textures/btw_skills/dunmer64/sorcerer/skill_13.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_16.png": "textures/btw_skills/dunmer64/sorcerer/skill_16.png",
+    "textures/btw_skills/dunmer64/sorcerer/mastery.png": "textures/btw_skills/dunmer64/sorcerer/mastery.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_25.png": "textures/btw_skills/dunmer64/sorcerer/skill_25.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_06.png": "textures/btw_skills/dunmer64/sorcerer/skill_06.png",
+    "textures/btw_skills/dunmer64/sorcerer/mastery_64.png": "textures/btw_skills/dunmer64/sorcerer/mastery_64.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_22.png": "textures/btw_skills/dunmer64/sorcerer/skill_22.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_02.png": "textures/btw_skills/dunmer64/sorcerer/skill_02.png",
+    "textures/btw_skills/dunmer64/sorcerer/skill_18.png": "textures/btw_skills/dunmer64/sorcerer/skill_18.png",
+    "textures/btw_skills/dunmer64/healer/skill_17.png": "textures/btw_skills/dunmer64/healer/skill_17.png",
+    "textures/btw_skills/dunmer64/healer/skill_03.png": "textures/btw_skills/dunmer64/healer/skill_03.png",
+    "textures/btw_skills/dunmer64/healer/skill_14.png": "textures/btw_skills/dunmer64/healer/skill_14.png",
+    "textures/btw_skills/dunmer64/healer/skill_10.png": "textures/btw_skills/dunmer64/healer/skill_10.png",
+    "textures/btw_skills/dunmer64/healer/skill_01.png": "textures/btw_skills/dunmer64/healer/skill_01.png",
+    "textures/btw_skills/dunmer64/healer/skill_19.png": "textures/btw_skills/dunmer64/healer/skill_19.png",
+    "textures/btw_skills/dunmer64/healer/skill_08.png": "textures/btw_skills/dunmer64/healer/skill_08.png",
+    "textures/btw_skills/dunmer64/healer/skill_20.png": "textures/btw_skills/dunmer64/healer/skill_20.png",
+    "textures/btw_skills/dunmer64/healer/skill_05.png": "textures/btw_skills/dunmer64/healer/skill_05.png",
+    "textures/btw_skills/dunmer64/healer/skill_12.png": "textures/btw_skills/dunmer64/healer/skill_12.png",
+    "textures/btw_skills/dunmer64/healer/skill_15.png": "textures/btw_skills/dunmer64/healer/skill_15.png",
+    "textures/btw_skills/dunmer64/healer/skill_09.png": "textures/btw_skills/dunmer64/healer/skill_09.png",
+    "textures/btw_skills/dunmer64/healer/skill_11.png": "textures/btw_skills/dunmer64/healer/skill_11.png",
+    "textures/btw_skills/dunmer64/healer/skill_21.png": "textures/btw_skills/dunmer64/healer/skill_21.png",
+    "textures/btw_skills/dunmer64/healer/skill_07.png": "textures/btw_skills/dunmer64/healer/skill_07.png",
+    "textures/btw_skills/dunmer64/healer/skill_24.png": "textures/btw_skills/dunmer64/healer/skill_24.png",
+    "textures/btw_skills/dunmer64/healer/skill_04.png": "textures/btw_skills/dunmer64/healer/skill_04.png",
+    "textures/btw_skills/dunmer64/healer/skill_23.png": "textures/btw_skills/dunmer64/healer/skill_23.png",
+    "textures/btw_skills/dunmer64/healer/skill_13.png": "textures/btw_skills/dunmer64/healer/skill_13.png",
+    "textures/btw_skills/dunmer64/healer/skill_16.png": "textures/btw_skills/dunmer64/healer/skill_16.png",
+    "textures/btw_skills/dunmer64/healer/mastery.png": "textures/btw_skills/dunmer64/healer/mastery.png",
+    "textures/btw_skills/dunmer64/healer/skill_25.png": "textures/btw_skills/dunmer64/healer/skill_25.png",
+    "textures/btw_skills/dunmer64/healer/skill_06.png": "textures/btw_skills/dunmer64/healer/skill_06.png",
+    "textures/btw_skills/dunmer64/healer/mastery_64.png": "textures/btw_skills/dunmer64/healer/mastery_64.png",
+    "textures/btw_skills/dunmer64/healer/skill_22.png": "textures/btw_skills/dunmer64/healer/skill_22.png",
+    "textures/btw_skills/dunmer64/healer/skill_02.png": "textures/btw_skills/dunmer64/healer/skill_02.png",
+    "textures/btw_skills/dunmer64/healer/skill_18.png": "textures/btw_skills/dunmer64/healer/skill_18.png",
+    "textures/btw_skills/dunmer64/warrior/skill_17.png": "textures/btw_skills/dunmer64/warrior/skill_17.png",
+    "textures/btw_skills/dunmer64/warrior/skill_03.png": "textures/btw_skills/dunmer64/warrior/skill_03.png",
+    "textures/btw_skills/dunmer64/warrior/skill_14.png": "textures/btw_skills/dunmer64/warrior/skill_14.png",
+    "textures/btw_skills/dunmer64/warrior/skill_10.png": "textures/btw_skills/dunmer64/warrior/skill_10.png",
+    "textures/btw_skills/dunmer64/warrior/skill_01.png": "textures/btw_skills/dunmer64/warrior/skill_01.png",
+    "textures/btw_skills/dunmer64/warrior/skill_19.png": "textures/btw_skills/dunmer64/warrior/skill_19.png",
+    "textures/btw_skills/dunmer64/warrior/skill_08.png": "textures/btw_skills/dunmer64/warrior/skill_08.png",
+    "textures/btw_skills/dunmer64/warrior/skill_20.png": "textures/btw_skills/dunmer64/warrior/skill_20.png",
+    "textures/btw_skills/dunmer64/warrior/skill_05.png": "textures/btw_skills/dunmer64/warrior/skill_05.png",
+    "textures/btw_skills/dunmer64/warrior/skill_12.png": "textures/btw_skills/dunmer64/warrior/skill_12.png",
+    "textures/btw_skills/dunmer64/warrior/skill_15.png": "textures/btw_skills/dunmer64/warrior/skill_15.png",
+    "textures/btw_skills/dunmer64/warrior/skill_09.png": "textures/btw_skills/dunmer64/warrior/skill_09.png",
+    "textures/btw_skills/dunmer64/warrior/skill_11.png": "textures/btw_skills/dunmer64/warrior/skill_11.png",
+    "textures/btw_skills/dunmer64/warrior/skill_21.png": "textures/btw_skills/dunmer64/warrior/skill_21.png",
+    "textures/btw_skills/dunmer64/warrior/skill_07.png": "textures/btw_skills/dunmer64/warrior/skill_07.png",
+    "textures/btw_skills/dunmer64/warrior/skill_24.png": "textures/btw_skills/dunmer64/warrior/skill_24.png",
+    "textures/btw_skills/dunmer64/warrior/skill_04.png": "textures/btw_skills/dunmer64/warrior/skill_04.png",
+    "textures/btw_skills/dunmer64/warrior/skill_23.png": "textures/btw_skills/dunmer64/warrior/skill_23.png",
+    "textures/btw_skills/dunmer64/warrior/skill_13.png": "textures/btw_skills/dunmer64/warrior/skill_13.png",
+    "textures/btw_skills/dunmer64/warrior/skill_16.png": "textures/btw_skills/dunmer64/warrior/skill_16.png",
+    "textures/btw_skills/dunmer64/warrior/mastery.png": "textures/btw_skills/dunmer64/warrior/mastery.png",
+    "textures/btw_skills/dunmer64/warrior/skill_25.png": "textures/btw_skills/dunmer64/warrior/skill_25.png",
+    "textures/btw_skills/dunmer64/warrior/skill_06.png": "textures/btw_skills/dunmer64/warrior/skill_06.png",
+    "textures/btw_skills/dunmer64/warrior/mastery_64.png": "textures/btw_skills/dunmer64/warrior/mastery_64.png",
+    "textures/btw_skills/dunmer64/warrior/skill_22.png": "textures/btw_skills/dunmer64/warrior/skill_22.png",
+    "textures/btw_skills/dunmer64/warrior/skill_02.png": "textures/btw_skills/dunmer64/warrior/skill_02.png",
+    "textures/btw_skills/dunmer64/warrior/skill_18.png": "textures/btw_skills/dunmer64/warrior/skill_18.png",
+    "textures/btw_skills/dunmer64/archer/skill_17.png": "textures/btw_skills/dunmer64/archer/skill_17.png",
+    "textures/btw_skills/dunmer64/archer/skill_03.png": "textures/btw_skills/dunmer64/archer/skill_03.png",
+    "textures/btw_skills/dunmer64/archer/skill_14.png": "textures/btw_skills/dunmer64/archer/skill_14.png",
+    "textures/btw_skills/dunmer64/archer/skill_10.png": "textures/btw_skills/dunmer64/archer/skill_10.png",
+    "textures/btw_skills/dunmer64/archer/skill_01.png": "textures/btw_skills/dunmer64/archer/skill_01.png",
+    "textures/btw_skills/dunmer64/archer/skill_19.png": "textures/btw_skills/dunmer64/archer/skill_19.png",
+    "textures/btw_skills/dunmer64/archer/skill_08.png": "textures/btw_skills/dunmer64/archer/skill_08.png",
+    "textures/btw_skills/dunmer64/archer/skill_20.png": "textures/btw_skills/dunmer64/archer/skill_20.png",
+    "textures/btw_skills/dunmer64/archer/skill_05.png": "textures/btw_skills/dunmer64/archer/skill_05.png",
+    "textures/btw_skills/dunmer64/archer/skill_12.png": "textures/btw_skills/dunmer64/archer/skill_12.png",
+    "textures/btw_skills/dunmer64/archer/skill_15.png": "textures/btw_skills/dunmer64/archer/skill_15.png",
+    "textures/btw_skills/dunmer64/archer/skill_09.png": "textures/btw_skills/dunmer64/archer/skill_09.png",
+    "textures/btw_skills/dunmer64/archer/skill_11.png": "textures/btw_skills/dunmer64/archer/skill_11.png",
+    "textures/btw_skills/dunmer64/archer/skill_21.png": "textures/btw_skills/dunmer64/archer/skill_21.png",
+    "textures/btw_skills/dunmer64/archer/skill_07.png": "textures/btw_skills/dunmer64/archer/skill_07.png",
+    "textures/btw_skills/dunmer64/archer/skill_24.png": "textures/btw_skills/dunmer64/archer/skill_24.png",
+    "textures/btw_skills/dunmer64/archer/skill_04.png": "textures/btw_skills/dunmer64/archer/skill_04.png",
+    "textures/btw_skills/dunmer64/archer/skill_23.png": "textures/btw_skills/dunmer64/archer/skill_23.png",
+    "textures/btw_skills/dunmer64/archer/skill_13.png": "textures/btw_skills/dunmer64/archer/skill_13.png",
+    "textures/btw_skills/dunmer64/archer/skill_16.png": "textures/btw_skills/dunmer64/archer/skill_16.png",
+    "textures/btw_skills/dunmer64/archer/mastery.png": "textures/btw_skills/dunmer64/archer/mastery.png",
+    "textures/btw_skills/dunmer64/archer/skill_25.png": "textures/btw_skills/dunmer64/archer/skill_25.png",
+    "textures/btw_skills/dunmer64/archer/skill_06.png": "textures/btw_skills/dunmer64/archer/skill_06.png",
+    "textures/btw_skills/dunmer64/archer/mastery_64.png": "textures/btw_skills/dunmer64/archer/mastery_64.png",
+    "textures/btw_skills/dunmer64/archer/skill_22.png": "textures/btw_skills/dunmer64/archer/skill_22.png",
+    "textures/btw_skills/dunmer64/archer/skill_02.png": "textures/btw_skills/dunmer64/archer/skill_02.png",
+    "textures/btw_skills/dunmer64/archer/skill_18.png": "textures/btw_skills/dunmer64/archer/skill_18.png",
+    "textures/btw_skills/dunmer64/mage/skill_17.png": "textures/btw_skills/dunmer64/mage/skill_17.png",
+    "textures/btw_skills/dunmer64/mage/skill_03.png": "textures/btw_skills/dunmer64/mage/skill_03.png",
+    "textures/btw_skills/dunmer64/mage/skill_14.png": "textures/btw_skills/dunmer64/mage/skill_14.png",
+    "textures/btw_skills/dunmer64/mage/skill_10.png": "textures/btw_skills/dunmer64/mage/skill_10.png",
+    "textures/btw_skills/dunmer64/mage/skill_01.png": "textures/btw_skills/dunmer64/mage/skill_01.png",
+    "textures/btw_skills/dunmer64/mage/skill_19.png": "textures/btw_skills/dunmer64/mage/skill_19.png",
+    "textures/btw_skills/dunmer64/mage/skill_08.png": "textures/btw_skills/dunmer64/mage/skill_08.png",
+    "textures/btw_skills/dunmer64/mage/skill_20.png": "textures/btw_skills/dunmer64/mage/skill_20.png",
+    "textures/btw_skills/dunmer64/mage/skill_05.png": "textures/btw_skills/dunmer64/mage/skill_05.png",
+    "textures/btw_skills/dunmer64/mage/skill_12.png": "textures/btw_skills/dunmer64/mage/skill_12.png",
+    "textures/btw_skills/dunmer64/mage/skill_15.png": "textures/btw_skills/dunmer64/mage/skill_15.png",
+    "textures/btw_skills/dunmer64/mage/skill_09.png": "textures/btw_skills/dunmer64/mage/skill_09.png",
+    "textures/btw_skills/dunmer64/mage/skill_11.png": "textures/btw_skills/dunmer64/mage/skill_11.png",
+    "textures/btw_skills/dunmer64/mage/skill_21.png": "textures/btw_skills/dunmer64/mage/skill_21.png",
+    "textures/btw_skills/dunmer64/mage/skill_07.png": "textures/btw_skills/dunmer64/mage/skill_07.png",
+    "textures/btw_skills/dunmer64/mage/skill_04.png": "textures/btw_skills/dunmer64/mage/skill_04.png",
+    "textures/btw_skills/dunmer64/mage/skill_23.png": "textures/btw_skills/dunmer64/mage/skill_23.png",
+    "textures/btw_skills/dunmer64/mage/skill_13.png": "textures/btw_skills/dunmer64/mage/skill_13.png",
+    "textures/btw_skills/dunmer64/mage/skill_16.png": "textures/btw_skills/dunmer64/mage/skill_16.png",
+    "textures/btw_skills/dunmer64/mage/mastery.png": "textures/btw_skills/dunmer64/mage/mastery.png",
+    "textures/btw_skills/dunmer64/mage/skill_06.png": "textures/btw_skills/dunmer64/mage/skill_06.png",
+    "textures/btw_skills/dunmer64/mage/mastery_64.png": "textures/btw_skills/dunmer64/mage/mastery_64.png",
+    "textures/btw_skills/dunmer64/mage/skill_22.png": "textures/btw_skills/dunmer64/mage/skill_22.png",
+    "textures/btw_skills/dunmer64/mage/skill_02.png": "textures/btw_skills/dunmer64/mage/skill_02.png",
+    "textures/btw_skills/dunmer64/mage/skill_18.png": "textures/btw_skills/dunmer64/mage/skill_18.png",
+    "textures/btw_skills/dunmer64/defender/skill_17.png": "textures/btw_skills/dunmer64/defender/skill_17.png",
+    "textures/btw_skills/dunmer64/defender/skill_03.png": "textures/btw_skills/dunmer64/defender/skill_03.png",
+    "textures/btw_skills/dunmer64/defender/skill_14.png": "textures/btw_skills/dunmer64/defender/skill_14.png",
+    "textures/btw_skills/dunmer64/defender/skill_10.png": "textures/btw_skills/dunmer64/defender/skill_10.png",
+    "textures/btw_skills/dunmer64/defender/skill_01.png": "textures/btw_skills/dunmer64/defender/skill_01.png",
+    "textures/btw_skills/dunmer64/defender/skill_19.png": "textures/btw_skills/dunmer64/defender/skill_19.png",
+    "textures/btw_skills/dunmer64/defender/skill_08.png": "textures/btw_skills/dunmer64/defender/skill_08.png",
+    "textures/btw_skills/dunmer64/defender/skill_20.png": "textures/btw_skills/dunmer64/defender/skill_20.png",
+    "textures/btw_skills/dunmer64/defender/skill_05.png": "textures/btw_skills/dunmer64/defender/skill_05.png",
+    "textures/btw_skills/dunmer64/defender/skill_12.png": "textures/btw_skills/dunmer64/defender/skill_12.png",
+    "textures/btw_skills/dunmer64/defender/skill_15.png": "textures/btw_skills/dunmer64/defender/skill_15.png",
+    "textures/btw_skills/dunmer64/defender/skill_09.png": "textures/btw_skills/dunmer64/defender/skill_09.png",
+    "textures/btw_skills/dunmer64/defender/skill_11.png": "textures/btw_skills/dunmer64/defender/skill_11.png",
+    "textures/btw_skills/dunmer64/defender/skill_21.png": "textures/btw_skills/dunmer64/defender/skill_21.png",
+    "textures/btw_skills/dunmer64/defender/skill_07.png": "textures/btw_skills/dunmer64/defender/skill_07.png",
+    "textures/btw_skills/dunmer64/defender/skill_24.png": "textures/btw_skills/dunmer64/defender/skill_24.png",
+    "textures/btw_skills/dunmer64/defender/skill_04.png": "textures/btw_skills/dunmer64/defender/skill_04.png",
+    "textures/btw_skills/dunmer64/defender/skill_23.png": "textures/btw_skills/dunmer64/defender/skill_23.png",
+    "textures/btw_skills/dunmer64/defender/skill_13.png": "textures/btw_skills/dunmer64/defender/skill_13.png",
+    "textures/btw_skills/dunmer64/defender/skill_16.png": "textures/btw_skills/dunmer64/defender/skill_16.png",
+    "textures/btw_skills/dunmer64/defender/mastery.png": "textures/btw_skills/dunmer64/defender/mastery.png",
+    "textures/btw_skills/dunmer64/defender/skill_25.png": "textures/btw_skills/dunmer64/defender/skill_25.png",
+    "textures/btw_skills/dunmer64/defender/skill_06.png": "textures/btw_skills/dunmer64/defender/skill_06.png",
+    "textures/btw_skills/dunmer64/defender/mastery_64.png": "textures/btw_skills/dunmer64/defender/mastery_64.png",
+    "textures/btw_skills/dunmer64/defender/skill_22.png": "textures/btw_skills/dunmer64/defender/skill_22.png",
+    "textures/btw_skills/dunmer64/defender/skill_02.png": "textures/btw_skills/dunmer64/defender/skill_02.png",
+    "textures/btw_skills/dunmer64/defender/skill_18.png": "textures/btw_skills/dunmer64/defender/skill_18.png",
+    "textures/ui/btw_emoji_201.png": "textures/ui/btw_emoji_201.png",
+    "textures/ui/btw_emoji_216.png": "textures/ui/btw_emoji_216.png",
+    "textures/ui/btw_emoji_206.png": "textures/ui/btw_emoji_206.png",
+    "textures/ui/btw_emoji_203.png": "textures/ui/btw_emoji_203.png",
+    "textures/ui/btw_emoji_103.png": "textures/ui/btw_emoji_103.png",
+    "textures/ui/btw_emoji_102.png": "textures/ui/btw_emoji_102.png",
+    "textures/ui/btw_emoji_109.png": "textures/ui/btw_emoji_109.png",
+    "textures/ui/btw_emoji_205.png": "textures/ui/btw_emoji_205.png",
+    "textures/ui/btw_emoji_105.png": "textures/ui/btw_emoji_105.png",
+    "textures/ui/btw_emoji_218.png": "textures/ui/btw_emoji_218.png",
+    "textures/ui/btw_emoji_107.png": "textures/ui/btw_emoji_107.png",
+    "textures/ui/btw_emoji_104.png": "textures/ui/btw_emoji_104.png",
+    "textures/ui/btw_emoji_202.png": "textures/ui/btw_emoji_202.png",
+    "textures/ui/btw_tabs_open.png": "textures/ui/btw_tabs_open.png",
+    "textures/ui/btw_tabs_closed.png": "textures/ui/btw_tabs_closed.png",
+    "textures/ui/btw_emoji_110.png": "textures/ui/btw_emoji_110.png",
+    "textures/ui/btw_emoji_215.png": "textures/ui/btw_emoji_215.png",
+    "textures/ui/btw_emoji_208.png": "textures/ui/btw_emoji_208.png",
+    "textures/ui/btw_emoji_214.png": "textures/ui/btw_emoji_214.png",
+    "textures/ui/btw_emoji_217.png": "textures/ui/btw_emoji_217.png",
+    "textures/ui/btw_emoji_106.png": "textures/ui/btw_emoji_106.png",
+    "textures/ui/btw_emoji_219.png": "textures/ui/btw_emoji_219.png",
+    "textures/ui/btw_emoji_211.png": "textures/ui/btw_emoji_211.png",
+    "textures/ui/btw_emoji_210.png": "textures/ui/btw_emoji_210.png",
+    "textures/ui/btw_emoji_204.png": "textures/ui/btw_emoji_204.png",
+    "textures/ui/btw_emoji_207.png": "textures/ui/btw_emoji_207.png",
+    "textures/ui/btw_emoji_212.png": "textures/ui/btw_emoji_212.png",
+    "textures/ui/btw_emoji_209.png": "textures/ui/btw_emoji_209.png",
+    "textures/ui/btw_emoji_213.png": "textures/ui/btw_emoji_213.png",
+    "textures/ui/btw_emoji_108.png": "textures/ui/btw_emoji_108.png",
+    "textures/ui/btw_emoji_101.png": "textures/ui/btw_emoji_101.png",
+    "textures/btwauction/auction_button.png": "textures/btwauction/auction_button.png",
+    "textures/btwauction/page_right119.png": "textures/btwauction/page_right119.png",
+    "textures/btwauction/bid_active.png": "textures/btwauction/bid_active.png",
+    "textures/btwauction/page_left119.png": "textures/btwauction/page_left119.png",
+    "Textures/ui/btw_tabs_open.png": "textures/ui/btw_tabs_open.png",
+    "Textures/ui/btw_emoji_203.png": "textures/ui/btw_emoji_203.png",
+    "Textures/ui/btw_emoji_204.png": "textures/ui/btw_emoji_204.png",
+    "Textures/ui/btw_emoji_205.png": "textures/ui/btw_emoji_205.png",
+    "Textures/ui/btw_emoji_206.png": "textures/ui/btw_emoji_206.png",
+    "Textures/ui/btw_emoji_209.png": "textures/ui/btw_emoji_209.png",
+    "Textures/ui/btw_emoji_210.png": "textures/ui/btw_emoji_210.png",
+    "Textures/ui/btw_emoji_101.png": "textures/ui/btw_emoji_101.png",
+    "Textures/ui/btw_emoji_102.png": "textures/ui/btw_emoji_102.png",
+    "Textures/ui/btw_emoji_103.png": "textures/ui/btw_emoji_103.png",
+    "Textures/ui/btw_emoji_104.png": "textures/ui/btw_emoji_104.png",
+    "Textures/ui/btw_emoji_105.png": "textures/ui/btw_emoji_105.png",
+    "Textures/ui/btw_emoji_106.png": "textures/ui/btw_emoji_106.png",
+    "Textures/ui/btw_emoji_107.png": "textures/ui/btw_emoji_107.png",
+    "Textures/ui/btw_emoji_108.png": "textures/ui/btw_emoji_108.png",
+    "Textures/ui/btw_emoji_109.png": "textures/ui/btw_emoji_109.png",
+    "Textures/ui/btw_emoji_110.png": "textures/ui/btw_emoji_110.png",
+    "Textures/ui/btw_emoji_201.png": "textures/ui/btw_emoji_201.png",
+    "Textures/ui/btw_emoji_202.png": "textures/ui/btw_emoji_202.png",
+    "Textures/ui/btw_emoji_207.png": "textures/ui/btw_emoji_207.png",
+    "Textures/ui/btw_emoji_208.png": "textures/ui/btw_emoji_208.png",
+    "Textures/ui/btw_emoji_211.png": "textures/ui/btw_emoji_211.png",
+    "Textures/ui/btw_emoji_212.png": "textures/ui/btw_emoji_212.png",
+    "Textures/ui/btw_emoji_213.png": "textures/ui/btw_emoji_213.png",
+    "Textures/ui/btw_emoji_214.png": "textures/ui/btw_emoji_214.png",
+    "Textures/ui/btw_emoji_215.png": "textures/ui/btw_emoji_215.png",
+    "Textures/ui/btw_emoji_216.png": "textures/ui/btw_emoji_216.png",
+    "Textures/ui/btw_emoji_217.png": "textures/ui/btw_emoji_217.png",
+    "Textures/ui/btw_emoji_218.png": "textures/ui/btw_emoji_218.png",
+    "Textures/ui/btw_emoji_219.png": "textures/ui/btw_emoji_219.png",
+    "textures\\btwauction\\auction_button.png": "textures/btwauction/auction_button.png"
+  },
+  "total_rgba_bytes": 19415744,
+  "image_count": 285,
+  "registered_names": 316
+}

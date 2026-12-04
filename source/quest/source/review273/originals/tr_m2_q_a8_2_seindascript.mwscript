@@ -1,0 +1,85 @@
+Begin TR_m2_q_A8_2_SeindaScript
+; This short script is there to allow dialogue to be filtered on the TR_Map local variable, 
+; allowing for regional topics such as "Morrowind Lore" or "Geographic Regions" to be
+; appropriate to the location the NPC is.
+
+short TR_Map
+short control
+short controlQ
+short noLore
+float timer
+short T_Local_NPC
+short T_Local_NoLore
+
+if ( TR_Map != 2 )
+	Set TR_Map to 2
+endif
+
+if ( GetJournalIndex TR_m2_Ak_Gem < 10 )
+	if ( GetDisabled == 0 )
+		Disable
+	endif
+elseif ( GetJournalIndex TR_m2_Ak_Gem < 40 )
+	if ( GetDisabled == 1 )
+		Enable
+	endif
+endif
+
+if ( controlQ == 0 )
+	if ( GetPCCell "Dun Akafell, Ruined Chapel" == 1 )	;to prevent NPC from sliding along
+		if ( GetPos x <= 3395 )								;the floor on PC cellchange.
+			SetPos x 3400
+		elseif ( GetPos x >= 3405 )
+			SetPos x 3400
+		endif
+		if ( GetPos y <= 4095 )
+			SetPos y 4100
+		elseif ( GetPos y >= 4105 )
+			SetPos y 4100
+		endif
+		if ( GetFatigue >= 0 )				;to prevent NPC fatigue from returning to
+			if ( GetHealth > 0 )				;original value on savegame load
+				SetFatigue -1
+			endif
+		endif
+	endif
+endif
+
+if ( OnActivate == 1 )
+	if ( GetDeadCount TR_m2_q_A8_2_Seinda == 0 )	
+		if ( controlQ == 0 )
+			Set controlQ to 1
+			SetFatigue 246
+		elseif ( controlQ == 2 )
+			Activate
+		endif
+	else
+		Activate
+	endif
+endif
+
+if ( controlQ == 1 )
+	Set timer to ( timer + GetSecondsPassed )
+	if ( timer >= 3 )
+		Set controlQ to 2
+		Journal TR_m2_Ak_Gem 30
+	endif
+endif
+
+if ( OnDeath == 1 )
+	if ( GetJournalIndex TR_m2_Ak_Gem < 35 )
+		Journal TR_m2_Ak_Gem 35
+	endif
+endif
+
+if ( GetJournalIndex TR_m2_Ak_Gem >= 40 )
+	if ( CellChanged == 1 )
+		if ( GetHealth > 0 )
+			if ( GetDisabled == 0 )
+				Disable
+			endif
+		endif
+	endif
+endif
+
+End

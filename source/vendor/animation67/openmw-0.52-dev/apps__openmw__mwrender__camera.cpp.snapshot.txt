@@ -1,0 +1,123 @@
+Upstream source: https://github.com/OpenMW/openmw/blob/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/camera.cpp
+Ref: master
+Commit: 08bd6067c3b643953c457d865afc69c5f539556f
+Git blob SHA: 8f0cf6f7d80a04576950826461a5d851c378cdfd
+The numbered lines below are excerpts; line numbers refer to the original file.
+
+--- original lines 85-173 ---
+85:     }
+86: 
+87:     osg::Vec3d Camera::calculateTrackedPosition() const
+88:     {
+89:         if (!mTrackingNode)
+90:             return osg::Vec3d();
+91:         osg::NodePathList nodepaths = mTrackingNode->getParentalNodePaths();
+92:         if (nodepaths.empty())
+93:             return osg::Vec3d();
+94:         osg::Matrix worldMat = osg::computeLocalToWorld(nodepaths[0]);
+95:         osg::Vec3d res = worldMat.getTrans();
+96:         if (mMode != Mode::FirstPerson)
+97:             res.z() += mHeight * mHeightScale;
+98:         return res;
+99:     }
+100: 
+101:     osg::Vec3d Camera::getFocalPointOffset() const
+102:     {
+103:         osg::Vec3d offset;
+104:         offset.x() = mFocalPointCurrentOffset.x() * cos(mYaw);
+105:         offset.y() = mFocalPointCurrentOffset.x() * sin(mYaw);
+106:         offset.z() = mFocalPointCurrentOffset.y();
+107:         return offset;
+108:     }
+109: 
+110:     void Camera::updateCamera(osg::Camera* cam)
+111:     {
+112:         osg::Quat orient = getOrient();
+113:         osg::Vec3d forward = orient * osg::Vec3d(0, 1, 0);
+114:         osg::Vec3d up = orient * osg::Vec3d(0, 0, 1);
+115: 
+116:         osg::Vec3d pos = mPosition;
+117:         if (mMode == Mode::FirstPerson)
+118:         {
+119:             // It is a hack. Camera position depends on neck animation.
+120:             // Animations are updated in OSG cull traversal and in order to avoid 1 frame delay we
+121:             // recalculate the position here. Note that it becomes different from mPosition that
+122:             // is used in other parts of the code.
+123:             // TODO: detach camera from OSG animation and get rid of this hack.
+124:             osg::Vec3d recalculatedTrackedPosition = calculateTrackedPosition();
+125:             pos = calculateFirstPersonPosition(recalculatedTrackedPosition);
+126:         }
+127:         cam->setViewMatrixAsLookAt(pos, pos + forward, up);
+128:         mViewMatrix = cam->getViewMatrix();
+129:         mProjectionMatrix = cam->getProjectionMatrix();
+130:     }
+131: 
+132:     void Camera::update(float duration, bool paused)
+133:     {
+134:         mLockPitch = mLockYaw = false;
+135:         if (mQueuedMode && mAnimation->upperBodyReady())
+136:             setMode(*mQueuedMode);
+137:         if (mProcessViewChange)
+138:             processViewChange();
+139: 
+140:         // only show the crosshair in game mode
+141:         MWBase::WindowManager* wm = MWBase::Environment::get().getWindowManager();
+142:         wm->showCrosshair(!wm->isGuiMode() && mShowCrosshair);
+143: 
+144:         if (!paused)
+145:             updateFocalPointOffset(duration);
+146:         updatePosition();
+147:     }
+148: 
+149:     osg::Vec3d Camera::calculateFirstPersonPosition(const osg::Vec3d& trackedPosition) const
+150:     {
+151:         osg::Vec3d res = trackedPosition;
+152:         osg::Vec2f horizontalOffset
+153:             = Misc::rotateVec2f(osg::Vec2f(mFirstPersonOffset.x(), mFirstPersonOffset.y()), mYaw);
+154:         res.x() += horizontalOffset.x();
+155:         res.y() += horizontalOffset.y();
+156:         res.z() += mFirstPersonOffset.z();
+157:         return res;
+158:     }
+159: 
+160:     void Camera::updatePosition()
+161:     {
+162:         mTrackedPosition = calculateTrackedPosition();
+163:         if (mMode == Mode::Static)
+164:             return;
+165:         if (mMode == Mode::FirstPerson)
+166:         {
+167:             mPosition = calculateFirstPersonPosition(mTrackedPosition);
+168:             mCameraDistance = 0;
+169:             return;
+170:         }
+171: 
+172:         constexpr float cameraObstacleLimit = 5.0f;
+173:         constexpr float focalObstacleLimit = 10.f;
+
+--- original lines 357-381 ---
+357:     void Camera::processViewChange()
+358:     {
+359:         if (mTrackingPtr.isEmpty())
+360:             return;
+361:         if (mMode == Mode::FirstPerson)
+362:         {
+363:             mAnimation->setViewMode(NpcAnimation::VM_FirstPerson);
+364:             mTrackingNode = mAnimation->getNode("Camera");
+365:             if (!mTrackingNode)
+366:                 mTrackingNode = mAnimation->getNode("Head");
+367:             mHeightScale = 1.f;
+368:         }
+369:         else
+370:         {
+371:             mAnimation->setViewMode(NpcAnimation::VM_Normal);
+372:             SceneUtil::PositionAttitudeTransform* transform = mTrackingPtr.getRefData().getBaseNode();
+373:             mTrackingNode = transform;
+374:             if (transform)
+375:                 mHeightScale = transform->getScale().z();
+376:             else
+377:                 mHeightScale = 1.f;
+378:         }
+379:         mProcessViewChange = false;
+380:     }
+381: 

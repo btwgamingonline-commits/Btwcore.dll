@@ -1,0 +1,36 @@
+begin TR_m4_teyn_ilvaalmu_script
+
+; Script on activator TR_m4_ilvaalmu_teyn_activ for quest TR_m4_T_IlvaalmuUnbound.
+; This governs Ilvaalmu's attack on Teyn.
+
+if ( GetJournalIndex "TR_m4_T_IlvaalmuUnbound" != 20 )
+	return
+endif
+
+if ( GetPCCell "Teyn" == 1 )
+	if ( GetDistance, player < 1200 )
+		if ( gamehour < 5 )
+			"TR_m4_V_Ilvaalmu"->PositionCell, -28160, -108640, 928, 0, "Teyn"
+			"TR_m4_V_Ilvaalmu"->AiWander 0 0 0 0 0 0
+			Journal "TR_m4_T_IlvaalmuUnbound" 25
+			"TR_m4_teyn_guard"->StartCombat, TR_m4_V_Ilvaalmu
+			"TR_m4_teyn_guard2"->StartCombat, TR_m4_V_Ilvaalmu
+			"TR_m4_teyn_guard3"->StartCombat, TR_m4_V_Ilvaalmu
+			"TR_m4_V_Ilvaalmu"->StartCombat, TR_m4_Felespyre
+			"TR_m4_V_Ilvaalmu"->Cast, "TR_m4_ilvaalmu_icebreath", TR_m4_Felespyre
+			"TR_m4_V_Ilvaalmu"->SetFight, 90
+		elseif ( gamehour > 22 )
+			"TR_m4_V_Ilvaalmu"->PositionCell, -28160, -108640, 928, 0, "Teyn"
+			"TR_m4_V_Ilvaalmu"->AiWander 0 0 0 0 0 0
+			Journal "TR_m4_T_IlvaalmuUnbound" 25
+			"TR_m4_teyn_guard"->StartCombat, TR_m4_V_Ilvaalmu
+			"TR_m4_teyn_guard2"->StartCombat, TR_m4_V_Ilvaalmu
+			"TR_m4_teyn_guard3"->StartCombat, TR_m4_V_Ilvaalmu
+			"TR_m4_V_Ilvaalmu"->StartCombat, TR_m4_Felespyre
+			"TR_m4_V_Ilvaalmu"->Cast, "TR_m4_ilvaalmu_icebreath", TR_m4_Felespyre
+			"TR_m4_V_Ilvaalmu"->SetFight, 90
+		endif
+	endif
+endif
+
+end

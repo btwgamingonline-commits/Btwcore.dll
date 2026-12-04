@@ -1,0 +1,34 @@
+Begin TR_m3_AT_DrelegorTollmerTimer
+
+; A timer to control Drelegor becoming a tollmer,
+; for quest TR_m3_AT_HisDeath.
+
+short DayTarget
+
+if ( GetJournalIndex TR_m3_AT_HisDeath != 50 )
+	StopScript "TR_m3_AT_DrelegorTollmerTimer"
+	return
+endif
+
+if ( 1 == 0 )
+	return
+endif
+
+if ( DayTarget == 0 )
+	set DayTarget to ( DaysPassed + 5 )
+	return
+endif
+
+if ( GetPCCell "Roa Dyr, Ilvi House: Clerk's Hall" )
+	return
+endif
+
+if ( GetPCCell "Almas Thirr, Limping Scrib" )
+	return
+endif
+
+"TR_m3_Drelegor Ulesseth"->PositionCell 157 589 192 -5400 "Roa Dyr, Ilvi House: Clerk's Hall" ; TR_m3_MARK_Drelegor
+"TR_m3_Drelegor Ulesseth"->AiWander 0 0 0
+Journal "TR_m3_AT_HisDeath" 52
+
+End

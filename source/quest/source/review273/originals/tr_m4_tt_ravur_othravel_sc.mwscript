@@ -1,0 +1,408 @@
+Begin TR_m4_TT_Ravur_Othravel_sc
+
+; Script on NPC TR_m4_TT_Ravur_Othravel for Bal Foyen Temple questline.
+
+short TR_Map
+short control
+short controlQ
+short NoLore
+short T_Local_NPC
+short T_Local_NoLore
+float timer
+short hiddenWeapon
+short trackPlayerMorals
+short trackUlmon
+short trackOrc
+short trackOrcBooks
+short trackAshlands
+short trackGreedTholas 
+short trackGreedMels 
+short trackGreedZalan 
+short trackGreedMilns 
+short trackDay
+float playerX
+float playerY
+short noAttack
+short trackProof
+short ThankIbelard ; for "Remnants of Resdayn"
+
+if ( controlQ == 0 )
+	if ( GetDistance player < 300 )
+		set controlQ to 1
+		if ( PCRace == 1 )
+			Say "vo\d\f\Hlo_DF202.mp3" "Пусть на вас снизойдет тройное благословение, Аргонианин."
+		elseif ( PCRace == 2 )
+			Say "vo\d\f\Hlo_DF203.mp3" "Пусть на вас снизойдет тройное благословение, Бретон."
+		elseif ( PCRace == 4 )
+			Say "vo\d\f\Hlo_DF201.mp3" "Пусть на вас снизойдет тройное благословение, Альтмер."
+		elseif ( PCRace == 5 )
+			Say "vo\d\f\Hlo_DF200.mp3" "Пусть на вас снизойдет тройное благословение, Киродиил."
+		elseif ( PCRace == 6 )
+			Say "vo\d\f\Hlo_DF199.mp3" "Пусть на вас снизойдет тройное благословение, Хаджит."
+		elseif ( PCRace == 7 )
+			Say "vo\d\f\Hlo_DF198.mp3" "Пусть на вас снизойдет тройное благословение, Нордлинг."
+		elseif ( PCRace == 8 )
+			Say "vo\d\f\Hlo_DF197.mp3" "Пусть на вас снизойдет тройное благословение, Орк."
+		elseif ( PCRace == 9 )
+			Say "vo\d\f\Hlo_DF196.mp3" "Пусть на вас снизойдет тройное благословение, Редгард."
+		elseif ( PCRace == 10 )
+			Say "vo\d\f\Hlo_DF204.mp3" "Пусть на вас снизойдет тройное благословение, Босмер."
+		else
+			Say "vo\d\f\Hlo_DF205.mp3" "Добро пожаловать, сэра."
+		endif
+		set playerX to ( player->GetPos X )
+		set playerY to ( player->GetPos Y )
+		Face playerX playerY
+	endif
+elseif ( controlQ == 2 )
+	; Ravur teleports back to the Temple. This is called several times in the
+	; questline (first after the Kitchen Supplies quest).
+	if ( MenuMode == 0 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer > 1.2 )
+			set controlQ to 3
+			PlaceAtMe T_Glb_Var_SummonFX 1 0 0
+			Return
+		endif
+	endif
+elseif ( controlQ == 3 )
+	if ( MenuMode == 0 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer > 2 )
+;			if ( GetJournalIndex TR_m4_TT_LastWillAndTestament > 0 )
+;				set controlQ	 to 25
+;				PositionCell 2322 -132134 453 8520 "Bal Foyen"
+;				AIWander 0, 0, 5, 30, 0, 10, 0, 0, 0, 25, 0, 35
+;				set timer to 0
+;				Return
+
+			if ( GetJournalIndex TR_m4_TT_AndothrenCharity > 0 )
+				set controlQ to 18
+			else
+				set controlQ to 4
+			endif
+			PositionCell 3940 4349 14753 15000 "Bal Foyen, Temple"
+			AIWander 0, 0, 5, 0, 40, 0, 10, 0, 5, 5, 25, 5
+			set timer to 0
+			Return
+		endif
+	endif
+;elseif ( controlQ == 5 )
+;	set controlQ to 6
+;elseif ( controlQ == 6 )
+;	set controlQ to 7	; back and forth because somehow her Hello / PC head tracking was broken before.
+;	Enable
+elseif ( controlQ == 12 )
+	; Player has been sent out to harrass nobles with potions.
+	if ( GetJournalIndex TR_m4_TT_TroublesomeOrc != 100 )
+		if ( player->GetPos Z < 14800 )
+			set controlQ to 13
+		endif
+	else
+		set controlQ to 14
+	endif
+elseif ( controlQ == 13 )
+	if ( GetDistance player < 600 )
+		set controlQ to 15
+		AIFollow player 0 0 0 0
+	endif
+elseif ( controlQ == 14 )
+;	if ( GetDistance player < 1000 )
+;		set controlQ to 15
+;		ForceRun
+;		AITravel 2763 -132844 465 0
+;	endif
+	if ( GetDistance player < 1000 )
+		set controlQ to 16
+		ForceGreeting
+	endif
+elseif ( controlQ == 15 )
+	if ( GetDistance player < 300 )
+		set controlQ to 16
+		ForceGreeting
+	endif
+elseif ( controlQ == 18 )
+	; Ravur follows the player to the nobles.
+	; primary following stage, make sure she stays in Bal Foyen and doesn't drown.
+	if ( control >= 1 )	; if following
+		if ( GetPCCell "Bal Foyen" != 1 )
+			set controlQ to 19
+		endif
+		if ( GetInterior == 0 )
+			if ( GetPCCell "Bal Foyen, Temple" == 0 )
+				if ( GetDistance player > 2000 )
+					set controlQ to 19
+				elseif ( GetPos Z < 0 )
+					set controlQ to 19
+				endif
+			endif
+		endif	
+		if ( control == 1 )
+			if ( GetDistance player > 1000 )
+				Say "Vo\d\F\Flw_DF004.mp3" "Эй Подождите меня!"
+				set timer to 0
+				set control to 2
+			endif
+		elseif ( control == 2 )
+			if ( GetDistance Player < 500 )
+				set timer to ( timer + GetSecondsPassed )
+				if ( timer > 3 )
+					set control to 1
+				endif
+			endif
+		endif
+		if ( GetPCCell "Bal Foyen, Andas Estate" == 1 )
+			set control to 0
+			set timer to 0
+			PositionCell 3940 4349 14753 15000 "Bal Foyen, Temple"
+			AIWander 0, 0, 5, 0, 40, 0, 10, 0, 5, 5, 25, 5
+		endif
+		if ( GetPCCell "Bal Foyen, The Dancing Cup" == 1 )	; don't yell at the commoner if player decides to beat him up and don't gang up on him
+			if ( noAttack != 0 )
+				set noAttack to 0
+				SetFight 0
+				SetFlee 1000
+			endif
+		elseif ( noAttack == 0 )
+			set noAttack to -1
+			SetFight 30
+			SetFlee 0
+		endif
+	else
+		if ( control == -1 )
+			; mels mathyn conversation
+			if ( CellChanged )
+				set TR_m4_Mels_Mathyn.controlQ to 1
+				set trackGreedMels to 1
+				PositionCell 4282 4333 13640 10800 "Bal Foyen, Mathyn Manor"
+				set control to 0
+			endif
+		endif
+	endif
+elseif ( controlQ == 19 )
+	if ( MenuMode == 0 )
+		; back to the Temple I go
+		ExplodeSpell "almsivi intervention"
+		set controlQ to 2
+		set control to 0
+		set timer to 0
+	endif
+elseif ( controlQ == 21 )
+	; Ralvs has escorted the player to the tomb (start of quest TR_m4_TT_LastWillAndTestament).
+	set controlQ to 22
+	AITravel 4218 5092 13970
+elseif ( controlQ == 22 )
+	if ( GetAIPackageDone )
+		set controlQ to 23
+		AITravel 4218 5030 13970
+	endif
+	if ( GetJournalIndex TR_m4_TT_LastWillAndTestament == 20 )
+		if ( GetDistance player < 150 )
+			set controlQ to 24
+			ForceGreeting
+		endif
+	endif
+elseif ( controlQ == 23 )
+	if ( GetJournalIndex TR_m4_TT_LastWillAndTestament == 20 )
+		if ( GetDistance player < 150 )
+			set controlQ to 24
+			ForceGreeting
+		endif
+	endif
+elseif ( controlQ == 25 )
+	; Ravur has dropped the player a message and is running up the stairway.
+	if ( GetAIPackageDone )
+		ClearForceRun
+		set controlQ to 26
+		SetHello 30
+	endif
+elseif ( controlQ == 26 )
+	; Ravur has arrived in the dorm.
+	if ( GetJournalIndex TR_m4_TT_LastWillAndTestament == 30 )
+		set controlQ to 27
+		set timer to 0
+	endif
+elseif ( controlQ == 27 )
+	; 2-minute timer for the player to find proof in Nalvs's office.
+	if ( MenuMode == 0 )
+		set timer to ( timer + GetSecondsPassed )
+	endif
+	if ( timer > 120 )
+		set controlQ to 28
+	endif
+elseif ( controlQ == 29 )
+	; Enough of the sleuthing...
+	if ( GetAIPackageDone )
+		SetHello 30
+		set controlQ to 30
+	endif
+elseif ( controlQ == 31 )
+	; Nalvs has fled Bal Foyen.
+	if ( player->GetPos X > 3800 )
+		set controlQ to 32
+		ForceGreeting
+	endif
+elseif ( controlQ == 34 )
+	; Ravur goes to Omaynis.
+	if ( MenuMode )
+		Return
+	endif
+	set controlQ to 35
+	RemoveItem common_robe_05_a 1
+	AddItem expensive_robe_02 1
+	Equip expensive_robe_02
+	AddItem "indoril boots" 1
+	Equip "indoril boots"
+	AddItem "indoril left gauntlet" 1
+	Equip "indoril left gauntlet"
+	AddItem "indoril right gauntlet" 1
+	Equip "indoril right gauntlet"
+	AddItem "indoril pauldron left" 1
+	Equip "indoril pauldron left"
+	AddItem "indoril pauldron right" 1
+	Equip "indoril pauldron right"
+	set hiddenWeapon to 1
+	AddItem TR_m4_TT_RavurDagger 1
+	equip TR_m4_TT_RavurDagger
+	AITravel 4737 3807 15491 0
+elseif ( controlQ == 35 )
+	if ( GetDistance player < 100 )
+		set controlQ to 36
+		AIWander 0, 0, 5, 0, 40, 0, 10, 0, 5, 5, 25, 5
+	elseif ( GetAIPackageDone )
+		set controlQ to 36
+		AIWander 0, 0, 5, 0, 40, 0, 10, 0, 5, 5, 25, 5
+	endif
+elseif ( controlQ == 37 )
+	if ( OnDeath )
+		if ( GetDeadCount TR_m4_TT_Nalvs_Andolin > 0 )
+			Journal TR_m4_TT_LastWillAndTestament 200
+		else
+			Journal TR_m4_TT_LastWillAndTestament_c 75
+		endif
+	endif
+endif
+
+; auto-update Orc tracker if player didn't talk to her, and Orc visits Bal Foyen
+if ( trackOrc < 10 )
+	if ( GetJournalIndex TR_m4_TT_TroublesomeOrc == 100 )
+		if ( GetJournalIndex TR_m4_TT_Forgiveness >= 10 )
+			ModDisposition 5
+			set trackPlayerMorals to ( trackPlayerMorals + trackOrc )
+			set trackOrc to 10	; teaching the Orc
+		endif
+	endif
+endif
+
+; The trackPlayerMorals variable tracks how well the player conducted himself during
+; some ethical decisions (from Ravur's viewpoint).
+; It is fed by auxiliary variables like trackAshlands and trackGreedTholas, which
+; evaluate the player's actions in specific situations.
+; Each of these auxiliary variables has the following semantics:
+; 0: Player has behaved neutrally or not made the decision yet.
+; [1, 9]: Player has done well (the better, the larger the value).
+; [10, infinity): Player has done well, and the variable has already been fed into
+;                      trackPlayerMorals.
+; [-9, -1]: Player has done badly (the worse, the larger the absolute value).
+; (-infinity, -10]: Player has done badly, and the variable has already been fed into
+;                      trackPlayerMorals.
+
+; How well did the player do during the Ashlands quest?
+if ( trackAshlands == -3 )
+	set trackAshlands to -10
+	set trackPlayerMorals to ( trackPlayerMorals - 3 )
+elseif ( trackAshlands > 0 )
+	if ( trackAshlands <= 9 )
+		set trackPlayerMorals to ( trackPlayerMorals + trackAshlands )
+		set trackAshlands to 10
+	endif
+elseif ( trackAshlands < 0 )
+	if ( trackAshlands >= -9 )
+		set trackPlayerMorals to ( trackPlayerMorals + trackAshlands )
+		set trackAshlands to 0
+	endif
+endif
+
+; How well did the player act around the nobles?
+; if trackGreedTholas is set to a low value, escalate it to trackPlayerMorals and fix it at a higher magnitude
+if ( trackGreedTholas >= 10 )
+elseif ( trackGreedTholas <= -10 )
+elseif ( trackGreedTholas )
+	set trackPlayerMorals to ( trackPlayerMorals + trackGreedTholas )
+	set trackGreedTholas to ( trackGreedTholas * 10 )
+endif
+if ( trackGreedMels >= 10 )
+elseif ( trackGreedMels <= -10 )
+elseif ( trackGreedMels )
+	set trackPlayerMorals to ( trackPlayerMorals + trackGreedMels )
+	set trackGreedMels to ( trackGreedMels * 10 )
+endif
+if ( trackGreedZalan >= 10 )
+elseif ( trackGreedZalan <= -10 )
+elseif ( trackGreedZalan )
+	set trackPlayerMorals to ( trackPlayerMorals + trackGreedZalan )
+	set trackGreedZalan to ( trackGreedZalan * 10 )
+endif
+if ( trackGreedMilns >= 10 )
+elseif ( trackGreedMilns <= -10 )
+elseif ( trackGreedMilns )
+	set trackPlayerMorals to ( trackPlayerMorals + trackGreedMilns )
+	set trackGreedMilns to ( trackGreedMilns * 10 )
+endif
+
+; temporarily disable to prevent player from encountering her outside prior to Kitchen Supplies start
+if ( GetJournalIndex TR_m4_TT_KitchenSupplies < 10 )
+	if ( GetJournalIndex TR_m4_TT_WellnessCheck >= 30 )
+		if ( GetInterior == 0 )
+			if ( GetDisabled == 0 )
+				Disable
+			endif
+		endif
+	endif
+elseif ( GetJournalIndex TR_m4_TT_KitchenSupplies < 30 )
+	if ( GetDisabled == 1 )
+		Enable
+	endif
+endif
+
+; hidden weapon for players using weapon sheathing mods
+if ( hiddenWeapon == 0 )
+	if ( GetHealth < 121 )
+		set hiddenWeapon to 1
+		AddItem TR_m4_TT_RavurDagger 1
+		equip TR_m4_TT_RavurDagger
+		if ( control == 1 )
+			if ( GetFight == 0 )
+				SetFight 30
+				SetFlee 0
+			endif
+		endif
+	endif
+endif
+
+if ( OnDeath )
+	if ( GetJournalIndex TR_m4_TT_BooksBarbarians > 0 )
+		if ( GetJournalIndex TR_m4_TT_BooksBarbarians < 100 )
+			Journal TR_m4_TT_BooksBarbarians 120
+		endif
+	endif
+endif
+
+; block activation during teleportation
+if ( OnActivate )
+	if ( controlQ == 2 )
+		Return
+	elseif ( controlQ == 3 )
+		Return
+	else
+		Activate
+	endif
+endif
+
+if ( TR_Map != 4 )
+	set TR_Map to 4
+	set noAttack to -1
+endif
+
+End
+

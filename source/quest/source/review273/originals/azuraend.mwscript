@@ -1,0 +1,85 @@
+begin AzuraEnd
+;Goes on disabled version of Azura in second room that tells you you won the game.
+;enabled when journal C3_DestroyDagoth = 20
+;animated activator that disables controls and does its thing
+;give ring of azura
+;sets journal C3_DestroyDagoth = 50
+
+short state
+float timer
+
+if ( menumode == 1 )
+	return
+endif
+
+if ( state == -1 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 9 )
+		if ( GetDisabled == 0 )
+			Disable
+		endif
+	endif
+	return
+endif
+
+if ( GetDisabled == 0 )
+	if ( GetJournalIndex C3_DestroyDagoth < 20 )	;gets set when heart is wacked
+		disable
+	endif
+endif
+
+if ( GetDisabled == 1 )
+	if (	GetJournalIndex C3_DestroyDagoth == 20 )		;gets set when heart is wacked
+		enable
+		set state to 2
+	endif
+endif
+
+;show up
+if ( State == 2 )
+		if ( GetDistance, Player < 800 )
+			PlayGroup, Idle2	;fading in/appearing
+			;MessageBox "TEST: WITHIN DISTANCE TO APPEAR"
+			set state to 5
+		endif
+endif
+
+;wait till pc gets closer
+if ( state == 5 )
+		;wait till player gets close
+		if ( GetDistance, Player < 250 )
+			DisablePlayerControls
+			;MessageBox "TEST: WITHIN DISTANCE FOR MOVIE"
+			set state to 10
+		endif
+endif
+
+;has appeared, start talking
+if ( state == 10 )
+	if ( timer < 3 )
+		set timer to ( timer + GetSecondsPassed )
+		return
+	endif
+
+		PlayBink "mw_end.bik" 1
+		;MessageBox "TEST: PLAY MOVIE"
+		set state to 20
+
+endif
+
+if ( state == 20 )
+
+	PlayGroup, Idle, 0
+	;play group for disappearing
+	"ring of azura"->Enable
+	journal C3_DestroyDagoth 50			;the end, she gives you ring
+	journal A1_SleepersAwake 50			;quest end dialog for Sleepers Awake main quest
+	;MessageBox "TEST: GET RING"
+	EnablePlayerControls
+	set state to -1
+	set timer to 0
+
+endif
+
+
+end AzuraEnd

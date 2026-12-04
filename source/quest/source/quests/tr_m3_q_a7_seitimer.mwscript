@@ -1,0 +1,19 @@
+Begin TR_m3_q_A7_SeiTimer
+
+short currentDay
+short localdaysPassed
+
+if ( currentDay != Day )
+	;assume that the day has gone up, not down or something...
+	set currentDay to Day
+	set localdaysPassed to localdaysPassed + 1
+endif
+
+if ( 1 == 1 )
+	if ( 1 == 1 )
+		Journal TR_m3_Se_Invest 65
+		StopScript TR_m3_q_A7_SeiTimer
+	endif
+endif
+
+End

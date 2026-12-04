@@ -1,0 +1,278 @@
+Upstream source: https://github.com/Hrnchamd/MGE-XE/blob/a2a2a527aa0c37c314c491f08e2f8b45da7cce38/src/mge/mwbridge.cpp
+Ref: master
+Commit: a2a2a527aa0c37c314c491f08e2f8b45da7cce38
+Git blob SHA: b24ca753c2ae0ee13180bd38790b3addd4cdc446
+The numbered lines below are excerpts; line numbers refer to the original file.
+
+--- original lines 1-130 ---
+1: // This file contains code from fps optimizer
+2: // Memory layout originally worked out by Alexander Stasenko
+3: 
+4: #include "mwbridge.h"
+5: #include "assert.h"
+6: 
+7: #include <cmath>
+8: 
+9: 
+10: 
+11: static MWBridge m_instance;
+12: 
+13: 
+14: class VirtualMemWriteAccessor {
+15:     void* address;
+16:     size_t length;
+17:     DWORD oldProtect;
+18: 
+19: public:
+20:     VirtualMemWriteAccessor(void* addr, size_t len) : address(addr), length(len) {
+21:         VirtualProtect(address, length, PAGE_EXECUTE_READWRITE, &oldProtect);
+22:     }
+23:     ~VirtualMemWriteAccessor() {
+24:         VirtualProtect(address, length, oldProtect, &oldProtect);
+25:     }
+26: };
+27: 
+28: //-----------------------------------------------------------------------------
+29: 
+30: MWBridge::MWBridge() {
+31:     memset(this, 0, sizeof(*this));
+32:     m_loaded = false;
+33:     m_version = 0;
+34:     InitStaticMemory();
+35: }
+36: 
+37: //-----------------------------------------------------------------------------
+38: 
+39: MWBridge::~MWBridge() {
+40: }
+41: 
+42: //-----------------------------------------------------------------------------
+43: 
+44: MWBridge* MWBridge::get() {
+45:     return &m_instance;
+46: }
+47: 
+48: //-----------------------------------------------------------------------------
+49: 
+50: void MWBridge::InitStaticMemory() {
+51:     // Bloodmoon v. 1080
+52:     eNoMusicBreak = 0x00403659;
+53:     eMusicVolFunc = 0x00403a10;
+54:     eHaggleUpdate = 0x005A74C0;
+55:     eHaggleAmount = 0x007D287C;
+56:     eTruform = 0x006e4ffc;
+57:     eGetMouseState = 0x00406721;
+58:     eNoWorldFOV = 0x004049fe;
+59:     eXRotSpeed = 0x005692b1;
+60:     eYRotSpeed = eXRotSpeed + 0x11C;
+61:     eScrollScale = 0x006139b6;
+62:     eBookScale = 0x005ac47b;
+63:     eRipplesSwitch = 0x0051C2D4;
+64: 
+65:     eXMenuHudIn = 0x005f43c4;
+66:     eXMenuNoMouse = 0x00408740;
+67:     eXMenuNoFOV = 0x00404b38;
+68:     eXMenuWnds = 0x00583072;
+69:     eXMenuPopups = 0x005961AC;
+70:     eXMenuLoWnds = 0x00586985;
+71:     eXMenuSubtitles = 0x005f980f;
+72:     eXMenuFPS = 0x0041bc5e;
+73: 
+74:     dwAlwaysRunOffset = 0x5B4;
+75: 
+76:     eMaster = 0x007C67DC;
+77:     eEnviro = eMaster + 0x4;
+78:     eLoad = eMaster + 0x1DDC;
+79: 
+80:     eXMenuHudOut = eXMenuHudIn + 0x448;
+81:     eMenuMouseMove = eXMenuNoMouse + 0xE0;
+82:     eJournalScale = eBookScale + 0xF5;
+83: }
+84: 
+85: //-----------------------------------------------------------------------------
+86: 
+87: void MWBridge::Load() {
+88:     // Standard Morrowind
+89:     DWORD dwTruRenderWidthOff = 0x48;
+90:     DWORD dwHRotScaleOff = 0x50;
+91: 
+92:     eMaster1 = read_dword(eMaster);
+93:     eMaster2 = read_dword(eMaster + 0x500);
+94: 
+95:     eFPS = eMaster1 + 0x14;
+96:     eTimer = eFPS + 0xC;
+97:     eD3D = eTimer + 0x10;
+98:     ePCRef = eD3D + 0x2C;
+99:     eTruRenderWidth = eD3D + dwTruRenderWidthOff;
+100:     eShadowSlider = eTruRenderWidth + 0xC;
+101:     eCrosshair1 = eShadowSlider + 0x10;
+102:     eAI = eCrosshair1 + 0x4;
+103:     eMenu = eMaster1 + 0xD6;
+104:     eView0 = eAI + dwHRotScaleOff + 0x5C;
+105:     eRenderWidth = eView0 + 0x4;
+106:     eView1 = eRenderWidth + 0x188;
+107:     eCombat = eView1 + 0x80;
+108: 
+109:     eGamma = eMaster2 + 0x3C;
+110:     eView4 = eGamma + 0x10;
+111:     eLookMenu = eView4 + 0x9C;
+112: 
+113:     eX = read_dword(eView0 - 0x10) + 0x1C;
+114:     eCos = eX + 0xD4;
+115:     eWorldFOV = eCos + 0x10;
+116:     eView2 = eWorldFOV + 0x14;
+117: 
+118:     eSkyFOV = read_dword(eRenderWidth + 0x18) + 0x100;
+119:     eMenuFOV = read_dword(eRenderWidth + 0x44) + 0x100;
+120: 
+121:     eView3 = read_dword(eView1 - 0x10) + 0x114;
+122:     eExt = read_dword(eView1 + 0x10) + 0x10;
+123:     eMouseLim = read_dword(eD3D + 0x20) + 0x24;
+124: 
+125:     eGammaFunc = read_dword(read_dword(eMaster2) + 0x50);
+126: 
+127:     eWthrArray = read_dword(eMaster1 + 0x58) + 0x14;
+128:     eCurWthrStruct = eWthrArray + 0x28;  // 0x3c
+129:     eNextWthrStruct = eCurWthrStruct + 0x04;  // 0x40
+130:     eCurSkyCol = eNextWthrStruct + 0x50;  // 0x90
+
+--- original lines 860-965 ---
+860: // getPlayerMACP - Gets main game object holding the player state
+861: DWORD MWBridge::getPlayerMACP() {
+862:     DWORD addr = read_dword(eMaster1 + 0x5c);
+863:     addr = read_dword(addr + 0x24);
+864:     return read_dword(addr);
+865: }
+866: 
+867: //-----------------------------------------------------------------------------
+868: 
+869: D3DXVECTOR3* MWBridge::PCam3Offset() {
+870:     // Pointer resolve will fail during load screens
+871:     if (IsLoadScreen()) {
+872:         return nullptr;
+873:     }
+874: 
+875:     DWORD macp = getPlayerMACP();
+876:     if (macp == 0) {
+877:         return nullptr;
+878:     }
+879: 
+880:     // Camera control structure
+881:     DWORD node = read_dword(macp + 0x244);
+882:     return (D3DXVECTOR3*)(node + 0xd8);
+883: }
+884: 
+885: //-----------------------------------------------------------------------------
+886: 
+887: bool MWBridge::is3rdPerson() {
+888:     // Pointer resolve will fail during load screens
+889:     if (IsLoadScreen()) {
+890:         return false;
+891:     }
+892: 
+893:     DWORD macp = getPlayerMACP();
+894:     if (macp == 0) {
+895:         return false;
+896:     }
+897: 
+898:     // Camera control structure
+899:     DWORD node = read_dword(macp + 0x244);
+900:     return read_byte(node + 0xe8);
+901: }
+902: 
+903: //-----------------------------------------------------------------------------
+904: 
+905: DWORD MWBridge::getPlayerTarget() {
+906:     return read_dword(eLookMenu);
+907: }
+908: 
+909: //-----------------------------------------------------------------------------
+910: 
+911: // getPlayerWeapon - Gets player weapon type
+912: int MWBridge::getPlayerWeapon() {
+913:     DWORD macp = getPlayerMACP();
+914:     if (macp == 0) {
+915:         return 0;
+916:     }
+917: 
+918:     // Check active weapon
+919:     DWORD weapon = read_dword(macp + 0x388);
+920:     if (weapon == 0) {
+921:         return -1;
+922:     }
+923: 
+924:     weapon = read_dword(weapon);
+925:     return read_byte(weapon + 0x5c);
+926: }
+927: 
+928: //-----------------------------------------------------------------------------
+929: 
+930: // isPlayerCasting - Tests is the player is currently casting
+931: bool MWBridge::isPlayerCasting() {
+932:     DWORD macp = getPlayerMACP();
+933:     if (macp == 0) {
+934:         return false;
+935:     }
+936: 
+937:     // Check animation state machine for casting
+938:     BYTE anim = read_byte(macp + 0xdd);
+939:     return anim == 0x0a;
+940: }
+941: 
+942: //-----------------------------------------------------------------------------
+943: 
+944: // isPlayerAimingWeapon - Tests if the player is in the drawing stage of attacking with a ranged weapon
+945: bool MWBridge::isPlayerAimingWeapon() {
+946:     DWORD macp = getPlayerMACP();
+947:     if (macp == 0) {
+948:         return 0;
+949:     }
+950: 
+951:     // Check animation state machine for weapon pullback
+952:     BYTE anim = read_byte(macp + 0xdd);
+953:     if (anim != 2) {
+954:         return false;
+955:     }
+956: 
+957:     // Check weapon type (bow, crossbow, thrown)
+958:     DWORD weapon = read_dword(macp + 0x388);
+959:     if (weapon == 0) {
+960:         return false;
+961:     }
+962: 
+963:     weapon = read_dword(weapon);
+964:     return read_byte(weapon + 0x5c) >= 9;
+965: }
+
+--- original lines 1438-1467 ---
+1438: static void __fastcall patchCameraClick(void* camera, int edx, bool dontFinishAccumulating) {
+1439:     const auto NiCamera_Click = reinterpret_cast<void (__thiscall*)(void*, bool)>(0x6CC7B0);
+1440: 
+1441:     if (dontFinishAccumulating) {
+1442:         // Call original code.
+1443:         NiCamera_Click(camera, true);
+1444:     }
+1445:     else {
+1446:         auto scenePtr = *reinterpret_cast<char**>(reinterpret_cast<char*>(camera) + 0x128);
+1447:         WORD *flagsPtr = reinterpret_cast<WORD*>(scenePtr + 0x14);
+1448: 
+1449:         // Render, but split accumulation to a new scene.
+1450:         NiCamera_Click(camera, true);
+1451: 
+1452:         // Hide scene and only render accumulator contents.
+1453:         auto previousFlags = *flagsPtr;
+1454:         *flagsPtr = 0x9; // AppCulled + IsVisual
+1455:         NiCamera_Click(camera, false);
+1456:         *flagsPtr = previousFlags;
+1457:     }
+1458: }
+1459: 
+1460: // patchWorldRenderingAccumulation - Alter rendering of cells without water, so that alphas are deferred to a new scene, enabling detection
+1461: void MWBridge::patchWorldRenderingAccumulation() {
+1462:     DWORD addr = 0x41C654;
+1463: 
+1464:     // Patch main scene rendering function.
+1465:     VirtualMemWriteAccessor vw((void*)addr, 4);
+1466:     write_dword(addr + 1, reinterpret_cast<DWORD>(&patchCameraClick) - addr - 5);
+1467: }
+

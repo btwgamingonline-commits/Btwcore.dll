@@ -1,0 +1,130 @@
+Begin TR_m7_NPC_MervisLlarel
+
+short TR_Map
+short control
+short controlQ
+short NoLore
+short T_Local_NPC
+short T_Local_NoLore
+
+short moveOnce
+float yPos
+float timer
+
+if ( MenuMode )
+	return
+endif
+
+if ( CellChanged )
+	if ( GetInterior )
+		return
+	endif
+
+	if ( GetJournalIndex "TR_m7_JNS_TheBoss_EndOfTheLine" >= 100 )
+		if ( GetDisabled == 0 )
+			disable
+		endif
+		PositionCell 0 0 0 0 T_ScriptHolder ; no marker
+		AiWander 0 0 0
+		return
+	elseif ( GetJournalIndex "TR_m7_JNS_TheBoss_EndOfTheLine" == 20 )
+		if ( player->GetPos Z >= 4000 )
+			Journal "TR_m7_JNS_TheBoss_EndOfTheLine" 30
+			PositionCell 58900 -403949 4535 10800 "Narsis, Waterfront" ; TR_m7_MARK_Ns_JNS_Mervis
+			AiWander 0 0 0
+			return
+		elseif ( controlQ == 0 )
+			set controlQ to 1
+			ForceGreeting
+			return
+		endif
+	endif
+endif
+
+if ( OnDeath )
+	set controlQ to -1
+	return
+endif
+
+if ( GetJournalIndex "TR_m7_HH_GM_3za" >= 10 )
+	if ( controlQ == 0 )
+		set controlQ to 1
+		setfight 100
+		"TR_m7_Diradenu Llarel"->setfight 100
+		startcombat player
+		cast "TR_m7_MervisLlarelBound" "TR_m7_Mervis Llarel"
+		return
+	else
+		return
+	endif
+endif
+
+if ( GetJournalIndex "TR_m7_JNS_TheBoss_EndOfTheLine" == 10 )
+	if ( controlQ == 0 )
+		set controlQ to 1
+		setfight 100
+		startcombat player
+		cast "TR_m7_MervisLlarelBound" "TR_m7_Mervis Llarel"
+		return
+	elseif ( controlQ == 1 )
+		if ( GetHealthGetRatio < 0.3 )
+			set controlQ to 2
+			setfight 30
+			stopcombat
+			forcegreeting
+			return
+		endif
+	endif
+endif
+
+if ( GetJournalIndex "TR_m7_JNS_TheBoss_EndOfTheLine" == 50 )
+	if ( moveOnce == 0 )
+		set timer to 0
+		set moveOnce to 1
+		set yPos to ( GetPos Y )
+	elseif ( moveOnce == 1 )
+		set yPos to ( yPos + ( GetSecondsPassed * 1200 ) )
+		SetPos Y yPos
+		Say "Vo\d\m\Hit_DM001.mp3" "Ах."
+		set moveOnce to 2
+	elseif ( moveOnce == 2 )
+		set yPos to ( yPos + ( GetSecondsPassed * 1200 ) )
+		SetPos Y yPos
+		if ( timer > 0.1 )
+			PlayGroup Death4 1
+			Fall
+			ModCurrentFatigue -400
+			set moveOnce to 3
+		endif
+	elseif ( moveOnce == 3 )
+		set yPos to ( yPos + ( GetSecondsPassed * 100 ) )
+		SetPos Y yPos
+		if ( timer > 3.5 )
+			set moveOnce to 4
+			setfatigue 300
+		endif
+	elseif ( moveOnce == 4 )
+		if ( GetFatigue > 0 )
+			if ( GetHealth > 0 )
+				PlayGroup Idle
+				sethealth 0
+			endif
+			set moveOnce to -1
+		endif
+	endif
+
+	if ( moveOnce > 0 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( GetHealth <= 0 )
+			set moveOnce to -1
+		endif
+	endif
+endif
+
+if ( TR_Map )
+	return
+endif
+
+set TR_Map to 7
+
+End

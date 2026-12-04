@@ -1,0 +1,29 @@
+begin Strong_Build3_H
+
+short daysPassed
+short myDay
+
+if ( Stronghold > 5 )
+	StopScript Strong_Build3_H
+	Return
+endif
+
+if ( daysPassed == 0 )
+		set myDay to Day
+		set daysPassed to 1
+endif
+
+if ( myDay != Day )
+	;presumably it went up...
+	set daysPassed to daysPassed + 1
+	set myDay to Day
+endif
+
+if ( GetPCCell "Odai Plateau" == 0 )
+	if ( 1 == 1 )
+		Journal HH_Stronghold 300
+		set Stronghold to 6
+	endif
+endif
+
+End

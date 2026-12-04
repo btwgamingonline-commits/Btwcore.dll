@@ -1,0 +1,1815 @@
+{
+  "scope": "uncertain[51:102]",
+  "count": 51,
+  "resolutions": [
+    {
+      "quest": "tr_m2_fg_irano1",
+      "index": 120,
+      "reason": "Будущие Приказы проверяют Irano1>=100. Mercy120 подходит, понижение на100 не нужно.",
+      "text": "Лаалальво Ирано была крайне разочарована, узнав, что мной не убита @Олму Лленду#. Она считает, что мой акт милосердия напрасен, так как Индарен просто пошлет кого-нибудь другого убить ее. Лаалальво сказала мне, что из-за моих действий дом Индарен и их слуги вряд ли когда-нибудь снова наймут Гильдию.",
+      "finished": true,
+      "ordinal": 52,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_fg_irano1",
+      "targetIndex": 120,
+      "explanation": "Олму Лленду пощажена. Вместо убийства принято её раскаяние; пропущено требование казни. Поручение закрыто как мирное решение, дальнейшие задания Гильдии доступны. Дополнительной платы за невыполненное убийство нет.",
+      "sideEffects": [],
+      "sourceEdits": [
+        {
+          "source": "INFO:Олму Лленду:8499299721496111505",
+          "field": "BNAM",
+          "before": "ModDisposition -15\r\nJournal \"TR_m2_FG_Irano1\" 120\r\n\"TR_m2_q_29_4_Surol\"->PositionCell, 253092, -83862, 4525, 270, \"Akamora\"\r\n\"TR_m2_q_29_4_Surol\"->AiWander 0 0 0 0 0 0 0 0 0 0 0 0\r\nGoodbye",
+          "after": "Journal \"TR_m2_FG_Irano1\" 120\r\n\"TR_m2_q_29_4_Surol\"->PositionCell, 253092, -83862, 4525, 270, \"Akamora\"\r\n\"TR_m2_q_29_4_Surol\"->AiWander 0 0 0 0 0 0 0 0 0 0 0 0\r\nGoodbye",
+          "reason": "Убирается штраф отношения/фракции только у адаптированного исхода."
+        },
+        {
+          "source": "INFO:Олму Лленду:102424831621414557",
+          "field": "BNAM",
+          "before": "ModDisposition -20\r\nJournal \"TR_m2_FG_Irano1\" 120\r\n\"TR_m2_q_29_4_Surol\"->PositionCell, 253092, -83862, 4525, 270, \"Akamora\"\r\n\"TR_m2_q_29_4_Surol\"->AiWander 0 0 0 0 0 0 0 0 0 0 0 0\r\nGoodbye",
+          "after": "Journal \"TR_m2_FG_Irano1\" 120\r\n\"TR_m2_q_29_4_Surol\"->PositionCell, 253092, -83862, 4525, 270, \"Akamora\"\r\n\"TR_m2_q_29_4_Surol\"->AiWander 0 0 0 0 0 0 0 0 0 0 0 0\r\nGoodbye",
+          "reason": "Убирается штраф отношения/фракции только у адаптированного исхода."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "INFO:Олму Лленду:8499299721496111505",
+          "script": "ModDisposition -15\r\nJournal \"TR_m2_FG_Irano1\" 120\r\n\"TR_m2_q_29_4_Surol\"->PositionCell, 253092, -83862, 4525, 270, \"Akamora\"\r\n\"TR_m2_q_29_4_Surol\"->AiWander 0 0 0 0 0 0 0 0 0 0 0 0\r\nGoodbye",
+          "conditions": [
+            {
+              "rule": "04JX3TR_m2_FG_Irano1",
+              "type": "4",
+              "name": "tr_m2_fg_irano1",
+              "comparison": "3",
+              "value": 80
+            },
+            {
+              "rule": "14JX5TR_m2_FG_Irano1",
+              "type": "4",
+              "name": "tr_m2_fg_irano1",
+              "comparison": "5",
+              "value": 85
+            },
+            {
+              "rule": "24JX0TR_m2_FG_Amiro3",
+              "type": "4",
+              "name": "tr_m2_fg_amiro3",
+              "comparison": "0",
+              "value": 221
+            }
+          ]
+        },
+        {
+          "source": "INFO:Олму Лленду:102424831621414557",
+          "script": "ModDisposition -20\r\nJournal \"TR_m2_FG_Irano1\" 120\r\n\"TR_m2_q_29_4_Surol\"->PositionCell, 253092, -83862, 4525, 270, \"Akamora\"\r\n\"TR_m2_q_29_4_Surol\"->AiWander 0 0 0 0 0 0 0 0 0 0 0 0\r\nGoodbye",
+          "conditions": [
+            {
+              "rule": "04JX3TR_m2_FG_Irano1",
+              "type": "4",
+              "name": "tr_m2_fg_irano1",
+              "comparison": "3",
+              "value": 80
+            },
+            {
+              "rule": "14JX5TR_m2_FG_Irano1",
+              "type": "4",
+              "name": "tr_m2_fg_irano1",
+              "comparison": "5",
+              "value": 85
+            },
+            {
+              "rule": "24JX3TR_m2_FG_Amiro3",
+              "type": "4",
+              "name": "tr_m2_fg_amiro3",
+              "comparison": "3",
+              "value": 100
+            },
+            {
+              "rule": "34JX5TR_m2_FG_Amiro3",
+              "type": "4",
+              "name": "tr_m2_fg_amiro3",
+              "comparison": "5",
+              "value": 140
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "7871abf874e55db3c34fd6b2643cf16ddf693deee9ca7d3c60370793d3330a45"
+    },
+    {
+      "quest": "tr_m2_fg_irano2",
+      "index": 25,
+      "reason": "Стадии25 и30 ведут к native40. Не перепрыгивать смерть Пилу/положение Сурола простым Journal40.",
+      "text": "Мне удалось победить двух убийц в масках внизу @Поместья Теломаса#. Однако и Гувон Теломас, и Циркус Леонос были убиты.",
+      "finished": false,
+      "ordinal": 53,
+      "action": "retain_continue",
+      "targetQuest": "tr_m2_fg_irano2",
+      "targetIndex": 40,
+      "explanation": "Гувон Теломас и Циркус Леонос погибли при нападении. Это сюжетное начало расследования, а не провал моего задания. Нужно осмотреть верхний этаж и доложить Лаалальво Ирано; далее она направит меня к Флаалсе Ирано.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_29_2_Ass1Script",
+          "line": 57,
+          "before": "\t\t\t\tJournal \"TR_m2_FG_Irano2\" 25"
+        }
+      ],
+      "originalFinished": false,
+      "sourceTextSHA256": "40d32161e82664451ea9f493081b9119d7de83cbdb2ae7d1a4909d5149d9cc18",
+      "nativeContinuation": {
+        "source": "INFO:телохранители:219609824245015756",
+        "to": 40,
+        "mustRetain": [
+          "Surol PositionCell/AiWander",
+          "Surol.doOnce=1",
+          "AddTopic убийство Теломаса"
+        ],
+        "requires": "Личный доклад Лаалальво; не автоматическая телепортация мирового NPC."
+      },
+      "fallback": {
+        "condition": "required_continuation_actor_dead",
+        "refId": "TR_m2_Laalalvo_Irano",
+        "action": "resolve_at_source",
+        "explanation": "Лаалальво мертва. Доклад и следующее поручение заменены записью о нападении; мой этап расследования засчитан без награды.",
+        "finished": true,
+        "rewards": []
+      }
+    },
+    {
+      "quest": "tr_m2_fg_irano2",
+      "index": 30,
+      "reason": "Native report телохранители выдаёт40, двигает Сурола, выставляет doOnce1 и открывает топик убийство Теломаса.",
+      "text": "Поднявшись наверх, оказалось, что третий убийца прокрался мимо меня, чтобы @убить# Пилу Теломас. Несмотря на то, что убийцы были уничтожены, Гильдия с треском провалила свою задачу. Мне нужно сообщить об этом Лаалальво.",
+      "finished": false,
+      "ordinal": 54,
+      "action": "retain_continue",
+      "targetQuest": "tr_m2_fg_irano2",
+      "targetIndex": 40,
+      "explanation": "Убийство Теломасов произошло по сюжету. Охрана сменяется расследованием: нужно доложить Лаалальво Ирано и получить направление к Флаалсе Ирано. Эта потеря не прекращает цепочку Гильдии.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_29_2_Ass3Script",
+          "line": 15,
+          "before": "\tJournal \"TR_m2_FG_Irano2\" 30"
+        }
+      ],
+      "originalFinished": false,
+      "sourceTextSHA256": "e22dd01e7450392f8bf4921424861d66f77e603ffe9930bb3b68026f8ffd3f92",
+      "nativeContinuation": {
+        "source": "INFO:телохранители:219609824245015756",
+        "to": 40,
+        "mustRetain": [
+          "Surol PositionCell/AiWander",
+          "Surol.doOnce=1",
+          "AddTopic убийство Теломаса"
+        ],
+        "requires": "Личный доклад Лаалальво; не автоматическая телепортация мирового NPC."
+      },
+      "fallback": {
+        "condition": "required_continuation_actor_dead",
+        "refId": "TR_m2_Laalalvo_Irano",
+        "action": "resolve_at_source",
+        "explanation": "Лаалальво мертва. Отчёт о гибели Теломасов заменён записью результатов; этап засчитан без награды.",
+        "finished": true,
+        "rewards": []
+      }
+    },
+    {
+      "quest": "tr_m2_fg_irano2",
+      "index": 95,
+      "reason": "Native report95→123;123 нужно нейтрализовать отдельно. Следующий контракт проверяет>=100 и !=105/110,123 проходит.",
+      "text": "@Селари Данаран# мертва, хотя мне не удалось добиться от нее признания. Мне нужно @доложить# об этом Лаалальво Ирано.",
+      "finished": false,
+      "ordinal": 55,
+      "action": "retain_continue",
+      "targetQuest": "tr_m2_fg_irano2",
+      "targetIndex": 123,
+      "explanation": "Селари Данаран мертва. Признание получить уже нельзя; вместо него принимается отчёт о результате расследования. Нужно доложить Лаалальво. Отсутствие признания не отменит выполненное поручение.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_29_2_SelariScript",
+          "line": 22,
+          "before": "\t\t\tJournal \"TR_m2_FG_Irano2\" 95"
+        }
+      ],
+      "originalFinished": false,
+      "sourceTextSHA256": "2e96b889858e10ed56eb95b095ccb2b7cd5deca495dba91e266594357ed7e10f",
+      "fallback": {
+        "condition": "required_continuation_actor_dead",
+        "refId": "TR_m2_Laalalvo_Irano",
+        "action": "resolve_at_source",
+        "explanation": "Лаалальво мертва. Признание и личный доклад заменены итогом расследования смерти Селари; поручение засчитано без награды.",
+        "finished": true,
+        "rewards": []
+      }
+    },
+    {
+      "quest": "tr_m2_fg_irano2",
+      "index": 123,
+      "reason": "Приказы после Irano2 используют>=100 !=105 !=110;123 уже соответствует. Сохранить возвращение Сурола домой.",
+      "text": "Лаалальво Ирано отчитала меня за убийство @Селари Данаран#, не найдя достаточных @доказательств#, и не заставив ее признаться. После смерти Селари, правда об @убийстве Теломаса# будет утеряна. Благородные семьи @Акаморы# воспримут это как поражение. Будущее @Гильдии Бойцов# выглядит мрачнее, чем когда-либо.",
+      "finished": true,
+      "ordinal": 56,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_fg_irano2",
+      "targetIndex": 123,
+      "explanation": "Лаалальво получила отчёт о смерти Селари. Пропущено недоступное признание; расследование зачтено по собранным обстоятельствам. Цепочка Гильдии продолжается, без штрафа репутации и без дополнительной награды.",
+      "sideEffects": [],
+      "sourceEdits": [
+        {
+          "source": "INFO:убийство Теломаса:237747773310082293",
+          "field": "BNAM",
+          "before": "Journal \"TR_m2_FG_Irano2\" 123\r\nModDisposition -15\r\nModPCFacRep -3 \"Fighters Guild\"\r\n\"TR_m2_q_29_4_Surol\"->PositionCell 251810 -88859 3776 280 \"Akamora\" ;sends Surol back home\r\n\"TR_m2_q_29_4_Surol\"->AiWander 0 0 0 0 0 0 0 0 0 0 0 0\r\nGoodbye",
+          "after": "Journal \"TR_m2_FG_Irano2\" 123\r\n\"TR_m2_q_29_4_Surol\"->PositionCell 251810 -88859 3776 280 \"Akamora\" ;sends Surol back home\r\n\"TR_m2_q_29_4_Surol\"->AiWander 0 0 0 0 0 0 0 0 0 0 0 0\r\nGoodbye",
+          "reason": "Убирается штраф отношения/фракции только у адаптированного исхода."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "INFO:убийство Теломаса:237747773310082293",
+          "script": "Journal \"TR_m2_FG_Irano2\" 123\r\nModDisposition -15\r\nModPCFacRep -3 \"Fighters Guild\"\r\n\"TR_m2_q_29_4_Surol\"->PositionCell 251810 -88859 3776 280 \"Akamora\" ;sends Surol back home\r\n\"TR_m2_q_29_4_Surol\"->AiWander 0 0 0 0 0 0 0 0 0 0 0 0\r\nGoodbye",
+          "conditions": [
+            {
+              "rule": "04JX0TR_m2_FG_Irano2",
+              "type": "4",
+              "name": "tr_m2_fg_irano2",
+              "comparison": "0",
+              "value": 95
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "03a419e0470628337fab44f9e792e8847f0b0a7031dabcc02a7b960313473407"
+    },
+    {
+      "quest": "tr_m2_he_m_seekingfriend",
+      "index": 300,
+      "reason": "Мертвый разыскиваемый: завершаем собственным исходом, не заявляем ложное донесение живому Гаро.",
+      "text": "@Темис Лортус# мертв.",
+      "finished": true,
+      "ordinal": 57,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_he_m_seekingfriend",
+      "targetIndex": 300,
+      "explanation": "Темис Лортус мёртв. Поиск завершён установлением его судьбы; личная встреча и выдача его местонахождения заменены записью о результатах розыска. Поручение засчитано без награды за несуществующую встречу.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_He_M_TemisScript",
+          "line": 8,
+          "before": "\t\tJournal TR_m2_He_M_SeekingFriend 300"
+        },
+        {
+          "source": "SCPT:TR_m2_He_M_TemisScript",
+          "line": 42,
+          "before": "\t\tJournal TR_m2_He_M_SeekingFriend 300"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "507c570f5e8babfede0eb005db4b1db716e776b1bacc254c5f1d42e2797aa32e"
+    },
+    {
+      "quest": "tr_m2_he_m_seekingfriend",
+      "index": 400,
+      "reason": "Нет безопасной native стадии, утверждающей честный доклад умершему. Собственный terminal400 не требует воскресить NPC.",
+      "text": "@Гаро Варсель# мертв.",
+      "finished": true,
+      "ordinal": 58,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_he_m_seekingfriend",
+      "targetIndex": 400,
+      "explanation": "Гаро Варсель мёртв. Вместо невозможного доклада ему оставлен итог розыска Темиса. Поручение засчитано по имеющимся сведениям, без вознаграждения от погибшего заказчика.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_He_M_GaroScript",
+          "line": 14,
+          "before": "\t\tJournal TR_m2_He_M_SeekingFriend 400"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "47bc6d622ec79d454ef082d87ec27de5cd42a34b96e891ccb4a18d5cac72dd3a"
+    },
+    {
+      "quest": "tr_m2_he_tg2",
+      "index": 100,
+      "reason": "Native result устанавливает control0; не переносить на110, которое предаёт банду и отправляет её в тюрьму.",
+      "text": "Хофмунд был разочарован, узнав, что @Сервас Каприс# не сможет действовать против @Кейдана Джорвала#.",
+      "finished": true,
+      "ordinal": 59,
+      "action": "retain_success",
+      "targetQuest": "tr_m2_he_tg2",
+      "targetIndex": 100,
+      "explanation": "Проверка книг завершена: доказательств против Кейдана Джорвала не найдено. Пропущено требование добиться обвинения любой ценой. Хофмунд получил результат расследования; поручение закончено и дальнейшие дела доступны.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "INFO:Сервас Каприс:2410818959224924640",
+          "script": "Journal TR_m2_He_TG2 100\r\nset control to 0",
+          "conditions": [
+            {
+              "rule": "04JX3TR_m2_He_TG2",
+              "type": "4",
+              "name": "tr_m2_he_tg2",
+              "comparison": "3",
+              "value": 90
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "bf36c97d29ed8fcdc3c4ac7a6e8a9fead687f21e7b2cf900680b432e4b4999a2"
+    },
+    {
+      "quest": "tr_m2_ht_vaerin_q1",
+      "index": 100,
+      "reason": "Native completion grants +5 Telvanni rep, это уже успех несмотря на недовольство текста.",
+      "text": "@Господин Ваэрин# был расстроен, узнав, что @Дралотас Омотран# и @Ллевари Телсаран# отказались платить ему дань.",
+      "finished": true,
+      "ordinal": 60,
+      "action": "retain_success",
+      "targetQuest": "tr_m2_ht_vaerin_q1",
+      "targetIndex": 100,
+      "explanation": "Ответы младших лордов переданы Ваэрину. Их отказ платить дань считается результатом переговоров, а не моей неудачей. Поручение выполнено; новые задания Телванни доступны.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "INFO:собрать дань:811644311032127101",
+          "script": "Journal TR_m2_HT_Vaerin_q1 100\r\nModPCFacRep 5 \"Telvanni\"",
+          "conditions": [
+            {
+              "rule": "04JX0TR_m2_HT_Vaerin_q1_a",
+              "type": "4",
+              "name": "tr_m2_ht_vaerin_q1_a",
+              "comparison": "0",
+              "value": 100
+            },
+            {
+              "rule": "14JX0TR_m2_HT_Vaerin_q1_b",
+              "type": "4",
+              "name": "tr_m2_ht_vaerin_q1_b",
+              "comparison": "0",
+              "value": 100
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "34ad97dfb34cf495b351cb93408386e506e586b80b6d907326364333a175643d"
+    },
+    {
+      "quest": "tr_m2_ht_vaerin_q6_a",
+      "index": 200,
+      "reason": "Auxiliary q6_a200 оставляем: native main q6:125 именно альтернативная развязка ранней смерти. Не выставлять RitualDone1, не спавнить даэдра.",
+      "text": "@Ллевари Телсаран# умерла прежде, чем у меня получилось завершить ритуал в @Тель Мутаде#.",
+      "finished": false,
+      "ordinal": 61,
+      "action": "retain_continue",
+      "targetQuest": "tr_m2_ht_vaerin_q6",
+      "targetIndex": 125,
+      "explanation": "Ллевари умерла до ритуала. Испытание на живом якоре пропущено; вместо него нужно доложить Ваэрину о случившемся. Для этого предусмотрен отдельный исход: он разрешит забрать сокровища гробницы. Сам ритуал не выдаётся за проведённый.",
+      "sideEffects": [
+        {
+          "type": "none",
+          "note": "Сохранить auxiliary200 и нормальный главный125; не set RitualDone=1."
+        }
+      ],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_NPC_Llevari_Telsaran",
+          "line": 16,
+          "before": "            Journal TR_m2_HT_Vaerin_q6_a 200"
+        }
+      ],
+      "originalFinished": false,
+      "sourceTextSHA256": "6368d8b2e6171ed76e8dd7bada582f81caac2fb2dfb2ca3b37008b1d6e7fa78f",
+      "fallback": {
+        "condition": "required_continuation_actor_dead",
+        "refId": "TR_m2_Master_Vaerin",
+        "action": "resolve_at_source",
+        "explanation": "Ваэрин также мёртв. Доклад и ритуал пропущены; поручение завершено записью результатов, без награды или разрешения от погибшего лорда.",
+        "finished": true,
+        "rewards": []
+      }
+    },
+    {
+      "quest": "tr_m2_il_wantedwizard",
+      "index": 60,
+      "reason": "Native60 gives +5 Legion reputation; это оплаченная фракцией альтернативная развязка, не нужно фальсифицировать смерть70.",
+      "text": "Сервас был разочарован, когда узнал, что Говес покинул город.",
+      "finished": true,
+      "ordinal": 62,
+      "action": "retain_success",
+      "targetQuest": "tr_m2_il_wantedwizard",
+      "targetIndex": 60,
+      "explanation": "Сервас получил сообщение об уходе Говеса. Арест заменён завершением розыска по сведениям о беглеце; поручение засчитано, дальнейшие задания Легиона доступны.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "INFO:Говес Лиран:1816731283247543345",
+          "script": "Journal \"TR_m2_IL_WantedWizard\" 60\r\nModPCFacRep 5 \"Imperial Legion\"",
+          "conditions": [
+            {
+              "rule": "04JX0TR_m2_IL_WantedWizard",
+              "type": "4",
+              "name": "tr_m2_il_wantedwizard",
+              "comparison": "0",
+              "value": 40
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "2b11faad8804a63af940dce0dfc7ff612f5d7196db317dd8e27547c698cb2050"
+    },
+    {
+      "quest": "tr_m2_mg_areanne2",
+      "index": 110,
+      "reason": "Native110 finished on body discovery; завершить честным самостоятельным расследованием без ложного спасения.",
+      "text": "@Рыцарь Лампы# @Кайши# найдена мертвой в глубинах @Эбунаммидана#. Очевидно, она пала от @рук# сообщников Энсалды Лациниус.",
+      "finished": true,
+      "ordinal": 63,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_mg_areanne2",
+      "targetIndex": 110,
+      "explanation": "Кайши найдена мёртвой в Эбунаммидане. Вместо совместного похода принят отчёт о её судьбе и месте гибели. Расследование её назначения завершено; смерть рыцаря не считается моим провалом. Награда за совместную победу не выдаётся.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_KaishiDeadScript",
+          "line": 15,
+          "before": "\t\tJournal TR_M2_MG_Areanne2 110"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "1ff7e9e6479519e63b7a3212576ba91e241d86b616278952c80b1bc51f99aaf7"
+    },
+    {
+      "quest": "tr_m2_mg_francine3",
+      "index": 90,
+      "reason": "Native100 даёт3grand soul gems и говорит о письме; не имитируем найденное письмо либо награду.90 можно честно переписать в альтернативный успех.",
+      "text": "Франсин была разочарована тем, что мне не удалось узнать причину ордера на ее арест. Теперь она избегает ненужных поездок и, похоже, беспокоится о своем будущем в @Акаморе#.",
+      "finished": true,
+      "ordinal": 64,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_mg_francine3",
+      "targetIndex": 90,
+      "explanation": "Франсин получила итог расследования: доступные расспросы не раскрыли основания ордера. Вместо дальнейших безрезультатных допросов принят этот отчёт; поручение засчитано. Награда за доказанное основание ареста не выдаётся.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "INFO:арестовали:668627979102742967",
+          "script": "Journal TR_m2_MG_Francine3 90",
+          "conditions": [
+            {
+              "rule": "04JX3TR_m2_MG_Francine3",
+              "type": "4",
+              "name": "tr_m2_mg_francine3",
+              "comparison": "3",
+              "value": 10
+            },
+            {
+              "rule": "22sX3TR_m2_WM_Rethrathi",
+              "type": "2",
+              "name": "tr_m2_wm_rethrathi",
+              "comparison": "3",
+              "value": 2
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "daa6bf90bdb31c70b38edab8d0db9a0e44655a269afa7b1b7a3b1a34476f756a"
+    },
+    {
+      "quest": "tr_m2_nm_wake",
+      "index": 82,
+      "reason": "Виновник установлен и судьба решена. Не переходить100, который ложно утверждает дар амулета живым Травином.",
+      "text": "@Ванрит Адрано# был убит мной за его преступление. Поскольку @Травин Бенелас# тоже мертв, некому @доложить# об этом.",
+      "finished": true,
+      "ordinal": 65,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_nm_wake",
+      "targetIndex": 82,
+      "explanation": "Ванрит убит; расследование гибели Осиротевшей Танцовщицы закончено. Травин также мёртв, поэтому личный доклад заменён моей записью об установленной правде. Задание засчитано, награда погибшего свидетеля не выдаётся.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_Nm_Wake_vanrythdeath",
+          "line": 36,
+          "before": "\t\t\tJournal TR_m2_Nm_Wake 82"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "e928a795c79cea34764bb179b5e523ee0ec49788f26ec5657ecaab27459592a0"
+    },
+    {
+      "quest": "tr_m2_nm_wake",
+      "index": 84,
+      "reason": "Сохраняется native suicide/result + global done1, без воскрешения и повторного награждения.",
+      "text": "После моего рассказа @Ванриту Адрано#, что я передам его властям @Храма# в @Некроме#, он вместо этого решил покончить с собой. Огнем, так же, как погибла команда @Осиротевшей Танцовщицы#. Поскольку @Травин Бенелас# тоже мертв, некому @доложить# об этом.",
+      "finished": true,
+      "ordinal": 66,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_nm_wake",
+      "targetIndex": 84,
+      "explanation": "Ванрит погиб после решения передать его Храму. Правда о кораблекрушении установлена. Из-за смерти Травина доклад ему пропущен и заменён этой записью; расследование засчитано без награды погибшего свидетеля.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "INFO:Осиротевшая Танцовщица:24519245832929731141",
+          "script": "SetHealth 5\r\nCast TR_m2_q_Nm_Wake_suicidespell Player\r\nJournal TR_m2_Nm_Wake 84\r\nSet TR_m2_q_Nm_Wake_done to 1\r\nGoodbye",
+          "conditions": [
+            {
+              "rule": "01500",
+              "type": "1",
+              "name": "",
+              "comparison": "0",
+              "value": 3
+            },
+            {
+              "rule": "16DX3TR_m3_Travin Benelas",
+              "type": "6",
+              "name": "tr_m3_travin benelas",
+              "comparison": "3",
+              "value": 1
+            },
+            {
+              "rule": "24JX0TR_m2_Nm_Wake",
+              "type": "4",
+              "name": "tr_m2_nm_wake",
+              "comparison": "0",
+              "value": 80
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "bc55877d60a1d9d435f09032abf772a5ba6e0bf3837ceb40feaaf45e7cdeb231"
+    },
+    {
+      "quest": "tr_m2_nm_wake",
+      "index": 86,
+      "reason": "Native source already gives ring of wildfire and Enchant+3 +done1, это результат с полной наградой.",
+      "text": "Я позволю @Ванриту Адрано# остаться на свободе. Его преступление было совершено столетие назад, и @привидения# мертвых, преследующие его все это время, уже являются достаточным @наказанием#. Взамен он подарил мне зачарованное @кольцо# и немного научил меня своему ремеслу. Поскольку @Травин Бенелас# тоже мертв, некому @доложить# об этом.",
+      "finished": true,
+      "ordinal": 67,
+      "action": "retain_success",
+      "targetQuest": "tr_m2_nm_wake",
+      "targetIndex": 86,
+      "explanation": "Ванрит пощажён, правда о кораблекрушении установлена. Травин умер, поэтому личный доклад ему заменён записью результатов. Расследование засчитано; уже полученные от Ванрита кольцо и обучение сохраняются без повторной выдачи.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "INFO:Осиротевшая Танцовщица:1939657942675521931",
+          "script": "player->modenchant 3\r\nmessagebox \"Ваш навык зачарования увеличился.\"\r\nplayer->AddItem \"ring of wildfire\" 1\r\nRemoveItem \"ring of wildfire\" 1\r\nJournal TR_m2_Nm_Wake 86\r\nSet TR_m2_q_Nm_Wake_done to 1\r\nGoodbye",
+          "conditions": [
+            {
+              "rule": "01500",
+              "type": "1",
+              "name": "",
+              "comparison": "0",
+              "value": 4
+            },
+            {
+              "rule": "16DX3TR_m3_Travin Benelas",
+              "type": "6",
+              "name": "tr_m3_travin benelas",
+              "comparison": "3",
+              "value": 1
+            },
+            {
+              "rule": "24JX0TR_m2_Nm_Wake",
+              "type": "4",
+              "name": "tr_m2_nm_wake",
+              "comparison": "0",
+              "value": 80
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "f31dc1a55a2d57d9e5a5f49d8dc25ecd82736381eccf4f78daed2222a1e8324b"
+    },
+    {
+      "quest": "tr_m2_tm_brothers",
+      "index": 35,
+      "reason": "Native35→100 report. Не ставить30: это ложно заявит победу Сорена и откроет две награды.",
+      "text": "@Сорен Уверан# мертв.",
+      "finished": false,
+      "ordinal": 68,
+      "action": "retain_continue",
+      "targetQuest": "tr_m2_tm_brothers",
+      "targetIndex": 100,
+      "explanation": "Сорен погиб. Спасение заменено докладом Алауду о судьбе брата; нужно поговорить с Алаудом. Этот исход будет засчитан без награды за спасение живого Сорена.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_4_SorenUveranLocal",
+          "line": 23,
+          "before": "\t\t\tJournal \"TR_m2_TM_Brothers\" 35"
+        }
+      ],
+      "originalFinished": false,
+      "sourceTextSHA256": "70bee0e2e9f13866088bae753b6444930b854c83a64926ac57e339896ffbe7ed",
+      "fallback": {
+        "condition": "required_continuation_actor_dead",
+        "refId": "TR_m2_Alaud Uveran",
+        "action": "resolve_at_source",
+        "explanation": "Алауд также мёртв. Доклад брату пропущен; судьба Сорена установлена, поручение засчитано без награды.",
+        "finished": true,
+        "rewards": []
+      }
+    },
+    {
+      "quest": "tr_m2_tm_brothers",
+      "index": 100,
+      "reason": "Native100 final report, честная альтернативная развязка.",
+      "text": "Алауд был опечален тем, что его брат погиб.",
+      "finished": true,
+      "ordinal": 69,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_tm_brothers",
+      "targetIndex": 100,
+      "explanation": "Алауд узнал о гибели брата. Поручение завершено передачей известия; спасение было невозможно и не считается моим провалом. Награды за спасение живого Сорена нет.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "INFO:Сорен Уверан:1303415901773910131",
+          "script": "Journal \"TR_m2_TM_Brothers\" 100\r\nGoodbye",
+          "conditions": [
+            {
+              "rule": "04JX0TR_m2_TM_Brothers",
+              "type": "4",
+              "name": "tr_m2_tm_brothers",
+              "comparison": "0",
+              "value": 35
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "5496e346dba67bd5218b88508d926d749ff640094587f4b017da1e591e0b7016"
+    },
+    {
+      "quest": "tr_m2_tm_brothers",
+      "index": 200,
+      "reason": "Early death auxiliary final200; нельзя выдать40/50 без ложных предметов и живых NPC.",
+      "text": "@Сорен Уверан# мертв.",
+      "finished": true,
+      "ordinal": 70,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_tm_brothers",
+      "targetIndex": 200,
+      "explanation": "Сорен погиб прежде, чем его испытание могло завершиться. Вместо несостоявшегося спасения зафиксирована его судьба; поручение закрыто как альтернативное решение без награды за спасение.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_4_SorenUveranLocal",
+          "line": 20,
+          "before": "\t\tJournal \"TR_m2_TM_Brothers\" 200"
+        },
+        {
+          "source": "SCPT:TR_m2_q_4_SorenUveranLocal",
+          "line": 26,
+          "before": "\t\tJournal \"TR_m2_TM_Brothers\" 200"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "70bee0e2e9f13866088bae753b6444930b854c83a64926ac57e339896ffbe7ed"
+    },
+    {
+      "quest": "tr_m2_tm_sadsong_a",
+      "index": 45,
+      "reason": "Есть native45→50 у Mavis/Dulam/Gadela/Ridar при живой Таньели, затем55→b100. Если Таньели тоже мертва, срабатывает отдельная конечная альтернатива a200/b25.",
+      "text": "Аттия Сарадельфин мертва.",
+      "finished": false,
+      "ordinal": 71,
+      "action": "retain_continue",
+      "targetQuest": "tr_m2_tm_sadsong_a",
+      "targetIndex": 50,
+      "explanation": "Аттия умерла, поэтому примирить её с Симундом уже нельзя. Вместо этого можно нанять нового барда: нужно расспросить жителей Тель Мутады о Таньели и поговорить с ней.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_4_AttiaScript",
+          "line": 17,
+          "before": "\t\tJournal \"TR_m2_TM_SadSong_a\" 45"
+        }
+      ],
+      "originalFinished": false,
+      "sourceTextSHA256": "ba3e4ed0056cae37e0cffee76315bbbc80fdfd257fef33c6d7df50abd968f049",
+      "fallback": {
+        "condition": "required_continuation_actor_dead",
+        "refId": "TR_m2_q_4_Tanyelie",
+        "action": "resolve_at_source",
+        "explanation": "Таньели тоже мертва. И примирение, и замена музыканта невозможны; вместо них принят итог поисков. Поручение засчитано без награды.",
+        "finished": true,
+        "rewards": []
+      }
+    },
+    {
+      "quest": "tr_m2_tm_sadsong_a",
+      "index": 200,
+      "reason": "На a200 часть любовных веток закрыта проверкой a<99. Не откатывать на25: Аттия тоже может быть мертва.",
+      "text": "Таньели мертва.",
+      "finished": true,
+      "ordinal": 72,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_tm_sadsong_a",
+      "targetIndex": 200,
+      "explanation": "Таньели умерла и больше не может стать новым бардом. Найм пропущен; Брелину остаётся итоговый отчёт о невозможности замены. Мои поиски засчитаны как завершённое поручение, без оплаты за нанятого музыканта.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_4_TanyelieScript",
+          "line": 20,
+          "before": "\t\t\tJournal \"TR_m2_TM_SadSong_a\" 200"
+        }
+      ],
+      "originalFinished": false,
+      "sourceTextSHA256": "c2660eff085b920ec494abe85763710661d17d63db67a57f2bbdf56507dd269f"
+    },
+    {
+      "quest": "tr_m2_tm_sadsong_a",
+      "index": 300,
+      "reason": "Native300→350 report; source350 needs neutral completion and no disposition-100.",
+      "text": "Симунд Певец убит мной.",
+      "finished": false,
+      "ordinal": 73,
+      "action": "retain_continue",
+      "targetQuest": "tr_m2_tm_sadsong_a",
+      "targetIndex": 350,
+      "explanation": "Симунд мёртв. Подбор пары и уговоры пропущены; нужно сообщить Брелину, что прежний бард больше не выступает. Это будет альтернативным завершением поручения без платы за примирение.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_4_SimundScript",
+          "line": 22,
+          "before": "\t\tJournal \"TR_m2_TM_SadSong_a\" 300"
+        },
+        {
+          "source": "SCPT:TR_m2_q_4_SimundScript",
+          "line": 24,
+          "before": "\t\tJournal \"TR_m2_TM_SadSong_a\" 300"
+        },
+        {
+          "source": "SCPT:TR_m2_q_4_SimundScript",
+          "line": 26,
+          "before": "\t\tJournal \"TR_m2_TM_SadSong_a\" 300"
+        },
+        {
+          "source": "SCPT:TR_m2_q_4_SimundScript",
+          "line": 28,
+          "before": "\t\tJournal \"TR_m2_TM_SadSong_a\" 300"
+        }
+      ],
+      "originalFinished": false,
+      "sourceTextSHA256": "5aadaa6cdbe11165da54c396f71570e5fcd5e952c1402e6cd079f4444ce64450",
+      "fallback": {
+        "condition": "required_continuation_actor_dead",
+        "refId": "TR_m2_Brelyn Dreloth",
+        "action": "resolve_at_source",
+        "explanation": "Брелин тоже мёртв. Личный доклад пропущен; итог истории Симунда зафиксирован, поручение засчитано без награды.",
+        "finished": true,
+        "rewards": []
+      }
+    },
+    {
+      "quest": "tr_m2_tm_sadsong_a",
+      "index": 350,
+      "reason": "Из source result убрать ModDisposition-100, сохранить Journal350+Goodbye.",
+      "text": "Брелин Дрелот был недоволен моими действиями в этой ситуации и не дал мне никакого @вознаграждения#.",
+      "finished": true,
+      "ordinal": 74,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_tm_sadsong_a",
+      "targetIndex": 350,
+      "explanation": "Брелин получил итог: выступления Симунда прекратились. Уговоры барда и примирение пропущены; поручение закрыто альтернативным способом. Дополнительной награды нет, отношение заказчика не ухудшается.",
+      "sideEffects": [],
+      "sourceEdits": [
+        {
+          "source": "INFO:грустные песни:15549179101477816662",
+          "field": "BNAM",
+          "before": "Journal \"TR_m2_TM_SadSong_a\" 350\r\nModDisposition -100\r\nGoodbye",
+          "after": "Journal \"TR_m2_TM_SadSong_a\" 350\r\nGoodbye",
+          "reason": "Убирается штраф отношения/фракции только у адаптированного исхода."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "INFO:грустные песни:15549179101477816662",
+          "script": "Journal \"TR_m2_TM_SadSong_a\" 350\r\nModDisposition -100\r\nGoodbye",
+          "conditions": [
+            {
+              "rule": "04JX0TR_m2_TM_SadSong_a",
+              "type": "4",
+              "name": "tr_m2_tm_sadsong_a",
+              "comparison": "0",
+              "value": 300
+            },
+            {
+              "rule": "16DX2TR_m2_Simund the singer",
+              "type": "6",
+              "name": "tr_m2_simund the singer",
+              "comparison": "2",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "27e72fb9efa66f412ff4360b68e6393395170698ce4a6fb23799041d186b2e23"
+    },
+    {
+      "quest": "tr_m2_tm_sadsong_a",
+      "index": 400,
+      "reason": "Нет живого плательщика. Завершить свой400; не выдавать150 с вымышленными250gold.",
+      "text": "Брелин Дрелот мертв.",
+      "finished": true,
+      "ordinal": 75,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_tm_sadsong_a",
+      "targetIndex": 400,
+      "explanation": "Брелин мёртв. Невозможный доклад заказчику заменён записью результата моих поисков. Поручение о музыканте засчитано без найма или примирения и без награды от погибшего владельца.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_4_BrelynDeathScript",
+          "line": 12,
+          "before": "\t\t\tJournal \"TR_m2_TM_SadSong_a\" 400"
+        },
+        {
+          "source": "SCPT:TR_m2_q_4_BrelynDeathScript",
+          "line": 15,
+          "before": "\t\t\t\tJournal \"TR_m2_TM_SadSong_a\" 400"
+        },
+        {
+          "source": "SCPT:TR_m2_q_4_BrelynDeathScript",
+          "line": 18,
+          "before": "\t\t\tJournal \"TR_m2_TM_SadSong_a\" 400"
+        },
+        {
+          "source": "SCPT:TR_m2_q_4_BrelynDeathScript",
+          "line": 20,
+          "before": "\t\t\tJournal \"TR_m2_TM_SadSong_a\" 400"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "d37fa610960097f122d44ed7dd0dd225e4af2488adb000ebb8a0d014547d5b02"
+    },
+    {
+      "quest": "tr_m2_tm_sadsong_b",
+      "index": 25,
+      "reason": "Native b25→30 у Simund (с цветком); если оба варианта умерли, использовать альтернативное закрытие a200/b200, не бессрочную смерть-сцену.",
+      "text": "Таньели мертва.",
+      "finished": false,
+      "ordinal": 76,
+      "action": "retain_continue",
+      "targetQuest": "tr_m2_tm_sadsong_b",
+      "targetIndex": 30,
+      "explanation": "Таньели умерла, найм нового барда невозможен. Если Симунд и Аттия живы, остаётся примирить их: нужно поговорить с Симундом и доставить золотой канет Аттии. Награда за найм пропущена.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_4_TanyelieScript",
+          "line": 17,
+          "before": "\t\t\tJournal \"TR_m2_TM_SadSong_b\" 25"
+        }
+      ],
+      "originalFinished": false,
+      "sourceTextSHA256": "c2660eff085b920ec494abe85763710661d17d63db67a57f2bbdf56507dd269f",
+      "fallback": {
+        "condition": "required_continuation_actor_dead",
+        "refId": "TR_m2_Simund the singer",
+        "action": "resolve_at_source",
+        "explanation": "Симунд или Аттия также мертвы. Обе живые развязки заменены итогом поисков; поручение засчитано без дополнительной награды.",
+        "finished": true,
+        "rewards": [],
+        "additionalRequiredAlive": [
+          "TR_m2_q_4_Attia"
+        ]
+      }
+    },
+    {
+      "quest": "tr_m2_tm_sadsong_b",
+      "index": 200,
+      "reason": "b200 закрывает обе живые ветки; нельзя переводить100, утверждающее найм Таньели, не проверив её жизнь.",
+      "text": "Аттия Сарадельфин мертва.",
+      "finished": true,
+      "ordinal": 77,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_tm_sadsong_b",
+      "targetIndex": 200,
+      "explanation": "Аттия умерла, поэтому романтическая развязка невозможна. Найм и примирение заменены итогом поисков для Брелина; поручение засчитано без дополнительной платы. Если плата за Таньели уже получена, она не выдаётся повторно.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_4_AttiaScript",
+          "line": 19,
+          "before": "\t\tJournal \"TR_m2_TM_SadSong_b\" 200"
+        }
+      ],
+      "originalFinished": false,
+      "sourceTextSHA256": "ba3e4ed0056cae37e0cffee76315bbbc80fdfd257fef33c6d7df50abd968f049"
+    },
+    {
+      "quest": "tr_m2_tm_vendetta",
+      "index": 180,
+      "reason": "Native180 already grants150gold.190/150 are larger poison rewards; do not promote.",
+      "text": "Аннавене Селас была разочарована тем, что Видам Дерис не умер в мучениях.",
+      "finished": true,
+      "ordinal": 78,
+      "action": "retain_success",
+      "targetQuest": "tr_m2_tm_vendetta",
+      "targetIndex": 180,
+      "explanation": "Видам Дерис мёртв. Требование убить его именно ядом пропущено; Аннавене приняла устранение поставщика и выплатила обычную награду. Поручение выполнено без повторной выплаты.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "INFO:помочь моей дочери:25452307032583524033",
+          "script": "Journal \"TR_m2_TM_Vendetta\" 180\r\nplayer->additem \"Gold_001\" 150\r\nGoodbye",
+          "conditions": [
+            {
+              "rule": "04JX0TR_m2_TM_Vendetta",
+              "type": "4",
+              "name": "tr_m2_tm_vendetta",
+              "comparison": "0",
+              "value": 170
+            },
+            {
+              "rule": "15IX2TR_m2_q_4_AnnavenePoison",
+              "type": "5",
+              "name": "tr_m2_q_4_annavenepoison",
+              "comparison": "2",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "51f731913a601836d147aa6932019723977977a9d2abd32bac0cc3e2e0c1ce7c"
+    },
+    {
+      "quest": "tr_m2_tm_vendetta",
+      "index": 200,
+      "reason": "Existing stage15 only identifies supplier, no item/world side effects. DeadGadela script one-shot OnDeath, no persistent reset. Need AddTopic сомнительный продавец if missing.",
+      "text": "Мной убита Гадела Садрало прежде, чем она смогла назвать мне имя поставщика.",
+      "finished": true,
+      "ordinal": 79,
+      "action": "redirect",
+      "targetQuest": "tr_m2_tm_vendetta",
+      "targetIndex": 15,
+      "explanation": "Гадела погибла до допроса. Её имя заменено сведениями из других разговоров: поставщик скуумы — Видам Дерис, он живёт в самой высокой почке юго-западной части Тель Мутады. Пропущен только допрос Гаделы; расследование продолжается, Видам ещё не объявлен мёртвым.",
+      "sideEffects": [
+        {
+          "type": "add_topic",
+          "topic": "сомнительный продавец",
+          "note": "Локальный топик, без предметов/награды/убийства."
+        }
+      ],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_4_GadelaScript",
+          "line": 14,
+          "before": "\t\tJournal \"TR_m2_TM_Vendetta\" 200"
+        }
+      ],
+      "originalFinished": false,
+      "sourceTextSHA256": "c7cc2641a565cb2cbc4dc0adb0d68bf382b8ca326c067072c7943fe814b4cb37"
+    },
+    {
+      "quest": "tr_m2_tm_vendetta",
+      "index": 250,
+      "reason": "Source250 invoked for refusing/mismanaging revenge, no truthful single native successful target shared; keep mercy/failed poison alternatives neutral.",
+      "text": "Аннавене Селас была разгневана тем, что смерть ее дочери не была должным образом отомщена, и не дала мне никакого @вознаграждения#.",
+      "finished": true,
+      "ordinal": 80,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_tm_vendetta",
+      "targetIndex": 250,
+      "explanation": "Аннавене получила итог расследования. Требования особого способа расправы заменены отчётом о предпринятых действиях; поручение засчитано без дополнительной награды и без штрафа отношения.",
+      "sideEffects": [],
+      "sourceEdits": [
+        {
+          "source": "INFO:помочь моей дочери:2409093051204414060",
+          "field": "BNAM",
+          "before": "ModDisposition -100\r\nJournal \"TR_m2_TM_Vendetta\" 250\r\nGoodbye",
+          "after": "Journal \"TR_m2_TM_Vendetta\" 250\r\nGoodbye",
+          "reason": "Убирается штраф отношения/фракции только у адаптированного исхода."
+        },
+        {
+          "source": "INFO:сомнительный продавец:237382300810984673",
+          "field": "BNAM",
+          "before": "ModDisposition -100\r\nJournal \"TR_m2_TM_Vendetta\" 250\r\nGoodbye",
+          "after": "Journal \"TR_m2_TM_Vendetta\" 250\r\nGoodbye",
+          "reason": "Убирается штраф отношения/фракции только у адаптированного исхода."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "INFO:помочь моей дочери:2409093051204414060",
+          "script": "ModDisposition -100\r\nJournal \"TR_m2_TM_Vendetta\" 250\r\nGoodbye",
+          "conditions": [
+            {
+              "rule": "04JX0TR_m2_TM_Vendetta",
+              "type": "4",
+              "name": "tr_m2_tm_vendetta",
+              "comparison": "0",
+              "value": 200
+            }
+          ]
+        },
+        {
+          "source": "INFO:сомнительный продавец:237382300810984673",
+          "script": "ModDisposition -100\r\nJournal \"TR_m2_TM_Vendetta\" 250\r\nGoodbye",
+          "conditions": [
+            {
+              "rule": "04JX0TR_m2_TM_Vendetta",
+              "type": "4",
+              "name": "tr_m2_tm_vendetta",
+              "comparison": "0",
+              "value": 200
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "c96560f697e3a8ea9da31505759dbdadaab5accf1c8bb9b1c84351fcd3208faf"
+    },
+    {
+      "quest": "tr_m2_wil_avengeknights",
+      "index": 40,
+      "reason": "Death40 not final; nativecultistcounter transitions140 on last cultist when knightsdead. Do not give140 before kills.",
+      "text": "Тарбус Норин и Мериас Толойд погибли.",
+      "finished": false,
+      "ordinal": 81,
+      "action": "retain_continue",
+      "targetQuest": "tr_m2_wil_avengeknights",
+      "targetIndex": 140,
+      "explanation": "Тарбус и Мериас погибли. Сопровождение рыцарей пропущено, но можно закончить их дело самостоятельно: уничтожить даэдрических культистов в Галси. Смерть спутников не отменяет задачу.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "DIAL:tr_m2_wil_avengeknights",
+          "index": 40,
+          "journalInfoId": "20135207671170422861"
+        }
+      ],
+      "originalFinished": false,
+      "sourceTextSHA256": "7860df4447d77a00316bfb0ed1709fd74d1bd52c7e991a4d9e163983c8341903"
+    },
+    {
+      "quest": "tr_m2_wil_avengeknights",
+      "index": 140,
+      "reason": "Native140 already finished successful cultist clear. No NPC resurrection needed.",
+      "text": "Тарбус Норин и Мериас Толойд погибли, но мне удалось уничтожить даэдрических культистов в Галси.",
+      "finished": true,
+      "ordinal": 82,
+      "action": "retain_success",
+      "targetQuest": "tr_m2_wil_avengeknights",
+      "targetIndex": 140,
+      "explanation": "Культисты Галси уничтожены, хотя оба рыцаря погибли. Их дело завершено самостоятельно; доклад и награда погибших спутников пропущены. Поручение засчитано.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_12_GalseahCultists",
+          "line": 20,
+          "before": "\t\t\t\tJournal TR_m2_Wil_AvengeKnights 140"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "114672daba88ec604a4e630dd501ff0cb6ec4aad03c1341b9e673a60949fb483"
+    },
+    {
+      "quest": "tr_m2_wil_faith",
+      "index": 51,
+      "reason": "Script OnDeath branch only spawns Gathys at controlQ6; vanilla51 is other branch. Jump50 would falsely spawn-free priest/rewards.",
+      "text": "Маэнаси Ассаснадит мертва.",
+      "finished": true,
+      "ordinal": 83,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_wil_faith",
+      "targetIndex": 51,
+      "explanation": "Маэнаси мертва. Сопровождение заменено записью о её судьбе; поручение засчитано без награды за доставку. Освобождение священника не объявляется состоявшимся, если его превращение действительно не произошло.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_18_MaenasiScript",
+          "line": 27,
+          "before": "\t\tJournal TR_m2_wil_Faith 51"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "c39b2bc30f9863a5df6c0e60b0c97b46b0cd2c58aaab0fdc35294825070dfe71"
+    },
+    {
+      "quest": "tr_m2_wil_therift",
+      "index": 65,
+      "reason": "Native65 sets riftOpen=-1 clockStart0. Do not jump70/80 which require complex state, live actors and flooding; preserve cleanup.",
+      "text": "Ралам Отравел мертв.",
+      "finished": true,
+      "ordinal": 84,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_wil_therift",
+      "targetIndex": 65,
+      "explanation": "Ралам умер до открытия разлома. Опасный опыт отменён; поиск книг завершён альтернативным отчётом, а ритуал и затопление пропущены. Поручение засчитано без оплаты погибшего мага и без награды за незапущенный разлом.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_TheRiftMage",
+          "line": 28,
+          "before": "\t\t\t\tJournal \"TR_m2_wil_TheRift\" 65"
+        },
+        {
+          "source": "SCPT:TR_m2_q_TheRiftMage",
+          "line": 206,
+          "before": "\t\t\tJournal \"TR_m2_wil_TheRift\" 65"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "636b5cc01de4301b888af701964c5a2bdeb702a74e6a05232fb40dc7afa60648"
+    },
+    {
+      "quest": "tr_m2_wil_whichwitch",
+      "index": 90,
+      "reason": "No safe living branch. Do not set50 which claims training/returned axe.",
+      "text": "И Алхед, и Рианела Сель умерли.",
+      "finished": true,
+      "ordinal": 85,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m2_wil_whichwitch",
+      "targetIndex": 90,
+      "explanation": "Альфхед и Рианела погибли. Спор и сопровождение заменены установлением их судьбы; поручение засчитано как альтернативная развязка, без награды от погибших участников.",
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m2_q_12_AlfhedScript",
+          "line": 84,
+          "before": "            Journal \"TR_m2_wil_WhichWitch\" 90"
+        },
+        {
+          "source": "SCPT:TR_m2_q_12_Rianele",
+          "line": 108,
+          "before": "        Journal \"TR_m2_wil_WhichWitch\" 90"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "f4f189e9d5572783c5bff710ec60a7021613a79921f01940b8fea038f2af1f54"
+    },
+    {
+      "quest": "tr_m3_go_fish",
+      "index": 1,
+      "reason": "Death1 final auxiliary low index. Preserve1 to prevent manufactured staff transfer/loot.",
+      "text": "@Деламус Андари# убит мной.",
+      "ordinal": 86,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m3_go_fish",
+      "targetIndex": 1,
+      "explanation": "Деламус погиб. Дальнейшее посредничество между рыбаками заменено итогом об исходе спора; поручение засчитано без передачи посоха и без награды погибшего рыбака.",
+      "finished": true,
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m3_q_14_Delamus_Script",
+          "line": 12,
+          "before": "\t\tJournal \"TR_m3_Go_Fish\" 1"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "bc43dc4c8bd06fa58cf478a174ca87e7cfd522a996f71b309856121f59a5d84d"
+    },
+    {
+      "quest": "tr_m3_go_fish",
+      "index": 2,
+      "reason": "Native stage50 intentionally startscombatDelamus→Silyn; death2 naturally followed by52 via survivor. Need retain native story not pretend peaceful40.",
+      "text": "@Деламус Андари# погиб в бою с Силином.",
+      "ordinal": 87,
+      "action": "retain_success",
+      "targetQuest": "tr_m3_go_fish",
+      "targetIndex": 2,
+      "explanation": "Деламус погиб в схватке с Силином. Это последствие выбранной развязки, а не провал моего поручения. Переданный ранее посох не выдаётся заново; для окончательного отчёта можно поговорить с Силином.",
+      "finished": true,
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m3_q_14_Delamus_Script",
+          "line": 17,
+          "before": "\t\t\tJournal \"TR_m3_Go_Fish\" 2"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "caad819c6cb18a7c9e80108a1dc0201de5b270dec6dac9b0478c10dfb1feb45a"
+    },
+    {
+      "quest": "tr_m3_go_fish",
+      "index": 3,
+      "reason": "Ни одна живо-NPC развязка не честна; own3 terminal success.",
+      "text": "После убийства Силина Авела, @Деламус Андари# скончался от моей руки.",
+      "ordinal": 88,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m3_go_fish",
+      "targetIndex": 3,
+      "explanation": "Оба участника рыбацкого спора мертвы. Невозможное примирение заменено записью об исходе дела; поручение засчитано без новой передачи посоха и без оплаты погибших.",
+      "finished": true,
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m3_q_14_Delamus_Script",
+          "line": 15,
+          "before": "\t\t\tJournal \"TR_m3_Go_Fish\" 3"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "ed95ad67d04e59893b1b7d30ff08628b1f4ffaf622af55bdaac8da111ab41533"
+    },
+    {
+      "quest": "tr_m4_wil_tribunalts",
+      "index": 21,
+      "reason": "Death21 final; do not jump27 or125 claiming paid escort. Existing amulet side path must remain accessible if event occurs.",
+      "text": "Франческа Морианна умерла.",
+      "ordinal": 89,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m4_wil_tribunalts",
+      "targetIndex": 21,
+      "explanation": "Франческа погибла. Сопровождение пары заменено записью о происшествии у гробницы Олтан; этот этап засчитан. Дальнейшее столкновение из-за амулета возможно отдельно, но спасение Франчески не заявляется и награда за него не выдаётся.",
+      "finished": true,
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m4_q_TTSFran_scrpt",
+          "line": 37,
+          "before": "        journal TR_m4_wil_TribunalTS 21"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "ded943d6e66d3b6b68a87a7d29d75d57450abb14bfd8bd5c03c70a80f3bea0aa"
+    },
+    {
+      "quest": "tr_m4_wil_tribunalts",
+      "index": 22,
+      "reason": "Death22 final; no resurrect/no gold.",
+      "text": "Корейн Морианна мертв. Теперь заплатить мне за труды некому.",
+      "ordinal": 90,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m4_wil_tribunalts",
+      "targetIndex": 22,
+      "explanation": "Корейн погиб. Отчёт заказчику и оплата сопровождения пропущены; сведения о гробнице и произошедшем приняты как альтернативное завершение поручения.",
+      "finished": true,
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m4_q_TTSCorane_scrpt",
+          "line": 32,
+          "before": "\t\t\tjournal TR_m4_wil_TribunalTS 22"
+        },
+        {
+          "source": "SCPT:TR_m4_q_TTSCorane_scrpt",
+          "line": 188,
+          "before": "\tjournal TR_m4_wil_TribunalTS 22"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "d33a2b9b68708eb89c7de0fc2783b4519fa12559fb38d1ecd53662acc156e874"
+    },
+    {
+      "quest": "tr_m4_wil_tribunalts",
+      "index": 29,
+      "reason": "Death29 final no other guaranteed live actor.",
+      "text": "После того, как @чужeземцы# погибли, сопровождать стало некого.",
+      "ordinal": 91,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m4_wil_tribunalts",
+      "targetIndex": 29,
+      "explanation": "Оба путешественника погибли. Сопровождение заменено записью об исследованной гробнице и судьбе спутников; поручение засчитано без оплаты от погибших.",
+      "finished": true,
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m4_q_TTSJournal",
+          "line": 76,
+          "before": "\t\t\t\t\tjournal TR_m4_wil_TribunalTS 29"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "85efd334dcbc6a011b351b7da5b50edfef7cd80cf3e553aeec41a77f2480adaf"
+    },
+    {
+      "quest": "tr_m4_wil_tribunalts",
+      "index": 88,
+      "reason": "88 nonfinal event can be neutral final for escort; do not forge returned amulet90 without consuming validated item.",
+      "text": "Дух убил @чужаков#.",
+      "ordinal": 92,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m4_wil_tribunalts",
+      "targetIndex": 88,
+      "explanation": "Дух убил путешественников. Спасение и доклад им пропущены; поручение сопровождения засчитано по итогам происшествия. Амулет можно вернуть духу отдельно, но награда за живых спутников не выдаётся.",
+      "finished": true,
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "SCPT:TR_m4_q_TTSJournal",
+          "line": 84,
+          "before": "\t\t\t\t\t\tjournal TR_m4_wil_TribunalTS 88"
+        }
+      ],
+      "originalFinished": false,
+      "sourceTextSHA256": "4bd575b44d3d1f27d013d90c89247fb82ad9b13e9a161deeff0183afb06853b7"
+    },
+    {
+      "quest": "tr_m4_wil_tribunalts",
+      "index": 98,
+      "reason": "Native98 already final. Preserve world-hostility consequence; no fail state.",
+      "text": "Мне встретился Гилмасо Олтан возле @Родовой гробницы#. Он очень рассердился на меня за осквернение гробницы, и напал на меня.",
+      "ordinal": 93,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m4_wil_tribunalts",
+      "targetIndex": 98,
+      "explanation": "Гилмасо воспринял посещение гробницы как осквернение и напал. Согласование с владельцем заменено отчётом об осмотре; поручение засчитано. Дальнейший бой не аннулирует результат, награда за нетронутую гробницу не выдаётся.",
+      "finished": true,
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "INFO:Greeting 1:26557130383023413952",
+          "script": "StartCombat player\r\nSetFight 100\r\njournal TR_m4_wil_TribunalTS 98\r\nGoodbye",
+          "conditions": [
+            {
+              "rule": "04JX0TR_m4_wil_TribunalTS",
+              "type": "4",
+              "name": "tr_m4_wil_tribunalts",
+              "comparison": "0",
+              "value": 71
+            },
+            {
+              "rule": "51690",
+              "type": "1",
+              "name": "",
+              "comparison": "0",
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "c472c654be0773c36a3ca44a96c70084b68c31bcdf9718ddaf4219f319eb451f"
+    },
+    {
+      "quest": "tr_m4_wil_tribunalts",
+      "index": 120,
+      "reason": "Native120 nonfinal hostileevent; mark resolved at same index rather than rewrite actual death/amulet.",
+      "text": "Мне встретился Гилмасо Олтан возле @Родовой гробницы#. Он очень рассердился на меня за помощь @иностранцам# осквернить гробницу, и напал на меня.",
+      "ordinal": 94,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m4_wil_tribunalts",
+      "targetIndex": 120,
+      "explanation": "Гилмасо напал после посещения гробницы с чужаками. Его одобрение больше не требуется: происшествие зафиксировано как альтернативное завершение. Награда за сохранённый покой предков не выдаётся.",
+      "finished": true,
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "INFO:Greeting 1:187523719132978824",
+          "script": "StartCombat player\r\nSetFight 100\r\njournal TR_m4_wil_TribunalTS 120\r\nGoodbye",
+          "conditions": [
+            {
+              "rule": "04JX3TR_m4_wil_TribunalTS",
+              "type": "4",
+              "name": "tr_m4_wil_tribunalts",
+              "comparison": "3",
+              "value": 80
+            },
+            {
+              "rule": "14JX4TR_m4_wil_TribunalTS",
+              "type": "4",
+              "name": "tr_m4_wil_tribunalts",
+              "comparison": "4",
+              "value": 90
+            }
+          ]
+        }
+      ],
+      "originalFinished": false,
+      "sourceTextSHA256": "e6463d2215e428be1ae5a8cbd84b1a6007fa217ecfe6408d994a686974c10ccb"
+    },
+    {
+      "quest": "tr_m4_wil_tribunalts",
+      "index": 123,
+      "reason": "Native123 already finished, keep AIWander cleanup for both tourists.",
+      "text": "Корейн Морианна не дал мне никакой @компенсации# за исполнение обязанностей проводника из-за того, что мной был украден у него @амулет предков#.",
+      "ordinal": 95,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m4_wil_tribunalts",
+      "targetIndex": 123,
+      "explanation": "Корейн не оплатил сопровождение из-за амулета. Поход и отчёт засчитаны; требование получить плату пропущено. Амулет не дублируется и денежная награда дополнительно не начисляется.",
+      "finished": true,
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "INFO:Greeting 1:284419147161924982",
+          "script": "Journal TR_m4_wil_TribunalTS 123\r\nAIWander 512 5 0 0 20 0 0 10 30 0 0 0\r\n\"TR_m4_q_Fran_Morianne\"->AIWander 512 0 0 0 20 0 0 10 30",
+          "conditions": [
+            {
+              "rule": "04JX3TR_m4_wil_TribunalTS",
+              "type": "4",
+              "name": "tr_m4_wil_tribunalts",
+              "comparison": "3",
+              "value": 98
+            },
+            {
+              "rule": "14JX5TR_m4_wil_TribunalTS",
+              "type": "4",
+              "name": "tr_m4_wil_tribunalts",
+              "comparison": "5",
+              "value": 120
+            },
+            {
+              "rule": "23sX0ControlQ",
+              "type": "3",
+              "name": "controlq",
+              "comparison": "0",
+              "value": 30
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "2caf2e733ad7f58d8a0ad538f34854f47125910d6a5fb99361332324b19133d7"
+    },
+    {
+      "quest": "tr_m4_wil_tribunalts",
+      "index": 130,
+      "reason": "Native130 final deliberate escape, useful valid player choice.",
+      "text": "Мне удалось @сбежать# из гробницы, @бросив# @чужаков# на милость духа.",
+      "ordinal": 96,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m4_wil_tribunalts",
+      "targetIndex": 130,
+      "explanation": "Я покинул гробницу до завершения столкновения с духом. Вместо дальнейшего сопровождения принят отчёт об опасности гробницы; поручение засчитано без заявления о спасении спутников и без оплаты.",
+      "finished": true,
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "DIAL:tr_m4_wil_tribunalts",
+          "index": 130,
+          "journalInfoId": "1644632462580025004"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "8f4fc72504a344ebc793b301985298e461b1dba9327a45ed71e845be173008ad"
+    },
+    {
+      "quest": "tr_m4_wil_tribunalts",
+      "index": 131,
+      "reason": "Native131 final escape, no required further transition.",
+      "text": "Мне удалось @сбежать# из гробницы.",
+      "ordinal": 97,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m4_wil_tribunalts",
+      "targetIndex": 131,
+      "explanation": "Мне удалось выбраться из гробницы. Повторный вход и дальнейшее сопровождение пропущены; исследование засчитано как альтернативный итог, без награды за недоставленных спутников.",
+      "finished": true,
+      "sideEffects": [],
+      "sourceEdits": [],
+      "evidence": [
+        {
+          "source": "DIAL:tr_m4_wil_tribunalts",
+          "index": 131,
+          "journalInfoId": "1611512356245518072"
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "6351f4373d03d5980ef844c37423d9faceeef8abd47d6234ce383ca8c3e840b0"
+    },
+    {
+      "quest": "tr_m3_va_scrolldomination",
+      "index": 200,
+      "reason": "No native independent non-vampire delivery path. Never restore vampirism or fake inventory handin.",
+      "text": "Теперь, когда мой @вампиризм# излечен, я больше не могу помогать Маниэлю Сильбениту получать @свитки оглушающего господства#.",
+      "ordinal": 98,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m3_va_scrolldomination",
+      "targetIndex": 200,
+      "explanation": "Вампиризм излечен. Требование оставаться вампиром пропущено; поручение о свитках закрыто по изменившимся обстоятельствам. Никакие не сданные свитки не объявляются переданными, награда за них не выдаётся.",
+      "finished": true,
+      "sideEffects": [],
+      "sourceEdits": [
+        {
+          "source": "INFO:свитки оглушающего господства:27652136672187217816",
+          "field": "BNAM",
+          "before": "ModDisposition -20\r\nJournal TR_M3_VA_ScrollDomination 200",
+          "after": "Journal TR_M3_VA_ScrollDomination 200",
+          "reason": "Убирается штраф отношения/фракции только у адаптированного исхода."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "INFO:свитки оглушающего господства:27652136672187217816",
+          "script": "ModDisposition -20\r\nJournal TR_M3_VA_ScrollDomination 200",
+          "conditions": [
+            {
+              "rule": "02sX0PCVampire",
+              "type": "2",
+              "name": "pcvampire",
+              "comparison": "0",
+              "value": -1
+            },
+            {
+              "rule": "14JX0TR_m3_VA_ScrollDomination",
+              "type": "4",
+              "name": "tr_m3_va_scrolldomination",
+              "comparison": "0",
+              "value": 10
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "5c6c3b56bd69e28928999391ab462985df7a0e69526b0c7c738255929aced22d"
+    },
+    {
+      "quest": "tr_m4_arv_stolencargo",
+      "index": 100,
+      "reason": "Keep moral anti-slavery path and actual world state; do not set130 false enslaving return.",
+      "text": "Армас Тиравель не поверил моей лжи о Его-Сердце-Другого-Вида-Глины, и велел уйти прочь.",
+      "ordinal": 99,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m4_arv_stolencargo",
+      "targetIndex": 100,
+      "explanation": "Армас не поверил моему сообщению. Возвращение раба заменено отказом от его выдачи; расследование судьбы аргонианина засчитано как мирное альтернативное завершение без платы работорговца.",
+      "finished": true,
+      "sideEffects": [],
+      "sourceEdits": [
+        {
+          "source": "INFO:украденный груз:15702307561008325565",
+          "field": "BNAM",
+          "before": "Journal \"TR_m4_Arv_StolenCargo\" 100\r\nModDisposition -5\r\nGoodbye",
+          "after": "Journal \"TR_m4_Arv_StolenCargo\" 100\r\nGoodbye",
+          "reason": "Убирается штраф отношения/фракции только у адаптированного исхода."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "INFO:украденный груз:15702307561008325565",
+          "script": "Journal \"TR_m4_Arv_StolenCargo\" 100\r\nModDisposition -5\r\nGoodbye",
+          "conditions": [
+            {
+              "rule": "04JX3TR_m4_Arv_StolenCargo",
+              "type": "4",
+              "name": "tr_m4_arv_stolencargo",
+              "comparison": "3",
+              "value": 30
+            },
+            {
+              "rule": "14JX5TR_m4_Arv_StolenCargo",
+              "type": "4",
+              "name": "tr_m4_arv_stolencargo",
+              "comparison": "5",
+              "value": 60
+            },
+            {
+              "rule": "21500",
+              "type": "1",
+              "name": "",
+              "comparison": "0",
+              "value": 10
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "5c6b1be7da75f8d57932e2375949bcaee2b15932a62556b7db3e336cd13e5912"
+    },
+    {
+      "quest": "tr_m4_arv_stolencargo",
+      "index": 140,
+      "reason": "Native140 is intentional antislavery choice, no inventory/world changes needed.",
+      "text": "Армас Тиравель узнал правду о Его-Сердце-Другого-Вида-Глины. Он гневно велел мне уйти прочь.",
+      "ordinal": 100,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m4_arv_stolencargo",
+      "targetIndex": 140,
+      "explanation": "Армас узнал правду о побеге аргонианина. Требование выдать беглеца и одобрение работорговца пропущены; поручение завершено сохранением свободы аргонианина. Платы за возвращение раба нет.",
+      "finished": true,
+      "sideEffects": [],
+      "sourceEdits": [
+        {
+          "source": "INFO:украденный груз:891692471837830759",
+          "field": "BNAM",
+          "before": "Journal \"TR_m4_Arv_StolenCargo\" 140\r\nModDisposition -25\r\nGoodbye",
+          "after": "Journal \"TR_m4_Arv_StolenCargo\" 140\r\nGoodbye",
+          "reason": "Убирается штраф отношения/фракции только у адаптированного исхода."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "INFO:украденный груз:891692471837830759",
+          "script": "Journal \"TR_m4_Arv_StolenCargo\" 140\r\nModDisposition -25\r\nGoodbye",
+          "conditions": [
+            {
+              "rule": "04JX3TR_m4_Arv_StolenCargo",
+              "type": "4",
+              "name": "tr_m4_arv_stolencargo",
+              "comparison": "3",
+              "value": 30
+            },
+            {
+              "rule": "14JX5TR_m4_Arv_StolenCargo",
+              "type": "4",
+              "name": "tr_m4_arv_stolencargo",
+              "comparison": "5",
+              "value": 60
+            },
+            {
+              "rule": "21500",
+              "type": "1",
+              "name": "",
+              "comparison": "0",
+              "value": 12
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "50f5ee6559204879022efbc9b4c9b4f5ae38f4424194598b38783204754401fb"
+    },
+    {
+      "quest": "tr_m4_fg_ushukur5e",
+      "index": 100,
+      "reason": "Main UShuKur5:550 тоже естественно завершает задания Нераса. Не возвращать5E100 на0: это повторит цепь; rewrite hostile dismissal INFOs.",
+      "text": "Нерас Хардиль выслушал мой доклад. Он был не слишком доволен тем, что @приказы# @Толера Андаса# не выполнены мной. Хардиль говорит, что у него больше нет для меня @приказов#. Мне нужно искать их в других залах гильдии.",
+      "ordinal": 101,
+      "action": "resolve_at_source",
+      "targetQuest": "tr_m4_fg_ushukur5e",
+      "targetIndex": 100,
+      "explanation": "Поиск проклятой короны прекращён по моему решению. Отказ от опасного поручения принят без наказания; эта цепочка закрыта альтернативным исходом. Новые задания можно брать в других залах Гильдии, как и после обычного завершения цепочки.",
+      "finished": true,
+      "sideEffects": [],
+      "sourceEdits": [
+        {
+          "source": "INFO:Приказы:30410579476816562",
+          "field": "BNAM",
+          "before": "ModDisposition -15\r\nJournal \"TR_m4_FG_UshuKur5E\" 100",
+          "after": "Journal \"TR_m4_FG_UshuKur5E\" 100",
+          "reason": "Убирается штраф отношения/фракции только у адаптированного исхода."
+        },
+        {
+          "source": "INFO:Приказы:17238161691276419194",
+          "field": "NAME",
+          "before": "У меня больше нет для вас @приказов#. Исчезните.",
+          "after": "Этот опасный заказ закрыт без взысканий. Моя серия поручений закончена. Поговорите с Шарногой гра-Мал в Старом Эбенгарде, Лаалальво Ирано в Акаморе или Джа'Басской в Алмас Тирре: у них можно получить следующие задания.",
+          "reason": "И нормальное завершение550 отправляет в другие залы; убирается ложное увольнение, не создаются отсутствующие поручения."
+        },
+        {
+          "source": "INFO:Приказы:1343382561485121705",
+          "field": "NAME",
+          "before": "Вы уволены, %PCRank. Пожалуйста, ищите новые @приказы# в другом месте. Гильдия в @Альмалексии# слишком @занята# своими проблемами, чтобы давать вам @подработку#, так что @поговорите# с Шарногой гра-Мал в @Старом Эбенгарде#, Лаалальво Ирано в @Акаморе# или Джа'Басской в @Алмас Тирре#.",
+          "after": "Этот опасный заказ закрыт без взысканий. Моя серия поручений закончена. Поговорите с Шарногой гра-Мал в Старом Эбенгарде, Лаалальво Ирано в Акаморе или Джа'Басской в Алмас Тирре: у них можно получить следующие задания.",
+          "reason": "И нормальное завершение550 отправляет в другие залы; убирается ложное увольнение, не создаются отсутствующие поручения."
+        },
+        {
+          "source": "INFO:Приказы:30410579476816562",
+          "field": "NAME",
+          "before": "Вы отказались выполнить волю Серджо @Толера Андаса#? Вы причинили нам большой вред, %PCRank. Наша репутация пострадала, пожалуй, непоправимо. @Толер Андас# очень влиятельный человек... Кто знает, что он сделает с нами в гневе... Вы уволены, %PCRank. Пожалуйста, ищите @приказы# в другом месте. Гильдия в @Альмалексии# слишком @занята# своими проблемами, чтобы давать вам @подработку#, так что @поговорите# с Шарногой гра-Мал в @Старом Эбенгарде#, Лаалальво Ирано в @Акаморе# или Джа'Басской в @Алмас Тирре#.",
+          "after": "Этот опасный заказ закрыт без взысканий. Моя серия поручений закончена. Поговорите с Шарногой гра-Мал в Старом Эбенгарде, Лаалальво Ирано в Акаморе или Джа'Басской в Алмас Тирре: у них можно получить следующие задания.",
+          "reason": "И нормальное завершение550 отправляет в другие залы; убирается ложное увольнение, не создаются отсутствующие поручения."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "INFO:Приказы:30410579476816562",
+          "script": "ModDisposition -15\r\nJournal \"TR_m4_FG_UshuKur5E\" 100",
+          "conditions": [
+            {
+              "rule": "04JX0TR_m4_FG_UshuKur5E",
+              "type": "4",
+              "name": "tr_m4_fg_ushukur5e",
+              "comparison": "0",
+              "value": 10
+            }
+          ]
+        }
+      ],
+      "originalFinished": true,
+      "sourceTextSHA256": "6d2dc46ee97507837241ec1849d89c6a439c8d5824c0e42d24a1b3471140f6be"
+    },
+    {
+      "quest": "tr_m4_mg_ando_2",
+      "index": 70,
+      "reason": "70 otherwise native→110 failure. Native100 >=100 opens3 while <150 avoids refusal. Stop local ball casting so it does not overwrite50 or keep firing.",
+      "text": "Самай сказал мне, что больше не хочет практиковаться со мной.",
+      "ordinal": 102,
+      "action": "redirect",
+      "targetQuest": "tr_m4_mg_ando_2",
+      "targetIndex": 100,
+      "explanation": "Самай прервал тренировку. Оставшиеся попадания заклинанием пропущены; вместо них принят краткий отчёт об участии в практике. Поручение засчитано и следующие задания Эталворы доступны. Награда книгой за полную тренировку не выдаётся.",
+      "finished": true,
+      "sideEffects": [
+        {
+          "type": "set_local",
+          "refId": "TR_m4_q_MGShockball",
+          "variable": "DoOnce",
+          "value": 1
+        },
+        {
+          "type": "set_local",
+          "refId": "TR_m4_q_MGShockball",
+          "variable": "State",
+          "value": -1
+        },
+        {
+          "type": "stop_script",
+          "script": "TR_m4_MG_ShockGotOut"
+        }
+      ],
+      "sourceEdits": [
+        {
+          "source": "INFO:Greeting 1:1655031565274602425",
+          "field": "BNAM",
+          "before": "moddisposition -10\r\nJournal TR_m4_MG_Ando_2 70\r\nGoodbye",
+          "after": "Journal TR_m4_MG_Ando_2 70\r\nGoodbye",
+          "reason": "Убирается штраф отношения/фракции только у адаптированного исхода."
+        }
+      ],
+      "evidence": [
+        {
+          "source": "INFO:Greeting 1:1655031565274602425",
+          "script": "moddisposition -10\r\nJournal TR_m4_MG_Ando_2 70\r\nGoodbye",
+          "conditions": [
+            {
+              "rule": "03sX5state",
+              "type": "3",
+              "name": "state",
+              "comparison": "5",
+              "value": 6
+            },
+            {
+              "rule": "13sX3state",
+              "type": "3",
+              "name": "state",
+              "comparison": "3",
+              "value": 5
+            },
+            {
+              "rule": "24JX0TR_m4_MG_Ando_2",
+              "type": "4",
+              "name": "tr_m4_mg_ando_2",
+              "comparison": "0",
+              "value": 10
+            }
+          ]
+        }
+      ],
+      "originalFinished": false,
+      "sourceTextSHA256": "504e178b9d40833867ad0d7c28dc7bf7c6f940d81ab214d4a11034ca351521da"
+    }
+  ],
+  "caveats": [
+    "Альтернативный успех не воскрешает NPC и не обещает сюжетно невозможную награду.",
+    "retain_continue сохраняет уже существующую ветку, а не автоматически выдаёт целевую стадию.",
+    "Для одновременной гибели альтернативных персонажей предусмотрены отдельные resolve_at_source; не направлять к умершему NPC."
+  ]
+}

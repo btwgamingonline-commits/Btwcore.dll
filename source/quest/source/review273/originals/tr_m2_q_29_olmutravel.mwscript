@@ -1,0 +1,225 @@
+begin TR_m2_q_29_OlmuTravel
+
+;handles Olmu's walking thru Necrom in quest TR_m2_FG_Irano1
+
+;rotedit: trimmed. skips to destination if player 'rests'
+;rotedit: can reset outside of the 4-9am if  player 'rests' or leaves the area
+;rotedit: tweaked path. also, can simply run in reverse
+
+short travelstate
+short whendone
+short reset
+short direction	;1= to shrine, -1= back to refuge
+short goodHeavens
+float lookAtTheTime
+
+
+If ( reset == 1 )										;send back to refuge
+	"TR_m2_q_29_1_refugee"->AIWander 0 0 0 0 0 0 0 0 0 0 0 0
+	"TR_m2_q_29_1_refugee"->PositionCell 613 -544 1191 300 "Necrom, Refuge of St. Aralor"		;TR_m2_MARK_Olmu: wrong coords?
+	set travelstate to 0
+	set whendone to 0
+	set direction to 0
+	set reset to 0
+	set goodHeavens to 0
+	set "TR_act_banner_aralor01_refu".control to 0
+	StopScript "TR_m2_q_29_OlmuTravel"
+	Return
+Endif
+
+
+if ( MenuMode == 1 )
+	set lookAtTheTime to ( GameHour - lookAtTheTime )
+	if ( lookAtTheTime < 0 ) 						;to account for the 23 to 0 hour transition
+		set lookAtTheTime to ( -1 * lookAtTheTime )
+	endif
+	if ( goodHeavens == 0 )
+		set lookAtTheTime to GameHour		;initialize upon entering menumode
+		set goodHeavens to 1
+	elseif ( lookAtTheTime > 0.9 )				;if an hour has passed while in MenuMode, it means the PC is resting / waiting
+		set travelstate to 0						;in that case, shortcut or reset Olmu's travel
+		If ( GameHour < 4 )
+			set reset to 1
+		ElseIf ( GameHour < 9 )					;shortcut to destination if still within time period
+			if ( direction == 1 )
+				set travelstate to 205
+				set whendone to 0
+				"TR_m2_q_29_1_refugee"->AIWander 0 0 0 0 0 0 0 0 0 0 0 0
+				"TR_m2_q_29_1_refugee"->PositionCell 340528 -80541 1153 0 "Sacred Lands Region"	;TR_m2_MARK_Olmu
+			elseif ( direction == -1 )
+				set  reset to 1
+			endif
+		Else
+			set reset to 1
+		Endif
+	endif
+	set lookAtTheTime to GameHour
+	return
+endif
+set goodHeavens to 0
+
+
+If ( GetPCCell "Necrom" == 0 )
+	If ( GetInterior )									;check time for reset if player left Necrom
+		set reset to 1
+	ElseIf ( player->GetPos Y < -90000 )		;and isn't in the shrine's vicinity either
+		set reset to 1
+	ElseIf ( player->GetPos Y > -75000 )
+		set reset to 1
+	ElseIf ( player->GetPos X < 333000 )
+		set reset to 1
+	Endif
+ElseIf ( CellChanged == 1 )						;check time for reset if PC went too far
+	If ( travelstate == 205 )
+		If ( "TR_m2_q_29_1_refugee"->GetDistance player > 5000 )
+			set reset to 1
+		Endif
+	ElseIf ( direction == -1 )
+		If ( "TR_m2_q_29_1_refugee"->GetDistance player > 5000 )
+			set reset to 1
+		Endif
+	Endif
+Endif
+If ( reset == 1 )										;only actually reset if outside the time interval
+	If ( GameHour < 4 )
+		Return
+	ElseIf ( GameHour > 9 )
+		Return
+	Else
+		set reset to 0
+		If ( direction == 1 )							;otherwise just skip
+			set travelstate to 205
+			set whendone to 0
+			"TR_m2_q_29_1_refugee"->AIWander 0 0 0 0 0 0 0 0 0 0 0 0
+			"TR_m2_q_29_1_refugee"->PositionCell 340528 -80541 1153 0 "Sacred Lands Region"	;TR_m2_MARK_Olmu
+		Endif
+	Endif
+Endif
+
+
+if ( travelstate == 0 )
+	set travelstate to 10	;and so her journey to the shrine begins
+	set direction to 1
+	"TR_m2_q_29_1_refugee"->setHello 0
+
+elseif ( whendone == 1 )						;when done with a step
+
+	if ( "TR_m2_q_29_1_refugee"->GetAiPackageDone == 1 )
+		set travelstate to ( travelstate + direction*10 )
+		set whendone to 0
+	endif
+
+elseif ( travelstate == 5 )						;this step exists only on the way back- gets her in, reset and stop
+
+	if ( "TR_m2_q_29_1_refugee"->GetAiPackageDone == 1 )
+		set reset to 1
+		"TR_act_banner_aralor01_refu"->PlaySound3D "Door Latched One Open"
+		Return
+	endif
+
+elseif ( travelstate < 70 )
+if ( travelstate == 10 )
+	if ( direction == 1 )
+		"TR_m2_q_29_1_refugee"->AiTravel 361950 -86700 1514 0		;TR_m2_MARK_Olmu
+		set whendone to 1
+	elseif ( direction == -1 )
+		"TR_m2_q_29_1_refugee"->AiTravel 363000 -86600 1514 0		;TR_m2_MARK_Olmu
+		set travelstate to 5
+	endif
+
+elseif ( travelstate == 20 )
+	"TR_m2_q_29_1_refugee"->AiTravel 361800 -89291 1546 0			;TR_m2_MARK_Olmu
+	set whendone to 1
+
+elseif ( travelstate == 30 )
+	"TR_m2_q_29_1_refugee"->AiTravel 360307 -89298 1546 0			;TR_m2_MARK_Olmu
+	set whendone to 1
+
+elseif ( travelstate == 40 )
+	"TR_m2_q_29_1_refugee"->AiTravel 358550 -89975 1545 0			;TR_m2_MARK_Olmu
+	set whendone to 1
+
+elseif ( travelstate == 50 )
+	"TR_m2_q_29_1_refugee"->AiTravel 357466 -89967 1503 0			;TR_m2_MARK_Olmu	;done
+	set whendone to 1
+
+elseif ( travelstate == 60 )
+	"TR_m2_q_29_1_refugee"->AiTravel 356159 -89903 1503 0			;TR_m2_MARK_Olmu	;done
+	set whendone to 1
+endif
+
+elseif ( travelstate < 140 )
+if ( travelstate == 70 )
+	"TR_m2_q_29_1_refugee"->AiTravel 354187 -89737 1503 0			;TR_m2_MARK_Olmu
+	set whendone to 1
+
+elseif ( travelstate == 80 )
+	"TR_m2_q_29_1_refugee"->AiTravel 354235 -88271 1503 0			;TR_m2_MARK_Olmu
+	set whendone to 1
+
+elseif ( travelstate == 90 )
+	"TR_m2_q_29_1_refugee"->AiTravel 354301 -85000 986 0			;TR_m2_MARK_Olmu
+	set whendone to 1
+
+elseif ( travelstate == 100 )
+	"TR_m2_q_29_1_refugee"->AiTravel 352813 -84994 1054 0			;TR_m2_MARK_Olmu	;done
+	set whendone to 1
+
+elseif ( travelstate == 110 )
+	"TR_m2_q_29_1_refugee"->AiTravel 350021 -84975 1601 0			;TR_m2_MARK_Olmu
+	set whendone to 1
+
+elseif ( travelstate == 120 )
+	"TR_m2_q_29_1_refugee"->AiTravel 347493 -84988 1601 0			;TR_m2_MARK_Olmu
+	set whendone to 1
+
+elseif ( travelstate == 130 )
+	if ( direction == 1 )
+		"TR_m2_q_29_1_refugee"->Say, "vo\d\f\tHlo_DF071.mp3", "Семь добродетелей, сэра."	;she's so nice she even greets the ordinator
+	endif
+	"TR_m2_q_29_1_refugee"->AiTravel 345369 -84992 1601 0			;TR_m2_MARK_Olmu	;done
+	set whendone to 1
+endif
+
+elseif ( travelstate == 140 )
+	"TR_m2_q_29_1_refugee"->AiTravel 343870 -85003 1459 0			;TR_m2_MARK_Olmu	;done
+	set whendone to 1
+
+elseif ( travelstate == 150 )
+	"TR_m2_q_29_1_refugee"->AiTravel 342466 -84998 1300 0			;TR_m2_MARK_Olmu
+	set whendone to 1
+
+elseif ( travelstate == 160 )
+	"TR_m2_q_29_1_refugee"->AiTravel 340764 -85006 1300 0			;TR_m2_MARK_Olmu
+	set whendone to 1
+
+elseif ( travelstate == 170 )
+	"TR_m2_q_29_1_refugee"->AiTravel 339647 -84804 1344 0			;TR_m2_MARK_Olmu
+	set whendone to 1
+
+elseif ( travelstate == 180 )
+	"TR_m2_q_29_1_refugee"->AiTravel 340195 -82951 1344 0			;TR_m2_MARK_Olmu
+	set whendone to 1
+
+elseif ( travelstate == 190 )
+	"TR_m2_q_29_1_refugee"->AiTravel 340528 -80541 1153 0			;TR_m2_MARK_Olmu
+	set whendone to 1
+	if ( direction == 1 )
+	"TR_m2_q_29_1_refugee"->Say "Vo\d\f\Idl_DF004.mp3" "Молиться."
+	endif
+
+elseif ( travelstate == 200 )
+	"TR_m2_q_29_1_refugee"->Say "Vo\d\f\Idl_DF004.mp3" "Молиться."
+	set travelstate to 205
+	"TR_m2_NEC_Shrine_Lovers"->Cast "Aralor's Intervention" "TR_m2_q_29_1_refugee"	;by the grace of the three the shrine grants her a special blessing
+
+elseif ( travelstate == 205 )
+	if ( GameHour > 9 )			;if time's up, start going back to the refuge
+		set direction to -1
+		set travelstate to 180
+	endif
+endif
+
+;;;;END OF TRAVEL
+
+end

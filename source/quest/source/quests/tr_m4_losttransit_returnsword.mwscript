@@ -1,0 +1,11 @@
+Begin TR_m4_LostTransit_ReturnSword
+
+if ( GetJournalIndex TR_m4_Bd_Lost_in_Transit_S < 20 )
+	if ( player->GetItemCount TR_m4_q_Moryn_sword > 0 )
+		Choice "Мне удалось найти меч вашего сына." 10 "[Промолчать.]" 11
+	endif
+endif
+
+StopScript TR_m4_LostTransit_ReturnSword
+
+End

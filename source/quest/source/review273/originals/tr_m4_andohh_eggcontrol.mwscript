@@ -1,0 +1,43 @@
+Begin TR_m4_AndoHH_EggControl
+
+; checks that the player has got rid of all eggs and disables the crates
+
+short doOnce
+short dayTarget
+
+if ( MenuMode )
+	; only check this in menu mode to reduce number of calls
+	if ( GetJournalIndex "TR_m4_HH_AND_Crates" < 50 )
+		if ( TR_m4_AndoHH_EggStorage == 0 )
+			if ( TR_m4_AndoHH_EggOffice == 0 )
+				if ( GetPCCell "Bal Foyen, Docks: Warehouse" == 0 )
+					if ( GetPCCell "Bal Foyen, Docks: Port Authority" == 0 )
+						if ( Player->GetItemCount "TR_m4_AndoHH_RottenEgg" == 0 )
+							Journal "TR_m4_HH_AND_Crates" 50
+							TR_m4_Jeerish->ModDisposition 10
+						endif
+					endif
+				endif
+			endif
+		endif
+	endif
+	return
+endif
+
+if ( GetJournalIndex "TR_m4_HH_AND_Crates" < 90 )
+	return
+endif
+
+if ( doOnce == 0 )
+	Set dayTarget to ( DaysPassed + 3 )
+	Set doOnce to 1
+endif
+
+if ( dayTarget > DaysPassed )
+	return
+endif
+
+Set TR_m4_AndoHH_CrateRemove to 1
+StopScript "TR_m4_AndoHH_EggControl"
+
+End

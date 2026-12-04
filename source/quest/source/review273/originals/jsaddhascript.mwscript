@@ -1,0 +1,94 @@
+Begin jsaddhaScript
+
+short noLore
+short followNow
+short distanceCheck
+float timer
+
+if ( MenuMode == 1 )
+	Return
+endif
+
+if ( GetJournalIndex HH_TwinLamps1 >= 70 )
+	Return
+endif
+
+if ( CellChanged == 1 )
+	if ( GetJournalIndex HH_TwinLamps1 > 0 )
+		if ( GetJournalIndex HH_TwinLamps1 < 100 )
+			Enable
+			Return
+		endif
+	endif
+	Disable
+	Return
+endif
+
+if ( GetHealth <= 0 )
+	return
+endif
+
+if ( GetCurrentAiPackage == 3 )
+;if follow is the current package, set followNow and continue...
+
+	set followNow to 1
+	SetHello 0
+
+	set "anes hlaren".followNow to 1
+	set "garyn girith".followNow to 1
+	set "sadal doren".followNow to 1
+
+	if ( GetAIPackageDone == 1 )
+		;if follow is done, NPC has arrived...
+		Journal HH_TwinLamps1 70
+		set followNow to 0
+		set "anes hlaren".followNow to 0
+		set "garyn girith".followNow to 0
+		set "sadal doren".followNow to 0
+		AiFollow "galyn arvel" 0 0 0 0 0
+		Say "Vo\K\M\Flw_KM003.mp3" "Большое спасибо."
+		SetHello 30
+	endif
+
+	if ( timer > 3 )
+		if ( GetDistance "galyn arvel" < 300 )
+			;if J'Saddha is near Galyn, end quest here as well if JSaddha can't reach his point
+			;or if someone sets Galyn to a larger wander distance, etc.
+			Journal HH_TwinLamps1 70
+			set followNow to 0
+			set "anes hlaren".followNow to 0
+			set "garyn girith".followNow to 0
+			set "sadal doren".followNow to 0
+			AiFollow "galyn arvel" 0 0 0 0 0
+			Say "Vo\K\M\Flw_KM003.mp3" "Большое спасибо."
+			SetHello 30
+		endif
+	endif
+
+	if ( timer < 3 )
+		set timer to ( timer + GetSecondsPassed )
+		return
+	endif
+
+	if ( GetDistance Player < NPCVoiceDistance )
+		if ( GetDistance Player < 500 )
+			set distanceCheck to 0
+		endif
+		set timer to 0
+		return
+	endif
+
+	if ( distanceCheck == 0 )
+		Say "Vo\H\M\Flw_HM004.mp3" "Эй! Подожди меня!"
+		set distanceCheck to 1
+	endif
+
+else
+	;if follow is NOT the current package, make sure followNow is zero
+	set followNow to 0
+	set "anes hlaren".followNow to 0
+	set "garyn girith".followNow to 0
+	set "sadal doren".followNow to 0
+endif
+
+End

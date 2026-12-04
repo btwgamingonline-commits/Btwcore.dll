@@ -1,0 +1,53 @@
+begin TR_m3_TT_Dar_2_Sand_sc
+
+short closed 
+short button
+short messageOn
+float timer
+short doonce
+
+if ( MenuMode == 1 )
+	Return
+endif
+
+if ( OnActivate == 1 )
+	if ( TR_m3_TT_Dar_2_Open == 0 )
+		if ( GetJournalIndex "TR_m3_TT_Dar_2" == 10 )
+			if ( player->GetItemCount "T_Com_Farm_Shovel_01" > 0 )
+			elseif ( player->GetItemCount "T_Com_FireplaceShovel_01" > 0 )
+			elseif ( player->GetItemCount "misc_de_muck_shovel_01" > 0 )
+			else
+				MessageBox "Чтобы копать здесь, нужна лопата."
+				return
+			endif
+			set TR_m3_TT_Dar_2_Open to 1
+			MessageBox "Вы засыпаете туннель лопатой."
+			PlaySound "T_SndObj_Shovel01"
+		endif
+	endif
+endif
+
+if ( TR_m3_TT_Dar_2_Open == 1 )
+	if ( doonce == 0 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer < 5 ) 	
+			MoveWorld Z -10
+			TR_m3_TT_Dar_2_column->MoveWorld Z -5
+			TR_m3_TT_Dar_2_column_02->MoveWorld Z -5
+			TR_m3_TT_Dar_2_column_03->MoveWorld Z -5
+		else
+			set doonce to 1
+			Disable
+			TR_m3_TT_Dar_2_column->Disable
+			TR_m3_TT_Dar_2_column_02->Disable
+			TR_m3_TT_Dar_2_column_03->Disable
+			if ( getdeadcount TR_m3_TT_Beetle >= 4 )
+				if ( GetJournalIndex TR_m3_TT_Dar_2 == 10 )
+					Journal TR_m3_TT_Dar_2 30
+				endif
+			endif
+		endif
+	endif
+endif
+
+end

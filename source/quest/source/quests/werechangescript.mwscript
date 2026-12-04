@@ -1,0 +1,334 @@
+Begin WereChangeScript
+
+;THIS SCRIPT WILL CHECK THE TIME OF DAY FOR WEREWOLF PLAYERS, CHANGE THEM INTO WOLF FORM, AND CHANGE THEM BACK
+;AT LEAST IN THEORY
+
+
+short makewolf
+short fadecontrol
+short firstdream
+float timer
+float timer2
+short dreamcount
+short sleeping
+short isfading
+short isday
+
+
+if ( PCWerewolf != 1 ) ;DON'T RUN IF PLAYER ISN'T WEREWOLF
+	if ( makewolf == 1 )
+		set fadecontrol to 1 ; owned initial FadeOut phase
+	endif
+	if ( fadecontrol != 0 )
+		EnablePlayerControls
+		FadeIn 1
+		set fadecontrol to 0
+		set timer to 0
+		set timer2 to 0
+		set makewolf to 0
+		set sleeping to 0
+	endif
+	return
+endif
+
+;for Werewolf handling
+if ( PCKnownWerewolf == 1 )
+	if ( PCKnownReset != 1 )
+		set PCKnownReset to 1
+	endif
+endif
+
+if ( GetPCinJail == 1 )
+	return
+endif
+
+if ( GetPCTraveling == 1 )
+	return
+endif
+if ( fadecontrol == 2 )
+	set timer2 to ( timer2 + GetSecondsPassed )
+	if ( timer2 >= 5 )
+		EnablePlayerControls
+		set fadecontrol to 0
+		set timer2 to 0
+	endif
+	Return
+endif
+if ( makewolf == 2 )
+	if ( GetWerewolfKills != 0 )
+		set werehungerScript.imawere to 0
+		set werehungerScript.reset to 0
+		set werehungerScript.nexthour to 0
+		set werehungerScript.curhour to 0
+		set werehungerScript.realtime to 0
+		set werehungerScript.curhealth to 0
+		set werehungerScript.newhealth to 0
+		StopScript werehungerScript
+		MessageBox "Плоть и кровь твоей жертвы дала тебе силы еще на одну ночь."
+		StopScript werehungerScript      ;REMOVE THE BLOODLUST ONCE AN NPC IS KILLED
+		set makewolf to 0
+		Player->AddSpell "werewolf regeneration"
+		Player->AddSpell "werewolf resists"
+	endif
+endif
+
+if ( makewolf == 1 ) 
+	if ( sleeping == 1 )
+		set timer to 5
+	endif
+	if ( timer < 5 )
+		;MessageBox "INCREMENTING TIMER"
+		set timer to ( timer + GetSecondsPassed )
+		return
+	endif
+
+	if ( fadecontrol == 0 ) 					;FADE THE PLAYER BACK IN, MAKE WOLF
+		if ( firstdream == 0 )
+			PlayBink "bm_werewolf1.bik" 1	;PLAY FIRST WEREWOLF CHANGE DREAM
+			;MessageBox "SHOULD NOW PLAY FIRST CHANGE DREAM BINK"
+			Player->RemoveSpell "werewolf blood"
+			set firstdream to 1
+		elseif ( firstdream == 1 )
+			if ( GetJournalIndex BM_SkaalAttack >= 30 )
+				if ( dreamcount == 0 )
+					if ( GetJournalIndex BM_BearHunt1 >= 100 )
+						if ( GetJournalIndex BM_FrostGiant1 == 0 )
+							;MessageBox "SHOULD PLAY THIRD QUEST DREAM"
+							bm_ex_karstaag_dooropen->Enable
+							bm_ex_karstaag_doorclosed->Disable
+							PlayBink "bm_frostgiant1.bik" 1
+							Journal BM_FrostGiant2 10
+							set dreamcount to 3
+						else
+							PlayBink "bm_werewolf2.bik" 1	;PLAY SHORTER WEREWOLF CHANGE DREAM
+							;MessageBox "SHOULD NOW PLAY SHORTER CHANGE DREAM BINK3"	
+						endif
+					elseif ( GetJournalIndex BM_Ceremony1 >= 100 )
+						if ( GetJournalIndex BM_BearHunt1 == 0 )
+							;MessageBox "SHOULD PLAY SECOND QUEST DREAM"
+							PlayBink "bm_bearhunt1.bik" 1
+							Journal BM_BearHunt2 10
+							set dreamcount to 2	
+						else
+							PlayBink "bm_werewolf2.bik" 1	;PLAY SHORTER WEREWOLF CHANGE DREAM
+							;MessageBox "SHOULD NOW PLAY SHORTER CHANGE DREAM BINK2"	
+						endif
+					elseif ( GetJournalIndex BM_Ceremony2 < 10 )
+						if ( GetJournalIndex BM_Ceremony1 == 0 )
+							;MessageBox "SHOULD PLAY FIRST QUEST DREAM"
+							PlayBink "bm_ceremony1.bik" 1
+							Journal BM_Ceremony2 10
+							set dreamcount to 1
+						else
+							PlayBink "bm_werewolf2.bik" 1	;PLAY SHORTER WEREWOLF CHANGE DREAM
+							;MessageBox "SHOULD NOW PLAY SHORTER CHANGE DREAM BINK1"	
+						endif
+					endif
+				elseif ( dreamcount == 1 )
+					if ( GetJournalIndex BM_Ceremony2 >= 100 )
+						;MessageBox "SHOULD PLAY SECOND QUEST DREAM"
+						PlayBink "bm_bearhunt1.bik" 1
+						Journal BM_BearHunt2 10
+						set dreamcount to 2
+					elseif ( GetJournalIndex BM_Ceremony2 == 50 )
+						;MessageBox "SHOULD PLAY FIRST DREAM RESOLUTION"
+						set werewolfclawmult to 35
+						PlayBink "bm_ceremony2.bik" 1
+						Journal BM_Ceremony2 100
+					else
+						PlayBink "bm_werewolf2.bik" 1	;PLAY SHORTER WEREWOLF CHANGE DREAM
+						;MessageBox "SHOULD NOW PLAY SHORTER CHANGE DREAM BINK4"
+					endif
+				elseif ( dreamcount == 2 )
+					;MessageBox "CHECKED BEARHUNT JOURNAL"
+					if ( GetJournalIndex BM_BearHunt2 >= 100 )
+						;MessageBox "SHOULD PLAY THIRD QUEST DREAM"
+						bm_ex_karstaag_dooropen->Enable
+						bm_ex_karstaag_doorclosed->Disable
+						PlayBink "bm_frostgiant1.bik" 1
+						Journal BM_FrostGiant2 10
+						set dreamcount to 3
+					elseif ( GetJournalIndex BM_BearHunt2 == 50 )
+						;MessageBox "SHOULD PLAY SECOND DREAM RESOLUTION"
+						PlayBink "bm_bearhunt2.bik" 1
+						Journal BM_BearHunt2 100
+						Player->AddSpell bm_SummonBonewolf
+					else
+						PlayBink "bm_werewolf2.bik" 1	;PLAY SHORTER WEREWOLF CHANGE DREAM
+						;MessageBox "SHOULD NOW PLAY SHORTER CHANGE DREAM BINK5"
+					endif
+				elseif ( dreamcount == 3 )
+					if ( GetJournalIndex BM_FrostGiant2 == 100 )
+						;MessageBox "SHOULD PLAY PRE-ENDGAME DREAM"
+						PlayBink "bm_wereend.bik" 1
+						Journal BM_WildHunt 25
+						Player->PositionCell -11.328 -134.609 -107.016 180 "Solstheim, Mortrag Glacier: Entry"
+						StartScript wildhuntStartScript
+						set dreamcount to 4
+						return
+					elseif ( GetJournalIndex BM_FrostGiant2 == 70 )
+						;MessageBox "SHOULD PLAY THIRD DREAM RESOLUTION"
+						PlayBink "bm_frostgiant2.bik" 1
+						Journal BM_FrostGiant2 100
+						Player->AddSpell bm_hunterwind
+					else
+						PlayBink "bm_werewolf2.bik" 1	;PLAY SHORTER WEREWOLF CHANGE DREAM
+						;MessageBox "SHOULD NOW PLAY SHORTER CHANGE DREAM BINK6"
+					endif
+				elseif ( dreamcount == 4 )
+					PlayBink "bm_werewolf2.bik" 1	;PLAY SHORTER WEREWOLF CHANGE DREAM
+				endif				
+			else
+				PlayBink "bm_werewolf2.bik" 1	;PLAY SHORTER WEREWOLF CHANGE DREAM
+			endif
+		endif
+		if ( Player->IsWerewolf == 0 )
+			Player->BecomeWereWolf
+			StartScript werehungerScript
+			set werehungerScript.imawere to 1
+			Player->AddSpell "werewolf vision"
+			Player->SetWereWolfAcrobatics
+		endif
+		if ( sleeping == 0 )
+			FadeIn 5
+		else
+			WakeUpPC
+		endif
+		set fadecontrol to 1
+		set timer to 0
+		return
+	elseif ( fadecontrol == 1 ) ; GIVE CONTROLS AFTER FADE IN, ADD BLOODLUST
+		set makewolf to 2
+		set sleeping to 0
+		if ( GetJournalIndex BM_WildHunt != 25 )  ;SO PLAYER DOESN'T GET CONTROL AT ENDGAME
+			EnablePlayerControls	
+		endif
+		set fadecontrol to 0
+		return
+	endif
+	;MessageBox "MAKEWOLF IS ONE NOW AND IT JUST RAN THROUGH THAT PART"
+endif
+		
+set isday to 0
+if ( GameHour < 21 ) ;CHECK THAT IT'S NIGHT
+	if ( GameHour > 6 )
+		set isday to 1
+	endif
+endif
+if ( fadecontrol == 1 )
+	if ( makewolf != 1 )
+		if ( Player->IsWerewolf == 1 )
+			set timer2 to ( timer2 + GetSecondsPassed )
+			if ( timer2 >= 5 )
+				Player->RemoveSpell "werewolf vision"
+				Player->RemoveSpell "werewolf regeneration"
+				Player->RemoveSpell "werewolf resists"
+				Player->UndoWerewolf
+				set werehungerScript.imawere to 0
+				set werehungerScript.reset to 0
+				set werehungerScript.nexthour to 0
+				set werehungerScript.curhour to 0
+				set werehungerScript.realtime to 0
+				set werehungerScript.curhealth to 0
+				set werehungerScript.newhealth to 0
+				StopScript werehungerScript
+				set makewolf to 0
+				set fadecontrol to 2
+				set timer2 to 0
+				FadeIn 5
+				set isfading to 0
+			endif
+			Return
+		endif
+	endif
+endif
+; BTW: fadecontrol2 is completed independently of the day/night gate above
+
+
+
+
+
+
+
+
+
+
+if ( isday == 1 )
+	if ( Player->IsWerewolf == 1 )	;CHANGE PLAYER BACK WHEN IT'S DAYTIME
+		DisablePlayerControls
+		if ( MenuMode == 1 )
+			if ( isfading == 0 )
+				set sleeping to 1
+			endif
+		endif
+		if ( sleeping == 0 )
+			if ( fadecontrol == 0 )
+				FadeOut 5
+				set isfading to 1
+				set fadecontrol to 1
+			endif
+			if ( timer2 < 5 )
+				set timer2 to ( timer2 + GetSecondsPassed )
+			else
+				if ( fadecontrol == 1 )	
+					Player->RemoveSpell "werewolf vision"
+					Player->RemoveSpell "werewolf regeneration"
+					Player->RemoveSpell "werewolf resists"
+					Player->UndoWerewolf
+					set werehungerScript.imawere to 0
+					set werehungerScript.reset to 0
+					set werehungerScript.nexthour to 0
+					set werehungerScript.curhour to 0
+					set werehungerScript.realtime to 0
+					set werehungerScript.curhealth to 0
+					set werehungerScript.newhealth to 0
+					StopScript werehungerScript
+					set makewolf to 0
+					set fadecontrol to 2
+					set timer2 to 0
+					FadeIn 5
+					set isfading to 0
+				endif
+			endif
+		elseif ( sleeping == 1 )
+			Player->RemoveSpell "werewolf vision"
+			Player->RemoveSpell "werewolf regeneration"
+			Player->RemoveSpell "werewolf resists"
+			Player->UndoWerewolf
+			set werehungerScript.imawere to 0
+			set werehungerScript.reset to 0
+			set werehungerScript.nexthour to 0
+			set werehungerScript.curhour to 0
+			set werehungerScript.realtime to 0
+			set werehungerScript.curhealth to 0
+			set werehungerScript.newhealth to 0
+			StopScript werehungerScript
+			set makewolf to 0
+			set timer to 0
+			set timer2 to 0	
+			WakeUpPC
+			set fadecontrol to 2
+			return	
+		endif
+	endif
+	return
+endif
+
+if ( Player->IsWerewolf == 0 )		;CHECK THAT PLAYER ISN'T ALREADY WERE-FORM	
+	set makewolf to 1
+	;MessageBox "MAKEWOLF IS 1. PLAYER SHOULD LOSE CONTROL AND FADE"
+	DisablePlayerControls ;TAKE PLAYER CONTROL, FADE OUT
+	if ( MenuMode == 1 )	
+		set sleeping to 1
+	else
+		set sleeping to 0
+		set timer to 0
+		FadeOut 5
+	endif
+	return
+elseif ( Player->IsWereWolf == 1 )
+	return
+endif
+	
+End WereChangeScript
+

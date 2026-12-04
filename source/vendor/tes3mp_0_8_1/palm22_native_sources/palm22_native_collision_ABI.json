@@ -1,0 +1,899 @@
+{
+  "status": "PASS",
+  "validation_level": "T0 exact supplied Win64 image and pinned source only; Windows/game not run",
+  "exe_sha256": "84ba024348c281cfcc5cb55a6c288a2f5f9befa7f124b4db5ab77fa2c631a133",
+  "engine_commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+  "type_descriptor_rva": "0x976640",
+  "type_name": ".?AVProjectileConvexCallback@MWPhysics@@",
+  "complete_object_locator_rva": "0x830808",
+  "vtable_rva": "0x7bc8e0",
+  "vtable_slots": {
+    "0": "0x32bb40 deleting destructor",
+    "1": "0x31ce90 needsCollision",
+    "2": "0x32bb70 addSingleResult"
+  },
+  "add_single_result_abi": {
+    "return": "double btScalar in XMM0; not float",
+    "rcx": "ProjectileConvexCallback* this",
+    "rdx": "LocalConvexResult&",
+    "r8b": "bool normalInWorldSpace"
+  },
+  "fields": {
+    "callback_me": "0xb0",
+    "callback_projectile": "0xb8",
+    "callback_closest_fraction": "0x8 (double)",
+    "local_result_collision_object": "0x0",
+    "local_result_hit_fraction": "0x50 (double)",
+    "collision_object_broadphase": "0x180",
+    "broadphase_collision_group": "0x8 (DWORD)",
+    "collision_object_user_pointer": "0x1f8",
+    "actor_group": 4,
+    "projectile_group": 16,
+    "water_group": 32
+  },
+  "native_get_ptr": {
+    "rva": "0x321e30",
+    "return": "out pointer in RAX",
+    "rcx": "PtrHolder*",
+    "rdx": "SfPtr* caller output",
+    "threading": "native holder mutex +0x20 lock/copy/unlock"
+  },
+  "native_is_valid_target": {
+    "rva": "0x3260c0",
+    "return": "bool AL",
+    "rcx": "Projectile*",
+    "rdx": "const SfPtr*",
+    "threading": "native projectile mutex +0x128"
+  },
+  "trampoline": {
+    "rva": "0x32bb70",
+    "stolen_bytes": 15,
+    "bytes": "488bc4488958084889701048897818",
+    "instructions": [
+      {
+        "rva": "0x32bb70",
+        "mnemonic": "mov",
+        "operands": "rax, rsp",
+        "bytes": "488bc4"
+      },
+      {
+        "rva": "0x32bb73",
+        "mnemonic": "mov",
+        "operands": "qword ptr [rax + 8], rbx",
+        "bytes": "48895808"
+      },
+      {
+        "rva": "0x32bb77",
+        "mnemonic": "mov",
+        "operands": "qword ptr [rax + 0x10], rsi",
+        "bytes": "48897010"
+      },
+      {
+        "rva": "0x32bb7b",
+        "mnemonic": "mov",
+        "operands": "qword ptr [rax + 0x18], rdi",
+        "bytes": "48897818"
+      }
+    ]
+  },
+  "native_rejection_constant": {
+    "rva": "0x7907e8",
+    "type": "double",
+    "value": 1.0
+  },
+  "finding": "Closest fraction/result state is written before native isValidTarget for actor and projectile branches. Returning after native validity failure can therefore clip a later allowed hit.",
+  "scope_requirement": "Any new detour must act only for the current explicitly owned synchronous sweep and matching callback.mProjectile. Unrelated callbacks and all accepted/world results must delegate unchanged.",
+  "limits": [
+    "No Windows callback execution",
+    "No live Bullet broadphase validation",
+    "No concurrency/two-client/FPS test",
+    "No production changes were made by this evidence pass"
+  ],
+  "source_sha256": {
+    "projectileconvexcallback.cpp": "faee2a54afa927e0ce753b718fd1d1b115e6d06df18b7f5d0e40b2be79641473",
+    "projectileconvexcallback.hpp": "00fdd1693bbb814fa1ab5139b2c34cbcc14c8e80339db02d9bf5b752fa8345ed",
+    "projectile.cpp": "aecf81e893a3965455b071cf4bcfc59e689b8d69e0b66471c7f1afc547f13406",
+    "projectile.hpp": "4bfe2c1117d6211e3b584f6d5f6b8c08b5dbe761a0b0b1570bcec8339a2dce49",
+    "physicssystem.cpp": "453193009ba1257533ab17feca9b3873a4bea9812ab702de521f8dbbef50146b",
+    "mtphysics.cpp": "0b34c2fa914707b6921e9dffed73b83d4240f4c5d4a0e973ff0efae102fd4b9b"
+  },
+  "facts": [
+    {
+      "rva": "0x32bb70",
+      "bytes": "488bc4488958084889701048897818",
+      "purpose": "addSingleResult whole 15-byte prologue"
+    },
+    {
+      "rva": "0x32bb93",
+      "bytes": "488bf2",
+      "purpose": "RDX LocalConvexResult saved in RSI"
+    },
+    {
+      "rva": "0x32bb9a",
+      "bytes": "488bf9",
+      "purpose": "RCX callback this saved in RDI"
+    },
+    {
+      "rva": "0x32bba7",
+      "bytes": "488b02",
+      "purpose": "LocalConvexResult collision object pointer +0"
+    },
+    {
+      "rva": "0x32bbaa",
+      "bytes": "483b81b0000000",
+      "purpose": "callback mMe +0xb0"
+    },
+    {
+      "rva": "0x32bbb7",
+      "bytes": "4c8bb1b8000000",
+      "purpose": "callback mProjectile +0xb8"
+    },
+    {
+      "rva": "0x32bbbe",
+      "bytes": "493b8680000000",
+      "purpose": "Projectile collision object +0x80"
+    },
+    {
+      "rva": "0x32bbcb",
+      "bytes": "488b4250",
+      "purpose": "LocalConvexResult hitFraction 8 bytes +0x50"
+    },
+    {
+      "rva": "0x32bbd2",
+      "bytes": "48894108",
+      "purpose": "closestFraction 8-byte store callback+8 BEFORE validity"
+    },
+    {
+      "rva": "0x32bbe0",
+      "bytes": "4584c0",
+      "purpose": "R8B normalInWorldSpace"
+    },
+    {
+      "rva": "0x32bc89",
+      "bytes": "488b8180010000",
+      "purpose": "collision object broadphaseHandle +0x180"
+    },
+    {
+      "rva": "0x32bc90",
+      "bytes": "8b5008",
+      "purpose": "broadphase proxy collisionFilterGroup DWORD+8"
+    },
+    {
+      "rva": "0x32bc93",
+      "bytes": "83fa04",
+      "purpose": "Actor collision group 4"
+    },
+    {
+      "rva": "0x32bc9c",
+      "bytes": "83fa10",
+      "purpose": "Projectile collision group 0x10"
+    },
+    {
+      "rva": "0x32bca5",
+      "bytes": "83fa20",
+      "purpose": "Water collision group 0x20"
+    },
+    {
+      "rva": "0x32be06",
+      "bytes": "4c8bb9f8010000",
+      "purpose": "actor collision object userPointer +0x1f8"
+    },
+    {
+      "rva": "0x32be0d",
+      "bytes": "498d4f20",
+      "purpose": "Actor PtrHolder native mutex at +0x20"
+    },
+    {
+      "rva": "0x32be2c",
+      "bytes": "410f104708",
+      "purpose": "Actor PtrHolder Ptr ref/cell copied from +8"
+    },
+    {
+      "rva": "0x32be35",
+      "bytes": "f2410f104f18",
+      "purpose": "Actor PtrHolder Ptr container copied from +0x18"
+    },
+    {
+      "rva": "0x32beb5",
+      "bytes": "f20f104650",
+      "purpose": "normal callback returns DOUBLE hitFraction in XMM0"
+    },
+    {
+      "rva": "0x32bebc",
+      "bytes": "f20f100524494600",
+      "purpose": "rejected collision returns DOUBLE constant in XMM0"
+    },
+    {
+      "rva": "0x321e30",
+      "bytes": "48895c24084889742410574883ec20",
+      "purpose": "PtrHolder getPtr native prologue"
+    },
+    {
+      "rva": "0x321e3f",
+      "bytes": "488bf1488bfa4883c120",
+      "purpose": "getPtr Win64 RCX holder, RDX out and holder mutex+0x20"
+    },
+    {
+      "rva": "0x321e5b",
+      "bytes": "0f104608488d4e20f20f104e18",
+      "purpose": "getPtr reads full Ptr threefields+8/+0x18"
+    },
+    {
+      "rva": "0x321e68",
+      "bytes": "0f1107f20f114f10",
+      "purpose": "getPtr copies full Ptr to caller-owned output"
+    },
+    {
+      "rva": "0x321e7a",
+      "bytes": "488bc7",
+      "purpose": "getPtr return RAX = output pointer"
+    },
+    {
+      "rva": "0x3260c0",
+      "bytes": "48895c24084889742410574883ec20",
+      "purpose": "Projectile isValidTarget native prologue"
+    },
+    {
+      "rva": "0x3260cf",
+      "bytes": "488d9928010000",
+      "purpose": "isValidTarget native mutex at projectile+0x128"
+    },
+    {
+      "rva": "0x3260f1",
+      "bytes": "488b0e48398f90000000",
+      "purpose": "isValidTarget compares target mRef and caster mRef"
+    },
+    {
+      "rva": "0x326107",
+      "bytes": "488b9718010000",
+      "purpose": "valid targets vector end +0x118"
+    },
+    {
+      "rva": "0x32610e",
+      "bytes": "488b8710010000",
+      "purpose": "valid targets vector begin +0x110"
+    },
+    {
+      "rva": "0x326120",
+      "bytes": "483908",
+      "purpose": "valid targets compares live target mRef"
+    },
+    {
+      "rva": "0x326125",
+      "bytes": "4883c018",
+      "purpose": "valid targets stride 24-byte Ptr"
+    },
+    {
+      "rva": "0x326140",
+      "bytes": "400fb6c7",
+      "purpose": "isValidTarget bool return AL"
+    },
+    {
+      "rva": "0x31f17b",
+      "bytes": "48897c2420",
+      "purpose": "PhysicsSystem passes actual projectile as ctor fifth Win64 arg"
+    },
+    {
+      "rva": "0x31f204",
+      "bytes": "488d85c00000004889442420",
+      "purpose": "actual callback object passed as fifth scheduler sweep argument"
+    },
+    {
+      "rva": "0x32be11",
+      "bytes": "e868844000",
+      "call_target": "0x73427e",
+      "purpose": "Actor PtrHolder lock before copying"
+    },
+    {
+      "rva": "0x32be44",
+      "bytes": "e83b844000",
+      "call_target": "0x734284",
+      "purpose": "Actor PtrHolder unlock after copying"
+    },
+    {
+      "rva": "0x32be50",
+      "bytes": "e86ba2ffff",
+      "call_target": "0x3260c0",
+      "purpose": "Actor branch calls native isValidTarget AFTER closest store"
+    },
+    {
+      "rva": "0x32be79",
+      "bytes": "e8b25fffff",
+      "call_target": "0x321e30",
+      "purpose": "Actor branch calls native PtrHolder getPtr"
+    },
+    {
+      "rva": "0x321e49",
+      "bytes": "e830244100",
+      "call_target": "0x73427e",
+      "purpose": "getPtr locks native holder mutex"
+    },
+    {
+      "rva": "0x321e70",
+      "bytes": "e80f244100",
+      "call_target": "0x734284",
+      "purpose": "getPtr unlocks native holder mutex"
+    },
+    {
+      "rva": "0x3260df",
+      "bytes": "e89ae14000",
+      "call_target": "0x73427e",
+      "purpose": "isValidTarget locks native projectile mutex"
+    },
+    {
+      "rva": "0x326136",
+      "bytes": "e849e14000",
+      "call_target": "0x734284",
+      "purpose": "isValidTarget unlocks native projectile mutex"
+    },
+    {
+      "rva": "0x31f192",
+      "bytes": "e829c90000",
+      "call_target": "0x32bac0",
+      "purpose": "PhysicsSystem constructs ProjectileConvexCallback"
+    },
+    {
+      "rva": "0x31f220",
+      "bytes": "e85b960000",
+      "call_target": "0x328880",
+      "purpose": "PhysicsSystem synchronous scheduler convexSweepTest"
+    },
+    {
+      "rva": "0x325eb0",
+      "bytes": "48895c24084889742410574883ec20",
+      "purpose": "Projectile getCaster native prologue"
+    },
+    {
+      "rva": "0x325ebf",
+      "bytes": "488bf1488bfa4881c128010000",
+      "purpose": "getCaster Win64 RCX projectile,RDX out; mutex+0x128"
+    },
+    {
+      "rva": "0x325ee1",
+      "bytes": "0f108690000000",
+      "purpose": "getCaster copies caster Ptr ref/cell +0x90"
+    },
+    {
+      "rva": "0x325eef",
+      "bytes": "f20f108ea0000000",
+      "purpose": "getCaster copies caster Ptr container +0xa0"
+    },
+    {
+      "rva": "0x325ef7",
+      "bytes": "0f1107f20f114f10",
+      "purpose": "getCaster copies full24-byte Ptr to output"
+    },
+    {
+      "rva": "0x325f09",
+      "bytes": "488bc7",
+      "purpose": "getCaster returns output pointer in RAX"
+    },
+    {
+      "rva": "0x32bd67",
+      "bytes": "4c8bb9f8010000",
+      "purpose": "Projectile collision branch userPointer+0x1f8"
+    },
+    {
+      "rva": "0x32bd6e",
+      "bytes": "488d55a7498bcf",
+      "purpose": "Projectile branch RDX out and RCX collided Projectile"
+    },
+    {
+      "rva": "0x32bd7a",
+      "bytes": "488bd0498bce",
+      "purpose": "Projectile branch validity RDX casterPtr and RCX own Projectile"
+    },
+    {
+      "rva": "0x32bac7",
+      "bytes": "48b8000000000000f03f",
+      "purpose": "callback ctor initializes DOUBLE closestfraction1.0"
+    },
+    {
+      "rva": "0x32bb0e",
+      "bytes": "488b442428488981b8000000",
+      "purpose": "callback ctor writes fifth argument actual Projectile to+0xb8"
+    },
+    {
+      "rva": "0x32bb2c",
+      "bytes": "488991b0000000",
+      "purpose": "callback ctor mMe stores collisionobject fromRDX at+0xb0"
+    },
+    {
+      "rva": "0x325ecc",
+      "bytes": "e8ade34000",
+      "call_target": "0x73427e",
+      "purpose": "getCaster native projectile mutex lock"
+    },
+    {
+      "rva": "0x325eff",
+      "bytes": "e880e34000",
+      "call_target": "0x734284",
+      "purpose": "getCaster native projectile mutex unlock"
+    },
+    {
+      "rva": "0x32bd75",
+      "bytes": "e836a1ffff",
+      "call_target": "0x325eb0",
+      "purpose": "Projectile collision branch calls native getCaster"
+    },
+    {
+      "rva": "0x32bd80",
+      "bytes": "e83ba3ffff",
+      "call_target": "0x3260c0",
+      "purpose": "Projectile branch native isValidTarget AFTER closest store"
+    },
+    {
+      "rva": "0x3288f4",
+      "bytes": "e867373800",
+      "call_target": "0x6ac060",
+      "purpose": "Scheduler synchronous call into Bullet convexSweepTest"
+    },
+    {
+      "rva": "0x32bb58",
+      "bytes": "bac0000000",
+      "purpose": "deleting destructor sized-delete size0xC0; no member ownership release"
+    },
+    {
+      "rva": "0x32bb46",
+      "bytes": "488d05db064900",
+      "purpose": "deleting destructor changes only vtable before optional delete"
+    },
+    {
+      "rva": "0x31f23c",
+      "bytes": "0f1087d0000000",
+      "purpose": "PhysicsSystem converts actual projectile hitPosition double-vector at+0xD0"
+    },
+    {
+      "rva": "0x31f243",
+      "bytes": "0f109fe0000000",
+      "purpose": "PhysicsSystem hitPosition remaining double-vector at+0xE0"
+    },
+    {
+      "rva": "0x3288a4",
+      "bytes": "0fb6b1b9000000",
+      "purpose": "Scheduler selects shared/exclusive lock by mThreadSafeBullet byte+0xb9"
+    },
+    {
+      "rva": "0x3288ab",
+      "bytes": "488d9988010000",
+      "purpose": "Scheduler collisionWorld mutex at+0x188"
+    },
+    {
+      "rva": "0x6ac060",
+      "bytes": "488bc4488958184889702055574156",
+      "purpose": "Bullet convexSweepTest full15-byte prologue"
+    },
+    {
+      "rva": "0x31f27f",
+      "bytes": "e87c6f0000",
+      "call_target": "0x326200",
+      "purpose": "PhysicsSystem native setPosition of converted hit/miss position"
+    },
+    {
+      "rva": "0x3288c4",
+      "bytes": "e8a3dc4000",
+      "call_target": "0x73656c",
+      "purpose": "Scheduler shared lock before Bullet sweep"
+    },
+    {
+      "rva": "0x3288cb",
+      "bytes": "e894dc4000",
+      "call_target": "0x736564",
+      "purpose": "Scheduler exclusive lock before Bullet sweep"
+    },
+    {
+      "rva": "0x328902",
+      "bytes": "e875dc4000",
+      "call_target": "0x73657c",
+      "purpose": "Scheduler shared unlock AFTER Bullet sweep returns"
+    },
+    {
+      "rva": "0x328909",
+      "bytes": "e866dc4000",
+      "call_target": "0x736574",
+      "purpose": "Scheduler exclusive unlock AFTER Bullet sweep returns"
+    },
+    {
+      "rva": "0x6ac312",
+      "bytes": "488b85a0030000",
+      "purpose": "BulletconvexSweep reads5thcallback from entryRSP+0x28 viaRBP+0x3a0"
+    },
+    {
+      "rva": "0x6ac320",
+      "bytes": "f20f1085a8030000",
+      "purpose": "BulletconvexSweep reads6thallowedCcdPenetration DOUBLE from entryRSP+0x30 viaRBP+0x3a8"
+    }
+  ],
+  "native_get_caster": {
+    "rva": "0x325eb0",
+    "return": "out pointer in RAX",
+    "rcx": "collided Projectile*",
+    "rdx": "SfPtr* caller output",
+    "threading": "native projectile mutex +0x128 lock/copy/unlock",
+    "fields": "caster Ptr+0x90/+0xa0"
+  },
+  "early_filter_exact_mapping": {
+    "actor_group_4": "userPointer -> PtrHolder::getPtr 0x321e30 -> ownProjectile::isValidTarget 0x3260c0",
+    "projectile_group_16": "userPointer -> Projectile::getCaster 0x325eb0 -> ownProjectile::isValidTarget 0x3260c0",
+    "rejected": "return DOUBLE1.0 before native closest state update",
+    "all_other_groups": "delegate original native callback unchanged"
+  },
+  "source_manifest": "special_resources/lightning22/engine_source/PROVENANCE.json",
+  "pinned_sources_checked": true,
+  "nearest_replay_evidence": {
+    "used_byte_footprints": {
+      "callback": "0xC0 (last native access mProjectile+0xb8 width8; deleting destructor passes sized-delete0xC0)",
+      "result": "0x58 (last native access hitFraction+0x50 width8; not asserted sizeof C++ type)"
+    },
+    "storage_requirement": "Use at least16-byte-aligned0xC0 callback storage and at least16-byte-aligned0x60 result storage; copy only actual used0x58 result bytes unless target sizeof is independently proven. Remaining padding can be zeroed.",
+    "local_shape_info": {
+      "offset": "0x8",
+      "read_by_original_callback": false,
+      "proof": "Entire addSingleResult machine body traced via original RDX then preserved RSI; no accesses span offset8..15. Source callback never uses local shape info."
+    },
+    "result_native_accesses": [
+      {
+        "rva": "0x32bba7",
+        "offset": "0x0",
+        "width": 8,
+        "operation": "mov rax, qword ptr [rdx]",
+        "bytes": "488b02"
+      },
+      {
+        "rva": "0x32bbcb",
+        "offset": "0x50",
+        "width": 8,
+        "operation": "mov rax, qword ptr [rdx + 0x50]",
+        "bytes": "488b4250"
+      },
+      {
+        "rva": "0x32bbd6",
+        "offset": "0x0",
+        "width": 8,
+        "operation": "mov rax, qword ptr [rdx]",
+        "bytes": "488b02"
+      },
+      {
+        "rva": "0x32bbe5",
+        "offset": "0x10",
+        "width": 16,
+        "operation": "movups xmm0, xmmword ptr [rdx + 0x10]",
+        "bytes": "0f104210"
+      },
+      {
+        "rva": "0x32bbed",
+        "offset": "0x20",
+        "width": 16,
+        "operation": "movups xmm1, xmmword ptr [rdx + 0x20]",
+        "bytes": "0f104a20"
+      },
+      {
+        "rva": "0x32bbf7",
+        "offset": "0x18",
+        "width": 8,
+        "operation": "movsd xmm6, qword ptr [rdx + 0x18]",
+        "bytes": "f20f107218"
+      },
+      {
+        "rva": "0x32bbfc",
+        "offset": "0x10",
+        "width": 8,
+        "operation": "movsd xmm3, qword ptr [rdx + 0x10]",
+        "bytes": "f20f105a10"
+      },
+      {
+        "rva": "0x32bc04",
+        "offset": "0x20",
+        "width": 8,
+        "operation": "movsd xmm4, qword ptr [rdx + 0x20]",
+        "bytes": "f20f106220"
+      },
+      {
+        "rva": "0x32bc70",
+        "offset": "0x30",
+        "width": 16,
+        "operation": "movups xmm0, xmmword ptr [rdx + 0x30]",
+        "bytes": "0f104230"
+      },
+      {
+        "rva": "0x32bc7b",
+        "offset": "0x40",
+        "width": 16,
+        "operation": "movups xmm1, xmmword ptr [rdx + 0x40]",
+        "bytes": "0f104a40"
+      },
+      {
+        "rva": "0x32bc86",
+        "offset": "0x0",
+        "width": 8,
+        "operation": "mov rcx, qword ptr [rdx]",
+        "bytes": "488b0a"
+      },
+      {
+        "rva": "0x32bd5d",
+        "offset": "0x50",
+        "width": 8,
+        "operation": "movsd xmm0, qword ptr [rsi + 0x50]",
+        "bytes": "f20f104650"
+      },
+      {
+        "rva": "0x32be59",
+        "offset": "0x10",
+        "width": 16,
+        "operation": "movups xmm8, xmmword ptr [rsi + 0x10]",
+        "bytes": "440f104610"
+      },
+      {
+        "rva": "0x32be5e",
+        "offset": "0x20",
+        "width": 16,
+        "operation": "movups xmm9, xmmword ptr [rsi + 0x20]",
+        "bytes": "440f104e20"
+      },
+      {
+        "rva": "0x32be63",
+        "offset": "0x30",
+        "width": 16,
+        "operation": "movups xmm6, xmmword ptr [rsi + 0x30]",
+        "bytes": "0f107630"
+      },
+      {
+        "rva": "0x32be67",
+        "offset": "0x40",
+        "width": 16,
+        "operation": "movups xmm7, xmmword ptr [rsi + 0x40]",
+        "bytes": "0f107e40"
+      },
+      {
+        "rva": "0x32beb5",
+        "offset": "0x50",
+        "width": 8,
+        "operation": "movsd xmm0, qword ptr [rsi + 0x50]",
+        "bytes": "f20f104650"
+      }
+    ],
+    "callback_native_accesses": [
+      {
+        "rva": "0x32bbaa",
+        "offset": "0xb0",
+        "width": 8,
+        "operation": "cmp rax, qword ptr [rcx + 0xb0]",
+        "bytes": "483b81b0000000"
+      },
+      {
+        "rva": "0x32bbb7",
+        "offset": "0xb8",
+        "width": 8,
+        "operation": "mov r14, qword ptr [rcx + 0xb8]",
+        "bytes": "4c8bb1b8000000"
+      },
+      {
+        "rva": "0x32bbd2",
+        "offset": "0x8",
+        "width": 8,
+        "operation": "mov qword ptr [rcx + 8], rax",
+        "bytes": "48894108"
+      },
+      {
+        "rva": "0x32bbd9",
+        "offset": "0xa0",
+        "width": 8,
+        "operation": "mov qword ptr [rcx + 0xa0], rax",
+        "bytes": "488981a0000000"
+      },
+      {
+        "rva": "0x32bbe9",
+        "offset": "0x60",
+        "width": 16,
+        "operation": "movups xmmword ptr [rcx + 0x60], xmm0",
+        "bytes": "0f114160"
+      },
+      {
+        "rva": "0x32bbf1",
+        "offset": "0x70",
+        "width": 16,
+        "operation": "movups xmmword ptr [rcx + 0x70], xmm1",
+        "bytes": "0f114970"
+      },
+      {
+        "rva": "0x32bc5d",
+        "offset": "0x60",
+        "width": 8,
+        "operation": "movsd qword ptr [rcx + 0x60], xmm6",
+        "bytes": "f20f117160"
+      },
+      {
+        "rva": "0x32bc62",
+        "offset": "0x68",
+        "width": 8,
+        "operation": "movsd qword ptr [rcx + 0x68], xmm5",
+        "bytes": "f20f116968"
+      },
+      {
+        "rva": "0x32bc67",
+        "offset": "0x70",
+        "width": 8,
+        "operation": "movsd qword ptr [rcx + 0x70], xmm2",
+        "bytes": "f20f115170"
+      },
+      {
+        "rva": "0x32bc6c",
+        "offset": "0x78",
+        "width": 8,
+        "operation": "mov qword ptr [rcx + 0x78], r9",
+        "bytes": "4c894978"
+      },
+      {
+        "rva": "0x32bc74",
+        "offset": "0x80",
+        "width": 16,
+        "operation": "movups xmmword ptr [rcx + 0x80], xmm0",
+        "bytes": "0f118180000000"
+      },
+      {
+        "rva": "0x32bc7f",
+        "offset": "0x90",
+        "width": 16,
+        "operation": "movups xmmword ptr [rcx + 0x90], xmm1",
+        "bytes": "0f118990000000"
+      },
+      {
+        "rva": "0x32bcd1",
+        "offset": "0x60",
+        "width": 16,
+        "operation": "movups xmm0, xmmword ptr [rdi + 0x60]",
+        "bytes": "0f104760"
+      },
+      {
+        "rva": "0x32bcd5",
+        "offset": "0xb8",
+        "width": 8,
+        "operation": "mov rcx, qword ptr [rdi + 0xb8]",
+        "bytes": "488b8fb8000000"
+      },
+      {
+        "rva": "0x32bce0",
+        "offset": "0x70",
+        "width": 16,
+        "operation": "movups xmm1, xmmword ptr [rdi + 0x70]",
+        "bytes": "0f104f70"
+      },
+      {
+        "rva": "0x32bcec",
+        "offset": "0x80",
+        "width": 16,
+        "operation": "movups xmm0, xmmword ptr [rdi + 0x80]",
+        "bytes": "0f108780000000"
+      },
+      {
+        "rva": "0x32bcf7",
+        "offset": "0x90",
+        "width": 16,
+        "operation": "movups xmm1, xmmword ptr [rdi + 0x90]",
+        "bytes": "0f108f90000000"
+      },
+      {
+        "rva": "0x32bd17",
+        "offset": "0x60",
+        "width": 16,
+        "operation": "movups xmm0, xmmword ptr [rdi + 0x60]",
+        "bytes": "0f104760"
+      },
+      {
+        "rva": "0x32bd1b",
+        "offset": "0xb8",
+        "width": 8,
+        "operation": "mov rcx, qword ptr [rdi + 0xb8]",
+        "bytes": "488b8fb8000000"
+      },
+      {
+        "rva": "0x32bd26",
+        "offset": "0x70",
+        "width": 16,
+        "operation": "movups xmm1, xmmword ptr [rdi + 0x70]",
+        "bytes": "0f104f70"
+      },
+      {
+        "rva": "0x32bd36",
+        "offset": "0x80",
+        "width": 16,
+        "operation": "movups xmm0, xmmword ptr [rdi + 0x80]",
+        "bytes": "0f108780000000"
+      },
+      {
+        "rva": "0x32bd41",
+        "offset": "0x90",
+        "width": 16,
+        "operation": "movups xmm1, xmmword ptr [rdi + 0x90]",
+        "bytes": "0f108f90000000"
+      },
+      {
+        "rva": "0x32bd8d",
+        "offset": "0xb8",
+        "width": 8,
+        "operation": "mov rcx, qword ptr [rdi + 0xb8]",
+        "bytes": "488b8fb8000000"
+      },
+      {
+        "rva": "0x32bd98",
+        "offset": "0x60",
+        "width": 16,
+        "operation": "movups xmm8, xmmword ptr [rdi + 0x60]",
+        "bytes": "440f104760"
+      },
+      {
+        "rva": "0x32bd9d",
+        "offset": "0x70",
+        "width": 16,
+        "operation": "movups xmm9, xmmword ptr [rdi + 0x70]",
+        "bytes": "440f104f70"
+      },
+      {
+        "rva": "0x32bda2",
+        "offset": "0x80",
+        "width": 16,
+        "operation": "movups xmm6, xmmword ptr [rdi + 0x80]",
+        "bytes": "0f10b780000000"
+      },
+      {
+        "rva": "0x32bda9",
+        "offset": "0x90",
+        "width": 16,
+        "operation": "movups xmm7, xmmword ptr [rdi + 0x90]",
+        "bytes": "0f10bf90000000"
+      },
+      {
+        "rva": "0x32bdec",
+        "offset": "0x60",
+        "width": 16,
+        "operation": "movups xmm8, xmmword ptr [rdi + 0x60]",
+        "bytes": "440f104760"
+      },
+      {
+        "rva": "0x32bdf1",
+        "offset": "0x70",
+        "width": 16,
+        "operation": "movups xmm9, xmmword ptr [rdi + 0x70]",
+        "bytes": "440f104f70"
+      },
+      {
+        "rva": "0x32bdf6",
+        "offset": "0x80",
+        "width": 16,
+        "operation": "movups xmm6, xmmword ptr [rdi + 0x80]",
+        "bytes": "0f10b780000000"
+      },
+      {
+        "rva": "0x32bdfd",
+        "offset": "0x90",
+        "width": 16,
+        "operation": "movups xmm7, xmmword ptr [rdi + 0x90]",
+        "bytes": "0f10bf90000000"
+      },
+      {
+        "rva": "0x32be6b",
+        "offset": "0xb8",
+        "width": 8,
+        "operation": "mov rbx, qword ptr [rdi + 0xb8]",
+        "bytes": "488b9fb8000000"
+      }
+    ],
+    "borrowed_ownership": "callback mMe,mProjectile and hitCollisionObject are raw pointers. Result localShapeInfo is also non-owning/unused here. Snapshot memcpy adds no refcount/lifetime ownership. Do not call deleting destructor/free on borrowed callback/result buffers.",
+    "first_hit_issue": "Projectile::hit returns if mActive alreadyfalse; therefore invoking nativehit on successive candidates does not replace the first target even if Bullet later provides smallerfraction. Collect minimumactualfraction before a single originalnativecallback invocation.",
+    "native_position": "If replay follows PhysicsSystem::updateProjectile return, own activeprojectile was already set to requestedmiss endpoint. A successful replay requires correcting native projectileposition via0x326200 from actualhitPosition(+0xD0 double vector) before beam/native processHits. Prefer replay inside native sweep lock, so original PhysicsSystem handles this unchanged.",
+    "lock_lifetime": "PhysicsTaskScheduler::convexSweepTest0x328880 locks collisionWorldmutex+0x188, calls Bullet0x6ac060, then unlocks. Replaying after PhysicsSystem returns runs outside original collision-lock scope. Native rawcollision pointers are not retained by bytesnapshot.",
+    "recommended_replay_boundary": {
+      "method": "scoped Bullet convexSweepTest0x6ac060 wrapper; call original Bullet then single original callback before wrapper returns to Scheduler unlock",
+      "argument_mapping": "RCXcollisionWorld,RDXshape,R8from,R9to,stack5thcallback and stack6thdoubleallowedCcdPenetration (scheduler supplieszero)",
+      "whole_prologue_bytes": "488bc4488958184889702055574156",
+      "whole_prologue_length": 15,
+      "reason": "Actualcallback remains live on PhysicsSystem stack, and scheduler nativecollisionlock remains held. PhysicsSystem then usesnativeactualhitPosition and updatesnativeposition/AABB."
+    },
+    "limitations": [
+      "Exact sizeof/alignof LocalConvexResult is not independently inferred from absent matching Bullet header/PDB;0x58 is its usedbytefootprint",
+      "No Windows/nativecallback replay executed",
+      "Savedraw collider lifetime after schedulerunlock is not certified by readablepointer checks",
+      "Both acceptedactor and collidedprojectile handling must preserve originalsinglecallback behavior; other/world results retainnativepath"
+    ]
+  }
+}

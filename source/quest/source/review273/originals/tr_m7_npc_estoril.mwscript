@@ -1,0 +1,53 @@
+Begin TR_m7_NPC_Estoril
+
+short TR_Map
+short control
+short controlQ
+short T_Local_NPC
+short NoLore
+float timer
+
+if ( GetJournalIndex "TR_m7_HO_HouseForSale_a" >= 100 )
+	if ( CellChanged )
+		PositionCell 53 -179 -248 0 "Hlan Oek, Estoril's House"
+	endif
+	return
+endif
+
+if ( MenuMode == 1 )
+	return
+endif
+
+if ( OnDeath == 1 )
+	Journal "TR_m7_HO_HouseForSale_a" 200
+endif
+
+if ( timer >= 0 )
+    set timer to ( timer + GetSecondsPassed )
+else
+    Return
+endif
+
+if ( timer >= 7 )
+	say "vo\h\f\Fle_HF002.mp3" "Сюда! На помощь!"
+	set timer to -1
+elseif ( timer >= 3 )
+elseif ( timer >= 2 )
+	if ( GetDistance player <= 10000 )
+		say "vo\h\f\Fle_HF001.mp3" "Кто-нибудь! На помощь!"
+		if ( GetJournalIndex "TR_m7_HO_HouseForSale" == 0 )
+			Journal "TR_m7_HO_HouseForSale_a" 65
+		else
+			Journal "TR_m7_HO_HouseForSale_a" 60
+		endif
+	endif
+    set timer to ( timer + 1 )
+endif
+
+if ( TR_Map == 7 )
+	return
+endif
+
+set TR_Map to 7
+
+End

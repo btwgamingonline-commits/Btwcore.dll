@@ -1,0 +1,624 @@
+{
+  "schema_version": 1,
+  "retrieved_on": "2026-10-22",
+  "purpose": "Primary-source excerpts for BTWCore FP animation and camera semantics review; no runtime/game validation performed.",
+  "version_checks": {
+    "tes3mp": {
+      "release_tag": "tes3mp-0.8.1",
+      "release_commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "branch": "0.8.1",
+      "branch_commit": "49be5b6405d6ab427e06ed350cf76c715a1f3bdd",
+      "note": "All sampled release blobs equal corresponding branch-head blobs.",
+      "ref_api": "https://api.github.com/repos/TES3MP/TES3MP/git/refs/tags/tes3mp-0.8.1"
+    },
+    "openmw": {
+      "requested": "0.52",
+      "release_tag_exists": false,
+      "checked_tags_api": "https://api.github.com/repos/OpenMW/openmw/git/refs/tags",
+      "checked_missing_ref_api": "https://api.github.com/repos/OpenMW/openmw/git/refs/tags/openmw-0.52.0",
+      "missing_ref_status": 404,
+      "latest_release": "openmw-0.51.0",
+      "latest_release_url": "https://github.com/OpenMW/openmw/releases/tag/openmw-0.51.0",
+      "development_branch": "master",
+      "development_commit": "08bd6067c3b643953c457d865afc69c5f539556f",
+      "cmake_version": "0.52.0",
+      "note": "This comparison uses the pinned development snapshot, not a 0.52 release."
+    },
+    "mge_xe": {
+      "confirmed_repository": "Hrnchamd/MGE-XE",
+      "commit": "a2a2a527aa0c37c314c491f08e2f8b45da7cce38",
+      "readme_version": "0.18.0",
+      "readme_release_date": "2024-11-11",
+      "official_source_stated_by_readme": true,
+      "legacy_mge_relation": "Readme lines 118-120 states XE is based on MGE code and credits Timeslip, LizTail, Krzymar, Phal.",
+      "newer_mwse_fork": {
+        "repository": "MWSE/MGE-XE",
+        "parent": "Hrnchamd/MGE-XE",
+        "note": "Exists as fork; not used as source for this pinned comparison."
+      },
+      "legacy_project_url": "https://sourceforge.net/projects/morrgraphext/",
+      "legacy_code_access": "SourceForge code tree could not be retrieved by web tool; no claims about an independently retrieved legacy MGE code snapshot are made."
+    }
+  },
+  "files": [
+    {
+      "repository": "TES3MP/TES3MP",
+      "ref": "tes3mp-0.8.1",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "path": "CMakeLists.txt",
+      "git_blob_sha": "59d81eb9bdc5a0e80233f928e563e857872ad3cf",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/CMakeLists.txt",
+      "raw_url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/CMakeLists.txt",
+      "snapshot": "tes3mp-0.8.1/CMakeLists.txt.snapshot.txt",
+      "original_line_ranges": [
+        [
+          68,
+          83
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "TES3MP/TES3MP",
+      "ref": "tes3mp-0.8.1",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "path": "apps/openmw/mwrender/animation.hpp",
+      "git_blob_sha": "213a4f7049025af0b15705856f65c21ef91fc092",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/animation.hpp",
+      "raw_url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/animation.hpp",
+      "snapshot": "tes3mp-0.8.1/apps__openmw__mwrender__animation.hpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          84,
+          145
+        ],
+        [
+          186,
+          228
+        ],
+        [
+          291,
+          310
+        ],
+        [
+          392,
+          414
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "TES3MP/TES3MP",
+      "ref": "tes3mp-0.8.1",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "path": "apps/openmw/mwrender/animation.cpp",
+      "git_blob_sha": "b578ee25ba39fc056d4f977f6083449612e4f49c",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/animation.cpp",
+      "raw_url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/animation.cpp",
+      "snapshot": "tes3mp-0.8.1/apps__openmw__mwrender__animation.cpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          672,
+          696
+        ],
+        [
+          754,
+          786
+        ],
+        [
+          885,
+          1037
+        ],
+        [
+          1055,
+          1116
+        ],
+        [
+          1150,
+          1180
+        ],
+        [
+          1249,
+          1375
+        ],
+        [
+          1830,
+          1864
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "TES3MP/TES3MP",
+      "ref": "tes3mp-0.8.1",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "path": "apps/openmw/mwrender/camera.cpp",
+      "git_blob_sha": "3e5d1d0b31b1b61fa7aa15196a5380797aa98ea1",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/camera.cpp",
+      "raw_url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/camera.cpp",
+      "snapshot": "tes3mp-0.8.1/apps__openmw__mwrender__camera.cpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          104,
+          160
+        ],
+        [
+          162,
+          179
+        ],
+        [
+          480,
+          507
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "TES3MP/TES3MP",
+      "ref": "tes3mp-0.8.1",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "path": "apps/openmw/mwrender/npcanimation.cpp",
+      "git_blob_sha": "b538f0b7b6258f54ad2e53ee74878af0786fdb88",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/npcanimation.cpp",
+      "raw_url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/npcanimation.cpp",
+      "snapshot": "tes3mp-0.8.1/apps__openmw__mwrender__npcanimation.cpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          152,
+          186
+        ],
+        [
+          511,
+          549
+        ],
+        [
+          731,
+          752
+        ],
+        [
+          944,
+          966
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "TES3MP/TES3MP",
+      "ref": "tes3mp-0.8.1",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "path": "apps/openmw/mwrender/rotatecontroller.cpp",
+      "git_blob_sha": "534cc7490625779447a27aa9d91ed70dc275ea54",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/rotatecontroller.cpp",
+      "raw_url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/rotatecontroller.cpp",
+      "snapshot": "tes3mp-0.8.1/apps__openmw__mwrender__rotatecontroller.cpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          1,
+          58
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "TES3MP/TES3MP",
+      "ref": "tes3mp-0.8.1",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "path": "components/nifosg/controller.hpp",
+      "git_blob_sha": "b459166931616227d4fac13a041737bac5a5f543",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/components/nifosg/controller.hpp",
+      "raw_url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/components/nifosg/controller.hpp",
+      "snapshot": "tes3mp-0.8.1/components__nifosg__controller.hpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          30,
+          180
+        ],
+        [
+          226,
+          258
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "TES3MP/TES3MP",
+      "ref": "tes3mp-0.8.1",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "path": "components/nifosg/controller.cpp",
+      "git_blob_sha": "d48c55ad7d68b4a57eb3c2ebd850c8da650e874e",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/components/nifosg/controller.cpp",
+      "raw_url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/components/nifosg/controller.cpp",
+      "snapshot": "tes3mp-0.8.1/components__nifosg__controller.cpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          84,
+          186
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "TES3MP/TES3MP",
+      "ref": "tes3mp-0.8.1",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "path": "components/nif/nifkey.hpp",
+      "git_blob_sha": "91869ff849e324763f06b4456f8d414b806da8a5",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/components/nif/nifkey.hpp",
+      "raw_url": "https://raw.githubusercontent.com/TES3MP/TES3MP/68954091c54d0596037c4fb54d2812313b7582a1/components/nif/nifkey.hpp",
+      "snapshot": "tes3mp-0.8.1/components__nif__nifkey.hpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          16,
+          56
+        ],
+        [
+          63,
+          111
+        ],
+        [
+          137,
+          168
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "OpenMW/openmw",
+      "ref": "master",
+      "commit": "08bd6067c3b643953c457d865afc69c5f539556f",
+      "path": "CMakeLists.txt",
+      "git_blob_sha": "ee65f867ba1a92abf2be1311854901667da9d457",
+      "url": "https://github.com/OpenMW/openmw/blob/08bd6067c3b643953c457d865afc69c5f539556f/CMakeLists.txt",
+      "raw_url": "https://raw.githubusercontent.com/OpenMW/openmw/08bd6067c3b643953c457d865afc69c5f539556f/CMakeLists.txt",
+      "snapshot": "openmw-0.52-dev/CMakeLists.txt.snapshot.txt",
+      "original_line_ranges": [
+        [
+          90,
+          106
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "OpenMW/openmw",
+      "ref": "master",
+      "commit": "08bd6067c3b643953c457d865afc69c5f539556f",
+      "path": "apps/openmw/mwrender/blendmask.hpp",
+      "git_blob_sha": "f140814d8d9efe9815537666d1b0095f8a993eaa",
+      "url": "https://github.com/OpenMW/openmw/blob/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/blendmask.hpp",
+      "raw_url": "https://raw.githubusercontent.com/OpenMW/openmw/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/blendmask.hpp",
+      "snapshot": "openmw-0.52-dev/apps__openmw__mwrender__blendmask.hpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          1,
+          23
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "OpenMW/openmw",
+      "ref": "master",
+      "commit": "08bd6067c3b643953c457d865afc69c5f539556f",
+      "path": "apps/openmw/mwrender/animation.hpp",
+      "git_blob_sha": "91125be109d94b361e95ebe4e254e5a2f1f5ef2d",
+      "url": "https://github.com/OpenMW/openmw/blob/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/animation.hpp",
+      "raw_url": "https://raw.githubusercontent.com/OpenMW/openmw/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/animation.hpp",
+      "snapshot": "openmw-0.52-dev/apps__openmw__mwrender__animation.hpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          153,
+          182
+        ],
+        [
+          258,
+          277
+        ],
+        [
+          383,
+          406
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "OpenMW/openmw",
+      "ref": "master",
+      "commit": "08bd6067c3b643953c457d865afc69c5f539556f",
+      "path": "apps/openmw/mwrender/animation.cpp",
+      "git_blob_sha": "50f8b39d8e76ea919b0d9f2ad82fe8a2915e6f57",
+      "url": "https://github.com/OpenMW/openmw/blob/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/animation.cpp",
+      "raw_url": "https://raw.githubusercontent.com/OpenMW/openmw/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/animation.cpp",
+      "snapshot": "openmw-0.52-dev/apps__openmw__mwrender__animation.cpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          582,
+          606
+        ],
+        [
+          877,
+          1062
+        ],
+        [
+          1064,
+          1191
+        ],
+        [
+          1331,
+          1448
+        ],
+        [
+          1950,
+          1984
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "OpenMW/openmw",
+      "ref": "master",
+      "commit": "08bd6067c3b643953c457d865afc69c5f539556f",
+      "path": "apps/openmw/mwrender/camera.cpp",
+      "git_blob_sha": "8f0cf6f7d80a04576950826461a5d851c378cdfd",
+      "url": "https://github.com/OpenMW/openmw/blob/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/camera.cpp",
+      "raw_url": "https://raw.githubusercontent.com/OpenMW/openmw/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/camera.cpp",
+      "snapshot": "openmw-0.52-dev/apps__openmw__mwrender__camera.cpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          85,
+          173
+        ],
+        [
+          357,
+          381
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "OpenMW/openmw",
+      "ref": "master",
+      "commit": "08bd6067c3b643953c457d865afc69c5f539556f",
+      "path": "apps/openmw/mwrender/npcanimation.cpp",
+      "git_blob_sha": "df5943d66dab39e58300663d184eb09185151c5b",
+      "url": "https://github.com/OpenMW/openmw/blob/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/npcanimation.cpp",
+      "raw_url": "https://raw.githubusercontent.com/OpenMW/openmw/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/npcanimation.cpp",
+      "snapshot": "openmw-0.52-dev/apps__openmw__mwrender__npcanimation.cpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          707,
+          729
+        ],
+        [
+          916,
+          943
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "OpenMW/openmw",
+      "ref": "master",
+      "commit": "08bd6067c3b643953c457d865afc69c5f539556f",
+      "path": "apps/openmw/mwrender/animblendcontroller.cpp",
+      "git_blob_sha": "22c780a29e789d3a4dc0f750d837f47a8674ea60",
+      "url": "https://github.com/OpenMW/openmw/blob/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/animblendcontroller.cpp",
+      "raw_url": "https://raw.githubusercontent.com/OpenMW/openmw/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/animblendcontroller.cpp",
+      "snapshot": "openmw-0.52-dev/apps__openmw__mwrender__animblendcontroller.cpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          163,
+          216
+        ],
+        [
+          299,
+          391
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "OpenMW/openmw",
+      "ref": "master",
+      "commit": "08bd6067c3b643953c457d865afc69c5f539556f",
+      "path": "apps/openmw/mwrender/animblendcontroller.hpp",
+      "git_blob_sha": "9d0ab26749cf18e82476311079908f30678fe379",
+      "url": "https://github.com/OpenMW/openmw/blob/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/animblendcontroller.hpp",
+      "raw_url": "https://raw.githubusercontent.com/OpenMW/openmw/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/animblendcontroller.hpp",
+      "snapshot": "openmw-0.52-dev/apps__openmw__mwrender__animblendcontroller.hpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          1,
+          143
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "OpenMW/openmw",
+      "ref": "master",
+      "commit": "08bd6067c3b643953c457d865afc69c5f539556f",
+      "path": "apps/openmw/mwrender/rotatecontroller.cpp",
+      "git_blob_sha": "0e84087710ad4df58532df607390a8b440b198ea",
+      "url": "https://github.com/OpenMW/openmw/blob/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/rotatecontroller.cpp",
+      "raw_url": "https://raw.githubusercontent.com/OpenMW/openmw/08bd6067c3b643953c457d865afc69c5f539556f/apps/openmw/mwrender/rotatecontroller.cpp",
+      "snapshot": "openmw-0.52-dev/apps__openmw__mwrender__rotatecontroller.cpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          1,
+          70
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "OpenMW/openmw",
+      "ref": "master",
+      "commit": "08bd6067c3b643953c457d865afc69c5f539556f",
+      "path": "components/nifosg/controller.hpp",
+      "git_blob_sha": "8daf9545ae56cd4ee5db3883e0c45a11ae1c5d95",
+      "url": "https://github.com/OpenMW/openmw/blob/08bd6067c3b643953c457d865afc69c5f539556f/components/nifosg/controller.hpp",
+      "raw_url": "https://raw.githubusercontent.com/OpenMW/openmw/08bd6067c3b643953c457d865afc69c5f539556f/components/nifosg/controller.hpp",
+      "snapshot": "openmw-0.52-dev/components__nifosg__controller.hpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          40,
+          187
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "OpenMW/openmw",
+      "ref": "master",
+      "commit": "08bd6067c3b643953c457d865afc69c5f539556f",
+      "path": "components/nif/nifkey.hpp",
+      "git_blob_sha": "998f8a211f274bfeb7e5cfb63b5df4f799ab381e",
+      "url": "https://github.com/OpenMW/openmw/blob/08bd6067c3b643953c457d865afc69c5f539556f/components/nif/nifkey.hpp",
+      "raw_url": "https://raw.githubusercontent.com/OpenMW/openmw/08bd6067c3b643953c457d865afc69c5f539556f/components/nif/nifkey.hpp",
+      "snapshot": "openmw-0.52-dev/components__nif__nifkey.hpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          16,
+          58
+        ],
+        [
+          80,
+          131
+        ],
+        [
+          150,
+          214
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "Hrnchamd/MGE-XE",
+      "ref": "master",
+      "commit": "a2a2a527aa0c37c314c491f08e2f8b45da7cce38",
+      "path": "assets/MGE XE Readme.txt",
+      "git_blob_sha": "6d02080ab9e9ed426f11d12c051d4eacf5f1a2dc",
+      "url": "https://github.com/Hrnchamd/MGE-XE/blob/a2a2a527aa0c37c314c491f08e2f8b45da7cce38/assets/MGE%20XE%20Readme.txt",
+      "raw_url": "https://raw.githubusercontent.com/Hrnchamd/MGE-XE/a2a2a527aa0c37c314c491f08e2f8b45da7cce38/assets/MGE%20XE%20Readme.txt",
+      "snapshot": "mge-xe-0.18.0/assets__MGE_XE_Readme.txt.snapshot.txt",
+      "original_line_ranges": [
+        [
+          1,
+          38
+        ],
+        [
+          114,
+          123
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "Hrnchamd/MGE-XE",
+      "ref": "master",
+      "commit": "a2a2a527aa0c37c314c491f08e2f8b45da7cce38",
+      "path": "src/mge/mwbridge.cpp",
+      "git_blob_sha": "b24ca753c2ae0ee13180bd38790b3addd4cdc446",
+      "url": "https://github.com/Hrnchamd/MGE-XE/blob/a2a2a527aa0c37c314c491f08e2f8b45da7cce38/src/mge/mwbridge.cpp",
+      "raw_url": "https://raw.githubusercontent.com/Hrnchamd/MGE-XE/a2a2a527aa0c37c314c491f08e2f8b45da7cce38/src/mge/mwbridge.cpp",
+      "snapshot": "mge-xe-0.18.0/src__mge__mwbridge.cpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          1,
+          130
+        ],
+        [
+          860,
+          965
+        ],
+        [
+          1438,
+          1467
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "Hrnchamd/MGE-XE",
+      "ref": "master",
+      "commit": "a2a2a527aa0c37c314c491f08e2f8b45da7cce38",
+      "path": "src/mge/mged3d8device.cpp",
+      "git_blob_sha": "4b25e0d5e8cc95db412884d1044e750cc2db3699",
+      "url": "https://github.com/Hrnchamd/MGE-XE/blob/a2a2a527aa0c37c314c491f08e2f8b45da7cce38/src/mge/mged3d8device.cpp",
+      "raw_url": "https://raw.githubusercontent.com/Hrnchamd/MGE-XE/a2a2a527aa0c37c314c491f08e2f8b45da7cce38/src/mge/mged3d8device.cpp",
+      "snapshot": "mge-xe-0.18.0/src__mge__mged3d8device.cpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          107,
+          190
+        ],
+        [
+          329,
+          361
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "Hrnchamd/MGE-XE",
+      "ref": "master",
+      "commit": "a2a2a527aa0c37c314c491f08e2f8b45da7cce38",
+      "path": "src/mwse/funccamera.cpp",
+      "git_blob_sha": "637862af57e44adff71a976b3d43c5893a79f11b",
+      "url": "https://github.com/Hrnchamd/MGE-XE/blob/a2a2a527aa0c37c314c491f08e2f8b45da7cce38/src/mwse/funccamera.cpp",
+      "raw_url": "https://raw.githubusercontent.com/Hrnchamd/MGE-XE/a2a2a527aa0c37c314c491f08e2f8b45da7cce38/src/mwse/funccamera.cpp",
+      "snapshot": "mge-xe-0.18.0/src__mwse__funccamera.cpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          121,
+          222
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    },
+    {
+      "repository": "Hrnchamd/MGE-XE",
+      "ref": "master",
+      "commit": "a2a2a527aa0c37c314c491f08e2f8b45da7cce38",
+      "path": "src/mge/mwinitpatch.cpp",
+      "git_blob_sha": "99fb21b3c8f101c3be18ce65f595a0eaa250e6fb",
+      "url": "https://github.com/Hrnchamd/MGE-XE/blob/a2a2a527aa0c37c314c491f08e2f8b45da7cce38/src/mge/mwinitpatch.cpp",
+      "raw_url": "https://raw.githubusercontent.com/Hrnchamd/MGE-XE/a2a2a527aa0c37c314c491f08e2f8b45da7cce38/src/mge/mwinitpatch.cpp",
+      "snapshot": "mge-xe-0.18.0/src__mge__mwinitpatch.cpp.snapshot.txt",
+      "original_line_ranges": [
+        [
+          1,
+          65
+        ]
+      ],
+      "kind": "numbered-excerpts"
+    }
+  ],
+  "primary_api_evidence": {
+    "snapshot": "version-evidence.snapshot.json",
+    "kind": "GitHub REST API response collection",
+    "git_blob_sha": null,
+    "note": "API metadata is not a Git blob. Individual code snapshot blobs are recorded above.",
+    "urls": [
+      "https://api.github.com/repos/TES3MP/TES3MP/git/refs/tags",
+      "https://api.github.com/repos/TES3MP/TES3MP/branches/0.8.1",
+      "https://api.github.com/repos/OpenMW/openmw/branches/master",
+      "https://api.github.com/repos/OpenMW/openmw/git/refs/tags",
+      "https://api.github.com/repos/OpenMW/openmw/git/refs/tags/openmw-0.52.0",
+      "https://api.github.com/repos/OpenMW/openmw/releases/latest",
+      "https://api.github.com/repos/Hrnchamd/MGE-XE/branches/master"
+    ]
+  },
+  "web_document_evidence": [
+    {
+      "url": "https://sourceforge.net/projects/morrgraphext/",
+      "retrieved_on": "2026-10-22",
+      "snapshot": "mge-legacy-project.snapshot.txt",
+      "kind": "official project description excerpt",
+      "git_blob_sha": null,
+      "web_source_ref": "turn45search2",
+      "note": "The legacy MGE project is maintained on SourceForge, not an OpenMW engine implementation. Full legacy SVN code tree could not be retrieved in this session."
+    }
+  ]
+}

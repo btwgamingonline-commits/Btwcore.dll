@@ -1,0 +1,170 @@
+begin TR_m4_VA_VarosSc
+
+short nolore
+short TR_Map
+short TR_Vamp
+short control
+short controlQ
+
+short NoHello
+short NoFlee
+short NoIdle
+short NoIntruder
+short NoThief
+short T_Local_NPC
+short T_Local_NoLore
+
+short checkBlood
+short doOnce
+short andasOnce
+short state
+float teleporttimer
+float teleporttimertwo
+float HealTimer
+short teleportoutonce
+short teleportawaypermanent
+
+
+;-----------------------------------------------
+; Drop vampire dust on death like vanilla
+;-----------------------------------------------
+
+if ( OnDeath )
+	AddItem "ingred_vampire_dust_01" 1
+	if ( GetJournalIndex "TR_m4_TT_STF_destroy_ancient" >= 10 )
+		Journal "TR_m4_TT_STF_destroy_ancient" 20
+	endif
+	if ( GetJournalIndex "TR_m4_Bal_KillOrlukh" >= 10 )
+		Journal "TR_m4_Bal_KillOrlukh" 20
+	endif
+endif
+
+if ( GetPCCell "Bal Foyen, Andas Estate: Treasure Vault" )		;If I am in the Vault
+	if ( GetDistance Player < 10000 )
+		if ( andasOnce == 0 )
+			AiFollow Player 0 0 0 0
+			Startcombat TR_m4_q_HlaVaultGuard
+			Set andasOnce to 1
+		elseif ( andasOnce == 1 )
+			if ( TR_m4_VA_DeadAndas >= 3 )
+				AiWander 0 0 0
+				set andasOnce to 2
+			endif
+		endif
+	endif
+endif
+
+if ( andasOnce == 1 )
+	if ( MenuMode )
+		return
+	endif
+	set HealTimer to ( HealTimer + GetSecondsPassed )
+	if ( HealTimer > 0.5 )
+		ModCurrentHealth 15
+		set HealTimer to 0
+	endif
+endif
+
+if ( GetJournalIndex TR_m4_VA_Namira == 150 )
+	if ( MenuMode )
+		return
+	endif
+
+	if ( teleportoutonce == 1 )
+		return
+	endif
+
+	set teleporttimer to (teleporttimer + GetSecondsPassed)
+	if ( teleporttimer > 2 )
+		disable
+		set teleportoutonce to 1
+	endif
+endif
+
+if ( GetJournalIndex TR_m4_VA_Namira == 200 )
+	if ( MenuMode )
+		return
+	endif
+
+	if ( teleportawaypermanent == 1 )
+		return
+	endif
+
+	set teleporttimertwo to (teleporttimertwo + GetSecondsPassed)
+	if ( teleporttimertwo > 2 )
+		disable
+		set teleportawaypermanent to 1
+	endif
+endif
+
+;-----------------------------------------------
+; Check player infection/vampire status
+;-----------------------------------------------
+
+if ( CellChanged )
+	set checkBlood to 0
+	set state to 0
+
+	if ( T_Glob_PorphyricInfected )
+	elseif ( player->GetSpell "Vampire Blood Quarra" )
+	elseif ( player->GetSpell "Vampire Blood Aundae" )
+	elseif ( player->GetSpell "Vampire Blood Berne" )
+	elseif ( PCVampire != 0 )
+	elseif ( PCWerewolf == 1 )
+	else
+		;Player isn't infected/vampire/cured vampire/werewolf
+		set checkBlood to 1
+	endif
+endif
+
+if ( MenuMode )
+	return
+endif
+
+;------------------------------------------------
+; Player was not infected before changing cell,
+; so constantly check for infection and then run 
+; this clan's specific global script
+;------------------------------------------------
+
+if ( checkBlood )
+	if ( player->GetSpellEffects "T_Vamp_Dis_Orlukh" )
+		if ( ScriptRunning "T_ScVamp_Orlukh_PC" != 1 )
+			StartScript "T_ScVamp_Orlukh_PC"
+		endif
+	endif
+
+;------------------------------------------------
+; Player was infected/vampire before changing cell,
+; so check whether player is in an enemy clan
+;------------------------------------------------
+
+elseif ( state != 1 )
+	if ( VampClan == 101 )
+		SetFight 30	;Player is a friendly vampire
+	else
+		SetFight 90	;Player is an enemy vampire
+	endif
+
+	set state to 1
+endif
+
+;------------------------------------------------
+; Apply vampire spells/abilities to this NPC once
+;------------------------------------------------
+
+if ( doOnce == 0 )
+	AddSpell "T_Vamp_Dis_Orlukh"
+	AddSpell "T_Vamp_Ab_Orlukh"
+	AddSpell "Vampire Attributes"
+	AddSpell "Vampire Skills"
+	AddSpell "Vampire Immunities"
+	AddSpell "Vampire Sun Damage"
+	ModRestoration 75
+	;set province-specific location variable for dialogue here
+	set TR_Map to 4
+	set TR_Vamp to 1
+	set doOnce to 1
+endif
+
+end

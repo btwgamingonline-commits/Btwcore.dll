@@ -1,0 +1,80 @@
+begin TR_m4_AA_SehutuRod_Scp
+
+;global TR_m4_AA_SehutuDead
+float timer
+float hellotimer
+short button
+short controlvar
+short sayonce
+
+if ( MenuMode )
+	return
+endif
+
+if ( TR_m4_AA_SehutuMagicBarrier->GetDisabled == 1 )
+	if ( getJournalIndex "TR_m4_wil_BelBetu2" == 70 )
+		if ( sayonce == 0 )
+			set hellotimer to ( hellotimer + GetSecondsPassed )
+		endif
+	endif
+	if ( hellotimer > 2 )
+		if ( player->SayDone == 1 )
+			player->Say "Vo\tr\misc\TR_Belbetu_Qst04.wav" "Отличная работа! Я уже чувствую себя намного лучше. А теперь покиньте камеру, и я снова включу барьер."
+			set hellotimer to 0
+			set sayonce to 1
+		endif
+	endif
+	if ( CellChanged )
+		TR_m4_AA_SehutuMagicBarrier->Enable
+	endif
+endif
+
+if ( OnActivate )
+	if ( controlvar == 0 )
+		if ( TR_m4_AA_SehutuDead == 0 )
+			MessageBox "Этот разъем поврежден. Случайные вспышки магии приводят к его перегреву. При наличии подходящих материалов вы могли бы это починить." "Починить." "Оставить в покое."
+			;PlaySound "Item Book Up"
+			set controlvar to 1
+		elseif ( TR_m4_AA_SehutuDead == 1 )
+			MessageBox "Металл холодный на ощупь. Через него больше ничего не течет." 
+		endif
+	endif
+endif
+
+if ( controlvar == 1 )
+	set button to GetButtonPressed
+	if ( button == -1 )
+		return
+	elseif ( button == 0 )
+		if ( player->GetItemCount "TR_m4_AA_SehutuScrapMetal" > 0 )
+			player->RemoveItem "TR_m4_AA_SehutuScrapMetal" 1
+			player->AddItem "TR_m4_AA_SehutuDamageScrapMetal" 1
+			MessageBox "Вы используете тонко настроенный прут металла, чтобы починить разъем."
+			PlaySound "Repair"
+			"TR_m4_AA_SehutuRedLight"->Disable
+			"TR_m4_AA_SehutuRod02"->Enable
+			Disable
+			Journal "TR_m4_wil_BelBetu2" 70
+			set controlvar to 2
+		else
+			MessageBox "Вы не можете починить разъем."
+			PlaySound "repair fail"
+			set controlvar to 0	
+		endif
+	elseif ( button == 1 )
+		set controlvar to 0	
+	endif
+endif
+
+if ( TR_m4_AA_SehutuDead == 0 )
+	if ( timer > 3 )
+		ExplodeSpell "shock"
+		set timer to 0
+	endif
+
+	if ( GetDisabled == 0 )
+		set timer to ( timer + GetSecondsPassed )
+	endif
+endif
+
+end

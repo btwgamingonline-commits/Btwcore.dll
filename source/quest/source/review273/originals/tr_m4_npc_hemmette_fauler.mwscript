@@ -1,0 +1,57 @@
+Begin TR_m4_NPC_Hemmette_Fauler
+
+; Script controlling Hemmette's dialogue states and journal updates on death
+
+short TR_Map
+short control ; controls reaction for sneaking into chest
+short controlQ ; toggles force greet
+short controlF ; controls whether the PC has talked about certain topics
+short potionFound ; set when Hemmette knows about the potion
+short T_Local_NPC
+short NoLore
+
+short greeting
+
+if ( MenuMode )
+	return
+endif
+
+if ( TR_m4_Ando_HemmetteDead == 1 )
+	return
+endif
+
+if ( OnDeath )
+	set TR_m4_Ando_HemmetteDead to 1
+	set TR_m4_Ando_HemmetteRumor to 0
+	set TR_m4_Ando_NevusaPotionPlaced to 0
+	if (  GetJournalIndex "TR_m4_And_Alchemists_1" >= 20 )
+		if ( GetJournalIndex "TR_m4_And_Alchemists_1" < 70 )
+			if ( GetJournalIndex "TR_m4_And_Alchemists_2" < 100 )
+				if ( GetJournalIndex "TR_m4_And_Alchemists_3" < 135 )
+					Journal "TR_m4_And_Alchemists_1" 80
+				endif
+			endif
+		endif
+	endif
+endif
+
+if ( TR_m4_Ando_HemmettePrison == 2 )
+	if ( CellChanged )
+		if ( TR_m4_Ando_HemmetteArrestDay > DaysPassed )
+			return
+		endif
+		set TR_m4_Ando_HemmettePrison to 3
+		PositionCell 3704 4664 14982 1200 "Bal Foyen, Fauler's Philters"		;marker TR_m4_MARK_Hemmette_Fauler
+		AIWander 0 50 0 0 60 20 10 0 0 0 0 0
+		AddSpell "TR_m4_Ando_IncreasePrice"
+		TR_m4_Ando_FaulerDoor->Unlock
+	endif
+endif
+
+if ( TR_Map == 4 )
+	return
+endif
+
+set TR_Map to 4
+
+End

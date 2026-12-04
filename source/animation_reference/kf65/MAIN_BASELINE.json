@@ -1,0 +1,10 @@
+{
+  "main_archive": "BTW_RC12_64_FULL.zip",
+  "library_file_id": "libfile_7552a0b112dc8191b33ebe962b3153c7",
+  "library_version": 16,
+  "sha256": "f4121d07c2c85bcd9a7d2217d4d8a2aef21f0efb9ca8e01a2f6b5ebcd8d7b189",
+  "bytes": 147058169,
+  "archive_files": 6257,
+  "core_sha256": "4e632d140735abd174b8624b7a516fbc44f0c2177f3b6fcd6bbaf46546d50359",
+  "status": "Main archive including complete source code and all resources preserved; KF65 files are a separate patch."
+}

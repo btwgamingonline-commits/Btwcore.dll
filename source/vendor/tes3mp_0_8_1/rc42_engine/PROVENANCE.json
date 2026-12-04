@@ -1,0 +1,103 @@
+{
+  "repository": "TES3MP/TES3MP",
+  "ref": "tes3mp-0.8.1",
+  "files": [
+    {
+      "repository_path": "apps/openmw/mwbase/windowmanager.hpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwbase/windowmanager.hpp",
+      "sha256": "7061f487111491cf1acf1079a514991f70bb58babc54bed6ab1a2533eae1d1f1"
+    },
+    {
+      "repository_path": "apps/openmw/mwclass/armor.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwclass/armor.cpp",
+      "sha256": "42c9316faa6bdd64d1511353757e46db4b2bc477afcfc91f809d522013ffa2b2"
+    },
+    {
+      "repository_path": "apps/openmw/mwclass/weapon.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwclass/weapon.cpp",
+      "sha256": "2b90a4f8a552e0c0c679802efe545bfddb83a6ac25066ad770f4a52a29e66f63"
+    },
+    {
+      "repository_path": "apps/openmw/mwgui/hud.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwgui/hud.cpp",
+      "sha256": "accd31086fc6fd08192e0b26c6eb9ecc2591cbd96734c46423af84272855dcd1"
+    },
+    {
+      "repository_path": "apps/openmw/mwgui/itemwidget.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwgui/itemwidget.cpp",
+      "sha256": "c202fb0e72dbaf32cad9e028ec7915b6408be1d952618d5a75670664356e4d1a"
+    },
+    {
+      "repository_path": "apps/openmw/mwgui/layout.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwgui/layout.cpp",
+      "sha256": "d981060d4778ce40bd44ddb27de4bb10c71d482c7702abb9b824b6f0aea978d6"
+    },
+    {
+      "repository_path": "apps/openmw/mwgui/layout.hpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwgui/layout.hpp",
+      "sha256": "3aba632d1823c880ab233a252462f8c4a7ab86f06398eeed1062fb79f3dd68aa"
+    },
+    {
+      "repository_path": "apps/openmw/mwgui/widgets.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwgui/widgets.cpp",
+      "sha256": "b55e1fad2adeb03225a662f3e7cce9ab31e409addea94f6038387c7c189a8a67"
+    },
+    {
+      "repository_path": "apps/openmw/mwmechanics/creaturestats.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwmechanics/creaturestats.cpp",
+      "sha256": "5303e33fd917c2995503799b66c648cc80a4da37b40da0817bee4c26744507b0"
+    },
+    {
+      "repository_path": "apps/openmw/mwmechanics/creaturestats.hpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwmechanics/creaturestats.hpp",
+      "sha256": "96fc7e3871ac5f9e5f8f0ce6d2b8a2c63e44461a0e4bb1e511657e015c7f90c2"
+    },
+    {
+      "repository_path": "apps/openmw/mwmechanics/mechanicsmanagerimp.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwmechanics/mechanicsmanagerimp.cpp",
+      "sha256": "c8f479bff2c64d267eff10a41b07dea2f536f14831e65f5395be0ae85f7a78c1"
+    },
+    {
+      "repository_path": "apps/openmw/mwmechanics/spellcasting.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwmechanics/spellcasting.cpp",
+      "sha256": "038c014c2d35cd971a9c98fdcdaf19ce7ae6b95fa7506f31d32de242591f1a88"
+    },
+    {
+      "repository_path": "apps/openmw/mwmechanics/spellutil.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwmechanics/spellutil.cpp",
+      "sha256": "a9ded494996a770641d68c418e45d08c4b4369bb56c68387b11f22848423008a"
+    },
+    {
+      "repository_path": "apps/openmw/mwmechanics/spellutil.hpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwmechanics/spellutil.hpp",
+      "sha256": "6fb85a9c2c15921825e6e78947b1da5719d97813466b1dd3d3e24745111c16d1"
+    },
+    {
+      "repository_path": "apps/openmw/mwmp/MechanicsHelper.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwmp/MechanicsHelper.cpp",
+      "sha256": "bae8718d1eefc6f3864c2559030f07e6e0b13d2bb64c38c97e12bc356c867f08"
+    },
+    {
+      "repository_path": "apps/openmw/mwworld/class.hpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwworld/class.hpp",
+      "sha256": "366b39087c22ba74fb8a07e119d9436c52faa81c89f18ed1bbc6af70eac52aeb"
+    },
+    {
+      "repository_path": "apps/openmw/mwworld/inventorystore.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwworld/inventorystore.cpp",
+      "sha256": "c6b6518d31168efa47b98bea9cc25a1504883caad6bacf476324c49320524ec9"
+    },
+    {
+      "repository_path": "apps/openmw/mwworld/ptr.hpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwworld/ptr.hpp",
+      "sha256": "3692545330f38aa4a2b959dae3b6b4b0e2f18f9e43b2955d55f88dbb7f7fd926"
+    },
+    {
+      "repository_path": "apps/openmw/mwworld/worldimp.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwworld/worldimp.cpp",
+      "sha256": "862d36ff97e9a42db0957e9fe9921f559615b99eeccad7f7261435dd2f0fffba"
+    }
+  ],
+  "license": "GPL-3.0, see LICENSE",
+  "purpose": "Primary ABI and behavior evidence for RC12.42; not linked into DLL"
+}

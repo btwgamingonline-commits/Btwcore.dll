@@ -1,0 +1,60 @@
+{
+  "purpose": "Primary TES3MP 0.8.1/CoreScripts references for the supplied ReanimateDead adaptation",
+  "sources": [
+    {
+      "path": "scripts/logicHandler.lua",
+      "sha": "5e13d12e5e9d3a6fe11045a751892f1a21953121",
+      "url": "https://github.com/TES3MP/CoreScripts/blob/0.8.1/scripts/logicHandler.lua"
+    },
+    {
+      "path": "scripts/recordstore/base.lua",
+      "sha": "da6747a94a4ec448e2a447459930638c2d644e3b",
+      "url": "https://github.com/TES3MP/CoreScripts/blob/0.8.1/scripts/recordstore/base.lua"
+    },
+    {
+      "path": "scripts/packetBuilder.lua",
+      "sha": "d1eac53437d14d169bc9b2d3b0f9aff8b5092834",
+      "url": "https://github.com/TES3MP/CoreScripts/blob/0.8.1/scripts/packetBuilder.lua"
+    },
+    {
+      "path": "apps/openmw/mwmp/Cell.cpp",
+      "sha": "8817da287809be99f59dc9ce5a01e38ff442adc9",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwmp/Cell.cpp"
+    },
+    {
+      "path": "apps/openmw/mwmp/LocalActor.cpp",
+      "sha": "4924b17ca080ce8c7c294bcf9d63e6b101d8e721",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwmp/LocalActor.cpp"
+    },
+    {
+      "path": "components/esm/loadnpc.hpp",
+      "sha": "687afeaf649bbe5b295e40a41441e62dbfc55a46",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/components/esm/loadnpc.hpp"
+    },
+    {
+      "path": "apps/openmw-mp/Script/Functions/RecordsDynamic.cpp",
+      "sha": "d63302ed4b452b7e94647acedc3947ef47c36f59",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw-mp/Script/Functions/RecordsDynamic.cpp"
+    },
+    {
+      "path": "apps/openmw/mwmechanics/actors.cpp",
+      "sha": "0bf28e47d9433d8b29be817c3898ac4a23a8c3f0",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwmechanics/actors.cpp"
+    },
+    {
+      "path": "apps/openmw/mwmechanics/character.hpp",
+      "sha": "105d40a15bbf6b408b49c7e0bbb29fd4d6864d72",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwmechanics/character.hpp"
+    },
+    {
+      "path": "scripts/cell/base.lua",
+      "sha": "de25445e5c6c8c3afcb8143dbb757fb02b745c5f",
+      "url": "https://github.com/TES3MP/CoreScripts/blob/0.8.1/scripts/cell/base.lua"
+    },
+    {
+      "path": "apps/openmw/mwmp/RecordHelper.cpp",
+      "sha": "312cf4e7e8e7d0fd170e9004ae1b64299785bcbc",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwmp/RecordHelper.cpp"
+    }
+  ]
+}

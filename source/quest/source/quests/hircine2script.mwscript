@@ -1,0 +1,145 @@
+Begin hircine2Script
+
+short speech
+short messageOn
+short button
+short aspect
+float posx
+float posy
+float posz
+float posrotz
+float timer
+
+if ( GetDisabled == 1 )
+	if ( speech < 6 )
+		set speech to 6
+	endif
+endif
+
+set posx to ( GetPos X )
+set posy to ( GetPos Y )
+set posz to ( GetPos Z )
+set posrotz to ( GetAngle Z )
+
+if ( speech == 6 )
+	if ( GetJournalIndex BM_WildHunt == 82 )
+		;if ( player->GetDistance BM_mazegate_03 <= 1200 )
+		if ( GetDistance Player <= 512 )
+			PlaceItem bm_wereeffect posx posy posz posrotz
+			set speech to 7
+			DisablePlayerControls
+		endif
+	endif
+endif
+
+if ( speech == 7 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 1.2 )
+		Enable
+		set speech to 8
+		set timer to 0
+	endif
+endif	
+
+if ( speech == 8 )
+	Say "Vo\Misc\bm_wildhunt3.wav" "Так-так...ты стал избранным. Тебе удалось уйти от моих гончих и побить остальных претендентов. Честно говоря, я предполагал, что победит гигант, но это не важно. Ты показал себя достойным охотником и заслужил величайшую честь, которая может выпасть смертному: ты должен стать моей жертвой."
+	set speech to 9
+	set timer to 0
+elseif ( speech == 9 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( SayDone == 0 )
+		if ( timer < 90 )
+			return
+		endif
+	endif
+	if ( 1 == 1 ) ; bounded missing voice event
+		Say "Vo\Misc\bm_wildhunt4.wav" "Я хочу спросить тебя, впрочем: что делает охотника великим. Его сила? Скорость, с которой он наносит удар? Или его коварство, способность перехитрить свою жертву? Твой ответ, смертный, предопределит твою судьбу."
+		set speech to 10
+	set timer to 0
+		Journal BM_WildHunt 85
+		return
+	endif
+elseif ( speech == 10 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( SayDone == 0 )
+		if ( timer < 90 )
+			return
+		endif
+	endif
+	if ( 1 == 1 ) ; bounded missing voice event
+		MessageBox "Каково самое ценное качество охотника?" "Сила" "Скорость" "Коварство"
+		set messageOn to 1
+		set speech to 11
+	endif
+endif
+
+if ( speech == 11 )
+	if ( messageOn == 1)
+		set button to GetButtonPressed
+		if ( button >= 0 )
+			set messageOn to 0
+		endif
+
+		if ( button == 0 )
+			set aspect to 1
+			Journal BM_WildHunt 87
+		elseif ( button == 1 )
+			set aspect to 2
+			Journal BM_WildHunt 88
+		elseif ( button == 2 )
+			set aspect to 3
+			Journal BM_WildHunt 89
+		endif
+	endif
+endif
+
+if ( speech == 11 )
+	if ( aspect > 0 )
+		set speech to 12
+	endif
+endif
+
+if ( speech == 12 )
+	if ( aspect > 0 )
+		Say "Vo\Misc\bm_wildhunt5.wav" "Ты сделал выбор, и определил тем самым свою судьбу. Сражаться со мной во всем моем величии было бы совсем не спортивно, поэтому ты предстанешь перед одним из моих аспектов, тем самым, что ты выбрал. У нас мало времени -- Кровавая Луна скоро скроется за горизонтом. Приготовься смертный, сейчас ты станешь Жертвой."
+		set speech to 13
+	set timer to 0
+	endif
+elseif ( speech == 13 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( SayDone == 0 )
+		if ( timer < 90 )
+			return
+		endif
+	endif
+	if ( 1 == 1 ) ; bounded missing voice event
+		PlaceItem bm_wereeffect posx posy posz posrotz
+		set speech to 14
+		set timer to 0
+	endif
+endif
+
+if ( speech == 14 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 1.2 )
+		Disable
+		set speech to 15
+	endif
+endif
+
+if ( speech == 15 )
+	EnablePlayerControls
+	if ( aspect == 1 )
+		"bm_hircine_straspect"->Enable
+		set speech to 16
+	elseif ( aspect == 2 )
+		"bm_hircine_spdaspect"->Enable
+		set speech to 16
+	elseif ( aspect == 3 )
+		"bm_hircine_huntaspect"->Enable
+		set speech to 16
+	endif
+endif		
+
+
+End hircine2Script

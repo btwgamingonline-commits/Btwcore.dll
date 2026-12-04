@@ -1,0 +1,51 @@
+[
+  {
+    "id": 8,
+    "source": "trap_phys.wav",
+    "source_sha256": "a537ebbb9996d894a785909b1ab6fba736f61817f6d722f443dc5065567e5ae6",
+    "pcm_sha256": "9fd1278471567ffdc37c1c68b6be76684028093921ba896ce8061662bb27e520",
+    "samples": 26980
+  },
+  {
+    "id": 9,
+    "source": "trapfire (1).wav",
+    "source_sha256": "0c83efbfb2baa4d53cfc854a0223d7c8850ebd3ded6dcc662a225ce5a4b84725",
+    "pcm_sha256": "e32f6eb21bb6af7ba6b5df2bdbab43519aa6ab0497f3b1ba5f61669fe1a7903e",
+    "samples": 18912
+  },
+  {
+    "id": 10,
+    "source": "trapPoison.wav",
+    "source_sha256": "c37d2398a2392d87dcf12319c9f4bb4fb9c5df139f1d169dc710f1d6ede68c24",
+    "pcm_sha256": "50784bb194d12b4e88e7626d7b48aa0e6c0d6052758a26d2ffadd81232ef8c97",
+    "samples": 24529
+  },
+  {
+    "id": 16,
+    "source": "trapfire (2).wav",
+    "source_sha256": "6b21f0ce0db8e7c27d42fbbf10ea3d820044665511138e0cf8c0d394eb281dfe",
+    "pcm_sha256": "2b98a0ec17b63c265e645f2e50cc56db322cb3371f71b4cc76f5ba8de5213945",
+    "samples": 20448
+  },
+  {
+    "id": 17,
+    "source": "trapfire (3).wav",
+    "source_sha256": "f57ebc6ac1284912d56e2ff1fb4086ba699a63b1ab096742f1ea9a400a4f0460",
+    "pcm_sha256": "ccec3f459adb19ca0654576a23a955c6491d52664b7f18dbddcd23c02b7d9a29",
+    "samples": 19279
+  },
+  {
+    "id": 18,
+    "source": "trapfire (4).wav",
+    "source_sha256": "f274441522b51eaf3c41cbe4172f3d7087ba97208e3b3cf4ef8ba1281b59e8a8",
+    "pcm_sha256": "978bdbf92773615bcd727884fbd791159361f3ae97776df155a83b9bc2136538",
+    "samples": 21759
+  },
+  {
+    "id": 19,
+    "source": "trapPoison (2).wav",
+    "source_sha256": "f8a767cd4ea9048fca74f8de8791b4ea134529e4b15d385486789abee4f0beb1",
+    "pcm_sha256": "cabd1e86c5d4db43f0b1c32ac0d29645eb7c66b74908497131a2f3149e00a333",
+    "samples": 36638
+  }
+]

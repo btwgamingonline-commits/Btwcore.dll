@@ -1,0 +1,26 @@
+begin TR_m3_q_Deed_Script_01
+
+; Global script for quest TR_m3_AT_Deed.
+; Spawns "TR_m3_s_JarJoZhid_Spy" to ambush the player 3 days after script start
+; Is started from "TR_m3_q_Deed_Script_JarJo" when he is disabled after being freed
+
+short doOnce
+short target
+
+if ( doOnce == 0 )
+	set target to ( DaysPassed + 3 )
+	set doOnce to 1
+endif
+
+
+if ( DaysPassed >= target )
+	if ( GetPCSleep == 1 )
+		WakeUpPC
+		PlaceAtPC "TR_m3_s_JarJoZhid_Spy" 1 256 1
+		Journal TR_m3_AT_Deed_d 200
+		StopScript TR_m3_q_Deed_Script_01
+		return
+	endif
+endif
+
+end

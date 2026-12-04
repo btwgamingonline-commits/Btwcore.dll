@@ -1,0 +1,233 @@
+Begin TR_m4_q_TTSCorane_scrpt
+
+short TR_Map
+short control
+short control1
+short control2
+short controlQ
+short nolore
+short DoOnce
+short DoOnce2
+short State
+short State2
+short DeathCheck
+short LocalDaysPassed
+short CurrentDay
+short ItemCheck
+float GameHourCheck
+short T_Local_NPC
+short T_Local_NoLore
+
+if ( MenuMode )
+	return
+endif
+
+if ( TR_Map != 4 )
+    set TR_Map to 4
+endif
+; A corpse cannot pick up the amulet or run a staged travel recovery.
+if ( GetHealth <= 0 )
+	if ( DeathCheck == 0 )
+		if ( GetJournalIndex TR_m4_wil_TribunalTS >= 10 )
+			journal TR_m4_wil_TribunalTS 22
+			set TR_m4_q_TTSCoraneDead to 1
+			set DeathCheck to 1
+		endif
+	endif
+	return
+endif
+if ( Control == 0 )																	;These locals decide if you pickpocketed the amulet or not, most stuff is handled by dialogue
+	if ( GetJournalIndex "TR_m4_wil_TribunalTS" == 10 )
+		set ControlQ to 10
+		set Control to 1
+	endif
+elseif ( Control == 2 )
+	if ( GetJournalIndex "TR_m4_wil_TribunalTS" > 50 )
+		set ControlQ to 30
+		set Control to 3
+	endif
+endif
+
+if ( control1 == 0 )
+    if ( GetTarget Player == 1 )
+        set control1 to 1
+    endif
+endif
+
+set ItemCheck to ( GetItemCount "TR_m4_q_TTSAncestral_Amulet"  )
+
+if ( State2 == 0 )
+    if ( GetJournalIndex "TR_m4_wil_TribunalTS" == 35 )
+        Set State to 0
+        Set State2 to 1
+        return
+    elseif ( GetJournalIndex "TR_m4_wil_TribunalTS" > 35 )
+        Set State2 to 1
+        return
+    endif
+    Set State to 5
+endif
+
+
+if ( GetPos X < 150 )										;Dialogue related, urges you to go inside the locked door.
+	if ( GetPos Y > 1100 )
+		Set control2 to 10
+	endif
+endif
+
+
+if ( DoOnce == 0 )                                                                  ;Makes Corane travel to the last pathgrid near the amulet
+	if ( GetJournalIndex "TR_m4_wil_TribunalTS" == 20 )
+		if ( GetDistance "TR_m4_q_TTSAncestral_ScrptAmule" < 550 )
+			if ( GetPos Z < - 175 )
+				Position -257 618 -256 0
+				AIWander 0 0 0 0 0 0 0 0 0 0 0 0
+				setHello 0
+				set DoOnce to 1
+			endif
+		endif
+	endif
+endif
+
+if ( DoOnce == 1 )                                                              ;has the effect of adding the amulet to Corane
+	; BTW: the original amulet point was reached directly.
+		if ( GetPos Z < - 175 )
+			if ( GetPos Z > - 275  )
+				if ( GetJournalIndex "TR_m4_wil_TribunalTS" != 35 )
+					TR_m4_q_TTSAncestral_ScrptAmule->disable
+					additem TR_m4_q_TTSAncestral_Amulet 1
+					Journal TR_m4_wil_TribunalTS 30
+					AIFollow player 0 0 0 0
+					setHello 1
+					set DoOnce to 2
+				else
+					AIFollow player 0 0 0 0
+					set DoOnce to 2
+				endif
+			endif
+		endif
+
+endif
+
+Set LocalDaysPassed to 0 ; BTW: no abandonment penalty from offline/calendar time.
+; The old abandoned-calendar CurrentDay local marks only this temporary greeting timer.
+if ( CurrentDay == -1 )
+	if ( GetJournalIndex "TR_m4_wil_TribunalTS" != 25 )
+		set CurrentDay to 0
+		set GameHourCheck to GameHour
+	endif
+endif
+
+
+
+
+
+
+
+
+
+
+
+if ( DoOnce2 != 10 )																				;Forcegreetings for corane
+	if ( GetJournalIndex "TR_m4_wil_TribunalTS" == 25 )
+		if ( CurrentDay != -1 )
+			set CurrentDay to -1
+			set GameHourCheck to 1
+		endif
+		set GameHourCheck to ( GameHourCheck + GetSecondsPassed )
+		if ( GameHourCheck >= 1 )
+			forcegreeting
+			set GameHourCheck to 0
+		endif
+		set state to 10
+	elseif ( GetJournalIndex "TR_m4_wil_TribunalTS" == 10 )		;When you don't go in for 2 days
+		if ( GetCurrentAIPackage == 3 )
+			if ( LocalDaysPassed >= 3 )
+				forcegreeting
+				set DoOnce2 to 10
+			endif
+		endif
+	elseif ( GetJournalIndex "TR_m4_wil_TribunalTS" == 17 )		
+		if ( GetCurrentAIPackage == 3 )
+			if ( LocalDaysPassed >= 3 )
+				forcegreeting
+				set DoOnce2 to 10
+			endif
+		endif
+	elseif ( GetJournalIndex "TR_m4_wil_TribunalTS" >= 98 )			;After the quest gets over manually
+		if ( GetJournalIndex "TR_m4_wil_TribunalTS" <= 120 )
+			if ( GetCurrentAIPackage == 3 )
+				if ( GetDistance TR_m4_q_Gilmaso_Olthan > 500 )
+					if ( GetWeaponDrawn == 0 )
+						forcegreeting
+						set DoOnce2 to 10
+						return
+					endif
+				endif
+			endif
+		endif
+	endif
+endif
+
+
+if ( DoOnce != 10 )															;Fixes a bug where sometimes Corane doesn't follow you after you kill the ghost
+	if ( GetJournalIndex "TR_m4_wil_TribunalTS" == 83 )
+		if ( GetCurrentAIPAckage != 3 )
+			AIFollow Player 0 0 0 0
+			Set DoOnce to 10
+		endif
+	endif
+endif
+
+
+if ( DeathCheck != 0 )                                                                          ;Death check
+    return
+elseif ( GetJournalIndex TR_m4_wil_TribunalTS < 10 )
+	return
+elseif ( OnDeath )
+	journal TR_m4_wil_TribunalTS 22
+	set TR_m4_q_TTSCoraneDead to 1
+	set DeathCheck to 1
+endif
+
+if ( control1 == 0 )
+	if ( TR_m4_q_TTSFranDead )														;If Francessa dies, Corane will attack you
+		if ( TR_m4_q_TTSCombatState == 0 )
+			SetFight 100
+			StartCombat Player
+			set control1 to 1
+		endif
+	endif
+endif
+
+if ( GetJournalIndex "TR_m4_wil_TribunalTS" < 98 )
+	if ( GetJournalIndex "TR_m4_wil_TribunalTS" != 27 )
+		if ( GetJournalIndex "TR_m4_wil_TribunalTS" != 18 )
+			return
+		endif
+	endif
+elseif ( GetJournalIndex "TR_m4_wil_TribunalTS" >= 130 )
+	return
+elseif ( GetDisabled )
+	return
+elseif ( CellChanged )
+	if ( GetInterior )
+		Disable
+		return
+	else
+		;do not disable when crossing exterior cell borders
+		set GameHourCheck to ( ( GameHour - GameHourCheck ) * 30 / TimeScale )
+		if ( GameHourCheck < 0 )
+			set GameHourCheck to ( -1 * GameHourCheck )
+		endif
+		if ( GameHourCheck < 0.01 )
+			if ( GetDistance, player < 6500 )
+				return
+			endif
+		endif
+		Disable
+	endif
+endif
+set GameHourCheck to GameHour
+
+End

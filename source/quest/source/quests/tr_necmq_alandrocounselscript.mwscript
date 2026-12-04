@@ -1,0 +1,300 @@
+Begin TR_NecMQ_AlandroCounselScript
+
+; this global script moves around the NPCs during the finale of Seeking their Counsel:
+; TR_m2_Alvu Sareleth, TR_m2_Simine Turethi & TR_m2_Erendes Hlervan
+; 6+
+
+Short controlQ
+Short travelAlvu
+Short travelSimine
+Short travelErendes
+float TimePassed
+
+if ( MenuMode == 1 )
+	Return
+endif
+
+; stop the script if started too early
+
+if ( GetJournalIndex TR_NecMQ_2 < 45 )
+	StopScript TR_NecMQ_AlandroCounselScript
+	Return
+endif
+
+if ( "TR_m2_Alvu Sareleth"->GetHealth <= 0 )
+	EnablePlayerControls
+	StopScript TR_NecMQ_AlandroCounselScript
+	Return
+endif
+if ( "TR_m2_Simine Turethi"->GetHealth <= 0 )
+	EnablePlayerControls
+	StopScript TR_NecMQ_AlandroCounselScript
+	Return
+endif
+if ( "TR_m2_Erendes Hlervan"->GetHealth <= 0 )
+	EnablePlayerControls
+	StopScript TR_NecMQ_AlandroCounselScript
+	Return
+endif
+
+if ( travelAlvu == 1 )
+	Set "TR_m2_Alvu Sareleth".doOnce to 1
+if ( "TR_m2_Alvu Sareleth"->GetHealth > 0 )
+	"TR_m2_Alvu Sareleth"->SetPos X 1930
+	"TR_m2_Alvu Sareleth"->SetPos Y 1850
+	"TR_m2_Alvu Sareleth"->SetPos Z -1035
+	"TR_m2_Alvu Sareleth"->AIWander 0 0 0
+endif
+	Set travelSimine to 1
+	Set travelAlvu to 2
+elseif ( travelAlvu == 2 )
+	if ( travelAlvu == 2 )
+if ( "TR_m2_Alvu Sareleth"->GetHealth > 0 )
+	"TR_m2_Alvu Sareleth"->SetPos X 1930
+	"TR_m2_Alvu Sareleth"->SetPos Y 1850
+	"TR_m2_Alvu Sareleth"->SetPos Z -1035
+	"TR_m2_Alvu Sareleth"->AIWander 0 0 0
+endif
+		Set "TR_m2_Alvu Sareleth".doOnce to 0
+		Set travelAlvu to 3
+	endif
+elseif ( travelAlvu == 3 )
+	"TR_m2_Alvu Sareleth"->AIWander 0 5 0 50 0 30 0 0 0 20 0
+	"TR_m2_Alvu Sareleth"->SetHello 30
+	Set travelAlvu to 4
+elseif ( travelAlvu == 4 )
+	if ( controlQ < 14 )
+		"TR_m2_Alvu Sareleth"->Face 1650 1750
+	endif
+	Set travelAlvu to 10
+endif
+
+if ( travelSimine == 1 )
+	set TimePassed to ( TimePassed + GetSecondsPassed )
+	if ( TimePassed >= 0 )
+		Set "TR_m2_Simine Turethi".doOnce to 1
+if ( "TR_m2_Simine Turethi"->GetHealth > 0 )
+	"TR_m2_Simine Turethi"->SetPos X 1425
+	"TR_m2_Simine Turethi"->SetPos Y 1870
+	"TR_m2_Simine Turethi"->SetPos Z -1035
+	"TR_m2_Simine Turethi"->AIWander 0 0 0
+endif
+		Set travelSimine to 2
+		set TimePassed to 0
+	endif
+elseif ( travelSimine == 2 )
+	if ( travelSimine == 2 )
+if ( "TR_m2_Simine Turethi"->GetHealth > 0 )
+	"TR_m2_Simine Turethi"->SetPos X 1425
+	"TR_m2_Simine Turethi"->SetPos Y 1870
+	"TR_m2_Simine Turethi"->SetPos Z -1035
+	"TR_m2_Simine Turethi"->AIWander 0 0 0
+endif
+		Set "TR_m2_Simine Turethi".doOnce to 0
+		Set travelSimine to 3
+	endif
+elseif ( travelSimine == 3 )
+	"TR_m2_Simine Turethi"->AIWander 0 5 0 60 20 20 20 0 0 0 20
+	"TR_m2_Simine Turethi"->SetHello 30
+	Set travelSimine to 4
+elseif ( travelSimine == 4 )
+	if ( controlQ < 14 )
+		"TR_m2_Simine Turethi"->Face 1650 1750
+	endif
+	Set travelSimine to 10
+endif
+
+if ( travelErendes == 1 )
+	Set "TR_m2_Erendes Hlervan".doOnce to 1
+	"TR_m2_Erendes Hlervan"->SetHello 0
+if ( "TR_m2_Erendes Hlervan"->GetHealth > 0 )
+	"TR_m2_Erendes Hlervan"->SetPos X 1410
+	"TR_m2_Erendes Hlervan"->SetPos Y 1650
+	"TR_m2_Erendes Hlervan"->SetPos Z -1035
+	"TR_m2_Erendes Hlervan"->AIWander 0 0 0
+endif
+	set travelErendes to 2
+elseif ( travelErendes == 2 )
+	if ( travelErendes == 2 )
+if ( "TR_m2_Erendes Hlervan"->GetHealth > 0 )
+	"TR_m2_Erendes Hlervan"->SetPos X 1410
+	"TR_m2_Erendes Hlervan"->SetPos Y 1650
+	"TR_m2_Erendes Hlervan"->SetPos Z -1035
+	"TR_m2_Erendes Hlervan"->AIWander 0 0 0
+endif
+		Set "TR_m2_Erendes Hlervan".doOnce to 0
+		Set travelErendes to 3
+	endif
+elseif ( travelErendes == 3 )
+	if ( "TR_m2_Erendes Hlervan"->GetDistance Player < 200 )
+		"TR_m2_Erendes Hlervan"->ForceGreeting
+		Set travelErendes to 4
+	endif
+elseif ( travelErendes == 4 )
+	"TR_m2_Erendes Hlervan"->AIWander 0 5 0 60 20 20 20 0 0 0 20
+	"TR_m2_Erendes Hlervan"->SetHello 30
+	Set travelErendes to 5
+elseif ( travelErendes == 5 )
+	if ( controlQ < 14 )
+		"TR_m2_Erendes Hlervan"->Face 1650 1750
+	endif
+	Set travelErendes to 10
+endif
+
+; the ritual is finished, the script can be terminated
+
+if ( controlQ == 15 )
+	if ( ScriptRunning TR_NecMQ_MuralSceneScript == 1 )
+		StopScript TR_NecMQ_AlandroCounselScript
+	else
+		StartScript TR_NecMQ_MuralSceneScript
+	endif
+	Return
+
+; if the player decides not to continue, everyone just stops and stands awkwardly
+
+elseif ( controlQ == 14 )
+	if ( GetPCCell "Necrom, Catacombs: Deep Vaults" == 0 )
+		if ( GetJournalIndex TR_NecMQ_2 == 65 )
+			TR_NecMQ_DeepVaultsLight->Disable
+			"TR_m2_Alvu Sareleth"->PositionCell 5129 5032 17499 0 "Necrom, High Offices"
+			"TR_m2_Alvu Sareleth"->AIWander 0 5 0 50 0 30 0 0 0 20 0
+			"TR_m2_Simine Turethi"->PositionCell 1961 -3724 1366 1020 "Necrom, Hall of Contemplation"
+			"TR_m2_Simine Turethi"->AIWander 0 5 0 60 20 20 20 0 0 0 20
+			"TR_m2_Erendes Hlervan"->PositionCell 4408 4100 15126 18840 "Necrom, Watch Barracks"
+			"TR_m2_Erendes Hlervan"->AIWander 0 5 0 60 20 20 20 0 0 0 20
+			StopScript TR_NecMQ_AlandroCounselScript
+		endif
+	endif
+
+; if the player decides not to continue, everyone just stops and stands awkwardly
+
+elseif ( controlQ == 13 )
+	Set travelAlvu to 3
+	Set travelSimine to 3
+	Set travelErendes to 4
+	Set controlQ to 14
+
+; the player has the information from Alandro Sul now: reset the scene
+
+elseif ( controlQ == 12 )
+	if ( GetJournalIndex TR_NecMQ_2 == 65 )
+		Set controlQ to 13
+	elseif ( GetPCCell "Necrom, Catacombs: Deep Vaults" == 0 )
+		if ( GetJournalIndex TR_NecMQ_3 > 0 )
+			TR_NecMQ_DeepVaultsLight->Disable
+			"TR_m2_Alvu Sareleth"->PositionCell 5129 5032 17499 0 "Necrom, High Offices"
+			"TR_m2_Alvu Sareleth"->AIWander 0 5 0 50 0 30 0 0 0 20 0
+			"TR_m2_Simine Turethi"->PositionCell 1961 -3724 1366 1020 "Necrom, Hall of Contemplation"
+			"TR_m2_Simine Turethi"->AIWander 0 5 0 60 20 20 20 0 0 0 20
+			"TR_m2_Erendes Hlervan"->PositionCell 4408 4100 15126 18840 "Necrom, Watch Barracks"
+			"TR_m2_Erendes Hlervan"->AIWander 0 5 0 60 20 20 20 0 0 0 20
+			Set controlQ to 15
+		endif
+	endif
+
+elseif ( controlQ == 11 )
+	if ( GetJournalIndex TR_NecMQ_2Path == 30 )
+		Set controlQ to 12
+	elseif ( GetJournalIndex TR_NecMQ_2Path == 70 )
+		Set controlQ to 12
+	endif
+
+; start the actual summoning by spawning the spirit of Alandro Sul in front of the player
+
+elseif ( controlQ == 10 )
+	if ( Player->GetItemCount TR_NecMQ_RingletDestroyer > 0 )
+		if ( Player->GetItemCount TR_NecMQ_RingletMadman > 0 )
+			if ( Player->GetItemCount TR_NecMQ_RingletOutcast > 0 )
+				if ( Player->GetItemCount TR_NecMQ_RingletSchemer > 0 )
+					SetJournalIndex TR_NecMQ_2 56
+					Set controlQ to 11
+				endif
+			endif
+		endif
+	endif
+
+; wait until everyone is in position or stop the progress of the ritual
+
+elseif ( controlQ == 9 )
+	if ( travelAlvu >= 10 )
+		if ( travelSimine >= 10 )
+			if ( travelErendes >= 10 )
+				Set controlQ to 10
+			endif
+		endif
+	endif
+	if ( GetJournalIndex TR_NecMQ_2 == 65 )
+		Set controlQ to 12
+	endif
+
+; start the discussion with Verendes after he approaches the player
+; if the player is still in on the plan, Verendes joins, because he might do it anyway
+
+elseif ( controlQ == 5 )
+	"TR_m2_Erendes Hlervan"->ForceGreeting
+	set travelErendes to 1
+	Set controlQ to 9
+
+elseif ( controlQ == 4 )
+	if ( Player->GetPos Y > 1450 )
+		if ( Player->GetPos Z > -1100 )
+			"TR_m2_Erendes Hlervan"->PositionCell 1460 785 -1035 5400 "Necrom, Catacombs: Deep Vaults"
+			Set controlQ to 5
+		endif
+	endif
+
+; Alvu & Simine begin walking to their summoning positions
+
+elseif ( controlQ == 3 )
+	Set travelAlvu to 1
+	Set controlQ to 4
+
+; the player has to talked to Alvu & Simine at this point, unlock the door to the room
+
+elseif ( controlQ == 2 )
+	if ( GetJournalIndex TR_NecMQ_2Path == 25 )
+		TR_NecMQ_DeepVaultsDoor->Unlock
+		Set controlQ to 3
+	elseif ( GetJournalIndex TR_NecMQ_2Path == 65 )
+		TR_NecMQ_DeepVaultsDoor->Unlock
+		Set controlQ to 3
+	endif
+
+; place the items required for the ritual (that is the four ringlets)
+
+elseif ( controlQ == 1 )
+	if ( GetPCCell "Necrom, Catacombs: Deep Vaults" == 1 )
+		PlaceItem misc_com_redware_plate 1652.617 1749.717 -1053.543 17.2
+		PlaceItem TR_NecMQ_RingletDestroyer 1652.523 1752.778 -1054.692 0
+		PlaceItem TR_NecMQ_RingletMadman 1649.834 1749.067 -1054.692 0
+		PlaceItem TR_NecMQ_RingletOutcast 1655.661 1750.127 -1054.692 0
+		PlaceItem TR_NecMQ_RingletSchemer 1653.009 1746.613 -1054.692 0
+		TR_NecMQ_DeepVaultsLight->SetPos Z -1030.000
+		Set controlQ to 2
+	endif
+
+; as soon as the player enters the Deep Vaults where Sul is gonna be summoned, move Alvu & Simine there too
+
+elseif ( controlQ == 0 )
+	if ( GetPCCell "Necrom, Catacombs: Deep Vaults" == 1 )
+		if ( GetJournalIndex TR_NecMQ_2Path == 15 )
+			"TR_m2_Alvu Sareleth"->SetHello 0
+			"TR_m2_Alvu Sareleth"->PositionCell 1615 1135 -1035 12000 "Necrom, Catacombs: Deep Vaults"
+			"TR_m2_Alvu Sareleth"->AIWander 0 5 0 50 0 30 0 0 0 20 0
+			"TR_m2_Simine Turethi"->SetHello 0
+			"TR_m2_Simine Turethi"->PositionCell 1675 1085 -1035 14700 "Necrom, Catacombs: Deep Vaults"
+			"TR_m2_Simine Turethi"->AIWander 0 5 0 60 20 20 20 0 0 0 20
+		elseif ( GetJournalIndex TR_NecMQ_2Path == 55 )
+			"TR_m2_Simine Turethi"->SetHello 0
+			"TR_m2_Simine Turethi"->PositionCell 1615 1133 -1035 12000 "Necrom, Catacombs: Deep Vaults"
+			"TR_m2_Simine Turethi"->AIWander 0 5 0 60 20 20 20 0 0 0 20
+			"TR_m2_Alvu Sareleth"->SetHello 0
+			"TR_m2_Alvu Sareleth"->PositionCell 1675 1085 -1035 14700 "Necrom, Catacombs: Deep Vaults"
+			"TR_m2_Alvu Sareleth"->AIWander 0 5 0 50 0 30 0 0 0 20 0
+		endif
+		Set controlQ to 1
+	endif
+endif
+
+End

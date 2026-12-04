@@ -1,0 +1,64 @@
+Begin TR_m4_OmaynisInnScript
+
+; global script for controlling the construction of the inn
+
+short dayTarget
+
+if ( GetJournalIndex "TR_m4_HH_AND_OmaynisInn" >= 150 )
+	StopScript "TR_m4_OmaynisInnScript"
+	return
+endif
+
+if ( dayTarget == 0 )
+	Set dayTarget to 1
+elseif ( dayTarget == 1 )
+	Set TR_m4_Oma_InnStage to ( TR_m4_Oma_InnStage + 1 )
+
+	if ( TR_m4_Oma_InnStage == 2 )
+		; intermediate stage
+		Set dayTarget to 1
+		return
+	endif
+
+	; inn completed
+	Journal "TR_m4_HH_AND_OmaynisInn" 150
+	if ( GetDeadCount "TR_m4_Sulis_Faveran" == 0 )
+		TR_m4_Sulis_Faveran->PositionCell 3792 3735 13196 20580 "Omaynis, The Kwama's Scuttle"
+		TR_m4_Sulis_Faveran->AIWander 0 0 0 0 60 20 10 10 0 0 0 0
+	endif
+	if ( GetDeadCount "TR_m4_Vagoth" == 0 )
+		TR_m4_Vagoth->PositionCell 3736 3827 13200 6900 "Omaynis, The Kwama's Scuttle"
+		TR_m4_Vagoth->AIWander 0 0 0 0 60 20 10 10 0 0 0 0
+	endif
+	if ( GetDeadCount "TR_m4_Podd" == 0 )
+		TR_m4_Podd->PositionCell 4766 3748 13204 18180 "Omaynis, The Kwama's Scuttle"
+		TR_m4_Podd->AIWander 0 0 0 0 60 20 10 10 0 0 0 0
+	endif
+	if ( GetDeadCount "TR_m4_Ahakh gro-Bulg" == 0 )
+		"TR_m4_Ahakh gro-Bulg"->PositionCell 4378 4071 13212 12000 "Omaynis, The Kwama's Scuttle"
+		"TR_m4_Ahakh gro-Bulg"->AIWander 0 0 0 0 60 20 10 10 0 0 0 0
+	endif
+	if ( GetJournalIndex "TR_m4_HH_AND_OmaynisInn3" == 70 )
+		; Olvys will run the inn
+		if ( GetDeadCount "TR_m4_Olvys Omayn" == 0 )
+			"TR_m4_Olvys Omayn"->PositionCell 3889 4021 13198 10680 "Omaynis, The Kwama's Scuttle"
+			"TR_m4_Olvys Omayn"->AIWander 0 0 0 0 60 20 10 10 0 0 0 0
+			if ( "TR_m4_Olvys Omayn"->GetItemCount Light_De_Lantern_01_128 >= 1 )
+				; remove his lantern, it is not needed at the inn
+				"TR_m4_Olvys Omayn"->RemoveItem Light_De_Lantern_01_128 1
+			endif
+		endif
+		if ( GetDeadCount "TR_m4_Narusea Verenim" == 0 )
+			"TR_m4_Narusea Verenim"->Disable
+		endif
+		"TR_m4_Nalvos Omayn2"->Disable
+	elseif ( GetDeadCount "TR_m4_Nalvos Omayn" == 0 )
+		"TR_m4_Nalvos Omayn"->Disable
+	else
+		"TR_m4_Nalvos Omayn2"->Disable
+	endif
+
+	StopScript "TR_m4_OmaynisInnScript"
+endif
+
+End

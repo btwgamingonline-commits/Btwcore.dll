@@ -1,0 +1,89 @@
+begin TR_m2_q_12_AlfhedScript
+;q2-12_Misc - Which Witch? - Local script, placed on TR_m2_q_12_Alfhed
+;Keeps track of the force greetings to open the quest, and if Alfhed gets calmed, fights, etc.
+Short TR_map
+Short control
+Short controlQ
+Short alfvar
+Short alfgreeting
+Short doonce
+Short HasAxe
+Float Timer
+short T_Local_NPC
+short nolore
+short state_check
+
+if ( TR_Map != 2 )
+	set TR_Map to 2
+endif
+
+if ( MenuMode == 1 )
+	return
+endif
+
+if ( alfvar == 0 )
+   if ( GetJournalIndex "TR_m2_wil_WhichWitch" == 5 )
+      StartCombat, "TR_m2_q_12_Rianele_Sele"
+      Set alfvar to 1
+   elseif ( GetJournalIndex "TR_m2_wil_WhichWitch" < 5 )
+      if ( GetCurrentAIPackage != 3 )
+		ForceRun
+         AIFollow, "TR_m2_q_12_Rianele_Sele", 0,0,0,0
+      endif
+   endif
+elseif ( alfvar == 1 )
+	if ( OnKnockout )
+		StopCombat
+      	Journal "TR_m2_wil_WhichWitch" 20
+      	Set alfvar to 2
+		Set controlQ to 2
+	endif
+	if ( GetEffect sEffectCalmHumanoid == 1 )
+		StopCombat
+		Journal "TR_m2_wil_WhichWitch" 20
+		Set alfvar to 2
+		Set controlQ to 2
+	endif
+elseif ( alfvar == 2 )
+	if ( GetFatigue < 25 )
+		StopCombat
+	endif
+endif
+
+if ( controlQ > 0 ) ; To ensure that Alfhed stops combat after quest begins.
+	if ( doonce == 0 )
+		StopCombat
+		set doonce to 1
+	endif
+endif
+
+if ( alfgreeting == 1 )
+	Set Timer to ( Timer + GetSecondsPassed )
+	if ( Timer >= .5 ) ; to avoid an issue with the forcegreetings
+		set timer to 0
+		set alfgreeting to 2
+		if ( alfgreeting == 2 )
+			ForceGreeting
+			return
+		endif
+	endif
+endif
+
+if ( CellChanged == 1 )
+	if ( GetWeaponDrawn == 0 )
+		if ( controlQ >= 3 )
+			disable
+			TR_m2_q_12_Rianele_Sele->Disable
+		endif
+	endif
+endif
+
+if ( GetJournalIndex "TR_m2_wil_WhichWitch" < 90 ) ; Only run if quest stage is not already 90 or higher
+    if ( GetDeadCount "TR_m2_q_12_Alfhed" > 0 )
+        if ( GetDeadCount "TR_m2_q_12_Rianele_Sele" > 0 )
+            Journal "TR_m2_wil_WhichWitch" 90
+        endif
+    endif
+endif
+
+end

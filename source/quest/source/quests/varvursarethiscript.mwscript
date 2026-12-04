@@ -1,0 +1,118 @@
+Begin varvurSarethiScript
+
+short noLore
+short followNow
+short distanceCheck
+float timer
+short doOnce
+
+if ( MenuMode == 1 )
+	return
+endif
+
+if ( GetHealth <= 0 )
+	return
+endif
+
+if ( doOnce == 1 )
+	if ( CellChanged == 1 )
+		if ( GetPCCell "Ald-ruhn, Sarethi Manor" == 1 )
+			;teleport him to his room when the quest is over...
+			AddItem extravagant_belt_01 1
+			AddItem extravagant_pants_01 1
+			AddItem extravagant_shirt_01_r 1
+			AddItem extravagant_shoes_01 1
+			PositionCell 1500 510 -100 180 "Ald-ruhn, Sarethi Guard Quarters"
+			;tell his dad he's moved...
+			Set "athyn sarethi".varvurMoved to 1
+			Set doOnce to 2
+		endif
+	endif
+endif
+
+if ( GetJournalIndex HR_RescueSarethi >= 70 )
+	return
+endif
+
+if ( GetJournalIndex HR_RescueSarethi < 50 )
+	return
+endif
+
+if ( GetCurrentAiPackage == 3 )
+;if follow is the current package, set followNow and continue...
+
+	set followNow to 1
+	SetHello 0
+
+	if ( GetTarget "malsa ules" == 1 )
+		;kludge to force him to FOLLOW and not attack and get killed
+		StopCombat
+	endif
+
+	if ( GetTarget "tidras deltis" == 1 )
+		StopCombat
+	endif
+
+	if ( GetDistance "Athyn Sarethi" < 256 )
+		;if Varvur is this close to Athyn, the quest is over
+		Journal HR_RescueSarethi 70
+		set followNow to 0
+		AiWander 256 0 0 40 20 20 0 0 0 0 0 0
+		Set doOnce to 1
+		Say "Vo\D\M\Flw_DM004.mp3" "Благодарю."
+		SetHello 30
+
+		;make the guards STOP attacking you if they're attacking you...
+
+		"bevadar bels"->StopCombat
+		"idros givyn"->StopCombat
+		"malsa ules"->StopCombat
+		"nathyne uvelas"->StopCombat
+		"nidryne redas"->StopCombat
+		"novor gorvas"->StopCombat
+		"tereri irethi"->StopCombat
+		"tidras deltis"->StopCombat
+		"velsa orethi"->StopCombat
+		"vevul alver"->StopCombat
+
+		"bevadar bels"->SetFight 30
+		"idros givyn"->SetFight 30
+		"malsa ules"->SetFight 30
+		"nathyne uvelas"->SetFight 30
+		"nidryne redas"->SetFight 30
+		"novor gorvas"->SetFight 30
+		"tereri irethi"->SetFight 30
+		"tidras deltis"->SetFight 30
+		"velsa orethi"->SetFight 30
+		"vevul alver"->SetFight 30
+		Return ; BTW: one completion per frame
+
+	endif
+
+	if ( timer < 2 )
+		set timer to ( timer + GetSecondsPassed )
+		return
+	endif
+
+	if ( GetDistance Player < NPCVoiceDistance )
+		if ( GetDistance Player < 500 )
+			set distanceCheck to 0
+		endif
+		set timer to 0
+		return
+	endif
+
+	if ( distanceCheck == 0 )
+		Say "Vo\D\M\Flw_DM001.mp3" "Куда вы направляетесь?"
+		set distanceCheck to 1
+	endif
+
+else
+	;if follow is NOT the current package, make sure followNow is zero
+	set followNow to 0
+endif
+
+End
+
+
+; BTW: duplicate End removed

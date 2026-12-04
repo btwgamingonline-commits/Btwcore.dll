@@ -1,0 +1,24 @@
+Upstream source: https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/CMakeLists.txt
+Ref: tes3mp-0.8.1
+Commit: 68954091c54d0596037c4fb54d2812313b7582a1
+Git blob SHA: 59d81eb9bdc5a0e80233f928e563e857872ad3cf
+The numbered lines below are excerpts; line numbers refer to the original file.
+
+--- original lines 68-83 ---
+68: message(STATUS "Configuring OpenMW...")
+69: 
+70: set(OPENMW_VERSION_MAJOR 0)
+71: set(OPENMW_VERSION_MINOR 47)
+72: set(OPENMW_VERSION_RELEASE 0)
+73: 
+74: set(OPENMW_VERSION_COMMITHASH "")
+75: set(OPENMW_VERSION_TAGHASH "")
+76: set(OPENMW_VERSION_COMMITDATE "")
+77: 
+78: set(OPENMW_VERSION "${OPENMW_VERSION_MAJOR}.${OPENMW_VERSION_MINOR}.${OPENMW_VERSION_RELEASE}")
+79: 
+80: set(OPENMW_DOC_BASEURL "https://openmw.readthedocs.io/en/stable/")
+81: 
+82: set(GIT_CHECKOUT FALSE)
+83: if(EXISTS ${PROJECT_SOURCE_DIR}/.git)
+

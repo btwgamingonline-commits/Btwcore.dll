@@ -1,0 +1,53 @@
+begin TR_m2_q_38_s_ritright
+
+	; the nonsabotaged ritual preliminary! may get more effects + dialogue
+
+	short controlvar
+	float timer
+
+	if ( MenuMode == 1 )
+		return
+	endif
+
+	if ( controlvar == 0 )
+		; ghost moves closer to Favryn -  this isn't currently working so well but nvm
+		;"TR_m2_q_38_Favrghost"->Face 4277 3268
+if ( "TR_m2_q_38_Favrghost"->GetHealth > 0 )
+	"TR_m2_q_38_Favrghost"->SetPos X 4312
+	"TR_m2_q_38_Favrghost"->SetPos Y 3232
+	"TR_m2_q_38_Favrghost"->SetPos Z 12004
+	"TR_m2_q_38_Favrghost"->AIWander 0 0 0
+endif
+		set controlvar to 2
+	elseif ( controlvar == 2 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer > 1.5 )
+			set TR_m2_q_38_status to 50
+			; Favryn says hi!
+			"TR_m2_q_38_Favryn"->ForceGreeting
+			set controlvar to 5
+			set timer to 0
+		endif
+	elseif ( controlvar == 5 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer > 2 )
+			; just kill him off, it doesn't look too weird I hope
+			"TR_m2_q_38_Favrghost"->modHealth -50
+			PlaySound "conjuration hit"
+			set controlvar to 10
+			set timer to 0
+		endif
+	elseif ( controlvar == 10 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer > 1 )
+			; once everything is done, you get to move again
+			EnablePlayerControls
+			; ritual finished status + appropriate journal update
+			set TR_m2_q_38_status to 80
+			journal "TR_m2_Ak_Nameless" 55
+			StartScript TR_m2_q_38_s_ritend
+			StopScript TR_m2_q_38_s_ritright
+		endif
+	endif
+		
+end

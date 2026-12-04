@@ -1,0 +1,94 @@
+Begin TR_m1_q50_GO6_gamarth_scpt
+
+short TR_Map
+short NoLore
+short control
+short state
+float timer
+short doonce
+short speakOnce
+short T_Local_NPC
+short T_Local_NoLore
+
+if ( MenuMode )
+	Return
+elseif ( state == -1 )
+	Return
+endif 
+
+if ( control == 10 )
+	if ( CellChanged )
+		Disable
+		set control to 11
+	endif
+	return
+elseif ( control == 11 )
+	if ( timer > 3 )
+		SetDelete 1
+		Return
+	endif
+	set timer to ( timer + GetSecondsPassed )
+	Return
+endif
+
+if ( GetJournalIndex TR_m1_GO_6 < 100 )
+	if ( control == 2 )
+		if ( speakOnce == 0 )
+			set speakOnce to 1
+			ForceGreeting
+		endif
+	elseif ( control == 4 )
+		if ( speakOnce == 1 )
+			set speakOnce to 2
+			ForceGreeting
+		endif
+	endif
+endif
+
+if ( doonce == 0 )
+	if ( player->GetLevel < 12 )
+		Disable
+	endif
+	set doonce to 1
+	return
+elseif ( doonce == 1 )
+	if ( player->GetLevel >= 12 )
+		if ( GetDisabled )
+			Enable
+		endif
+		set doonce to -1
+	endif
+endif
+
+if ( state == 0 )
+	set TR_Map to 1
+	set state to 1
+	return
+elseif ( state == 1 )
+	if ( GetJournalIndex TR_m1_GO_6 == 20 )
+		set control to 1
+		set state to 2
+	endif
+	return
+elseif ( state == 2 )
+	if ( OnDeath )
+		Journal TR_m1_GO_6 120
+		set state to -1
+	endif
+	if ( GetDeadCount TR_m1_Lervan_Arethi >= 1 )
+		if ( GetDeadCount TR_m1_Medvu_Indul >= 1 )
+			if ( GetDistance TR_m1_Q50_GO6_Marker < 512 )
+				set control to 5
+				ForceGreeting
+				set state to 3
+			endif
+		endif
+	endif
+	if ( timer > 300 )
+		set control to ( control + 1 )
+		set timer to 0
+	endif
+	set timer to ( timer + GetSecondsPassed )
+endif
+
+End

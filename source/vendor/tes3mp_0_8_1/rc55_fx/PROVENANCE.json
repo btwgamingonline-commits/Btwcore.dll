@@ -1,0 +1,128 @@
+[
+  {
+    "path": "files__shaders__objects_fragment.glsl",
+    "git_blob_sha": "74929ec24c351f2ef62cddb46f40f9622b1b1672",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/files/shaders/objects_fragment.glsl",
+    "upstream_path": "files/shaders/objects_fragment.glsl",
+    "sha256": "1ff9e614aede8639d39cb7cb0b2eb0965895352d58d53a3f0f5172ff75652961"
+  },
+  {
+    "path": "components__resource__scenemanager.cpp",
+    "git_blob_sha": "f6035a47ddaf965a8bdc90299c9d82fdeeb8d870",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/components/resource/scenemanager.cpp",
+    "upstream_path": "components/resource/scenemanager.cpp",
+    "sha256": "26ecf3064aeb3c0de4b3dcf3c2f3bc54038464b3235a3056458e22bbdc7534de"
+  },
+  {
+    "path": "components__shader__shadervisitor.cpp",
+    "git_blob_sha": "9550c903abb64b37dcbea4400b6a1586ed8e3239",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/components/shader/shadervisitor.cpp",
+    "upstream_path": "components/shader/shadervisitor.cpp",
+    "sha256": "05411a24c7d71dd9844e7820f45c6a9d732babedb9be73078cb6d304ced469e1"
+  },
+  {
+    "path": "components__shader__shadermanager.cpp",
+    "git_blob_sha": "3a5b4644055841e0f9aa4c2be1f1c707a20607c5",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/components/shader/shadermanager.cpp",
+    "upstream_path": "components/shader/shadermanager.cpp",
+    "sha256": "5ad13495361e0e88efb5294118095769a2d0f6df3157ccbd28b8e16db6b5821d"
+  },
+  {
+    "path": "components__shader__shadervisitor.hpp",
+    "git_blob_sha": "30ff41a33c703c99ccf898bd2d987592f1102492",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/components/shader/shadervisitor.hpp",
+    "upstream_path": "components/shader/shadervisitor.hpp",
+    "sha256": "03ac4554151d05d41103c3c9ed30de4a9f8558b430278d6b57b08fecd19674e3"
+  },
+  {
+    "path": "files__shaders__objects_vertex.glsl",
+    "git_blob_sha": "64c35a21cc07fa84b5a904e6120037b3878f78ac",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/files/shaders/objects_vertex.glsl",
+    "upstream_path": "files/shaders/objects_vertex.glsl",
+    "sha256": "46e326f787a0cc729b1f473c3eb4263299fc4c6cf21a058f174125b423010e2f"
+  },
+  {
+    "path": "files__shaders__vertexcolors.glsl",
+    "git_blob_sha": "38026d6acffe36097b6223c2a3f40c580e191c51",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/files/shaders/vertexcolors.glsl",
+    "upstream_path": "files/shaders/vertexcolors.glsl",
+    "sha256": "25a426208137206b286cd6ecfd532a9abab475a68f49ae27b5f3d62313fd138b"
+  },
+  {
+    "path": "files__shaders__shadows_fragment.glsl",
+    "git_blob_sha": "61437099152174552a5e86ea17e614f3c0ed3dd7",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/files/shaders/shadows_fragment.glsl",
+    "upstream_path": "files/shaders/shadows_fragment.glsl",
+    "sha256": "cb89dd392c76d7fcb93e888bae2489b169ea3011fe53ab991ebf8fb66c6ae401"
+  },
+  {
+    "path": "files__shaders__lighting.glsl",
+    "git_blob_sha": "177017f822c2a271c01dbba95bd37ce1f208a3a9",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/files/shaders/lighting.glsl",
+    "upstream_path": "files/shaders/lighting.glsl",
+    "sha256": "13328a6b2e851692470a05afa24663cfce36cc0ad1b26916ca8802189043c8c7"
+  },
+  {
+    "path": "files__shaders__parallax.glsl",
+    "git_blob_sha": "433dbcd3e4a50a2fb8a7d591f0b6f476ab3f7ccc",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/files/shaders/parallax.glsl",
+    "upstream_path": "files/shaders/parallax.glsl",
+    "sha256": "228988becce8503b7bac781c44ebe96686886fbd28b3e300315dbfd83eaaabaf"
+  },
+  {
+    "path": "files__shaders__alpha.glsl",
+    "git_blob_sha": "46b748236c1192d860df962dd7ab44937700923f",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/files/shaders/alpha.glsl",
+    "upstream_path": "files/shaders/alpha.glsl",
+    "sha256": "fa5f68bcb34c5cf83e20be33aa750ca32b17eb94f2982598ec91f59ffe03a824"
+  },
+  {
+    "path": "files__shaders__shadows_vertex.glsl",
+    "git_blob_sha": "f96e1a67359a8ae617a269003dcb1e71f02e2826",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/files/shaders/shadows_vertex.glsl",
+    "upstream_path": "files/shaders/shadows_vertex.glsl",
+    "sha256": "ef3568ccdb4238ff0eed23ec6816d570d4cfc354d0915e885afcf8b9b4ac5f8c"
+  },
+  {
+    "path": "files__shaders__lighting_util.glsl",
+    "git_blob_sha": "30e3dbf63abca1e46aecc40de8b60057ebcfc208",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/files/shaders/lighting_util.glsl",
+    "upstream_path": "files/shaders/lighting_util.glsl",
+    "sha256": "298fe8751394c76d18018c00c59aded7efe0c601bb3be0728326e3c380eabc98"
+  },
+  {
+    "path": "components__resource__scenemanager.hpp",
+    "git_blob_sha": "de014165bfac9503ab8def2da1ac8e5b6bf14f30",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/components/resource/scenemanager.hpp",
+    "upstream_path": "components/resource/scenemanager.hpp",
+    "sha256": "a9e1d8d6ae25e284877ceb2cc3181a6296ca9704c593242db91d4f509f850b17"
+  },
+  {
+    "path": "components__shader__shadermanager.hpp",
+    "git_blob_sha": "2450f0d6dcbf13f54b82619c7440740cde889fa0",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/components/shader/shadermanager.hpp",
+    "upstream_path": "components/shader/shadermanager.hpp",
+    "sha256": "498e39545f28f0b1d5877ae5685ae8030a1f2c7d6cc88eb2d04ab211c6650c74"
+  },
+  {
+    "path": "apps__openmw__mwrender__animation.cpp",
+    "git_blob_sha": "b578ee25ba39fc056d4f977f6083449612e4f49c",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/apps/openmw/mwrender/animation.cpp",
+    "upstream_path": "apps/openmw/mwrender/animation.cpp",
+    "sha256": "38f5b40d650029e30358f9500bb73f769000fd22981c524649f82eea50cf533c"
+  },
+  {
+    "path": "components__nifosg__nifloader.cpp",
+    "git_blob_sha": "702ab33669cc8041c581de47d6aef70540e6625c",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/components/nifosg/nifloader.cpp",
+    "upstream_path": "components/nifosg/nifloader.cpp",
+    "sha256": "db55f33809814ec00b924cf221d0f4479f756abd715fbc314b2912ff71204947"
+  },
+  {
+    "path": "LICENSE",
+    "git_blob_sha": "719dc8c05981bcb76b191c866912ca784fb65d6f",
+    "url": "https://github.com/TES3MP/TES3MP/blob/0.8.1/LICENSE",
+    "upstream_path": "LICENSE",
+    "sha256": "98f242648272e2e02aa9cf2d907eff760d32d6201080edb752367c57cbbc46f8"
+  }
+]

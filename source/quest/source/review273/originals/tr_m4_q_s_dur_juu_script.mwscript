@@ -1,0 +1,210 @@
+Begin TR_m4_q_S_dur_juu_script
+
+;Slave Status... each slave has a status as follows
+;0 = Owned ( default state... does not indicate who they are owned by )
+;1 = For Sale ( someone in the game can "sell" this slave via dialogue )
+;2 = Owned By the Player ( the player has purchased this slave and the slave follows the player )
+;3 = Freed ( the player has freed this slave, the slave eventually disables himself)
+;dead = not in slave status, but a state one should check for
+
+short slaveStatus
+short NoLore
+short TR_Map
+short TR_m4_MundSlave
+short talk
+short bountyState
+short currentCrime
+short suspicion
+short helpingFarandrano
+short showChoices
+short better
+short metManawi
+short metGaldalior
+short spirit
+short missionState
+short missionDay
+short missionHour
+short refuseHelp
+short past
+short checkSuspicion
+short checkedSuspicion
+short shipped
+float timer
+short T_Local_NPC
+short T_Local_NoLore
+
+if ( GetDisabled == 1 )
+	Return
+elseif ( slaveStatus == 3 )
+	if ( GetJournalIndex TR_m4_MP_SlaveWhisperer < 150 )
+		Journal TR_m4_MP_SlaveWhisperer 150
+	endif
+	if ( GetCurrentAIPackage == 3 )
+		AIWander 512 0 0 0 0 0 0 0 0 0 0 0
+	endif
+	if ( GetItemCount Slave_Bracer_Left > 0 )
+		Drop Slave_Bracer_Left 1
+	endif
+	if ( GetItemCount Slave_Bracer_Right > 0 )
+		Drop Slave_Bracer_Right 1
+	endif
+	if ( CellChanged == 1 )
+		Disable
+	endif
+	Return
+endif
+
+if ( OnDeath == 1 )
+	if ( GetJournalIndex TR_m4_MP_SlaveWhisperer > 0 )
+		Journal TR_m4_MP_SlaveWhisperer 140
+	endif
+endif
+
+if ( GetPCCell "Ebonheart, Argonian Mission" == 1 )
+	set slaveStatus to 3
+	ModPCFacRep 5 "Twin Lamps"
+	if ( spirit >= -50 )
+		Say "vo\a\m\Flw_AM003.mp3" "Спасибо."
+	endif
+endif
+
+if ( TR_Map != 4 )
+	set TR_Map to 4
+endif
+
+if ( CellChanged == 1 )
+	if ( missionState == 2 )
+		set missionState to 3
+	elseif ( shipped == 1 )
+		if ( GetJournalIndex TR_m4_MP_SlaveWhisperer < 140 )
+			if ( GetCurrentAIPackage != 3 )
+				SetJournalIndex TR_m4_MP_SlaveWhisperer 160
+				Disable
+			endif
+		endif
+		set shipped to 0
+	endif
+endif
+
+if ( MenuMode == 1 )
+	if ( showChoices != 0 )
+		if ( helpingFarandrano == 1 )
+			if ( showChoices == 1 )
+				choice "Nevermind." 2
+			endif
+			if ( better == 0 )
+				choice "Aren't you better off as a slave?" 3
+			endif
+			if ( refuseHelp == 0 )
+				if ( GetJournalIndex TR_m4_MP_SlaveWhisperer1 < 10 )
+					choice "I will ask the Argonian Mission for help." 4
+				endif
+				choice "It would be unlawful to help you." 6
+				choice "Why would anyone want to help a stinking lizard?" 7
+			endif
+			choice "Farandrano wants me to convince you to stop asking outlanders for help." 5
+		endif
+		if ( past == 0 )
+			if ( helpingFarandrano == 0 )
+				if ( showChoices == 1 )
+					choice "Nevermind." 2
+				endif
+			endif
+			choice "How did you become a slave?" 8
+		endif
+		set showChoices to 0
+	endif
+	if ( missionState == 1 )
+		set missionDay to Day
+		set missionHour to GameHour
+		set missionState to 2
+	elseif ( missionState == 3 )
+		if ( missionDay != Day )
+			set missionState to 4
+		elseif ( ( missionHour + 3 ) >= GameHour )
+			set missionState to 4
+		endif
+	endif
+	if ( checkSuspicion == 1 )
+		if ( checkedSuspicion == 0 )
+			if ( helpingFarandrano == 1 )
+				if ( suspicion >= ( ( GetDisposition / 2 ) + player->GetSpeechcraft ) )
+					set checkedSuspicion to 1
+					choice "Continue" 10
+				endif
+			endif
+		endif
+		;MessageBox "su: %.0f sp: %0.f" suspicion spirit
+		set checkSuspicion to 0
+	endif
+	Return
+endif
+
+if ( bountyState == 0 )
+	if ( GetCurrentAIPackage == 3 )
+		set currentCrime to GetPCCrimeLevel
+		"TR_m4_q_dur_crime"->Lock 100
+		"TR_m4_q_dur_crime"->ExplodeSpell "open"
+		set bountyState to 1
+		set timer to 0
+	endif
+elseif ( bountyState == 1 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 0.3 )
+		if ( GetPCCrimeLevel > currentCrime )
+			"TR_m4_Farandrano"->StartCombat player
+			"TR_m4_Llanani Daran"->StartCombat player
+			ModPCCrimeLevel 995
+		endif
+		set bountyState to 2
+	endif
+	Return
+elseif ( bountyState == 2 )
+	if ( GetCurrentAIPackage != 3 )
+		set bountyState to 0
+	endif
+endif
+
+if ( talk == 3 )
+	Return
+elseif ( GetHealth <= 1 )
+	Return
+endif
+
+if ( GetDistance player < 200 )
+	ForceGreeting
+	Return
+endif
+
+set timer to ( timer + GetSecondsPassed )
+
+if ( timer < 5 )
+	Return
+endif
+
+if ( talk == 0 )
+	if ( player->GetInvisible == 0 )
+		if ( GetPCSneaking == 0 )
+			if ( GetDistance player < 1000 )
+				Say "vo\a\m\Fle_AM002.mp3" "На помощь!"
+				set talk to 1
+				set timer to 0
+			endif
+		endif
+	endif
+elseif ( talk == 1 )
+	if ( player->GetInvisible == 1 )
+		set talk to 2
+	elseif ( GetDistance player > 1200 )
+		set talk to 2
+	endif
+	if ( talk == 2 )
+		if ( SayDone == 1 )
+			Say  "vo\a\m\Fle_AM001.mp3" "Хватит! На помощь!"
+		endif
+		set timer to 0
+		set talk to 0
+	endif
+endif
+
+End

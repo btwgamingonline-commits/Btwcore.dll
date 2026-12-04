@@ -1,0 +1,16 @@
+LIBRARY msvcrt.dll
+EXPORTS
+strlen
+strcmp
+memcpy
+memset
+memcmp
+_snprintf
+wcsrchr
+wcslen
+wcscpy
+wcscat
+_snwprintf
+_vsnprintf
+strstr
+_stricmp

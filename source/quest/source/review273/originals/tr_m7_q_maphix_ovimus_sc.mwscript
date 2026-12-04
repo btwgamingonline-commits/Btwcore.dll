@@ -1,0 +1,58 @@
+Begin TR_m7_q_Maphix_Ovimus_sc
+
+short TR_Map
+short sixFiddy
+short NoLore
+short state
+short money
+short day
+short control
+short controlQ
+float profit
+short T_Local_NPC
+short T_Local_NoLore
+
+if ( OnDeath )
+	if ( GetJournalIndex TR_m7_HO_CluelessEggminer > 0 )
+		Journal TR_m7_HO_CluelessEggminer 210
+	endif
+endif
+
+if ( money == 0 )
+	if ( GetJournalIndex TR_m7_HO_CluelessEggminer == 120 )
+		set money to 1
+		set day to ( DaysPassed )
+	endif
+elseif ( money == 1 )
+	if ( MenuMode )
+		while ( ( day + 30 ) < DaysPassed )
+			set day to ( day + 30 )
+			set profit to ( ( Random 450 ) / 10 )
+			set profit to ( ( profit + 30 ) * TR_m7_LA4_EggMineStage )
+			set TR_m7_q_CE_Dividends to ( TR_m7_q_CE_Dividends + profit )
+		endwhile
+		while ( ( day + 7 ) < DaysPassed )
+			set day to ( day + 7 )
+			set profit to ( ( Random 105 ) / 10 )
+			set profit to ( ( profit + 7 ) * TR_m7_LA4_EggMineStage )
+			set TR_m7_q_CE_Dividends to ( TR_m7_q_CE_Dividends + profit )
+		endwhile
+	endif
+endif
+
+if ( state )
+	Return
+endif
+
+if ( GetJournalIndex TR_m7_HO_CluelessEggminer == 40 )
+	StartScript TR_m7_q_Maphix_teleport_sc
+	set state to 1
+endif
+
+if ( TR_Map == 7 )
+	return
+endif
+
+set TR_Map to 7
+
+End

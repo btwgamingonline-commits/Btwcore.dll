@@ -1,0 +1,38 @@
+Begin TR_m7_Ns_IL_2_ErnasiReadySc
+
+; 1-hour timer
+
+short DayTarget
+float HourTarget
+
+if ( DayTarget == 0 )
+	set DayTarget to ( DaysPassed + 1 )
+	set HourTarget to ( GameHour + 1 )
+	return
+endif
+
+if ( HourTarget >= 24 )
+	if ( DaysPassed < DayTarget ) ; wait until next day
+		return
+	elseif ( DaysPassed > DayTarget ) ; more than 1 day passed -> exact hour doesn't matter
+		set HourTarget to 0
+	else ; 1 day passed -> start waiting for specific hour
+		set HourTarget to ( HourTarget - 24 )
+	endif
+endif
+
+if ( GameHour < HourTarget )
+	return
+endif
+
+if ( GetPCCell "Narsis, Ernasi Viran's Apartment" )
+	return
+endif
+
+if ( TR_m7_ErnasiViranDead == 0 )
+	Journal TR_m7_Ns_IL_2 25
+endif
+
+stopscript TR_m7_Ns_IL_2_ErnasiReadySc
+
+End

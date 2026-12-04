@@ -1,0 +1,53 @@
+Begin TR_m4_NPC_Terani_Deroth
+
+; script to control Terani Deroth's behavior during The Reverse Rescue
+
+short TR_Map
+short control
+short controlQ ; controls teleport
+short NoLore
+short T_Local_NPC
+float timer
+short OnPCHitMe
+
+if ( MenuMode )
+	return
+endif
+
+if ( OnDeath )
+	if ( GetJournalIndex "TR_m4_HH_AND_ReverseRescue" >= 10 )
+		if ( GetJournalIndex "TR_m4_HH_AND_ReverseRescue" < 100 )
+			Journal "TR_m4_HH_AND_ReverseRescue" 70
+		endif
+	endif
+endif
+
+if ( OnPCHitMe )
+	Set OnPCHitMe to 0
+	if ( "TR_m4_q_Galesa Arethi"->GetCurrentAIPackage == 3 )
+		; prevent Galesa from attacking Terani
+		"TR_m4_q_Galesa Arethi"->AIWander 0 0 0 0 60 20 10 0 0 0 0 0
+		"TR_m4_q_Galesa Arethi"->StopCombat
+	endif
+endif
+
+if ( controlQ == 1 )
+	Cast "almsivi intervention" "TR_m4_Terani_Deroth"
+	Set controlQ to 3
+	Set timer to 0
+elseif ( controlQ == 3 )
+	; wait for cast effect to finish
+	Set timer to ( timer + GetSecondsPassed )
+	if ( timer < 2.2 )
+		return
+	endif
+	Set "TR_m4_q_Galesa Arethi".controlQ to 1
+	PositionCell 4405 3916 15080 5640 "Bal Foyen, Hlaalu Council Company Bank"
+	Set controlQ to 4
+endif
+
+if ( TR_Map != 4 )
+	Set TR_Map to 4
+endif
+
+End

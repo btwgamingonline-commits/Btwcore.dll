@@ -1,0 +1,77 @@
+# RC44 necromancer native host
+
+Validated against the shipped `client/BTWmp-Skills-Native.exe`, SHA-256
+`84ba024348c281cfcc5cb55a6c288a2f5f9befa7f124b4db5ab77fa2c631a133`.
+Image base: `0x140000000`; every address below is an RVA. Original engine
+source is TES3MP/TES3MP tag `tes3mp-0.8.1`, stored beside this document and in
+`../rc42_engine`. Runtime initialization additionally checks exact function
+bytes and the member-access instructions on which the bridge depends.
+
+## Live aim
+
+`MWRender::RenderingManager::castCameraToViewportRay` is `0x03db30`.
+`World::canPlaceObject` at `0x25f840` loads its rendering manager from
+`World+0xb60`, passes X in XMM2, Y in XMM3, max distance at stack+0x20,
+ignorePlayer at stack+0x28, ignoreActors at stack+0x30, and calls `0x03db30`
+at `0x25f883`. RC44 uses this real scene ray on demand, with X=Y=0.5,
+distance=4096 and both ignore flags true. A miss is rejected. It never reads
+the old, potentially stale `LocalPlayer::Cast::projectileOrigin` buffer.
+
+The RayResult copy at `0x03dce6..0x03dd0a` copies 0x48 bytes; the source
+definition is in `apps__openmw__mwrender__renderingmanager.hpp`. The hit flag
+is offset 0, normal is offset 4, world hit point is offset 0x10, and Ptr is
+offset 0x20. `World::canPlaceObject` reads the same hit flag and normal.
+
+## Owner-only local aggression reset
+
+`CreatureStats::getSummonedCreatureMap` at `0x367d50` returns `stats+0x220`.
+`CreatureStats::setSummonedCreatureActorId` at `0x368f70` loads the map head
+from `stats+0x220`, reads the mapped ActorId at `node+0x50`
+(`0x36904d`: `cmp dword ptr [rbx+0x50],-1`), and writes the ID there at
+`0x369118`. RC44 reads this owner's map only and validates all tree nodes
+before resetting anything. A maximum of 64 native summoned-creature entries
+is processed. Negative placeholder IDs are skipped.
+
+`World::searchPtrViaActorId` is `0x271720` (RC44 calls it directly, with its
+guarded prologue, rather than inferring a C++ vtable index). It checks the
+local player via `CreatureStats::getActorId` at `0x27178e`, then dedicated
+players via `0x3deda0`, then WorldScene at `0x2717ed`. The returned actor is
+checked again: it must differ from the owner and its `stats+0x208` ActorId
+must match the owned entry. `getActorId` at `0x367770` proves this offset.
+
+`CreatureStats::getAiSequence` at `0x3677a0` returns `stats+0x178`.
+`AiSequence::stopCombat` is `0x37b6b0`. Its loop checks package type 5 only
+at `0x37b6d7` (`cmp dword ptr [rax+8],5`), erases those packages, and leaves
+follow, travel and other packages intact. It is also called by the native
+StopCombat script opcode at `0x223db5`. RC44 validates the entire bounded
+doubly linked package list (at most 128 packages), package vtables and
+destructor targets before using this function.
+
+The public setters `setAlarmed(false)` at `0x368a10`, `setAttacked(false)`
+at `0x368a20`, and `setHitAttemptActorId(-1)` at `0x368e70` clear the matching
+combat flags. No native health, fight stat, ownership or summon lifetime is
+changed. Server ActorAI packets remain authoritative for actual commands;
+the local bridge only immediately clears already-owned summons' combat.
+
+## Marker and lifecycle
+
+`World::spawnEffect` at `0x2728c0` uses the already-established native
+Spellforge effect path. RC44 publishes the texture-free original resource
+`meshes\\btw\\necromancer44\\command_marker.nif` only after a successful
+command send. The mesh timer is two seconds. EffectManager retains ownership;
+the adapter caches no scene node and sends no object/effect packet.
+
+All work runs on the gameplay thread. The state machine receives bound input,
+checks class 3, readiness, native health, gameplay focus/GUI state and cell
+serial, and reads only the server global `btw_n_reset` for reset edges.
+There is no global mouse polling, per-frame raycast, actor scan or AI update.
+`BTWCombat_GameplayInputAllowed()` exposes the existing Combat focus guard.
+
+## Integration
+
+Include `necromancer_native44.h` at the end of `BTWSkills_native.c`, after
+`combat_spell_bridge.h`, and compile the embedded necromancer state machine.
+Core initializes `BTWSkills_NecromancerInitialize()` after Skills/Combat,
+calls `BTWSkills_NecromancerTick()` on its gameplay tick, and invokes
+`BTWSkills_NecromancerShutdown()` on normal shutdown. A failed ABI check
+leaves the new input module inactive and ordinary attacks pass through.

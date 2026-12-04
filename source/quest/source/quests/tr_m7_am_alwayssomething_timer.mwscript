@@ -1,0 +1,34 @@
+begin TR_m7_AM_AlwaysSomething_Timer
+
+short DayTarget
+float HourTarget
+
+if ( getjournalindex tr_m7_am_alwayssomething >= 35 )
+	stopscript TR_m7_AM_AlwaysSomething_Timer
+	return
+endif
+
+if ( "tr_m7_Llareu Bethones"->ondeath )
+	stopscript TR_m7_AM_AlwaysSomething_Timer
+	return
+endif
+
+if ( 1 == 0 )
+	return
+elseif ( 1 == 0 )
+	if ( GameHour <= HourTarget )
+		return
+	endif
+endif
+
+if ( DayTarget == 0 )
+	set DayTarget to ( DaysPassed + 1 )
+	set HourTarget to ( GameHour )
+	return
+endif
+
+if ( getjournalindex tr_m7_am_alwayssomething == 30 )
+	journal tr_m7_am_alwayssomething 35
+endif
+
+end

@@ -1,0 +1,152 @@
+Begin TR_m4_NPC_Vodunius_Nuccius
+
+; Script on NPC "TR_m4_Vodunius Nuccius" for quest
+; TR_m4_T_Nuccius.
+
+short TR_Map
+short control
+short controlQ
+short nolore
+short T_Local_NPC
+short T_Local_NoLore
+
+short doOnce
+short hasShirt
+short hasShoes
+
+short noHit
+
+if ( OnDeath )
+	if ( GetJournalIndex TR_m4_T_Nuccius > 0 )
+		if ( controlQ <= 7 )
+			Journal TR_m4_T_Nuccius 1000
+		elseif ( doOnce <= 2 )
+			Journal TR_m4_T_Nuccius 1000
+		elseif ( doOnce <= 7 )
+			Journal TR_m4_T_Nuccius 1001
+		endif
+	endif
+	set doOnce to -1
+endif
+
+if ( doOnce == -1 )
+	Return
+endif
+
+if ( GetJournalIndex TR_m7_AI_Nuccius_Guar == 0 )
+	if ( GetJournalIndex MS_Nuccius < 100 )
+		if ( GetDisabled == 0 )
+			Disable
+		endif
+	elseif ( controlQ == 0 )
+		if ( GetDisabled == 1 )
+			Enable
+		endif
+		set controlQ to 1
+		set TR_Map to 4
+		sethello 0
+		set noHit to 1 ; don't actually do noHit - we want you to scream like a regular NPC.
+	elseif ( controlQ == 1 )
+		if ( GetAIPackageDone == 1 )
+			setHello 30
+		endif
+		if ( CellChanged == 1 )
+			if ( GetJournalIndex TR_m4_T_Nuccius >= 45 )
+				if ( TR_m4_T_Nuccius_Delay <= DaysPassed )
+					if ( GetDisabled == 0 )
+						Disable
+					endif
+				endif
+			endif
+		endif
+	elseif ( controlQ == 2 )
+		if ( GetDisabled == 1 )
+			Enable
+		endif
+		set controlQ to 3
+		SetHello 30
+		removeitem common_shoes_04 1
+		removeitem gold_001 90
+	elseif ( controlQ == 3 )
+		if ( GetAIPackageDone == 1 )
+			AIWander 500 5 0 60 20 20 20
+			set controlQ to 4
+		endif
+	elseif ( controlQ == 5 )
+		if ( GetAIPackageDone == 1 )
+			AIWander 0 0 0 60 20 20 20
+			set controlQ to 6
+		endif
+	elseif ( controlQ == 7 )
+		if ( CellChanged == 1 )
+			Disable
+			set controlQ to 8
+			set TR_m4_T_Nuccius_Delay to 0
+			set TR_m4_T_Nuccius_Delay to ( DaysPassed + 2 )
+		endif
+	endif
+endif
+
+if ( GetJournalIndex TR_m7_AI_Nuccius_Guar > 0 )
+	if	( doOnce == 0 )
+		removeitem common_pants_04 1
+		additem Gold_001 20
+		set TR_Map to 7
+		set doOnce to 1
+		if ( HasItemEquipped common_shoes_04 == 1 )
+			set hasShoes to 1
+		endif
+		if ( HasItemEquipped common_shirt_05 == 1 )
+			set hasShirt to 1
+		endif
+	elseif ( doOnce == 1 )
+		if ( GetDistance Player < 1000 )
+			Journal TR_m7_AI_Nuccius_Guar 30
+			Say "Vo\i\m\bFle_IM003.mp3" "Прочь! У меня нет для вас ничего интересного!"
+			set doOnce to 2
+		endif
+	elseif ( doOnce == 3 )
+		if ( TR_m4_T_Nuccius_Delay <= DaysPassed )
+			AddItem "exquisite_pants_01" 1
+			AddItem "T_Com_Ex_Shirt_02" 1
+			AddItem "exquisite_shoes_01" 1
+			Enable
+			set doOnce to 4
+		endif
+	elseif ( doOnce == 5 )
+		RemoveItem "exquisite_pants_01" 1
+		RemoveItem "T_Com_Ex_Shirt_02" 1
+		RemoveItem "exquisite_shoes_01" 1
+		AddItem "fur_colovian_helm" 1
+		RemoveItem gold_001 50
+		RemoveItem "fur_colovian_helm" 1
+		set doOnce to 6
+	elseif ( doOnce == 6 )
+		if ( GetAIPackageDone )
+			AIWander 1000 5 0 60 20 20 20
+			set doOnce to 7
+			set TR_m4_T_Nuccius_Delay to ( DaysPassed + 7 )
+		endif
+	elseif ( doOnce == 7 )
+		if ( GetJournalIndex TR_m4_T_Nuccius >= 140 )
+			if ( CellChanged )
+				if ( GetJournalIndex TR_m4_T_Nuccius == 140 )
+					set doOnce to 8
+					set noHit to 0	; die quietly
+					SetHealth 0
+					PositionCell 2379 -9354 -100 10800 "Narsis, Sewers: Waterfront South" ; TR_m4_MARK_Vodunius
+				else
+					Disable
+					set doOnce to 9
+					; off to Cyrodiil? you thought lol
+				endif
+			endif
+		endif
+	elseif ( doOnce == 8 )	; dead in the sewers
+		if ( OnActivate )
+			Journal TR_m4_T_Nuccius 1002
+		endif
+	endif
+endif
+
+End

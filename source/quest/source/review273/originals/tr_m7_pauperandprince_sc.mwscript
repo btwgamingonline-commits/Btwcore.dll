@@ -1,0 +1,51 @@
+Begin TR_m7_PauperAndPrince_sc
+
+short TR_Map
+short control
+short controlQ
+short T_Local_NPC
+short T_Local_NoLore
+short NoLore
+short teleport
+
+float timer
+
+if ( OnDeath )
+	if ( getjournalindex tr_m7_hl_pauperandprince >= 10 )
+		if ( getjournalindex tr_m7_hl_pauperandprince < 100 )
+			journal tr_m7_hl_pauperandprince 110
+		endif
+	endif
+endif
+
+if ( control == -1 )
+	return
+endif
+
+if ( getjournalindex tr_m7_hl_pauperandprince == 60 )
+	if ( teleport == 1 )
+		if ( control == 0 )
+			set control to 1
+			set timer to 0
+			cast "almsivi intervention" player
+			return
+		endif
+
+		if ( MenuMode == 1 )
+			return
+		endif
+
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer >= 2 )
+			set control to -1
+			Positioncell 4177 4965 15680 19860 "Hlerynhul, Temple" ; TR_m7_MARK_HL_Bolor
+			AiWander 0 0 0 0 0 0 0 0 0 0 0 0
+			set T_Local_NoLore to 1
+			return
+		endif
+	endif
+endif
+
+set TR_Map to 7
+
+End

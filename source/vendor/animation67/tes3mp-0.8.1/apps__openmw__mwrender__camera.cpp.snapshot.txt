@@ -1,0 +1,115 @@
+Upstream source: https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/camera.cpp
+Ref: tes3mp-0.8.1
+Commit: 68954091c54d0596037c4fb54d2812313b7582a1
+Git blob SHA: 3e5d1d0b31b1b61fa7aa15196a5380797aa98ea1
+The numbered lines below are excerpts; line numbers refer to the original file.
+
+--- original lines 104-160 ---
+104:     osg::Vec3d Camera::getFocalPoint() const
+105:     {
+106:         if (!mTrackingNode)
+107:             return osg::Vec3d();
+108:         osg::NodePathList nodepaths = mTrackingNode->getParentalNodePaths();
+109:         if (nodepaths.empty())
+110:             return osg::Vec3d();
+111:         osg::Matrix worldMat = osg::computeLocalToWorld(nodepaths[0]);
+112: 
+113:         osg::Vec3d position = worldMat.getTrans();
+114:         if (isFirstPerson())
+115:             position.z() += mHeadBobbingOffset;
+116:         else
+117:         {
+118:             position.z() += mHeight * mHeightScale;
+119: 
+120:             // We subtract 10.f here and add it within focalPointOffset in order to avoid camera clipping through ceiling.
+121:             // Needed because character's head can be a bit higher than collision area.
+122:             position.z() -= 10.f;
+123: 
+124:             position += getFocalPointOffset() + mFocalPointAdjustment;
+125:         }
+126:         return position;
+127:     }
+128: 
+129:     osg::Vec3d Camera::getFocalPointOffset() const
+130:     {
+131:         osg::Vec3d offset(0, 0, 10.f);
+132:         offset.x() += mFocalPointCurrentOffset.x() * cos(getYaw());
+133:         offset.y() += mFocalPointCurrentOffset.x() * sin(getYaw());
+134:         offset.z() += mFocalPointCurrentOffset.y();
+135:         return offset;
+136:     }
+137: 
+138:     void Camera::getPosition(osg::Vec3d &focal, osg::Vec3d &camera) const
+139:     {
+140:         focal = getFocalPoint();
+141:         osg::Vec3d offset(0,0,0);
+142:         if (!isFirstPerson())
+143:         {
+144:             osg::Quat orient =  osg::Quat(getPitch(), osg::Vec3d(1,0,0)) * osg::Quat(getYaw(), osg::Vec3d(0,0,1));
+145:             offset = orient * osg::Vec3d(0.f, -mCameraDistance, 0.f);
+146:         }
+147:         camera = focal + offset;
+148:     }
+149: 
+150:     void Camera::updateCamera(osg::Camera *cam)
+151:     {
+152:         osg::Vec3d focal, position;
+153:         getPosition(focal, position);
+154: 
+155:         osg::Quat orient = osg::Quat(mRoll, osg::Vec3d(0, 1, 0)) * osg::Quat(mPitch, osg::Vec3d(1, 0, 0)) * osg::Quat(mYaw, osg::Vec3d(0, 0, 1));
+156:         osg::Vec3d forward = orient * osg::Vec3d(0,1,0);
+157:         osg::Vec3d up = orient * osg::Vec3d(0,0,1);
+158: 
+159:         cam->setViewMatrixAsLookAt(position, position + forward, up);
+160:     }
+
+--- original lines 162-179 ---
+162:     void Camera::updateHeadBobbing(float duration) {
+163:         static const float doubleStepLength = Settings::Manager::getFloat("head bobbing step", "Camera") * 2;
+164:         static const float stepHeight = Settings::Manager::getFloat("head bobbing height", "Camera");
+165:         static const float maxRoll = osg::DegreesToRadians(Settings::Manager::getFloat("head bobbing roll", "Camera"));
+166: 
+167:         if (MWBase::Environment::get().getWorld()->isOnGround(mTrackingPtr))
+168:             mHeadBobbingWeight = std::min(mHeadBobbingWeight + duration * 5, 1.f);
+169:         else
+170:             mHeadBobbingWeight = std::max(mHeadBobbingWeight - duration * 5, 0.f);
+171: 
+172:         float doubleStepState = mTotalMovement / doubleStepLength - std::floor(mTotalMovement / doubleStepLength); // from 0 to 1 during 2 steps
+173:         float stepState = std::abs(doubleStepState * 4 - 2) - 1; // from -1 to 1 on even steps and from 1 to -1 on odd steps
+174:         float effect = (1 - std::cos(stepState * osg::DegreesToRadians(30.f))) * 7.5f; // range from 0 to 1
+175:         float coef = std::min(mSmoothedSpeed / 300.f, 1.f) * mHeadBobbingWeight;
+176:         mHeadBobbingOffset = (0.5f - effect) * coef * stepHeight; // range from -stepHeight/2 to stepHeight/2
+177:         mRoll = osg::sign(stepState) * effect * coef * maxRoll; // range from -maxRoll to maxRoll
+178:     }
+179: 
+
+--- original lines 480-507 ---
+480:     void Camera::setAnimation(NpcAnimation *anim)
+481:     {
+482:         mAnimation = anim;
+483:         processViewChange();
+484:     }
+485: 
+486:     void Camera::processViewChange()
+487:     {
+488:         if(isFirstPerson())
+489:         {
+490:             mAnimation->setViewMode(NpcAnimation::VM_FirstPerson);
+491:             mTrackingNode = mAnimation->getNode("Camera");
+492:             if (!mTrackingNode)
+493:                 mTrackingNode = mAnimation->getNode("Head");
+494:             mHeightScale = 1.f;
+495:         }
+496:         else
+497:         {
+498:             mAnimation->setViewMode(NpcAnimation::VM_Normal);
+499:             SceneUtil::PositionAttitudeTransform* transform = mTrackingPtr.getRefData().getBaseNode();
+500:             mTrackingNode = transform;
+501:             if (transform)
+502:                 mHeightScale = transform->getScale().z();
+503:             else
+504:                 mHeightScale = 1.f;
+505:         }
+506:         rotateCamera(getPitch(), getYaw(), false);
+507:     }
+

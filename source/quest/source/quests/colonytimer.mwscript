@@ -1,0 +1,212 @@
+Begin ColonyTimer
+
+short currentday
+short dayspassed
+short gidarmove
+
+
+if ( ColonyState == 0 )
+	set ColonyState to 1
+endif
+
+if ( ColonyState >= 1 )
+	if ( gidarmove == 0 )
+		if ( GetPCCell "Raven Rock" == 0 )
+			"Gidar Verothan"->Position -199611.578 160405.984 997.603 180
+			"Gidar Verothan"->AiWander 256 0 0 40 20 20 0 0 0 0 0 0
+			"Gamin Girith"->Position -198769.141 160514.844 966.327 105
+			"Gamin Girith"->AiWander 256 0 0 40 20 20 0 0 0 0 0 0
+			"Sabinus Oranius"->Position -199492.266 161656.625 1133.826 224
+			"Sabinus Oranius"->AiWander 256 0 0 40 20 20 0 0 0 0 0 0
+			set gidarmove to 1
+		endif
+	endif
+endif
+
+
+
+if ( ColonyState == 1 )
+	if ( dayspassed == 0 )
+		set currentday to day
+		set dayspassed to 1
+	endif
+	if ( dayspassed <= 3 )
+		if ( currentday != day )
+			set dayspassed to dayspassed + 1 
+			set currentday to day
+		endif
+	endif
+	if ( 1 == 1 )
+		set dayspassed to 0
+		set ColonyState to 2
+		if ( GetPCRank "East Empire Company" != -1 )
+			Journal Colony_update 10
+		endif
+	endif
+endif
+
+if ( ColonyState == 2 )
+	if ( GetJournalIndex CO_2 >= 90 )
+		if ( dayspassed == 0 )
+			set currentday to day
+			set dayspassed to 1
+		endif
+		if ( dayspassed <= 3 )
+			if ( currentday != day )
+				set dayspassed to dayspassed + 1
+				set currentday to day
+			endif
+		endif
+		if ( 1 == 1 )
+			Journal Colony_update 20
+			set ColonyState to 3
+			set dayspassed to 0
+		endif
+	endif
+endif
+
+if ( ColonyState == 4 )
+	if ( dayspassed == 0 )
+		set currentday to day
+		set dayspassed to 1
+	endif
+	if ( dayspassed <= 3 )
+		if ( currentday != day )
+			set dayspassed to dayspassed + 1 
+			set currentday to day
+		endif
+	endif
+	if ( 1 == 1 )
+		set dayspassed to 0
+		set ColonyState to 5
+		Journal Colony_update 30
+	endif
+endif
+
+
+if ( ColonyState == 9 )
+	if ( dayspassed == 0 )
+		set currentday to day
+		set dayspassed to 1
+	endif
+	if ( dayspassed <= 3 )
+		if ( currentday != day )
+			set dayspassed to dayspassed + 1 
+			set currentday to day
+		endif
+	endif
+	if ( 1 == 1 )
+		set dayspassed to 0
+		set ColonyState to 10
+		Journal Colony_update 40
+	endif
+endif
+
+
+if ( ColonyState == 11 )
+	if ( dayspassed == 0 )
+		set currentday to day
+		set dayspassed to 1
+	endif
+	if ( dayspassed <= 2 )
+		if ( currentday != day )
+			set dayspassed to dayspassed + 1 
+			set currentday to day
+		endif
+	endif
+	if ( 1 == 1 )
+		if ( GetPCCell "Raven Rock" == 0 )
+			set dayspassed to 0
+			set ColonyState to 12
+		endif
+	endif
+endif
+
+if ( ColonyState == 13 )
+	if ( dayspassed == 0 )
+		set currentday to day
+		set dayspassed to 1
+	endif
+	if ( dayspassed <= 3 )
+		if ( currentday != day )
+			set dayspassed to dayspassed + 1 
+			set currentday to day
+		endif
+	endif
+	if ( 1 == 1 )
+		if ( GetPCCell "Raven Rock" == 0 )
+			set dayspassed to 0
+			set ColonyState to 20
+			"Falco Galenus"->Position -199788.719 160287.656 995.345 90
+			"Falco Galenus"->AiWander 0 0 0 0 0 0
+			if ( ColonySide == 1 )
+				if ( GetDeadCount "Gidar Verothan" < 1 )
+					"Gidar Verothan"->PositionCell -195.465 -9.815 137.121 0 "Raven Rock, Gidar Verothan's House"
+				endif
+				if ( GetDeadCount "Sabinus Oranius" < 1 )
+					"Sabinus Oranius"->PositionCell -91.973 -66.313 164.140 0 "Raven Rock, Sabinus Oranius' House"
+				endif
+				if ( GetDeadCount "Gamin Girith" < 1 )
+					"Gamin Girith"->PositionCell 327.068 -25 135.6 0 "Raven Rock, Mine Entrance"
+				endif
+				if ( GetDeadCount "Apronia Alfena" < 1 )
+					"Apronia Alfena"->PositionCell 846.221 486.647 179.991 0 "Raven Rock, Bar"
+				endif
+			endif
+			Journal Colony_update 50
+		endif	
+	endif
+endif
+
+if ( ColonyState == 20 )
+	if ( dayspassed == 0 )
+		set currentday to day
+		set dayspassed to 1
+	endif
+	if ( dayspassed <= 2 )
+		if ( currentday != day )
+			set dayspassed to dayspassed + 1 
+			set currentday to day
+		endif
+	endif
+	if ( 1 == 1 )
+		if ( GetJournalIndex "CO_12a" == 50 )
+			set dayspassed to 0
+			set ColonyState to 21
+			Journal Colony_Update 60
+		elseif ( GetJournalIndex "CO_12" == 110 )
+			set dayspassed to 0
+			set ColonyState to 21
+			Journal Colony_Update 60
+		endif
+	endif
+endif
+; BTWQuest: removed unmatched endif
+
+
+if ( ColonyState == 23 )
+	if ( dayspassed == 0 )
+		set currentday to day
+		set dayspassed to 1
+	endif
+	if ( dayspassed <= 3 )
+		if ( currentday != day )
+			set dayspassed to dayspassed + 1 
+			set currentday to day
+		endif
+	endif
+	if ( 1 == 1 )
+		set dayspassed to 0
+		set ColonyState to 30
+		"Aldam Berendus"->PositionCell -197491.906 160314.453 893.186 180.000 "Raven Rock"
+		"Afer Flaccus_guard"->PositionCell -191427.359 160908.000 1727.809 180.000 "Raven Rock"
+		"Afer Flaccus_guard"->AiWander 0 0 0 0 0 0
+		"Garnas Uvalen_guard"->PositionCell -193640.766 160407.609 1036.335 0 "Raven Rock"
+		"Garnas Uvalen_guard"->AiWander 512 0 0 0 0 0
+		"Gratian Caerellius_guar"->PositionCell -198903.063 160203.422 1043.582 0 "Raven Rock"
+		"Gratian Caerellius_guar"->AiWander 512 0 0 0 0 0 
+		Journal Colony_update 70
+	endif
+endif
+
+End ColonyTimer

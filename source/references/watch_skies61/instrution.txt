@@ -1,0 +1,8 @@
+Installation:
+
+00 Core - Required, contains all the necessary scripts
+01 Clouds textures - 1k texture pack for all Morrowind weathers, with up to 20+ variations per weather. Incompatible with skies.iv meshes.
+02 Weather Adjuster preset - Weather Adjuster presets covering all the GOTY edition regions + TR/PT/SHotN. Alien and unique across the board.
+03 Weather particles replacer - Replaces ash, blight, and blizzard visuals. By anonymous Morrowind modders. Recommended.
+04 Clouds shader - A new shader for the clouds, with crisp looking halo, natural lighting, and cloud movement. Huge thanks to Dexter and Hrnchamd.
+05 Sunshafts shader - A slightly improved sunshafts shader and sun textures.

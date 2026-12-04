@@ -1,0 +1,126 @@
+begin TR_m4_NirnboundBoulder_Scp
+
+short control
+short button
+float rollTimer
+;global TR_m4_NirnBoundGlobal1
+
+if ( GetDisabled )
+	return
+endif
+
+if ( OnActivate )
+	if ( control )
+		return
+	endif
+	if ( GetJournalIndex "TR_m4_wil_NirnBoundSaint" == 0 )
+		MessageBox "От этого валуна исходит огромная мощь." "Попытаться столкнуть валун вниз." "Ударить валун" "Оставить в покое." 
+		set control to 1
+	elseif ( GetJournalIndex "TR_m4_wil_NirnBoundSaintD" < 100 )
+		MessageBox "От этого валуна исходит огромная мощь." "Попытаться столкнуть валун вниз." "Попытаться снять чары с валуна." "Ударить валун" "Оставить в покое." 
+		set control to 2
+	else
+		MessageBox "Теперь это просто обычный валун." "Попытаться столкнуть валун вниз." "Оставить в покое." 
+		set control to 3
+	endif
+endif
+
+if ( control == 0 )
+	return
+endif
+
+set button to GetButtonPressed
+
+if ( button == -1 )
+	if ( control < 20 )
+		return
+	endif
+elseif ( button == 0 ) ; push
+	set control to 12
+elseif ( button == 1 )
+	if ( control == 1 ) ; hit
+		set control to 10
+	elseif ( control == 2 ) ; disenchant
+		set control to 11
+	else ; leave
+		set control to 0
+		return
+	endif
+elseif ( button == 2 )
+	if ( control == 1 ) ; leave
+		set control to 0
+		return
+	else ; hit
+		set control to 10
+	endif
+elseif ( button == 3 ) ; leave
+	set control to 0
+	return
+endif
+
+if ( control == 10 ) ; hit
+	MessageBox "Ваш удар отражен. Валун кажется неразрушимым."
+	PlaceAtMe "T_Glb_Var_DustPuffFX_01" 1 0 0
+	PlaySound "miss"
+	ExplodeSpell "reflect"
+	set control to 0
+	return
+elseif ( control == 11 ) ; disenchant
+	if ( player->GetIntelligence < 90 )
+		MessageBox "У вас недостаточно магических знаний, чтобы снять чары. На вас обрушивается мощный выброс энергии."
+		Cast "firebloom" player
+		set control to 0
+		return
+	endif
+	PlaySoundVP "T_SndObj_ImpactRock01" 0.75 0.25
+	PlaySoundVP "enchant success" 1.0 0.5
+	PlaySoundVP "T_SndEnv_Woosh01" 1.0 1.0
+	Journal "TR_m4_wil_NirnBoundSaintD" 100
+	MessageBox "Вам удается снять чары."
+	PlaceAtMe "T_Glb_Var_SummonFX" 1 0 0
+	set control to 0
+	return
+elseif ( control == 12 ) ; push
+	if ( player->GetStrength < 85 )
+		MessageBox "У вас не хватит сил, чтобы спустить его."
+		PlaySoundVP "rocks8" 0.3 0.30
+		PlaceAtMe "T_Glb_Var_DustPuffFX_01" 1 0 0
+		set control to 0
+		return
+	endif
+	FadeOut 1.0
+	set rollTimer to 0
+	PlaceAtMe "T_Glb_Var_DustPuffFX_01" 1 0 0
+	PlaceAtPC "T_Glb_Var_DustPuffFX_01" 1 0 0
+	PlaySoundVP "T_SndObj_ImpactRock01" 1.0 1.0
+	PlaySoundVP "T_SndEnv_Wave01" 0.63 1.0
+	PlaySoundVP "T_SndEnv_Landslide01" 0.80 0.8
+	MessageBox "Валун падает вниз и с огромной скоростью катится вниз по уклону."
+	set control to 20
+endif
+
+if ( control == 20 )
+	RotateWorld Y 88
+	MoveWorld Y 78
+	MoveWorld X -85
+	MoveWorld Z -77
+	set rollTimer to ( rollTimer + GetSecondsPassed )
+	if ( rollTimer > 1.5 )
+		FadeIn 0.5
+		PlaySoundVP "T_SndEnv_GhostScream03" 0.45 1.0
+		PlaySound "rocks8"
+		PlaySoundVP "endboom1" 0.5 1.0
+		PlaceAtMe "T_Glb_Var_DustPuffFX_01" 1 1 1
+		set TR_m4_NirnBoundGlobal1 to 1
+		if ( GetJournalIndex "TR_m4_wil_NirnBoundSaint" == 0 )
+			Journal "TR_m4_wil_NirnBoundSaintB" 100
+		elseif ( GetJournalIndex "TR_m4_wil_NirnBoundSaint" < 200 )
+			if ( GetJournalIndex "TR_m4_wil_NirnBoundSaintD" < 100 )
+				Journal "TR_m4_wil_NirnBoundSaintB" 110
+			endif
+		endif
+		disable
+	endif
+endif
+
+end

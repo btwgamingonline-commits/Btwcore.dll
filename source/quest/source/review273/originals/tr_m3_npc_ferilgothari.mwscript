@@ -1,0 +1,102 @@
+Begin TR_m3_NPC_FerilGothari
+
+; This script disables and enables Feril Gothari during the quest Cutthroat Bureaucracy,
+; makes him move back and forth, and gives a different journal entry if he is directly killed.
+
+short TR_Map
+short control
+short controlQ
+short T_Local_NPC
+short NoLore
+
+short moveOnce
+float timer
+float xPos
+float yPos
+
+if ( MenuMode )
+	return
+endif
+
+if ( CellChanged )
+	if ( GetJournalIndex "TR_m3_AT_HisDeath" >= 60 )
+		disable
+	elseif ( GetJournalIndex "TR_m3_AT_HisDeath" >= 50 )
+		enable
+	elseif ( GetJournalIndex "TR_m3_AT_HisDeath" >= 41 )
+		disable
+	elseif ( GetJournalIndex "TR_m3_AT_HisDeath" >= 40 )
+		enable
+	else
+		disable
+	endif
+endif
+
+if ( OnDeath )
+	if ( GetJournalIndex "TR_m3_AT_HisDeath" < 50 )
+		Journal "TR_m3_AT_HisDeath" 51
+	endif
+endif
+
+if ( GetJournalIndex "TR_m3_AT_HisDeath" == 50 )
+	if ( moveOnce == 0 )
+		set timer to 0
+		set moveOnce to 1
+		set xPos to ( GetPos X )
+		set yPos to ( GetPos Y )
+	elseif ( moveOnce == 1 )
+		set xPos to ( xPos - ( GetSecondsPassed * 2000 ) )
+		SetPos X xPos
+		set yPos to ( yPos - ( GetSecondsPassed * 3000 ) )
+		SetPos Y yPos
+		Say "Vo\d\m\Hit_DM001.mp3" "Арргх."
+		set moveOnce to 2
+	elseif ( moveOnce == 2 )
+		set xPos to ( xPos - ( GetSecondsPassed * 1000 ) )
+		SetPos X xPos
+		set yPos to ( yPos - ( GetSecondsPassed * 1500 ) )
+		SetPos Y yPos
+		if ( timer > 0.1 )
+			PlayGroup Death4 1
+			Fall
+			ModCurrentFatigue -400
+			set moveOnce to 3
+		endif
+	elseif ( moveOnce == 3 )
+		set xPos to ( xPos - ( GetSecondsPassed * 600 ) )
+		SetPos X xPos
+		set yPos to ( yPos - ( GetSecondsPassed * 1200 ) )
+		SetPos Y yPos
+		if ( timer > 0.5 )
+			set moveOnce to 4
+		endif
+	elseif ( moveOnce == 4 )
+		if ( timer > 1.3 )
+			set moveOnce to 5
+			setfatigue 300
+		endif
+	elseif ( moveOnce == 5 )
+		if ( GetFatigue > 0 )
+			if ( GetHealth > 0 )
+				PlayGroup Idle
+				sethealth 0
+			endif
+			set moveOnce to -1
+		endif
+	endif
+
+	if ( moveOnce > 0 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( GetHealth <= 0 )
+			set moveOnce to -1
+		endif
+	endif
+endif
+
+if ( TR_Map )
+	return
+endif
+
+set TR_Map to 3
+
+End

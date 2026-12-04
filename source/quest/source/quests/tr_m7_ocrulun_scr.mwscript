@@ -1,0 +1,66 @@
+Begin TR_m7_Ocrulun_scr
+
+short TR_Map
+short control
+short controlQ
+short NoLore
+short T_Local_NPC
+short T_Local_NoLore
+short DoOnce
+
+if ( controlQ < 1 )
+if ( CellChanged == 0 )
+	if ( GetSoundPlaying "Flies" == 0 )
+		PlayLoopSound3DVP "Flies" 0.5 1.0
+	endif
+endif
+endif
+
+if ( GetJournalIndex TR_m7_Sdr_TheStinkCurse >= 10 )
+   if ( GetJournalIndex TR_m7_Sdr_TheStinkCurse < 50 )
+      if ( OnDeath == 1 )
+         if ( GetDistance Player <= 300 )
+            journal TR_m7_Sdr_TheStinkCurse 90
+         endif
+      endif
+   endif
+elseif ( DoOnce == 0 )
+   if ( GetDeadCount "TR_m3_q_Bazark" > 0 )
+      set controlQ to 1
+      set DoOnce to 1
+   endif
+endif
+
+if ( controlQ == 1 )
+   AiTravel 69609 -363631 -124 ; TR_m7_MARK_Sdr_Ocrulun
+   set controlQ to 2
+endif
+
+if ( controlQ == 2 )
+   removeitem common_pants_03 1
+   removeitem T_De_Cm_Shoes_03 1
+   removeitem T_De_Cm_Shirt_07 1
+	removeitem torch 1
+   set controlQ to 3
+endif
+
+if ( controlQ == 3 )
+   set control to DaysPassed
+   set controlQ to 4
+endif
+
+if ( controlQ == 4 )
+   if ( MenuMode == 0 )
+      StartScript TR_m7_q_Ocrulun_teleport_sc
+      set controlQ to 5
+      set T_Local_NoLore to 1
+   endif
+endif
+
+if ( TR_Map )
+    return
+endif
+
+set TR_Map to 7
+
+End

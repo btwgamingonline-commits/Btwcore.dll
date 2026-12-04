@@ -1,0 +1,31 @@
+Begin TR_m3_AT_SilentNight_Timer
+
+; Timer script for TR_m3_AT_SilentNight
+
+short DayTarget
+float HourTarget
+
+; If the player decides to tell Raleth after giving the potion to Llandora
+if ( GetJournalIndex "TR_m3_AT_SilentNight" > 105 )
+	StopScript TR_m3_AT_SilentNight_Timer
+	return
+endif
+
+if ( 1 == 0 )
+	return
+elseif ( 1 == 0 )
+	if ( GameHour <= HourTarget )
+		return
+	endif
+endif
+
+if ( DayTarget == 0 )
+	set DayTarget to ( DaysPassed + 1 )
+	set HourTarget to GameHour
+	return
+endif
+
+journal "TR_m3_AT_SilentNight" 105
+StopScript TR_m3_AT_SilentNight_Timer
+
+End

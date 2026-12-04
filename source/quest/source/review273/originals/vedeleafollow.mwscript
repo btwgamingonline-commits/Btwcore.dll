@@ -1,0 +1,86 @@
+Begin vedeleaFollow
+
+short noLore
+short followNow
+short distanceCheck
+float timer
+;global short NPCVoiceDistance
+
+if ( MenuMode == 1 )
+	Return
+endif
+
+if ( GetJournalIndex HH_Odirniran >= 70 )
+	Return
+endif
+
+if ( GetJournalIndex HH_Odirniran < 50 )
+	Return
+endif
+
+if ( GetHealth <= 0 )
+	return
+endif
+
+if ( GetCurrentAiPackage == 3 )
+;if follow is the current package, set followNow and continue...
+
+	set followNow to 1
+	SetHello 0
+
+	if ( timer < 2 )
+		set timer to ( timer + GetSecondsPassed )
+		return
+	endif
+
+	if ( GetDistance "Remasa Othril" < 512 )
+		;since the above method may not actually work...
+		Journal HH_Odirniran 70
+		set followNow to 0
+		AiWander 256 0 0 40 20 20 0 0 0 0 0 0
+		Say "Vo\D\F\Flw_DF003.mp3" "Благодарю."
+		SetHello 30
+	endif
+
+	if ( GetDistance Player < NPCVoiceDistance )
+		if ( GetDistance Player < 500 )
+			set distanceCheck to 0
+		endif
+		set timer to 0
+		return
+	endif
+
+	if ( distanceCheck == 0 )
+		Say "Vo\D\F\Flw_DF004.mp3" "Эй! Подожди меня!"
+		set distanceCheck to 1
+	endif
+
+else
+	;if follow is NOT the current package, make sure followNow is zero
+	set followNow to 0
+endif
+
+
+
+
+
+
+
+
+
+
+
+	if (GetDistance "Remasa Othril" <= 256)
+		;if Talmsa arrives near Remasa Othril, quest is over
+		journal HH_Odirniran 70
+		set followNow to 0
+		AiWander 128 6 0 40 30 20 0 0 0 0 0 0
+	endif
+else
+	;if follow is NOT the current package, make sure followNow is zero
+	set followNow to 0
+endif
+
+End
+
+

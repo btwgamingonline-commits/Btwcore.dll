@@ -1,0 +1,367 @@
+{
+  "tes3mp": "tes3mp-0.8.1 (OpenMW 0.47 base)",
+  "openmw": "0.52.0 development snapshot before 0.53 version bump, not current master",
+  "snapshots_only": true,
+  "records": [
+    {
+      "path": "source/vendor/performance187/openmw52/CMakeLists.txt",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "CMakeLists.txt",
+      "sha256": "003c8f91ff56fbea4f9251ea4d97423caf29313b459e2c620a08994461b64f0a",
+      "git_blob": "3b9624651bfa96baf5d796ce25ffc6bce62ac961",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/CMakeLists.txt"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/CHANGELOG.md",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "CHANGELOG.md",
+      "sha256": "1a69b36698db06334a493dfb4f600edddd6bb519cbecf2475c8598576418e387",
+      "git_blob": "698e8d4382687394f8c57e1358561547a19b3394",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/CHANGELOG.md"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/apps/openmw/mwmechanics/actors.cpp",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "apps/openmw/mwmechanics/actors.cpp",
+      "sha256": "a709f7c6c472c42104f16103458993f2354c351e8d8e17d2602930f61b4260e7",
+      "git_blob": "59bdfd07e680823e8d9021d5947c0ef371b084f8",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/apps/openmw/mwmechanics/actors.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/apps/openmw/mwmechanics/character.cpp",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "apps/openmw/mwmechanics/character.cpp",
+      "sha256": "e84c0f26c0a05acf769e0d4e0dedf5395869dd78b774e4a12553c89e9565fa61",
+      "git_blob": "17038cd7cb3f6567e34927ab2db6ff9b327a0007",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/apps/openmw/mwmechanics/character.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/apps/openmw/mwrender/animation.cpp",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "apps/openmw/mwrender/animation.cpp",
+      "sha256": "69014a829bc286790f66fbfffeff8bea74c92f64b79ac0d73d26ec3a78fadb72",
+      "git_blob": "50f8b39d8e76ea919b0d9f2ad82fe8a2915e6f57",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/apps/openmw/mwrender/animation.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/apps/openmw/mwrender/npcanimation.cpp",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "apps/openmw/mwrender/npcanimation.cpp",
+      "sha256": "ee5d28fe636bbcc32fb1d558b7b8cd6a3eb5a4836463c9d3829cc75e30ec6abc",
+      "git_blob": "df5943d66dab39e58300663d184eb09185151c5b",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/apps/openmw/mwrender/npcanimation.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/apps/openmw/mwrender/localmap.cpp",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "apps/openmw/mwrender/localmap.cpp",
+      "sha256": "106359424798046fbc7146b1ee2839171c7ceff1a25e254496c7f3c01d4ac39c",
+      "git_blob": "2655f555d7d6d6c788bfe26407b5bebdc287efe1",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/apps/openmw/mwrender/localmap.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/apps/openmw/mwrender/renderingmanager.cpp",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "apps/openmw/mwrender/renderingmanager.cpp",
+      "sha256": "611d2b919f6be6904ce9b667571b6b12911f447f8c9465bd032bf11cb66e3c7d",
+      "git_blob": "882c2e46ef393b63bba78910dc87bc06233eef08",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/apps/openmw/mwrender/renderingmanager.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/apps/openmw/mwphysics/physicssystem.cpp",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "apps/openmw/mwphysics/physicssystem.cpp",
+      "sha256": "941e72e6300fbd775ae9ed3ff5d8cb047a184e8800a5277909a6ad94356d4bd1",
+      "git_blob": "3cad4b6ebad77972e57da934f861b05604eaae0e",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/apps/openmw/mwphysics/physicssystem.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/components/sceneutil/skeleton.cpp",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "components/sceneutil/skeleton.cpp",
+      "sha256": "1c26440b9e0f01d0f8714325ed11c0aaaf85dc90e1b9b7e583ecfda5095dc1c4",
+      "git_blob": "aa20ea75928de57294bfdf230fef751850d1c157",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/components/sceneutil/skeleton.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/components/sceneutil/riggeometry.cpp",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "components/sceneutil/riggeometry.cpp",
+      "sha256": "8ef943cc8f1e6c029a2ce02a808a7ba25841d4dcb65842b812bcc1ffa0a75ab6",
+      "git_blob": "3b851149bfb99282544355d8ca96f51092692b07",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/components/sceneutil/riggeometry.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/components/sceneutil/controller.cpp",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "components/sceneutil/controller.cpp",
+      "sha256": "836fa7fdafb557fd17fdca9e11df065ab1d3af23bef1caaff64611052810c146",
+      "git_blob": "614795a55b56adac1e83063dd5d75cdb9e4c029e",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/components/sceneutil/controller.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/components/resource/scenemanager.cpp",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "components/resource/scenemanager.cpp",
+      "sha256": "953083a849de6f1e162185942c74a1859cbaa94b037d90391ed85502ef381138",
+      "git_blob": "055f4dc587ecd36df47a8a6a94520a882e6ad1ed",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/components/resource/scenemanager.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/apps/openmw/mwworld/scene.cpp",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "apps/openmw/mwworld/scene.cpp",
+      "sha256": "4f98ed38ba35b68227cd51f10ae9a5c781cad38d78e5b17ae98ac012e7431953",
+      "git_blob": "c65dce9aaf68ed316e176f58736789c3952ec481",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/apps/openmw/mwworld/scene.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/components/nifosg/particle.cpp",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "components/nifosg/particle.cpp",
+      "sha256": "bac958e8c1a709e41f52e07a714a36b8d445e489c8302a9fdddaab297960b92b",
+      "git_blob": "56084fe1c5c61538c69d35e6d1fe4052bc7c197d",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/components/nifosg/particle.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/apps/openmw/mwrender/effectmanager.cpp",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "apps/openmw/mwrender/effectmanager.cpp",
+      "sha256": "b79874de96578dcd8a545048df7d2d9967464e67a0a0c25158feb2d0123712c0",
+      "git_blob": "90a95930bc0579a594c5002b798af9b4001b7b2d",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/apps/openmw/mwrender/effectmanager.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/components/sceneutil/lightmanager.cpp",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "components/sceneutil/lightmanager.cpp",
+      "sha256": "0c7d7327a5784dfe6d3e290ef230326051e98cf0285238676956a5360c9b4c00",
+      "git_blob": "a675d575a249db20ffbedbe2510cef1aece2d9c7",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/components/sceneutil/lightmanager.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/components/sceneutil/riggeometry.hpp",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "components/sceneutil/riggeometry.hpp",
+      "sha256": "526b7a5664c7370596e9c5444cb32291969d5ff045afbce5d16e988c76ee2ae5",
+      "git_blob": "0056d59d1f54f1a603f100f5192451fd5b4282ce",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/components/sceneutil/riggeometry.hpp"
+    },
+    {
+      "path": "source/vendor/performance187/openmw52/LICENSE",
+      "repository": "https://github.com/OpenMW/openmw",
+      "commit": "05f723386d7b8bfa4150fa825a2b98924738e839",
+      "upstream_path": "LICENSE",
+      "sha256": "a187395428b34e87a0279ba67f1dba3c929eec303bea0d2200a2effd55787829",
+      "git_blob": "9d742475fed99e0263fcf25849f0133137c06355",
+      "url": "https://github.com/OpenMW/openmw/blob/05f723386d7b8bfa4150fa825a2b98924738e839/LICENSE"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/CMakeLists.txt",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "CMakeLists.txt",
+      "sha256": "6d5925fdd7bb6aee1810db47b6ea4cba356369dea6dec0a7ccfb05f3303fe878",
+      "git_blob": "59d81eb9bdc5a0e80233f928e563e857872ad3cf",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/CMakeLists.txt"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/CHANGELOG.md",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "CHANGELOG.md",
+      "sha256": "e69a9b628e7e731d0ea6d1ad36eda08760a6b27a257b727822dbbe94fadc9854",
+      "git_blob": "8dacef57279d9d9ec05b19f7a68f0ef7cad75dbd",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/CHANGELOG.md"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/apps/openmw/mwmechanics/actors.cpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "apps/openmw/mwmechanics/actors.cpp",
+      "sha256": "e0a5f487c5311491fe4cd5c03e65aa8bb7797a318f87110fff449c85e3f56b68",
+      "git_blob": "0bf28e47d9433d8b29be817c3898ac4a23a8c3f0",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwmechanics/actors.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/apps/openmw/mwmechanics/character.cpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "apps/openmw/mwmechanics/character.cpp",
+      "sha256": "e80cf46cc253989746f1237b495c966a35a95e1b6d985905741174d753b66067",
+      "git_blob": "068929ce6a607e5d407ac6f2d987fce3097e5cad",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwmechanics/character.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/apps/openmw/mwrender/animation.cpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "apps/openmw/mwrender/animation.cpp",
+      "sha256": "38f5b40d650029e30358f9500bb73f769000fd22981c524649f82eea50cf533c",
+      "git_blob": "b578ee25ba39fc056d4f977f6083449612e4f49c",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/animation.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/apps/openmw/mwrender/npcanimation.cpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "apps/openmw/mwrender/npcanimation.cpp",
+      "sha256": "5337316aa994337573948d4ccb5c05c5e3d318e7841f99f529ef40eb37dfe843",
+      "git_blob": "b538f0b7b6258f54ad2e53ee74878af0786fdb88",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/npcanimation.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/apps/openmw/mwrender/localmap.cpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "apps/openmw/mwrender/localmap.cpp",
+      "sha256": "32f81621d3fe7d79b59fea3da79bf73e548e2766593deded0930e8f2b3488f52",
+      "git_blob": "686078879d1652c401269488e6a8c9857a3b0541",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/localmap.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/apps/openmw/mwrender/renderingmanager.cpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "apps/openmw/mwrender/renderingmanager.cpp",
+      "sha256": "916fa4fbf0de8653e81be2c131a0dfe6c298da81f7222d931edbc7120ecb1a3b",
+      "git_blob": "e497fdecd2e0842cde67c7bac7c978c51bef715e",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/renderingmanager.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/apps/openmw/mwphysics/physicssystem.cpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "apps/openmw/mwphysics/physicssystem.cpp",
+      "sha256": "453193009ba1257533ab17feca9b3873a4bea9812ab702de521f8dbbef50146b",
+      "git_blob": "8265fef9ba52c354289fddb7c4a2e31cb5eaab6b",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwphysics/physicssystem.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/components/sceneutil/skeleton.cpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "components/sceneutil/skeleton.cpp",
+      "sha256": "a6a3554b4b70a39bb9a2d7c835bc249840b3557f9cee8fd8d0e50e51181b02b3",
+      "git_blob": "40f524e0a2a09abbdae69fadecd56fbc6ff93772",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/components/sceneutil/skeleton.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/components/sceneutil/riggeometry.cpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "components/sceneutil/riggeometry.cpp",
+      "sha256": "22fdfaa0d48645c6341903ea000d4113f8d3317a5c9ce719285e163396ce36f7",
+      "git_blob": "b9201fdf667f3aba52e4bfdbdc79731148ae6a6f",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/components/sceneutil/riggeometry.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/components/sceneutil/controller.cpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "components/sceneutil/controller.cpp",
+      "sha256": "f5d440be33a8f27160d4f7ca90d15880493663b3445df5e06a9f181136d01621",
+      "git_blob": "dfc72918aa5c659db9c636ebd2b0ec13f5c5cc8d",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/components/sceneutil/controller.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/components/resource/scenemanager.cpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "components/resource/scenemanager.cpp",
+      "sha256": "26ecf3064aeb3c0de4b3dcf3c2f3bc54038464b3235a3056458e22bbdc7534de",
+      "git_blob": "f6035a47ddaf965a8bdc90299c9d82fdeeb8d870",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/components/resource/scenemanager.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/apps/openmw/mwworld/scene.cpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "apps/openmw/mwworld/scene.cpp",
+      "sha256": "692015079ff43c9f830a790e22bdfe9cd07452c3549c1002e0deacb115d5c7ea",
+      "git_blob": "6167c252481c3015d9b8abfbb72276a83013fd41",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwworld/scene.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/components/nifosg/particle.cpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "components/nifosg/particle.cpp",
+      "sha256": "35dec55dddc443e08d082e2719746e7a8eb2866cdd319cd6fcdab902cc3706d8",
+      "git_blob": "e2e1f92cf3a1fecdc29a5ea3fb352683ec9c01c8",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/components/nifosg/particle.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/apps/openmw/mwrender/effectmanager.cpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "apps/openmw/mwrender/effectmanager.cpp",
+      "sha256": "1f103ec185b255fa823765ca796586f56b5442908de2aed63696d1077c152292",
+      "git_blob": "3e785a769efaff9104c1747a014e8404a70419d8",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/effectmanager.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/components/sceneutil/lightmanager.cpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "components/sceneutil/lightmanager.cpp",
+      "sha256": "998ff5877ed3174688e2e59dacfb44c7e97e1182b7fa0a2eb3e5284621840ba2",
+      "git_blob": "63a475566be2c567b1445612d8228ee6cbd96c99",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/components/sceneutil/lightmanager.cpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/components/sceneutil/riggeometry.hpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "components/sceneutil/riggeometry.hpp",
+      "sha256": "a292d0e36d61adce42abaa9db9014c7d05610498e6c8bb33d728174816ec5c26",
+      "git_blob": "e01583399e9d0d9dd32fe380be0ea8422a304ed2",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/components/sceneutil/riggeometry.hpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/LICENSE",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "LICENSE",
+      "sha256": "98f242648272e2e02aa9cf2d907eff760d32d6201080edb752367c57cbbc46f8",
+      "git_blob": "719dc8c05981bcb76b191c866912ca784fb65d6f",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/LICENSE"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/apps/openmw/mwrender/localmap.hpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "apps/openmw/mwrender/localmap.hpp",
+      "sha256": "e02fe296154b4f76249c406d487b57fabe09063bcf582d06f646625e1b111032",
+      "git_blob": "83a975aeda288991dbba339097e66f560ae5d5ba",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/localmap.hpp"
+    },
+    {
+      "path": "source/vendor/performance187/tes3mp081/components/nifosg/nifloader.cpp",
+      "repository": "https://github.com/TES3MP/TES3MP",
+      "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+      "upstream_path": "components/nifosg/nifloader.cpp",
+      "sha256": "db55f33809814ec00b924cf221d0f4479f756abd715fbc314b2912ff71204947",
+      "git_blob": "702ab33669cc8041c581de47d6aef70540e6625c",
+      "url": "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/components/nifosg/nifloader.cpp"
+    }
+  ]
+}

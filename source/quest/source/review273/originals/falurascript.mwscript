@@ -1,0 +1,75 @@
+Begin FaluraScript
+
+; when Kaushad demands a bride, disable Am-Lima [if necessary to clear the cage]
+; and enable Falura Llervu
+; follow script on Falura Llervu
+; Main quest B3_ZainabBride
+; follow PC to Zainab camp to meet Ashkhan Kaushad, her new husband
+; NB: Falura is a slave, but has none of the standard slave script or trappings...
+; no slaveStatus or slave bracers
+
+short noLore
+short followDone
+short followNow
+short distanceCheck
+float timer
+
+if ( MenuMode == 1 )
+	Return
+endif
+
+if ( FollowDone == 1 )
+	Return
+endif
+
+if ( GetHealth <= 0 )
+	return
+endif
+
+if ( GetCurrentAiPackage == 3 )
+	set followNow to 1
+	SetHello 0
+
+	if ( GetAIPackageDone == 1 )
+		set followDone to 1
+		set followNow to 0
+		AiWander 128 0 0 40 20 20 0 0 0 0 0 0 
+		Journal B3_ZainabBride 47
+		Say "Vo\D\F\Flw_DF003.mp3" "Благодарю."
+		ForceGreeting
+		SetHello 30
+	endif
+
+	if ( GetPCCell "Zainab Camp, Ashkhan's Yurt" == 1 )
+		set followDone to 1
+		set followNow to 0
+		AiWander 128 0 0 40 20 20 0 0 0 0 0 0 
+		Journal B3_ZainabBride 47
+		Say "Vo\D\F\Flw_DF003.mp3" "Благодарю."
+		ForceGreeting
+		SetHello 30
+	endif
+
+	if ( timer < 3 )
+		set timer to ( timer + GetSecondsPassed )
+		return
+	endif
+
+	if ( GetDistance Player < NPCVoiceDistance )
+		if ( GetDistance Player < 500 )
+			set distanceCheck to 0
+		endif
+		set timer to 0
+		return
+	endif
+
+	if ( distanceCheck == 0 )
+		Say "Vo\D\F\Flw_DF004.mp3" "Эй! Подожди меня!"
+		set distanceCheck to 1
+	endif
+
+else
+	set followNow to 0
+endif
+
+End

@@ -1,0 +1,5 @@
+PASS loader contract: 2 required EXE entry points, 133 private functions, no Interlocked/atomic imports, one INI
+PASS all 94 PE import symbols and forwarders; both original RC49 missing exports rejected
+PASS 54 OSG symbol lookups, including the Spellforge arc, in Win64 PE provider exports
+PASS added Core SHA-256 without replacing existing hashes: ff4d29b9a6dd296dc7354f703d376512a8b92801ddd19054767d26cc28462e59
+PASS clean build: BTWCore.dll (private submodules, exactly two EXE entry points)

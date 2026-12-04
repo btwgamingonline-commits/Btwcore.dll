@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "provider": "boosty",
+  "source": "https://boosty.to/btw-gaming",
+  "lastReviewed": "2026-10-11",
+  "notes": "Monthly items are the real BTW progression resources used by server/btwSkills.lua. Storage/role/chest fields are entitlement metadata consumed by the server storage/role modules; no client field can change them.",
+  "tiers": {
+    "adept": {
+      "tierId": "adept",
+      "name": "Адепт",
+      "aliases": ["Адепт", "Adept", "adept"],
+      "rank": 1,
+      "bundleId": "boosty_adept_monthly",
+      "bundleVersion": 1,
+      "items": [
+        {"refId": "w_wave_orb", "count": 10},
+        {"refId": "aaa_nerevar_fallen_39_2", "count": 5}
+      ],
+      "storageAccess": "support_chest",
+      "storageCapacity": 170000,
+      "specialRole": true,
+      "chestOnJoin": true,
+      "chestRenewalMonth": 3,
+      "uniqueEquipment": false
+    },
+    "expert": {
+      "tierId": "expert",
+      "name": "Эксперт",
+      "aliases": ["Эксперт", "Expert", "expert"],
+      "rank": 2,
+      "bundleId": "boosty_expert_monthly",
+      "bundleVersion": 1,
+      "items": [
+        {"refId": "w_wave_orb", "count": 20},
+        {"refId": "aaa_nerevar_fallen_39_2", "count": 10}
+      ],
+      "storageAccess": "improved_support_storage",
+      "storageCapacity": 230000,
+      "specialRole": true,
+      "chestOnJoin": true,
+      "chestRenewalMonth": 3,
+      "uniqueEquipment": false
+    },
+    "master": {
+      "tierId": "master",
+      "name": "Мастер",
+      "aliases": ["Мастер", "Master", "master"],
+      "rank": 3,
+      "bundleId": "boosty_master_monthly",
+      "bundleVersion": 1,
+      "items": [
+        {"refId": "w_wave_orb", "count": 25},
+        {"refId": "aaa_nerevar_fallen_39_2", "count": 20}
+      ],
+      "storageAccess": "ritual_reliquary",
+      "storageCapacity": 300000,
+      "specialRole": true,
+      "chestOnJoin": true,
+      "chestRenewalMonth": 3,
+      "uniqueEquipment": false
+    },
+    "grandmaster": {
+      "tierId": "grandmaster",
+      "name": "Грандмастер",
+      "aliases": ["Грандмастер", "Grandmaster", "grandmaster", "grand_master"],
+      "rank": 4,
+      "bundleId": "boosty_grandmaster_monthly",
+      "bundleVersion": 1,
+      "items": [
+        {"refId": "w_wave_orb", "count": 50},
+        {"refId": "aaa_nerevar_fallen_39_2", "count": 30}
+      ],
+      "storageAccess": "oblivion_vault",
+      "storageCapacity": 380000,
+      "specialRole": true,
+      "chestOnJoin": true,
+      "chestRenewalMonth": 3,
+      "uniqueEquipment": true,
+      "uniqueEquipmentCatalogKey": "boosty_grandmaster_unique_equipment"
+    }
+  }
+}

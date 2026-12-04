@@ -1,0 +1,2860 @@
+[
+  {
+    "script": "tr_m3_ebont_ghostcritterscp",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "ee05f940673e4170bf4ffb76de80a17b169c0794652d2de05abc57165a418bf5",
+    "status": "reviewed_preserved",
+    "category": "capture_combat_lifecycle",
+    "reason_ru": "Призраки башни Стендарра: Journal 120 выдаётся только после HasSoulGem нужного духа; смерть до поимки сохраняет ветвь повторного появления. Интервалы 1/30/60 секунд обслуживают бой, обращение в пепел и время жизни цели, а не ожидание календарного дня. Их обнуление удалило бы доступную для захвата цель; одноразовый GhostGone и управление активатором сохранены.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_hh_gm_velothvision_scr",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "f362b1f240991579c3f8496f66702422a697c00dbc5c0541049cb0512c7be904",
+    "status": "patched",
+    "category": "vision_terminal_state_and_math",
+    "reason_ru": "В видении Велота исправлена конечная стадия: после PositionCell disableOnce становится 6, поэтому перенос к Shrine of Veloth's Passage не повторяется каждые 1,5 секунды. Добавлена защита нормализации нулевого вектора, когда игрок стоит точно над координатами духа. Реплики SayDone, стадии журнала TR_m7_HH_GM_7 и интервалы перехода сохранены; сцена не перескакивает через реплики в одном кадре.",
+    "edits": [
+      {
+        "line": 122,
+        "before": "\t\tset disableOnce to 5",
+        "after": "\t\tset disableOnce to 6"
+      },
+      {
+        "line": 306,
+        "before": "      set t1 to GetSquareRoot t1",
+        "after": "      set t1 to GetSquareRoot t1\n\t\t\tif ( t1 < 0.001 )\n\t\t\t\tset timer to 0\n\t\t\t\treturn\n\t\t\tendif"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "set disableOnce to 6"
+      },
+      {
+        "kind": "contains",
+        "text": "if ( t1 < 0.001 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_hh_gm_ritualshrine_scr",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "0f8adfcada396a5bbf1fa199998ca92afb1215082a09fab0a759279c11933ee6",
+    "status": "patched",
+    "category": "ritual_disconnect_safe",
+    "reason_ru": "Ритуал TR_m7_HH_GM_6 больше не получает провал 255 только из-за CellChanged: выход, переподключение и смена сетевого владельца не отменяют уже оплаченный ритуал. Сохранены Journal 20, проверка и списание перьев, печени, стекла, жезла/смолы, локальная controlQ и реальная минута обороны с волнами. После возвращения локально продолжается сохранённая стадия; награды и попадание в Dreamscape автоматически не выдаются. Явный GetPCCell по подлинному месту святилища стоит до всех таймеров, Dispel, проверки силы воли и телепорта: вне этой ячейки ритуал действительно приостановлен. Все ингредиенты и исходные Journal/controlQ повторно проверяются после подтверждения до первого RemoveItem; смерть игрока также приостанавливает сцену.",
+    "edits": [
+      {
+        "line": 22,
+        "before": "if ( controlQ >= 1 )",
+        "after": "if ( GetPCCell \"Necrom, Catacombs: Shrine of Veloth's Passage\" == 0 )\n\treturn\nendif\nif ( player->GetHealth <= 0 )\n\treturn\nendif\n\nif ( controlQ >= 1 )"
+      },
+      {
+        "line": 145,
+        "before": "\tif ( button == 0 )",
+        "after": "\tif ( button == 0 )\n\t\tif ( controlQ != 0 )\n\t\t\treturn\n\t\tendif\n\t\tif ( GetJournalIndex TR_m7_HH_GM_6 != 20 )\n\t\t\treturn\n\t\tendif\n\t\tif ( player->GetItemCount \"T_IngCrea_CanahFeather\" < 3 )\n\t\t\treturn\n\t\tendif\n\t\tif ( player->GetItemCount \"TR_m7_q_guarliver\" < 1 )\n\t\t\treturn\n\t\tendif\n\t\tif ( player->GetItemCount \"TR_m7_q_scryingglass\" < 1 )\n\t\t\treturn\n\t\tendif\n\t\tif ( player->GetItemCount \"T_De_Drink_PunavitJug\" < 1 )\n\t\t\tif ( player->GetItemCount \"T_De_Drink_PunavitResin_01\" < 1 )\n\t\t\t\treturn\n\t\t\tendif\n\t\tendif"
+      },
+      {
+        "line": 164,
+        "before": "if ( CellChanged )",
+        "after": "; BTWQuest: cell transitions pause the paid ritual instead of failing it."
+      },
+      {
+        "line": 165,
+        "before": "\tif ( controlQ >= 1 )",
+        "after": ""
+      },
+      {
+        "line": 166,
+        "before": "\t\tif ( GetJournalIndex, \"TR_m7_HH_GM_7\" < 20 )",
+        "after": ""
+      },
+      {
+        "line": 167,
+        "before": "\t\t\tJournal TR_m7_HH_GM_6 255",
+        "after": ""
+      },
+      {
+        "line": 168,
+        "before": "\t\t\tset controlQ to 0",
+        "after": ""
+      },
+      {
+        "line": 169,
+        "before": "\t\t\tMessageBox, \"Святилище бездействует. Ритуал сорван.\"",
+        "after": ""
+      },
+      {
+        "line": 170,
+        "before": "\t\tendif",
+        "after": ""
+      },
+      {
+        "line": 171,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 172,
+        "before": "endif",
+        "after": ""
+      }
+    ],
+    "checks": [
+      {
+        "kind": "contains",
+        "text": "if ( GetPCCell \"Necrom, Catacombs: Shrine of Veloth's Passage\" == 0 )"
+      },
+      {
+        "kind": "not_contains",
+        "text": "Journal \"TR_m7_HH_GM_6\" 255"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_hi_shrineamendssc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "113e1ab9db0d5b76c89ce6bfcb5a75507b35bbf2767b2932f7a6e2140616eeef",
+    "status": "patched",
+    "category": "activation_instead_of_clock",
+    "reason_ru": "Исповедальный алтарь Азуры принимает осознанную активацию в любой час, вместо принудительного ожидания с 04:00 до 20:00. Лечение и запись TR_m3_HI_Amends 50 всё ещё зависят от исходной стадии 10, прежних благословений и активации; повторная награда не добавлена.",
+    "edits": [
+      {
+        "line": 11,
+        "before": "if ( gamehour >= 4 )",
+        "after": "; BTWQuest: explicit activation is available independently of the shared clock."
+      },
+      {
+        "line": 12,
+        "before": "\tif ( gamehour < 20 )",
+        "after": ""
+      },
+      {
+        "line": 13,
+        "before": "\t\tMessageBox \"Ваши мольбы не будут услышаны, пока над вами не сияют Луна и Звезда.\"",
+        "after": ""
+      },
+      {
+        "line": 14,
+        "before": "\t\treturn",
+        "after": ""
+      },
+      {
+        "line": 15,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 16,
+        "before": "endif",
+        "after": ""
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_kha_ienni_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "ff155686a7aee622c2bf1d51a8b28d79b710b5022dfe1cb08625e066179beba5",
+    "status": "reviewed_preserved",
+    "category": "ghost_resurrection_animation",
+    "reason_ru": "Иенни: 3,7 секунды подъёма и 1,7 секунды эффекта относятся к воскресающему призраку, а не к квестовому календарю. Сохранены killed, состояние воскресения, порог SeeYou_Kha >=40 и удаление призрака при фактическом завершении встречи. Сокращение этих интервалов нарушило бы видимую смерть и повторное появление.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_kha_sy_ritual",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "6b223a8dd533863fc9e0f6e1f96fb76fc93ce71e252f7337810c79e97290b68e",
+    "status": "reviewed_preserved",
+    "category": "bounded_magic_transition",
+    "reason_ru": "Заключение сцены SeeYou: однократный RemoveSummon переводит журнал в 30, затем конечная последовательность FadeOut/PositionCell/FadeIn завершается StopScript. Паузы 5 и 1 секунда нужны для безопасного перехода, не требуют сна или общего времени. Предпосылка RemoveSummon и целевые координаты Drothril Tomb сохранены.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_kha_sy_hand_sc2",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "6db768b6d89fb65e6526ef93a9173c02ee848d6fab3bafd6555b1436e50eb628",
+    "status": "reviewed_preserved",
+    "category": "item_recovery_transition",
+    "reason_ru": "Возвращение руки: пятисекундное окно позволяет действительно подобрать предмет перед переносом в Drothril Tomb. CellChanged используется как однокадровая защита загрузки, а не как провал; затем глобальный скрипт восстанавливает изображение и останавливается. Сохранены предметная возможность отмены, стадия SeeYou 31 и MenuTest.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_mg_oe_q5_devourer_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "ab1397063c263d93f171365aaeedb4d8b0a553330cb1828319a1608f24b05fe4",
+    "status": "patched",
+    "category": "summon_initial_hostility",
+    "reason_ru": "Пожиратель больше не начинает бой с призвавшим его игроком в том же кадре, в котором ветвь DaedraSummoned назначает AiFollow. StartCombat сохранён для враждебной непризванной версии. Двадцатисекундное существование призыва, эффект появления, OnDeath и Journal Q5 20 оставлены как боевые механики.",
+    "edits": [
+      {
+        "line": 9,
+        "before": "\tstartcombat player",
+        "after": "\tif ( TR_m3_MG_OE_Q5_DaedraSummoned == 0 )\n\tstartcombat player\n\tendif"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_moratsancggfence_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "f89d64c835e80a76d91a512f042f7481604ad4c69b302f21b632f1981ab74877",
+    "status": "reviewed_preserved",
+    "category": "bounded_barrier_effect",
+    "reason_ru": "Ограда гробницы Морат-Санка исчезает только после получения MoraTombAshes; три секунды дают закончиться звуку/эффекту. Это конечный визуальный переход с StopSound и Disable, без календарного ожидания, сетевого GetAIPackageDone или награды. Таймер и условие пепла сохранены.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_npc_ferilgothari",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "43e5ed5eba2282eba3245f7ee4d69689c136412bf7e1181d11af67109ef313bf",
+    "status": "reviewed_preserved",
+    "category": "scripted_death_kinematics",
+    "reason_ru": "Ферил Готари использует короткие интервалы 0,1/0,5/1,3 секунды для постановочной смерти и падения. Активность и смерть связаны с реальными стадиями HisDeath 40/41/50/60, а moveOnce=-1 останавливает движение трупа. Календарного тупика нет; ускорение разрушило бы позу и фактическую регистрацию смерти.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_npc_idrenieodalyn_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "8386173f67047082ac0f32e17dc86c4f175aae793b68f8fb305fc6ed5df05489",
+    "status": "patched",
+    "category": "npc_return_event",
+    "reason_ru": "После предупреждения CantKill 110 Идрени возвращается при реальном уходе/смерти Хротдора и следующей смене ячейки, без обязательных семи общих игровых дней. Проверка состояния Хротдора, TR_m2_Ak_CantKill 110 и Mad2 сохранены; ни убийство, ни награда не подделываются. endDay оставлен в прежнем ABI сохранений.",
+    "edits": [
+      {
+        "line": 30,
+        "before": "\tif ( daysPassed >= endDay )",
+        "after": "\tif ( GetJournalIndex \"TR_m2_Ak_CantKill\" == 110 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_npc_jdaada",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "96bdf79889fa0ccb82e17e1aa45b344669155733ea9a9313f94acd741184149e",
+    "status": "patched",
+    "category": "zero_timescale_guard",
+    "reason_ru": "Освобождённый Дж'даада продолжает выдавать BrothChain 125, сбрасывать наручи и покидать интерьер по исходным условиям. В расчёте удаления снаружи добавлена ветвь TimeScale<=0: пауза общего времени больше не делит на ноль и не ломает скрипт. При ненулевом TimeScale исходная дистанция 7168 и нормализация времени полностью сохранены.",
+    "edits": [
+      {
+        "line": 43,
+        "before": "\t\t\tset GameHourCheck to ( ( GameHour - GameHourCheck ) * 30 / TimeScale )",
+        "after": "\t\t\tif ( TimeScale > 0 )\n\t\t\tset GameHourCheck to ( ( GameHour - GameHourCheck ) * 30 / TimeScale )\n\t\t\telse\n\t\t\t\tset GameHourCheck to 0\n\t\t\tendif"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_npc_nodgar",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "3c220a20ff69390dec7cf56d4190071cad697967820580a1df2b8c0adbf439fa",
+    "status": "reviewed_preserved",
+    "category": "economy_cooldown_preserved",
+    "reason_ru": "Нодгар: семь дней обновляют его кошелёк для игры в девять лунок, а не открывают продолжение MissingFriend. Удаление срока позволило бы постоянно получать новые ставки и золото; поэтому экономический лимит сохранён. Смерть по-прежнему переводит MissingFriend в 150 независимо от этого таймера.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_npc_oe_caros_cocceius",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "430a7090e5855faba0516e80804cca68ab012e0413dd27db96339e1274cc6f21",
+    "status": "reviewed_preserved",
+    "category": "dialogue_settling_interval",
+    "reason_ru": "Карос Кокцей: двухсекундный greetonce отделяет окончание разговора от следующего ForceGreeting; это ограниченная задержка GUI, не сутки ожидания. Сохранены смерть/окончание CourtWizard 310 и одноразовая постановка приветствия. Мгновенный вызов внутри закрывающегося диалога был бы менее надёжен.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_npc_yontuskushummu",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "a9d81019334e52893ed110bbbec09eb36cec86dd40c420ff367244217e5da06f",
+    "status": "reviewed_preserved",
+    "category": "exit_ai_with_cell_fallback",
+    "reason_ru": "Йонтус: выход AiTravel косметический, потому что ветвь CellChanged уже отключает NPC после завершённого Cano2; GetAIPackageDone не блокирует журнал или награду. Сохранены действительная смерть, последствия Cano2, болезни Cano6 и добровольная помощь 100 золотых. Полусекундный звук двери и ограничения удаления живого заложника не ускоряются.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_oe_hhontjulfdogscp",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "a19cda6ff23a3e328bb5be8d379bf5d113d6b430d48eddb910c9f09d7bfbdd9c",
+    "status": "patched",
+    "category": "combat_once_guard",
+    "reason_ru": "Собака Хонтъюлфа получает stanceOnce=1 сразу после начала боя: SetFight/StartCombat больше не повторяются каждый кадр и не сбрасывают AI-пакет. Пищевое окно 20 секунд и предупреждения 1/8/12 секунд сохранены как реальные варианты отвлечения и нападения, без ускорения боевой механики.",
+    "edits": [
+      {
+        "line": 88,
+        "before": "\t\tstartcombat, player",
+        "after": "\t\tstartcombat, player\n\t\tset stanceOnce to 1"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_oe_tg_karandiatimer",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "0ed30bb0708bd9ba5a32d68e130113a7e58c2f048ed0407235b2451ca9a4d764",
+    "status": "patched",
+    "category": "leave_return_instead_of_day",
+    "reason_ru": "Таймер Карандии больше не требует ожидания 24 общих игровых часов. По-прежнему необходимо действительно покинуть Salty Futtocks и вернуться: только после этого ставится смерть NPC и пять кусков шёлка, затем StopScript. Нативные control, Journal Fentus4 45 и проверка уже мёртвой Карандии исключают повторное выполнение.",
+    "edits": [
+      {
+        "line": 9,
+        "before": "\tset DayTarget to ( DaysPassed + 1 )",
+        "after": "\tset DayTarget to DaysPassed"
+      },
+      {
+        "line": 14,
+        "before": "If ( controlQ >= 1 )",
+        "after": "If ( controlQ == 0 )\n\tif ( GetDeadCount \"TR_m3_Karandia Corrux\" >= 1 )\n\t\tStopScript TR_m3_OE_TG_KarandiaTimer\n\t\treturn\n\tendif\n\tset controlQ to 1\nEndif"
+      },
+      {
+        "line": 15,
+        "before": "ElseIf ( DaysPassed < DayTarget )",
+        "after": ""
+      },
+      {
+        "line": 16,
+        "before": "ElseIf ( DaysPassed == DayTarget )",
+        "after": ""
+      },
+      {
+        "line": 17,
+        "before": "\tIf ( GameHour >= HourTarget )",
+        "after": ""
+      },
+      {
+        "line": 18,
+        "before": "\t\tset controlQ to 1",
+        "after": ""
+      },
+      {
+        "line": 19,
+        "before": "\tEndif",
+        "after": ""
+      },
+      {
+        "line": 20,
+        "before": "ElseIf ( DaysPassed > DayTarget )",
+        "after": ""
+      },
+      {
+        "line": 21,
+        "before": "\tset controlQ to 1",
+        "after": ""
+      },
+      {
+        "line": 22,
+        "before": "Endif",
+        "after": ""
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_oe_tg_raathimtrapsc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "edae5783966e0c08d824e52a2fdd86fa72edb68aac7d72ed8fa9c49e4f829149",
+    "status": "patched",
+    "category": "bounded_trap_cleanup",
+    "reason_ru": "После настоящего поражения Антио ловушка Раатима опускается на прежние 480 единиц за две секунды вместо сорока (скорость 240 вместо 12). Условия маски, Moranie3 20, смерти и управления trap остаются прежними. Ускорена только конечная механическая уборка уже завершённой схватки; награда и выбор исхода не меняются.",
+    "edits": [
+      {
+        "line": 58,
+        "before": "\tif ( timer >= 40 )",
+        "after": "\tif ( timer >= 2 )"
+      },
+      {
+        "line": 63,
+        "before": "\tset height to ( 12 * GetSecondsPassed )",
+        "after": "\tset height to ( 240 * GetSecondsPassed )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_oe_q_murderousknight",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "85b5fa612d3e4f887f3d78c8260f8b5edaf8ea469ac60000cef6646f883294a5",
+    "status": "reviewed_preserved",
+    "category": "combat_scene_cadence",
+    "reason_ru": "Первый убийца Унесы включается только в HorseGone 9 по дистанции, действительно начинает бой с Унесой и фиксирует собственную смерть как 14. Семисекундная реплика и отрицательный таймер после смерти Унесы предотвращают повторные крики; это не ожидание следующего дня. Боевой исход сохраняется фактическим.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_oe_q_murderousknight2",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "a010f6ed1a1b2955d179d76112b995376d96d196a703fdcdf9336a5b7db670fc",
+    "status": "patched",
+    "category": "duplicate_journal_event",
+    "reason_ru": "Во второй сцене HorseGone удалена повторная идентичная запись Journal 12 после StopCombat. Шестисекундная постановочная пауза и прекращение боя с SetFight 0 сохранены, как и исходная стадия 11; теперь один фактический переход создаёт одну запись, уменьшая дублирование надёжной доставки.",
+    "edits": [
+      {
+        "line": 64,
+        "before": "\t\t\t\tJournal, \"TR_m3_OE_WhereHorseGone\", 12",
+        "after": "; BTWQuest: Journal 12 was already emitted above in this transition."
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_oth_tt_punavit_4_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "b7d00a61f02f09354bc96d575116a5dc1496a9d4ceb8f97fa2d9aa90a48cfb93",
+    "status": "patched",
+    "category": "activation_instead_of_deadline",
+    "reason_ru": "Огонь Пунави превращён из десятисекундного испытания в явную активацию с ведром: исчезновение ячейки/задержка сети не выдаёт провал 65. Подтверждение, наличие и списание одного ведра, пар, звук и Journal 60 сохранены. Сохранение со старым провалом 65 можно возобновить активацией этого же огня: индекс возвращается к 55, но победа без ведра не выдаётся.",
+    "edits": [
+      {
+        "line": 14,
+        "before": "if ( GetDisabled )",
+        "after": "\tif ( GetJournalIndex TR_m3_Oth_TT_4 == 65 )\n\t\tEnable\n\t\tset State to 1\n\telseif ( GetJournalIndex TR_m3_Oth_TT_4 >= 100 )"
+      },
+      {
+        "line": 21,
+        "before": "\tif ( GetJournalIndex TR_m3_Oth_TT_4 == 55 )",
+        "after": "\tif ( GetJournalIndex \"TR_m3_Oth_TT_4\" == 65 )\n\t\tSetJournalIndex \"TR_m3_Oth_TT_4\" 55\n\t\tset State to 1\n\tendif\n\tif ( GetJournalIndex TR_m3_Oth_TT_4 == 55 )"
+      },
+      {
+        "line": 36,
+        "before": "\t\tplayer->RemoveItem TR_m3_Oth_TT_WaterBucket 1",
+        "after": "\t\tif ( GetJournalIndex TR_m3_Oth_TT_4 != 55 )\n\t\t\tset MessageOn to 0\n\t\t\treturn\n\t\tendif\n\t\tif ( player->GetItemCount TR_m3_Oth_TT_WaterBucket < 1 )\n\t\t\tset MessageOn to 0\n\t\t\treturn\n\t\tendif\n\t\tplayer->RemoveItem TR_m3_Oth_TT_WaterBucket 1"
+      },
+      {
+        "line": 56,
+        "before": "if ( CellChanged )",
+        "after": "; BTWQuest: changing a cell does not fail an unextinguished fire."
+      },
+      {
+        "line": 57,
+        "before": "\tif ( state > 0 )",
+        "after": ""
+      },
+      {
+        "line": 58,
+        "before": "\t\tif ( state < 3 )",
+        "after": ""
+      },
+      {
+        "line": 59,
+        "before": "\t\t\tset state to 3 ; Skip to failure if player leaves int and returns",
+        "after": ""
+      },
+      {
+        "line": 60,
+        "before": "\t\tendif",
+        "after": ""
+      },
+      {
+        "line": 61,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 62,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 70,
+        "before": "if ( state == 1 )",
+        "after": "; BTWQuest: wait for the confirmed bucket activation; no timed countdown."
+      },
+      {
+        "line": 71,
+        "before": "\tset timer to timer + GetSecondsPassed",
+        "after": ""
+      },
+      {
+        "line": 72,
+        "before": "\tif ( timer > 6 )",
+        "after": ""
+      },
+      {
+        "line": 73,
+        "before": "\t\tset state to 2",
+        "after": ""
+      },
+      {
+        "line": 74,
+        "before": "\tendif\t",
+        "after": ""
+      },
+      {
+        "line": 75,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 77,
+        "before": "if ( state == 2 )",
+        "after": ""
+      },
+      {
+        "line": 78,
+        "before": "\tset timer to timer + GetSecondsPassed",
+        "after": ""
+      },
+      {
+        "line": 79,
+        "before": "\tif ( timer > 10 )",
+        "after": ""
+      },
+      {
+        "line": 80,
+        "before": "\t\tset state to 3",
+        "after": ""
+      },
+      {
+        "line": 81,
+        "before": "\telseif ( timer > 9 )",
+        "after": ""
+      },
+      {
+        "line": 82,
+        "before": "\t\tif ( lastsec != 3 )",
+        "after": ""
+      },
+      {
+        "line": 83,
+        "before": "\t\t\tMessageBox \"    1    \"",
+        "after": ""
+      },
+      {
+        "line": 84,
+        "before": "\t\t\tset lastsec to 3",
+        "after": ""
+      },
+      {
+        "line": 85,
+        "before": "\t\tendif",
+        "after": ""
+      },
+      {
+        "line": 86,
+        "before": "\telseif ( timer > 8 )",
+        "after": ""
+      },
+      {
+        "line": 87,
+        "before": "\t\tif ( lastsec != 2 )",
+        "after": ""
+      },
+      {
+        "line": 88,
+        "before": "\t\t\tMessageBox \"    2    \"",
+        "after": ""
+      },
+      {
+        "line": 89,
+        "before": "\t\t\tset lastsec to 2",
+        "after": ""
+      },
+      {
+        "line": 90,
+        "before": "\t\tendif",
+        "after": ""
+      },
+      {
+        "line": 91,
+        "before": "\telseif ( timer > 7 )",
+        "after": ""
+      },
+      {
+        "line": 92,
+        "before": "\t\tif ( lastsec != 1 )",
+        "after": ""
+      },
+      {
+        "line": 93,
+        "before": "\t\t\tMessageBox \"    3    \"",
+        "after": ""
+      },
+      {
+        "line": 94,
+        "before": "\t\t\tset lastsec to 1",
+        "after": ""
+      },
+      {
+        "line": 95,
+        "before": "\t\tendif",
+        "after": ""
+      },
+      {
+        "line": 96,
+        "before": "\tendif\t",
+        "after": ""
+      },
+      {
+        "line": 97,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 99,
+        "before": ";boil over",
+        "after": "; BTWQuest: no automatic deadline failure."
+      },
+      {
+        "line": 100,
+        "before": "if ( state == 3 )",
+        "after": ""
+      },
+      {
+        "line": 101,
+        "before": "\tPlaySound3D \"potion fail\"",
+        "after": ""
+      },
+      {
+        "line": 102,
+        "before": "\tJournal TR_m3_Oth_TT_4 65",
+        "after": ""
+      },
+      {
+        "line": 103,
+        "before": "\tset state to 4",
+        "after": ""
+      },
+      {
+        "line": 104,
+        "before": "endif",
+        "after": ""
+      }
+    ],
+    "checks": [
+      {
+        "kind": "not_contains",
+        "text": "Journal \"TR_m3_Oth_TT_4\" 65"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_oth_tt_harp_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "6fa2452f2ba928a8b0e7d812dc40440a742f4eb619d35be80da7366002dfcd0c",
+    "status": "reviewed_preserved",
+    "category": "weather_audio_polling",
+    "reason_ru": "Арфа требует смерти гуара и соответствующей стадии ремонта; погода влияет только на проигрываемый звук после завершения. Проверка погоды раз в 60 секунд снижает нагрузку, а doOnce/CellChanged ограничивают подношения и звук. Этот интервал не блокирует никакой квестовый переход и сохранён.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_rd_marlene_move_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "24439ff659dce2bd75ad17a262268da1ba1ab4ecab1a8372f0ab2ff9c0063ed9",
+    "status": "patched",
+    "category": "month_boundary_wait_removed",
+    "reason_ru": "Перемещение Марлен после квестового запуска выполняется, когда игрок действительно покинул тюрьму и Дралер Илви жив. Убрана проверка Day<=MyDay и часа: на границе месяца она могла блокировать скрипт до следующего месяца. Journal Drinkstealrant 95, подлинные PositionCell и StopScript сохранены.",
+    "edits": [
+      {
+        "line": 13,
+        "before": "if ( Day <= MyDay )",
+        "after": "; BTWQuest: quest-started move waits for leaving the prison, not the shared date."
+      },
+      {
+        "line": 14,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 15,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 17,
+        "before": "if ( Day == MyDay + 1 )",
+        "after": ""
+      },
+      {
+        "line": 18,
+        "before": "\tif ( GameHour < MyHour )",
+        "after": ""
+      },
+      {
+        "line": 19,
+        "before": "\t\treturn",
+        "after": ""
+      },
+      {
+        "line": 20,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 21,
+        "before": "endif",
+        "after": ""
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_rd_q_ejp_tgt1sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "35af0fd01c73bde1d2c5e3670a375efecef9c7858a80bb26274eb06da9d41191",
+    "status": "patched",
+    "category": "quest_wait_event_ready",
+    "reason_ru": "Первая стадия ExtPunish после запуска не ждёт сутки общего мира. Сохранена настоящая проверка живого Дралера Илви; только затем выдаётся 280, запускается второй скрипт и останавливается первый. Инициализационный возврат оставляет раздельные кадры и существующие локальные переменные.",
+    "edits": [
+      {
+        "line": 11,
+        "before": "if ( DayTarget > DaysPassed )",
+        "after": "; BTWQuest: no calendar gate after the quest explicitly starts this script."
+      },
+      {
+        "line": 12,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 13,
+        "before": "elseif ( DayTarget == DaysPassed )",
+        "after": ""
+      },
+      {
+        "line": 14,
+        "before": "\tif ( GameHour <= HourTarget )",
+        "after": ""
+      },
+      {
+        "line": 15,
+        "before": "\t\treturn",
+        "after": ""
+      },
+      {
+        "line": 16,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 17,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 20,
+        "before": "\tset DayTarget to ( DaysPassed + 1 )",
+        "after": "\tset DayTarget to DaysPassed"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_rd_q_ejp_tgt2sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "8d9e1fe2ebee92f6e53c548cd861cf75ef76c51d683a0fe7c6f47e9cafe6d778",
+    "status": "patched",
+    "category": "quest_wait_event_ready",
+    "reason_ru": "Второй ExtPunish больше не требует семь дней: его запускает только первая стадия после живого Дралера и перехода 280. После отдельного кадра инициализации он выдаёт 300 и StopScript ровно по исходной once-цепочке. Предметные и денежные Result диалога не затрагиваются.",
+    "edits": [
+      {
+        "line": 10,
+        "before": "if ( DayTarget > DaysPassed )",
+        "after": "; BTWQuest: previous quest stage starts this continuation explicitly."
+      },
+      {
+        "line": 11,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 12,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 15,
+        "before": "\tset DayTarget to ( DaysPassed + 7 )",
+        "after": "\tset DayTarget to DaysPassed"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_tt_dar_2_sand_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "7e8731bb6c217fad62d2136db5ccfd1a339ed3675e50f305e89077ed4de71086",
+    "status": "reviewed_preserved",
+    "category": "item_gated_barrier_animation",
+    "reason_ru": "Песчаная преграда Dar2 открывается только по активации с одной из трёх разрешённых лопат при стадии 10. Пять секунд двигают реальные колонны, а Journal 30 дополнительно требует смерти четырёх жуков. Таймер механической анимации и closed/doOnce сохранены: их обнуление оставило бы колонны в геометрии прохода.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_tt_rip_garvstele_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "93725a40a29a8f8a7845ad5f46b794124a128dad674e4812349d9e22b280cfe2",
+    "status": "reviewed_preserved",
+    "category": "healing_ritual_sequence",
+    "reason_ru": "Оживление Гарвса использует конечные интервалы 7/10 секунд для падения, лечения и подъёма. Journal RIP2 150 появляется только в нужном глобальном состоянии ритуала; перемещения Далы и Гарвса ограничены журналом RIP1 и doOnce. Нет GetAIPackageDone или календарного дня, поэтому интервалы визуальной сцены сохранены.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_vh_bardsvampire",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "21492dede2ab6a7739c11136ff4e460d20c76619d70ba6df1ff0ffb7e167ed63",
+    "status": "reviewed_preserved",
+    "category": "vampire_state_polling",
+    "reason_ru": "Вампир для BardsTale фиксирует настоящую смерть как 30 и добавляет пыль один раз через OnDeath. Проверка раз в секунду меняет солнечный урон/пепельные способности и следит за заражением; это механика вампиризма, а не задержка выдачи задания. Её ускорение увеличило бы нагрузку и могло бы сломать модель головы.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_q_3_burglar_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "316da2e906b378c201ef719b28408fb8b1b06897c11b7f530078af533e6b4e64",
+    "status": "patched",
+    "category": "burglary_capture_scene_and_ai_recovery",
+    "reason_ru": "Копия босморского вора больше не удаляется при CellChanged и не считает меню/скачок общего времени побегом. Захват через убеждение, нокаут, паралич, Command, предметы и реальные боевые исходы сохранены. Убрано необязательное затемнение: захват не меняет GameHour и не удерживает DisablePlayerControls до прихода капитана, в том числе при уходе из ячейки. У каждого сценического AiTravel есть конечный тайм-аут 8 секунд с переносом только к его же исходной цели; тайм-аут двигает актёра, а не выдаёт журнал захвата. Фазы остаются ElseIf и не проходят всё движение в одном кадре. Watchdog постоянно сбрасывает timer/unlocktimer и не выполняет движение при GetTarget player, обнажённом оружии, подготовленной магии или параличе. Guard расположен после OnDeath и всех способов захвата, внутри Journal<40: он не теряет настоящую смерть/захват и не мешает конвоированию после Journal100. GetCurrentAIPackage==5 намеренно не используется: native TES3MP081 возвращает последний обычный AI-пакет и скрывает Combat.",
+    "edits": [
+      {
+        "line": 38,
+        "before": "If ( CellChanged == 1 )\t\t\t\t\t\t\t\t\t\t;make sure he doesn't stay stuck in the cell",
+        "after": "If ( GetPCCell \"Bosmora, Indoril Vault\" == 0 )\n\tReturn\nEndif"
+      },
+      {
+        "line": 39,
+        "before": "\tDisable",
+        "after": ""
+      },
+      {
+        "line": 40,
+        "before": "\tReturn",
+        "after": ""
+      },
+      {
+        "line": 41,
+        "before": "Endif",
+        "after": ""
+      },
+      {
+        "line": 61,
+        "before": "If ( TheTime == 0 )",
+        "after": "If ( MenuMode == 1 )\n\tReturn\nEndif"
+      },
+      {
+        "line": 62,
+        "before": "\tset TheTime to GameHour",
+        "after": ""
+      },
+      {
+        "line": 63,
+        "before": "Endif",
+        "after": ""
+      },
+      {
+        "line": 64,
+        "before": "If ( MenuMode == 1 )",
+        "after": ""
+      },
+      {
+        "line": 65,
+        "before": "\tset LookAtTheTime to ( GameHour - TheTime )",
+        "after": ""
+      },
+      {
+        "line": 66,
+        "before": "\tif ( LookAtTheTime > 0.5 )\t\t\t\t\t\t\t\t;before the usual return, check if time jumps while in MenuMode",
+        "after": ""
+      },
+      {
+        "line": 67,
+        "before": "\t\tset PCResting to 1\t\t\t\t\t\t\t\t\t;if so it means the player's resting",
+        "after": ""
+      },
+      {
+        "line": 68,
+        "before": "\telseif ( LookAtTheTime < -0.5 )",
+        "after": ""
+      },
+      {
+        "line": 69,
+        "before": "\t\tset PCResting to 1",
+        "after": ""
+      },
+      {
+        "line": 70,
+        "before": "\telse",
+        "after": ""
+      },
+      {
+        "line": 71,
+        "before": "\t\tset PCResting to 0",
+        "after": ""
+      },
+      {
+        "line": 72,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 73,
+        "before": "\tIf ( PCResting == 1 )",
+        "after": ""
+      },
+      {
+        "line": 74,
+        "before": "\t\tIf ( GetJournalIndex \"TR_m3_Bo_Burglar2\" < 40 )",
+        "after": ""
+      },
+      {
+        "line": 75,
+        "before": "\t\t\tIf ( GameHour >= 20 )\t\t\t\t\t\t\t\t;in case the PC starts resting (loitering) AFTER this NPC is placed,",
+        "after": ""
+      },
+      {
+        "line": 76,
+        "before": "\t\t\t\tset TR_m3_q_3_thieving to 0\t\t\t\t;he shant be hanging around any longer",
+        "after": ""
+      },
+      {
+        "line": 77,
+        "before": "\t\t\t\tset dead to 1",
+        "after": ""
+      },
+      {
+        "line": 78,
+        "before": "\t\t\t\tDisable",
+        "after": ""
+      },
+      {
+        "line": 79,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 80,
+        "before": "\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 81,
+        "before": "\tEndif",
+        "after": ""
+      },
+      {
+        "line": 82,
+        "before": "\tReturn",
+        "after": ""
+      },
+      {
+        "line": 83,
+        "before": "Endif",
+        "after": ""
+      },
+      {
+        "line": 84,
+        "before": "set TheTime to GameHour",
+        "after": ""
+      },
+      {
+        "line": 179,
+        "before": "If ( FadeToBlack == 1 )",
+        "after": "If ( FadeToBlack == 1 )\n\tset FadeToBlack to 4\nElseIf ( FadeToBlack == 2 )\n\tEnablePlayerControls\n\tFadeIn 0.8\n\tset FadeToBlack to 4\nElseIf ( FadeToBlack == 3 )\n\tEnablePlayerControls\n\tFadeIn 0.8\n\tset FadeToBlack to 4\nEndif"
+      },
+      {
+        "line": 180,
+        "before": "\tIf ( GameHour > 22 )\t\t\t\t\t\t\t\t\t\t\t;cancel in the unlikely case that the thievery was stretched for hours and the capn's already in",
+        "after": ""
+      },
+      {
+        "line": 181,
+        "before": "\t\tSet FadeToBlack to 0",
+        "after": ""
+      },
+      {
+        "line": 182,
+        "before": "\tElse",
+        "after": ""
+      },
+      {
+        "line": 183,
+        "before": "\t\tDisablePlayerControls",
+        "after": ""
+      },
+      {
+        "line": 184,
+        "before": "\t\tFadeOut 0.8",
+        "after": ""
+      },
+      {
+        "line": 185,
+        "before": "\t\tset timer to 0",
+        "after": ""
+      },
+      {
+        "line": 186,
+        "before": "\t\tset FadeToBlack to 2",
+        "after": ""
+      },
+      {
+        "line": 187,
+        "before": "\tEndif",
+        "after": ""
+      },
+      {
+        "line": 188,
+        "before": "ElseIf ( FadeToBlack == 2 )",
+        "after": ""
+      },
+      {
+        "line": 189,
+        "before": "\tset timer to ( timer + GetSecondsPassed )",
+        "after": ""
+      },
+      {
+        "line": 190,
+        "before": "\tIf ( timer > 1 )",
+        "after": ""
+      },
+      {
+        "line": 191,
+        "before": "\t\tset GameHour to 21.999\t\t\t\t\t\t\t\t\t;cut to the Captain entering",
+        "after": ""
+      },
+      {
+        "line": 192,
+        "before": "\t\tset FadeToBlack to 3",
+        "after": ""
+      },
+      {
+        "line": 193,
+        "before": "\tEndif",
+        "after": ""
+      },
+      {
+        "line": 194,
+        "before": "ElseIf ( FadeToBlack == 3 )",
+        "after": ""
+      },
+      {
+        "line": 195,
+        "before": "\tset timer to ( timer + GetSecondsPassed )",
+        "after": ""
+      },
+      {
+        "line": 196,
+        "before": "\tIf ( timer > 2 )",
+        "after": ""
+      },
+      {
+        "line": 197,
+        "before": "\t\t;EnablePlayerControls\t\t\t\t\t\t\t\t\t;4o4 player controls stay disabled to prevent them from leaving before his dialogue",
+        "after": ""
+      },
+      {
+        "line": 198,
+        "before": "\t\tFadeIn 0.8",
+        "after": ""
+      },
+      {
+        "line": 199,
+        "before": "\t\tset FadeToBlack to 4",
+        "after": ""
+      },
+      {
+        "line": 200,
+        "before": "\tEndif",
+        "after": ""
+      },
+      {
+        "line": 201,
+        "before": "Endif",
+        "after": ""
+      },
+      {
+        "line": 206,
+        "before": "If ( GetJournalIndex \"TR_m3_Bo_Burglar2\" < 40 )",
+        "after": "If ( GetJournalIndex \"TR_m3_Bo_Burglar2\" < 40 )\n\tIf ( GetTarget player == 1 )\n\t\tset timer to 0\n\t\tset unlocktimer to 0\n\t\tReturn\n\tEndif\n\tIf ( GetWeaponDrawn == 1 )\n\t\tset timer to 0\n\t\tset unlocktimer to 0\n\t\tReturn\n\tEndif\n\tIf ( GetSpellReadied == 1 )\n\t\tset timer to 0\n\t\tset unlocktimer to 0\n\t\tReturn\n\tEndif\n\tIf ( GetParalysis == 1 )\n\t\tset timer to 0\n\t\tset unlocktimer to 0\n\t\tReturn\n\tEndif"
+      },
+      {
+        "line": 222,
+        "before": "\t\t\tset state to 1",
+        "after": "\t\t\tset state to 1\n\t\t\tset timer to 0"
+      },
+      {
+        "line": 230,
+        "before": "\t\tElseIf ( state == 2 )",
+        "after": "\t\tElseIf ( state == 2 )\n\t\t\tset timer to ( timer + GetSecondsPassed )\n\t\t\tIf ( \"TR_m3_q_3_VaultDoor02\".isOpen == 1 )\n\t\t\t\tIf ( timer > 1 )\n\t\t\t\t\tAiTravel 3800 3845 12350 1\n\t\t\t\t\tset state to 6\n\t\t\t\t\tset timer to 0\n\t\t\t\tEndif\n\t\t\tElseIf ( unlocktimer == 0 )\n\t\t\t\tset DoorIsOpen to GetAIPackageDone\n\t\t\t\tIf ( timer > 8 )\n\t\t\t\t\tSetPos X 4400\n\t\t\t\t\tSetPos Y 4200\n\t\t\t\t\tSetPos Z 12350\n\t\t\t\t\tset DoorIsOpen to 1\n\t\t\t\tEndif\n\t\t\t\tIf ( DoorIsOpen == 1 )\n\t\t\t\t\tIf ( \"TR_m3_q_3_VaultDoor02\"->GetLocked == 1 )\n\t\t\t\t\t\tAiWander 0 0 0 0 0 0 0 0 0\n\t\t\t\t\t\tset unlocktimer to 0.1\n\t\t\t\t\t\t\"TR_m3_q_3_VaultDoor02\"->PlaySound3D \"Open Lock\"\n\t\t\t\t\tElse\n\t\t\t\t\t\tSet \"TR_m3_q_3_VaultDoor02\".beOpen to 1\n\t\t\t\t\t\tAiTravel 3800 3845 12350 1\n\t\t\t\t\t\tset state to 6\n\t\t\t\t\t\tset timer to 0\n\t\t\t\t\tEndif\n\t\t\t\tEndif\n\t\t\tElse\n\t\t\t\tset unlocktimer to ( unlocktimer + GetSecondsPassed )\n\t\t\t\tIf ( unlocktimer > 2 )\n\t\t\t\t\t\"TR_m3_q_3_VaultDoor02\"->PlaySound3D \"Open Lock\"\n\t\t\t\t\t\"TR_m3_q_3_VaultDoor02\"->Unlock\n\t\t\t\t\tSet \"TR_m3_q_3_VaultDoor02\".beOpen to 1\n\t\t\t\t\tset state to 3\n\t\t\t\t\tset timer to 0\n\t\t\t\t\tset unlocktimer to 0\n\t\t\t\tEndif\n\t\t\tEndif"
+      },
+      {
+        "line": 231,
+        "before": "\t\t\tIf ( \"TR_m3_q_3_VaultDoor02\".isOpen == 1 )\t\t;if it's already open, or PC opens it now, he'll run away",
+        "after": ""
+      },
+      {
+        "line": 232,
+        "before": "\t\t\t\tset timer to ( timer + GetSecondsPassed )",
+        "after": ""
+      },
+      {
+        "line": 233,
+        "before": "\t\t\t\tIf ( timer > 1 )",
+        "after": ""
+      },
+      {
+        "line": 234,
+        "before": "\t\t\t\t\tAiTravel 3800, 3845, 12350, 1",
+        "after": ""
+      },
+      {
+        "line": 235,
+        "before": "\t\t\t\t\tset state to 6",
+        "after": ""
+      },
+      {
+        "line": 236,
+        "before": "\t\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 237,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 238,
+        "before": "\t\t\tIf ( GetAIPackageDone == 1 )",
+        "after": ""
+      },
+      {
+        "line": 239,
+        "before": "\t\t\t\tIf ( \"TR_m3_q_3_VaultDoor02\"->GetLocked == 1 )",
+        "after": ""
+      },
+      {
+        "line": 240,
+        "before": "\t\t\t\t\tAiWander 0 0 0 0 0 0 0 0 0",
+        "after": ""
+      },
+      {
+        "line": 241,
+        "before": "\t\t\t\t\tset unlocktimer to 0.1\t\t\t\t\t\t\t;starts unlocking",
+        "after": ""
+      },
+      {
+        "line": 242,
+        "before": "\t\t\t\t\t\"TR_m3_q_3_VaultDoor02\"->PlaySound3D \"Open Lock\"",
+        "after": ""
+      },
+      {
+        "line": 243,
+        "before": "\t\t\t\tElse\t\t\t\t\t\t\t\t\t\t\t\t\t;if it was already unlocked, he smells a rat when opening it and heads back out",
+        "after": ""
+      },
+      {
+        "line": 244,
+        "before": "\t\t\t\t\tSet \"TR_m3_q_3_VaultDoor02\".beOpen to 1",
+        "after": ""
+      },
+      {
+        "line": 245,
+        "before": "\t\t\t\t\tAiTravel 3800, 3845, 12350, 1",
+        "after": ""
+      },
+      {
+        "line": 246,
+        "before": "\t\t\t\t\tset state to 6",
+        "after": ""
+      },
+      {
+        "line": 247,
+        "before": "\t\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 248,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 249,
+        "before": "\t\t\tIf ( unlocktimer > 0 )",
+        "after": ""
+      },
+      {
+        "line": 250,
+        "before": "\t\t\t\tset unlocktimer to ( unlocktimer + GetSecondsPassed )",
+        "after": ""
+      },
+      {
+        "line": 251,
+        "before": "\t\t\t\tif ( unlocktimer > 2 )",
+        "after": ""
+      },
+      {
+        "line": 252,
+        "before": "\t\t\t\t\t\"TR_m3_q_3_VaultDoor02\"->PlaySound3D \"Open Lock\"",
+        "after": ""
+      },
+      {
+        "line": 253,
+        "before": "\t\t\t\t\t\"TR_m3_q_3_VaultDoor02\"->Unlock\t\t\t;opens it",
+        "after": ""
+      },
+      {
+        "line": 254,
+        "before": "\t\t\t\t\tSet \"TR_m3_q_3_VaultDoor02\".beOpen to 1",
+        "after": ""
+      },
+      {
+        "line": 255,
+        "before": "\t\t\t\t\tset state to 3",
+        "after": ""
+      },
+      {
+        "line": 256,
+        "before": "\t\t\t\tendif",
+        "after": ""
+      },
+      {
+        "line": 257,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 258,
+        "before": "\t\tElseIf ( state == 3 )",
+        "after": "\t\tElseIf ( state == 3 )\n\t\t\tset timer to ( timer + GetSecondsPassed )\n\t\t\tif ( timer > 2 )\n\t\t\t\tSet \"TR_m3_q_3_VaultDoor02\".beOpen to 1\n\t\t\t\tAiTravel 3850, 4400, 12086, 1\n\t\t\t\tset state to 4\n\t\t\t\tset timer to 0\n\t\t\tendif"
+      },
+      {
+        "line": 259,
+        "before": "\t\t\tIf ( \"TR_m3_q_3_VaultDoor02\".isOpen == 0 )",
+        "after": ""
+      },
+      {
+        "line": 260,
+        "before": "\t\t\tElse\t\t\t\t\t\t\t\t\t\t\t\t\t\t;have to condition it in that contrived way or it crashes. (?_?) - aitravel gets called on door?",
+        "after": ""
+      },
+      {
+        "line": 261,
+        "before": "\t\t\t\tAiTravel 3850, 4400, 12086, 1\t\t\t\t\t;walks a bit down there",
+        "after": ""
+      },
+      {
+        "line": 262,
+        "before": "\t\t\t\tset state to 4",
+        "after": ""
+      },
+      {
+        "line": 263,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 265,
+        "before": "\t\t\tIf ( GetAIPackageDone == 1 )",
+        "after": "\t\t\tset timer to ( timer + GetSecondsPassed )\n\t\t\tset DoorIsOpen to GetAIPackageDone\n\t\t\tif ( timer > 8 )\n\t\t\t\tSetPos X 3850\n\t\t\t\tSetPos Y 4400\n\t\t\t\tSetPos Z 12086\n\t\t\t\tset DoorIsOpen to 1\n\t\t\tendif\n\t\t\tIf ( DoorIsOpen == 1 )"
+      },
+      {
+        "line": 267,
+        "before": "\t\t\t\tset state to 5",
+        "after": "\t\t\t\tset state to 5\n\t\t\tset timer to 0"
+      },
+      {
+        "line": 270,
+        "before": "\t\t\tIf ( GetAIPackageDone == 1 )",
+        "after": "\t\t\tset timer to ( timer + GetSecondsPassed )\n\t\t\tset DoorIsOpen to GetAIPackageDone\n\t\t\tif ( timer > 8 )\n\t\t\t\tSetPos X 4380\n\t\t\t\tSetPos Y 4400\n\t\t\t\tSetPos Z 12350\n\t\t\t\tset DoorIsOpen to 1\n\t\t\tendif\n\t\t\tIf ( DoorIsOpen == 1 )"
+      },
+      {
+        "line": 272,
+        "before": "\t\t\t\tset state to 6",
+        "after": "\t\t\t\tset state to 6\n\t\t\tset timer to 0"
+      },
+      {
+        "line": 275,
+        "before": "\t\t\tIf ( GetAIPackageDone == 1 )\t\t\t\t\t\t;and, if uninterrupted so far, leaves",
+        "after": "\t\t\tset timer to ( timer + GetSecondsPassed )\n\t\t\tset DoorIsOpen to GetAIPackageDone\n\t\t\tif ( timer > 8 )\n\t\t\t\tSetPos X 3800\n\t\t\t\tSetPos Y 3845\n\t\t\t\tSetPos Z 12350\n\t\t\t\tset DoorIsOpen to 1\n\t\t\tendif\n\t\t\tIf ( DoorIsOpen == 1 )"
+      },
+      {
+        "line": 292,
+        "before": "\t\tset state to 8",
+        "after": "\t\tset state to 8\n\t\t\tset timer to 0"
+      },
+      {
+        "line": 294,
+        "before": "\t\tIf ( GetAIPackageDone == 1 )",
+        "after": "\t\tset timer to ( timer + GetSecondsPassed )\n\t\tset DoorIsOpen to GetAIPackageDone\n\t\tif ( timer > 8 )\n\t\t\tSetPos X 3800\n\t\t\tSetPos Y 3845\n\t\t\tSetPos Z 12350\n\t\t\tset DoorIsOpen to 1\n\t\tendif\n\t\tIf ( DoorIsOpen == 1 )"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "not_contains",
+        "text": "set GameHour to"
+      },
+      {
+        "kind": "not_contains",
+        "text": "\n\tDisablePlayerControls"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_q_3_captain_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "02340f647274f6420354c2508c8d77edcd9c5fc52ad056e8bd0f2db9975470bc",
+    "status": "patched",
+    "category": "captain_greeting_retry",
+    "reason_ru": "Капитан больше не повторяет ForceGreeting каждый кадр при расстоянии<250: ближний повтор ограничен одной секундой и сбрасывает timer после попытки. Исходный восьмисекундный запасной путь при застрявшем AiTravel, OnDeath/Journal96, состояние разговора2 и получение награды у оригинального Реламуса сохранены. Безусловное восстановление управления вне исходного state2 не добавляется: новая сцена вора не отключает управление.",
+    "edits": [
+      {
+        "line": 66,
+        "before": "\tElseIf ( GetDistance, Player < 250 )",
+        "after": "\tElseIf ( GetDistance, Player < 250 )\n\t\tIf ( timer < 1 )\n\t\t\tReturn\n\t\tEndif"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_q_3_global",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "0fb11adafc3144daf088fdf27e8926efa78867632c9840b099eb8177e5d4fce0",
+    "status": "patched",
+    "category": "burglary_event_state_machine",
+    "reason_ru": "Босморская ловушка заменяет общие сутки и часы на пять последовательных состояний: подготовка, прибытие в Vault, реальная подготовка Арарвина, встреча с вором, появление капитана. Вор создаётся один раз после getmoving>=10 хранителя либо фактической смерти хранителя, только внутри исходной ячейки. Неудачи 25/26/27 из-за опоздания/выхода удалены; старые такие индексы возобновляются только при возвращении в Vault. Убийство/захват/побег вора остаются настоящими; 43 допустим только при уже мёртвом оригинале Баламуса, 44 — после фактического ухода копии. Капитан, возврат стражи, слухи и StopScript одноразовы. Ни наград, ни мирового GameHour скрипт не меняет.",
+    "edits": [
+      {
+        "line": 27,
+        "before": "",
+        "after": "; BTWQuest: event-driven stakeout, one transition per frame.\nIf ( MenuMode )\n\tReturn\nEndif\nIf ( GetJournalIndex \"TR_m3_Bo_Burglar2\" >= 95 )\n\tSet TR_m3_q_3_guardsGone to -1\n\tset TR_m3_q_3_rumour to 0\n\tStopScript \"TR_m3_q_3_global\"\n\tReturn\nEndif\nIf ( GetJournalIndex \"TR_m3_Bo_Burglar2\" < 10 )\n\tStopScript \"TR_m3_q_3_global\"\n\tReturn\nEndif\nIf ( GetPCCell \"Bosmora, Indoril Vault\" )\n\tIf ( GetJournalIndex \"TR_m3_Bo_Burglar2\" >= 25 )\n\t\tIf ( GetJournalIndex \"TR_m3_Bo_Burglar2\" <= 27 )\n\t\t\tSetJournalIndex \"TR_m3_Bo_Burglar2\" 20\n\t\t\tset state to 1\n\t\tEndif\n\tEndif\nEndif\nIf ( state == 0 )\n\tset TR_m3_q_3_rumour to 1\n\tSet TR_m3_q_3_guardsGone to 1\n\tset state to 1\n\tReturn\nElseIf ( state == 1 )\n\tIf ( GetPCCell \"Bosmora, Indoril Vault\" )\n\t\tIf ( GetJournalIndex \"TR_m3_Bo_Burglar2\" < 20 )\n\t\t\tJournal \"TR_m3_Bo_Burglar2\" 20\n\t\tEndif\n\t\tset state to 2\n\tEndif\n\tReturn\nElseIf ( state == 2 )\n\tIf ( GetPCCell \"Bosmora, Indoril Vault\" == 0 )\n\t\tReturn\n\tEndif\n\tset NoThief to 0\n\tIf ( GetDeadCount \"TR_m3_Ararvyne_Saram\" > 0 )\n\t\tset NoThief to 1\n\tElseIf ( \"TR_m3_Ararvyne_Saram\".getmoving >= 10 )\n\t\tIf ( GetJournalIndex \"TR_m3_Bo_Burglar2\" >= 21 )\n\t\t\tset NoThief to 1\n\t\tEndif\n\tEndif\n\tIf ( NoThief == 1 )\n\t\tset TR_m3_q_3_guardsGone to 2\n\t\tIf ( GetDeadCount \"TR_m3_Balamus_Arthre\" > 0 )\n\t\t\tJournal \"TR_m3_Bo_Burglar2\" 43\n\t\t\tset state to 4\n\t\tElse\n\t\t\tPlaceItemCell \"TR_m3_q_3_Burglar\" \"Bosmora, Indoril Vault\" 3800 3845 12350 15\n\t\t\tset TR_m3_q_3_thieving to 1\n\t\t\tset state to 3\n\t\tEndif\n\tEndif\n\tReturn\nElseIf ( state == 3 )\n\tIf ( GetPCCell \"Bosmora, Indoril Vault\" == 0 )\n\t\tReturn\n\tEndif\n\tIf ( GetJournalIndex \"TR_m3_Bo_Burglar2\" >= 40 )\n\t\tset state to 4\n\tElseIf ( TR_m3_q_3_thieving == 0 )\n\t\tJournal \"TR_m3_Bo_Burglar2\" 44\n\t\tset state to 4\n\tEndif\n\tReturn\nElseIf ( state == 4 )\n\tIf ( GetPCCell \"Bosmora, Indoril Vault\" == 0 )\n\t\tReturn\n\tEndif\n\tPlaceItemCell \"TR_m3_q_3_Captain\" \"Bosmora, Indoril Vault\" 3800 3845 12350 15\n\tset state to 5\n\tSet TR_m3_q_3_guardsGone to -1\n\tset TR_m3_q_3_rumour to 0\n\tStopScript \"TR_m3_q_3_global\"\n\tReturn\nEndif"
+      },
+      {
+        "line": 28,
+        "before": ";----------- stop the whole thing at any point if Relamus Saravyne dies",
+        "after": ""
+      },
+      {
+        "line": 30,
+        "before": "If ( GetJournalIndex \"TR_m3_Bo_Burglar2\" == 96 )",
+        "after": ""
+      },
+      {
+        "line": 31,
+        "before": "\tSet TR_m3_q_3_guardsGone to -1",
+        "after": ""
+      },
+      {
+        "line": 32,
+        "before": "\tset TR_m3_q_3_rumour to 0",
+        "after": ""
+      },
+      {
+        "line": 33,
+        "before": "\tStopScript \"TR_m3_q_3_global\"",
+        "after": ""
+      },
+      {
+        "line": 34,
+        "before": "Endif",
+        "after": ""
+      },
+      {
+        "line": 37,
+        "before": ";----------- Keeping track of time before the stakeout",
+        "after": ""
+      },
+      {
+        "line": 39,
+        "before": "If ( state == 0 )\t\t\t\t\t\t\t\t\t\t\t\t\t\t;initialize",
+        "after": ""
+      },
+      {
+        "line": 40,
+        "before": "\tset startday to DaysPassed",
+        "after": ""
+      },
+      {
+        "line": 41,
+        "before": "\tset state to 1",
+        "after": ""
+      },
+      {
+        "line": 42,
+        "before": "Endif",
+        "after": ""
+      },
+      {
+        "line": 43,
+        "before": "Set passeddays to ( DaysPassed - startday )",
+        "after": ""
+      },
+      {
+        "line": 44,
+        "before": "If ( passeddays == 1 )\t\t\t\t\t\t\t\t\t\t\t;the next day",
+        "after": ""
+      },
+      {
+        "line": 45,
+        "before": "\tIf ( state == 1 )",
+        "after": ""
+      },
+      {
+        "line": 46,
+        "before": "\t\tIf ( GameHour > 8 )",
+        "after": ""
+      },
+      {
+        "line": 47,
+        "before": "\t\t\tset TR_m3_q_3_rumour to 1\t\t\t\t\t\t;starts an actual latest rumor about the vaults being unguarded",
+        "after": ""
+      },
+      {
+        "line": 48,
+        "before": "\t\t\tset state to 2",
+        "after": ""
+      },
+      {
+        "line": 49,
+        "before": "\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 50,
+        "before": "\tElseIf ( state == 2 )",
+        "after": ""
+      },
+      {
+        "line": 51,
+        "before": "\t\tIf ( GameHour > 22 )",
+        "after": ""
+      },
+      {
+        "line": 52,
+        "before": "\t\t\tJournal \"TR_m3_Bo_Burglar2\" 19\t\t\t\t;journal entry 8 hours before soft time limit",
+        "after": ""
+      },
+      {
+        "line": 53,
+        "before": "\t\t\tset state to 3",
+        "after": ""
+      },
+      {
+        "line": 54,
+        "before": "\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 55,
+        "before": "\tEndif",
+        "after": ""
+      },
+      {
+        "line": 56,
+        "before": "ElseIf ( passeddays == 2 )\t\t\t\t\t\t\t\t\t\t;the day after",
+        "after": ""
+      },
+      {
+        "line": 57,
+        "before": "\tIf ( state == 3 )",
+        "after": ""
+      },
+      {
+        "line": 58,
+        "before": "\t\tIf ( GameHour > 5.5 )",
+        "after": ""
+      },
+      {
+        "line": 59,
+        "before": "\t\t\tIf ( GetPCCell, \"Bosmora, Indoril Vault\" == 0 )",
+        "after": ""
+      },
+      {
+        "line": 60,
+        "before": "\t\t\t\tIf ( GetJournalIndex \"TR_m3_Bo_Burglar2\" < 21 )",
+        "after": ""
+      },
+      {
+        "line": 61,
+        "before": "\t\t\t\t\tJournal \"TR_m3_Bo_Burglar2\" 20\t\t;last warning at 5:30 AM",
+        "after": ""
+      },
+      {
+        "line": 62,
+        "before": "\t\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 63,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 64,
+        "before": "\t\t\tset state to 4",
+        "after": ""
+      },
+      {
+        "line": 65,
+        "before": "\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 66,
+        "before": "\tElseIf ( state == 4 )",
+        "after": ""
+      },
+      {
+        "line": 67,
+        "before": "\t\tIf ( GameHour < 7 )",
+        "after": ""
+      },
+      {
+        "line": 68,
+        "before": "\t\t\tIf ( GetPCCell, \"Bosmora, Indoril Vault\" == 1 )",
+        "after": ""
+      },
+      {
+        "line": 69,
+        "before": "\t\t\t\tset state to 5",
+        "after": ""
+      },
+      {
+        "line": 70,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 71,
+        "before": "\t\tElse",
+        "after": ""
+      },
+      {
+        "line": 72,
+        "before": "\t\t\tIf ( GetJournalIndex \"TR_m3_Bo_Burglar2\" < 21 )",
+        "after": ""
+      },
+      {
+        "line": 73,
+        "before": "\t\t\t\tJournal \"TR_m3_Bo_Burglar2\" 25\t\t\t;if PC hasn't gotten to the vaults by hard time limit 7: AM, quest auto-fails",
+        "after": ""
+      },
+      {
+        "line": 74,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 75,
+        "before": "\t\t\tset TR_m3_q_3_rumour to 0",
+        "after": ""
+      },
+      {
+        "line": 76,
+        "before": "\t\t\tset state to 5\t\t\t\t\t\t\t\t\t\t\t;the script doesn't stop now - it keeps going to tell the guards to disappear and be back anyway",
+        "after": ""
+      },
+      {
+        "line": 77,
+        "before": "\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 78,
+        "before": "\tElseIf ( state == 5 )",
+        "after": ""
+      },
+      {
+        "line": 79,
+        "before": "\t\tIf ( GetDeadCount \"TR_m3_Ararvyne_Saram\" == 0 )\t;journal entry 21 can't be obtained if that NPC was dead anyway...",
+        "after": ""
+      },
+      {
+        "line": 80,
+        "before": "\t\t\tIf ( GetJournalIndex, \"TR_m3_Bo_Burglar2\" < 21 )",
+        "after": ""
+      },
+      {
+        "line": 81,
+        "before": "\t\t\t\tIf ( GetPCCell, \"Bosmora, Indoril Vault\" == 0 )",
+        "after": ""
+      },
+      {
+        "line": 82,
+        "before": "\t\t\t\t\tJournal \"TR_m3_Bo_Burglar2\" 26\t\t\t;PC was in the vault in time but got out without talking to the NPC, fail it",
+        "after": ""
+      },
+      {
+        "line": 83,
+        "before": "\t\t\t\t\tSetJournalIndex \"TR_m3_Bo_Burglar2\" 26",
+        "after": ""
+      },
+      {
+        "line": 84,
+        "before": "\t\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 85,
+        "before": "\t\t\t\tIf ( GameHour >= 12 )\t\t\t\t\t\t\t\t\t;PC is in but hasn't talked to the NPC by 12 AM, fail too",
+        "after": ""
+      },
+      {
+        "line": 86,
+        "before": "\t\t\t\t\tJournal \"TR_m3_Bo_Burglar2\" 26",
+        "after": ""
+      },
+      {
+        "line": 87,
+        "before": "\t\t\t\t\tSetJournalIndex \"TR_m3_Bo_Burglar2\" 26",
+        "after": ""
+      },
+      {
+        "line": 88,
+        "before": "\t\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 89,
+        "before": "\t\t\tElseIf ( GetJournalIndex, \"TR_m3_Bo_Burglar2\" < 25 )",
+        "after": ""
+      },
+      {
+        "line": 90,
+        "before": "\t\t\t\tIf ( GetPCCell, \"Bosmora, Indoril Vault\" == 0 )",
+        "after": ""
+      },
+      {
+        "line": 91,
+        "before": "\t\t\t\t\tJournal \"TR_m3_Bo_Burglar2\" 27",
+        "after": ""
+      },
+      {
+        "line": 92,
+        "before": "\t\t\t\t\tSetJournalIndex \"TR_m3_Bo_Burglar2\" 27",
+        "after": ""
+      },
+      {
+        "line": 93,
+        "before": "\t\t\t\t\tset NoThief to 1",
+        "after": ""
+      },
+      {
+        "line": 94,
+        "before": "\t\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 95,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 96,
+        "before": "\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 97,
+        "before": "\t\tIf ( CellChanged == 1 )",
+        "after": ""
+      },
+      {
+        "line": 98,
+        "before": "\t\t\tIf ( GetPCCell, \"Bosmora, Indoril Vault\" == 1 )",
+        "after": ""
+      },
+      {
+        "line": 99,
+        "before": "\t\t\t\tIf ( GameHour > 9 )",
+        "after": ""
+      },
+      {
+        "line": 100,
+        "before": "\t\t\t\t\tSet NoThief to 1\t\t\t\t\t\t\t\t;if PC entered the cell by the front door during the day, thief won't show up",
+        "after": ""
+      },
+      {
+        "line": 101,
+        "before": "\t\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 102,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 103,
+        "before": "\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 104,
+        "before": "\t\tIf ( GameHour >= 22 )\t\t\t\t\t\t\t\t\t\t;( if we're still in state=5 at 10PM, the quest must've been failed or abandoned",
+        "after": ""
+      },
+      {
+        "line": 105,
+        "before": "\t\t\tIf ( TR_m3_q_3_guardsGone > -1 )",
+        "after": ""
+      },
+      {
+        "line": 106,
+        "before": "\t\t\t\tset TR_m3_q_3_guardsGone to -1\t\t\t;but the guards must be told to appear back )",
+        "after": ""
+      },
+      {
+        "line": 107,
+        "before": "\t\t\t\tset TR_m3_q_3_rumour to 0",
+        "after": ""
+      },
+      {
+        "line": 108,
+        "before": "\t\t\t\tStopScript \"TR_m3_q_3_global\"",
+        "after": ""
+      },
+      {
+        "line": 109,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 112,
+        "before": ";----------- Enter the Thief",
+        "after": ""
+      },
+      {
+        "line": 114,
+        "before": "\t\tElseIf ( GameHour >= 19 )\t\t\t\t\t\t\t\t;place the thief inside at 7: PM...",
+        "after": ""
+      },
+      {
+        "line": 115,
+        "before": "\t\t\tIf ( GameHour <= 21 )",
+        "after": ""
+      },
+      {
+        "line": 116,
+        "before": "\t\t\t\tIf ( GetJournalIndex, \"TR_m3_Bo_Burglar2\" == 25 )\t;unless quest has been abandoned",
+        "after": ""
+      },
+      {
+        "line": 117,
+        "before": "\t\t\t\t\tset NoThief to 1",
+        "after": ""
+      },
+      {
+        "line": 118,
+        "before": "\t\t\t\tElseIf ( GetJournalIndex, \"TR_m3_Bo_Burglar2\" == 26 )",
+        "after": ""
+      },
+      {
+        "line": 119,
+        "before": "\t\t\t\t\tset NoThief to 1",
+        "after": ""
+      },
+      {
+        "line": 120,
+        "before": "\t\t\t\tElseIf ( GetPCCell, \"Bosmora, Indoril Vault\" == 0 ) \t;or the PC left",
+        "after": ""
+      },
+      {
+        "line": 121,
+        "before": "\t\t\t\t\tIf ( GetJournalIndex, \"TR_m3_Bo_Burglar2\" != 27 )",
+        "after": ""
+      },
+      {
+        "line": 122,
+        "before": "\t\t\t\t\t\tJournal \"TR_m3_Bo_Burglar2\" 27",
+        "after": ""
+      },
+      {
+        "line": 123,
+        "before": "\t\t\t\t\t\tSetJournalIndex \"TR_m3_Bo_Burglar2\" 27",
+        "after": ""
+      },
+      {
+        "line": 124,
+        "before": "\t\t\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 125,
+        "before": "\t\t\t\t\tset NoThief to 1",
+        "after": ""
+      },
+      {
+        "line": 126,
+        "before": "\t\t\t\tElseIf ( GetDeadCount \"TR_m3_Balamus_Arthre\" > 0 ) ;...provided he isn't dead,",
+        "after": ""
+      },
+      {
+        "line": 127,
+        "before": "\t\t\t\t\tset NoThief to 1",
+        "after": ""
+      },
+      {
+        "line": 128,
+        "before": "\t\t\t\tElseIf ( NoThief == 0 )\t\t\t\t\t\t\t\t;and the PC wasn't seen entering it",
+        "after": ""
+      },
+      {
+        "line": 129,
+        "before": "\t\t\t\t\tIf ( GetPCSleep == 1 )",
+        "after": ""
+      },
+      {
+        "line": 130,
+        "before": "\t\t\t\t\t\tWakeUpPC\t\t\t\t\t\t\t\t\t;it's illegal to actually \"sleep\" there so this can only work if the PC uses the chair to rest",
+        "after": ""
+      },
+      {
+        "line": 131,
+        "before": "\t\t\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 132,
+        "before": "\t\t\t\t\tPlaceItemCell \"TR_m3_q_3_Burglar\", \"Bosmora, Indoril Vault\", 3800, 3845, 12350, 15",
+        "after": ""
+      },
+      {
+        "line": 133,
+        "before": "\t\t\t\t\tset TR_m3_q_3_thieving to 1\t\t\t\t;this global indicates that the burglary is going on",
+        "after": ""
+      },
+      {
+        "line": 134,
+        "before": "\t\t\t\t\t;script on the burglar takes it from here",
+        "after": ""
+      },
+      {
+        "line": 135,
+        "before": "\t\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 136,
+        "before": "\t\t\t\tset state to 6",
+        "after": ""
+      },
+      {
+        "line": 137,
+        "before": "\t\t\tElse\t\t\t\t\t\t\t\t\t\t\t\t\t\t;past 21, the player has missed the thief's visit",
+        "after": ""
+      },
+      {
+        "line": 138,
+        "before": "\t\t\t\tset NoThief to 1",
+        "after": ""
+      },
+      {
+        "line": 139,
+        "before": "\t\t\t\tset state to 6",
+        "after": ""
+      },
+      {
+        "line": 140,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 141,
+        "before": "\t\tElseIf ( GameHour >= 17 )\t\t\t\t\t\t\t\t;all the guards leave town at 5 PM",
+        "after": ""
+      },
+      {
+        "line": 142,
+        "before": "\t\t\tIf ( TR_m3_q_3_guardsGone < 2 )",
+        "after": ""
+      },
+      {
+        "line": 143,
+        "before": "\t\t\t\tset TR_m3_q_3_guardsGone to 2",
+        "after": ""
+      },
+      {
+        "line": 144,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 145,
+        "before": "\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 146,
+        "before": "\tElseIf ( state == 6 )",
+        "after": ""
+      },
+      {
+        "line": 148,
+        "before": "\t\tIf ( TR_m3_q_3_thieving == 1 )\t\t\t\t\t\t\t;4o4",
+        "after": ""
+      },
+      {
+        "line": 149,
+        "before": "\t\t\tIf ( GetPCCell, \"Bosmora, Indoril Vault\" == 0 )\t;4o4 PC actually leaves while the burglar's in there. who does that, seriously?!",
+        "after": ""
+      },
+      {
+        "line": 150,
+        "before": "\t\t\t\tIf ( GetJournalIndex, \"TR_m3_Bo_Burglar2\" != 27 )\t;4o4",
+        "after": ""
+      },
+      {
+        "line": 151,
+        "before": "\t\t\t\t\tJournal \"TR_m3_Bo_Burglar2\" 27\t\t;4o4 fail it. Script will end just below without placing the captain duplicate",
+        "after": ""
+      },
+      {
+        "line": 152,
+        "before": "\t\t\t\t\tSetJournalIndex \"TR_m3_Bo_Burglar2\" 27",
+        "after": ""
+      },
+      {
+        "line": 153,
+        "before": "\t\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 154,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 155,
+        "before": "\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 157,
+        "before": ";----------- Anticlimax: nothing happened by 10: PM",
+        "after": ""
+      },
+      {
+        "line": 159,
+        "before": "\t\tIf ( GameHour > 22 )",
+        "after": ""
+      },
+      {
+        "line": 160,
+        "before": "\t\t\tIf ( GetJournalIndex \"TR_m3_Bo_Burglar2\" >= 25 )",
+        "after": ""
+      },
+      {
+        "line": 161,
+        "before": "\t\t\t\tIf ( GetJournalIndex \"TR_m3_Bo_Burglar2\" <= 27 )",
+        "after": ""
+      },
+      {
+        "line": 162,
+        "before": "\t\t\t\t\tset state to 7",
+        "after": ""
+      },
+      {
+        "line": 163,
+        "before": "\t\t\t\t\tSet TR_m3_q_3_guardsGone to -1",
+        "after": ""
+      },
+      {
+        "line": 164,
+        "before": "\t\t\t\t\tset TR_m3_q_3_rumour to 0",
+        "after": ""
+      },
+      {
+        "line": 165,
+        "before": "\t\t\t\t\tStopScript \"TR_m3_q_3_global\"",
+        "after": ""
+      },
+      {
+        "line": 166,
+        "before": "\t\t\t\t\tReturn\t\t\t\t\t\t\t\t\t\t\t;end here if the quest was abandonned",
+        "after": ""
+      },
+      {
+        "line": 167,
+        "before": "\t\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 168,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 169,
+        "before": "\t\t\tIf ( GetJournalIndex \"TR_m3_Bo_Burglar2\" <= 30 )",
+        "after": ""
+      },
+      {
+        "line": 170,
+        "before": "\t\t\t\tIf ( NoThief == 1 )\t\t\t\t\t\t\t\t\t;there was no thief - Balamus Arthre was dead, or PC entered vault during the day",
+        "after": ""
+      },
+      {
+        "line": 171,
+        "before": "\t\t\t\t\tJournal \"TR_m3_Bo_Burglar2\" 43",
+        "after": ""
+      },
+      {
+        "line": 172,
+        "before": "\t\t\t\tElseIf ( TR_m3_q_3_thieving == 0 )\t\t\t;the thief came but PC didn't spot/stop him",
+        "after": ""
+      },
+      {
+        "line": 173,
+        "before": "\t\t\t\t\tJournal \"TR_m3_Bo_Burglar2\" 44",
+        "after": ""
+      },
+      {
+        "line": 174,
+        "before": "\t\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 175,
+        "before": "\t\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 177,
+        "before": ";----------- Enter the Captain",
+        "after": ""
+      },
+      {
+        "line": 179,
+        "before": "\t\t\tPlaceItemCell \"TR_m3_q_3_Captain\", \"Bosmora, Indoril Vault\", 3800, 3845, 12350, 15",
+        "after": ""
+      },
+      {
+        "line": 180,
+        "before": "\t\t\t;his script takes it from here",
+        "after": ""
+      },
+      {
+        "line": 181,
+        "before": "\t\t\tset state to 7",
+        "after": ""
+      },
+      {
+        "line": 182,
+        "before": "\t\t\tSet TR_m3_q_3_guardsGone to -1\t\t\t\t;tell the guards that they can be back now",
+        "after": ""
+      },
+      {
+        "line": 183,
+        "before": "\t\t\tset TR_m3_q_3_rumour to 0",
+        "after": ""
+      },
+      {
+        "line": 184,
+        "before": "\t\t\tStopScript \"TR_m3_q_3_global\"\t\t\t\t\t;and we're finally done with this script",
+        "after": ""
+      },
+      {
+        "line": 185,
+        "before": "\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 186,
+        "before": "\tEndif",
+        "after": ""
+      },
+      {
+        "line": 189,
+        "before": ";----------- Wrap things up if it's past time",
+        "after": ""
+      },
+      {
+        "line": 191,
+        "before": "ElseIf ( passeddays >= 3 )\t\t\t\t\t\t\t\t\t\t;if this script is still running by day 3...",
+        "after": ""
+      },
+      {
+        "line": 192,
+        "before": "\tIf ( state < 6 )\t\t\t\t\t\t\t\t\t\t\t\t\t;the player must've overslept the whole thing into the next day or something",
+        "after": ""
+      },
+      {
+        "line": 193,
+        "before": "\t\tIf ( GetJournalIndex \"TR_m3_Bo_Burglar2\" < 25 )",
+        "after": ""
+      },
+      {
+        "line": 194,
+        "before": "\t\t\tJournal \"TR_m3_Bo_Burglar2\" 43",
+        "after": ""
+      },
+      {
+        "line": 195,
+        "before": "\t\tEndif",
+        "after": ""
+      },
+      {
+        "line": 196,
+        "before": "\tEndif",
+        "after": ""
+      },
+      {
+        "line": 197,
+        "before": "\tSet TR_m3_q_3_guardsGone to -1\t\t\t\t\t\t;making sure all guards are properly reset",
+        "after": ""
+      },
+      {
+        "line": 198,
+        "before": "\tset TR_m3_q_3_rumour to 0",
+        "after": ""
+      },
+      {
+        "line": 199,
+        "before": "\tStopScript \"TR_m3_q_3_global\"\t\t\t\t\t\t\t;and stop this script",
+        "after": ""
+      },
+      {
+        "line": 200,
+        "before": "Endif",
+        "after": ""
+      }
+    ],
+    "checks": [
+      {
+        "kind": "not_contains",
+        "text": "set GameHour"
+      },
+      {
+        "kind": "not_contains",
+        "text": "Journal \"TR_m3_Bo_Burglar2\" 25"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_q_5_ind_guard_script",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "f60f58ce964bcc5fe685dc8d5b2f3e9737cd567be1384763b177911de0727f68",
+    "status": "reviewed_preserved",
+    "category": "corpse_pose_transition",
+    "reason_ru": "Страж Индорила сначала завершает трёхсекундную позу SwimDeath и лишь затем становится настоящим трупом. Нужные Guard1 60/65 и топик о теле выдаются активацией, а не ожиданием календаря. Сохранены физическая смерть, AddTopic и различие сюжетных исходов; мгновенное SetHealth разрушило бы сцену.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_q_a9_candle",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "394333663faaecaa30f3df51f2c97999d1fcd2949ae59a000e204a298b14a33a",
+    "status": "reviewed_preserved",
+    "category": "once_gated_candle_transition",
+    "reason_ru": "Свеча Inquiry срабатывает только при стадии 50; короткое затемнение ставит 52, открывает нужную дверь, убирает участников и даёт ровно прежнее повышение Conjuration. Управление возвращается по конечной задержке, не по AI-пакету; при 52 повторная активация не повторяет награду. Таймер перехода сохранён.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_q_a9_pilgrimmove",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "921de1c9f229ce4ecbb124f14d4a4481ba7e22241ceec30c06ac68dad8612f9d",
+    "status": "reviewed_preserved",
+    "category": "global_pilgrim_transition",
+    "reason_ru": "PilgrimMove — глобальная конечная последовательность переноса паломника с четырёхсекундным затемнением. Она восстанавливает управление, выдаёт только Stranded 61 и останавливается; не зависит от суток или завершения пути AI. Подлинная целевая ячейка и координаты, ограничения повторного запуска сохранены.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_q_a9_pilgrimmoveplayer",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "6a1064e94b84e6f90bb0f77a556cfa4cdb071e9fcdeca011203267e56fe05654",
+    "status": "reviewed_preserved",
+    "category": "global_player_transition",
+    "reason_ru": "PilgrimMovePlayer — глобальный перенос игрока в храм с Stranded 60. Глобальное выполнение позволяет выдержать смену ячейки и восстановить управление через две секунды после переноса; ускорение в один кадр могло бы сорвать загрузку. Календарного ожидания и непроверенной награды здесь нет.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_q_astien_lothaire_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "410ecc02722783f589b55a2077513a9b56a87f3abcc5b8c486c04245244fb432",
+    "status": "reviewed_preserved",
+    "category": "physical_rescue_scene",
+    "reason_ru": "Спасение Астиена Лотера в Eastern Well: дыхание при здоровье<50, голосовые интервалы и короткая левитация формируют физическую сцену. Реальная смерть остаётся Journal 50. Задержки 1,5/5 секунд не открывают следующую календарную стадию и не заменяются мгновенной победой; пространственные и журнальные проверки сохранены.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_q_deed_script_01",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "ede90a023b4878ba783b26968b51dcc2e472a44ed2ec4c1f7a6214e765ec0adf",
+    "status": "patched",
+    "category": "cell_event_instead_of_sleep",
+    "reason_ru": "Шпион Deed появляется после реального выхода/смены ячейки после освобождения Джар-Джо, без трёхдневного сна, который в сетевой игре может быть недоступен. Исходные PlaceAtPC, Journal Deed_d 200 и StopScript остаются единственным продолжением. WakeUpPC выполняется только если игрок действительно спит; предметы или награды не добавлены.",
+    "edits": [
+      {
+        "line": 11,
+        "before": "\tset target to ( DaysPassed + 3 )",
+        "after": "\tset target to DaysPassed"
+      },
+      {
+        "line": 17,
+        "before": "\tif ( GetPCSleep == 1 )",
+        "after": "\tif ( CellChanged == 1 )"
+      },
+      {
+        "line": 18,
+        "before": "\t\tWakeUpPC",
+        "after": "\tif ( GetPCSleep )\n\t\tWakeUpPC\n\tendif"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_q_kha_thulsummon_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "cc4d9a321da000cf32409a5a64081326ec6af35f2bb2fd3c5f64b76bbce64dbb",
+    "status": "patched",
+    "category": "summon_or_cell_event",
+    "reason_ru": "Призыв Тула больше не ждёт 15/30 общих дней и недоступного сетевого сна. Сохранены запрет появления в Khalaan/Vorthas и исходные две сюжетные ветви: действительный активный призыв снимает Effect 104, создаёт нужного NPC и даёт 30; резервная встреча запускается только по CellChanged вне запрещённых мест и даёт нативную 35. StopScript оставляет появление одноразовым; неизвестный актёр не подменяется.",
+    "edits": [
+      {
+        "line": 11,
+        "before": "if ( DaysPassed < DayTarget )",
+        "after": "; BTWQuest: the quest-started encounter has no shared-calendar delay."
+      },
+      {
+        "line": 12,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 13,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 26,
+        "before": "elseif ( DaysPassed >= ( DayTarget + 15 ) )",
+        "after": "\telseif ( CellChanged )"
+      },
+      {
+        "line": 27,
+        "before": "\tif ( GetPCSleep )",
+        "after": "\t\tif ( MenuMode == 0 )"
+      },
+      {
+        "line": 29,
+        "before": "\t\tWakeUpPC",
+        "after": "\t\t\tif ( GetPCSleep )\n\t\tWakeUpPC\n\t\t\tendif"
+      },
+      {
+        "line": 34,
+        "before": "\tset DayTarget to ( DaysPassed + 15 )",
+        "after": "\tset DayTarget to DaysPassed"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_q_nelynfathisafm",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "2e3a7db1bb6bb1e6d7d5d142bf32f2f12fbb6060fd6e108a2764526a88f60023",
+    "status": "patched",
+    "category": "quest_ready_without_day_counter",
+    "reason_ru": "Голос Нелин Фатис переходит к TheVoice 115 после запуска скрипта на стадии 110, вместо счётчика, который засчитывал лишь один день на любое изменение Day. Инициализационный кадр, глобальная готовность и StopScript сохранены. Никакая стадия до 110, предмет или награда не разблокирована.",
+    "edits": [
+      {
+        "line": 32,
+        "before": "if ( daysPassed > 3 )",
+        "after": "if ( daysPassed >= 1 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m3_q_bartolomaeus",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "1ffc8c8edd485f21cb848443d195e2b54d2239fe36359216f4d0caa695ab7a9b",
+    "status": "reviewed_preserved",
+    "category": "item_gated_resurrection",
+    "reason_ru": "Бартоломеус воскресает только после подтверждённой активации с полной версией клинка: один предмет списывается, Journal Freedom 115 и ForceGreeting остаются исходными. 3,5 секунды относятся к исчезновению исчадия, а не к ожиданию квеста; финальная смерть по Freedom 100 также сохранена. Удаление интервала смешало бы живого NPC и эффект.",
+    "edits": []
+  },
+  {
+    "script": "tr_m3_q_eecminetime_scr",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "384f948767fef92556efd0cb132437f4c32eb90608604aede8dd93511e3792a8",
+    "status": "patched",
+    "category": "mine_quest_ready",
+    "reason_ru": "Эбонитовая шахта после явного запуска продолжения становится готова без семи дней общего мира. dayset сначала инициализируется до 1, следующий кадр переводит Ebony в 65 и останавливает скрипт. Сохранены тип/порядок локальных полей и прежняя одноразовая точка выдачи; экономические циклы в других NPC не ускоряются.",
+    "edits": [
+      {
+        "line": 18,
+        "before": "if ( daysPassed >= 7 )",
+        "after": "if ( dayset == 1 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_aa_mastersehutu_script",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "31f3c1f2fde162d10f8189cf3b04cfd8728b86f920363036df097044459452e4",
+    "status": "reviewed_preserved",
+    "category": "combat_and_ambient_cadence",
+    "reason_ru": "Мастер Сехуту: 4,5 секунды ограничивают боевые заклинания, 15 секунд — парение и вращение, а 2/40 секунд — начало и повтор голоса. Для разговора активатор направляет к настоящему NPC; квестовая стадия не ожидает сутки и не зависит от GetAIPackageDone. Все эти интервалы оставлены, чтобы не получить покадровый спам Cast и поломанную геометрию.",
+    "edits": []
+  },
+  {
+    "script": "tr_m4_aa_sehutumummyscp",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "e9b57b9778e809d15ba6c5f867082382ca4b05981c1b84e75ff8a5f651e54c82",
+    "status": "reviewed_preserved",
+    "category": "confirmed_mummy_death",
+    "reason_ru": "Сердце мумии Сехуту выдаётся только при явном подтверждении убийства с once-защитой и обновляет только уже активные квесты. Двухсекундная последняя реплика и снятие магии — конечное оформление фактической смерти. Ускорение не требуется; сохранены предметная выдача, журнал и реальные последствия убийства.",
+    "edits": []
+  },
+  {
+    "script": "tr_m4_aa_sehuturod_scp",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "14aa05066e3836c091a68d721199d08d6b1065507b8b8ac00ab635ff0f3bb7fe",
+    "status": "reviewed_preserved",
+    "category": "repair_cost_and_hazard",
+    "reason_ru": "Жезл Сехуту ремонтируется по активации с настоящим материалом, который повторно проверяется и списывается при подтверждении; остаются повреждённый металл и BelBetu2 70. Интервалы 2/3 секунды управляют голосом и опасным электрическим воздействием, а CellChanged восстанавливает преграду. Они не календарные и сохранены.",
+    "edits": []
+  },
+  {
+    "script": "tr_m4_aa_vrashstudy_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "9405f6c9761d2f62206b10b87fff19f000c12bd8ae56a8cd89b00a6f065fa4b8",
+    "status": "patched",
+    "category": "study_ready_and_persistent_death",
+    "reason_ru": "Исследование Врашамму готово после запуска без двух суток ожидания. Проверка OnDeath удалённого NPC заменена постоянным GetDeadCount: давно погибший Врашамму корректно останавливает продолжение, а единственный кадр события больше не теряется при выгрузке/сетевой смене владельца. Journal VrashMind 125 и StopScript сохранены, смерть не подделывается.",
+    "edits": [
+      {
+        "line": 6,
+        "before": "if ( \"TR_m4_q_Vrashammu\"->OnDeath )",
+        "after": "if ( GetDeadCount \"TR_m4_q_Vrashammu\" > 0 )"
+      },
+      {
+        "line": 11,
+        "before": "if ( DayTarget > DaysPassed )",
+        "after": "; BTWQuest: research is ready on the quest-started continuation."
+      },
+      {
+        "line": 12,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 13,
+        "before": "elseif ( DayTarget == DaysPassed )",
+        "after": ""
+      },
+      {
+        "line": 14,
+        "before": "\tif ( GameHour <= HourTarget )",
+        "after": ""
+      },
+      {
+        "line": 15,
+        "before": "\t\treturn",
+        "after": ""
+      },
+      {
+        "line": 16,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 17,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 20,
+        "before": "\tset DayTarget to ( DaysPassed + 2 )",
+        "after": "\tset DayTarget to DaysPassed"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_andohh_eggcontrol",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "c372f38e30ab2fe0b1ed63f7384a87d9bf0809015fa2bb610480466d1fe7a509",
+    "status": "patched",
+    "category": "postquest_crate_cleanup",
+    "reason_ru": "Проверки очистки обеих кладовых от испорченных яиц, отсутствия яиц у игрока и выхода из складов сохранены: именно они дают Journal 50 и расположение. Удалены только три дня ожидания уборки ящиков после уже достигнутой стадии >=90. CrateRemove, StopScript и единственная выдача награды по-прежнему ограничены исходной цепочкой.",
+    "edits": [
+      {
+        "line": 32,
+        "before": "\tSet dayTarget to ( DaysPassed + 3 )",
+        "after": "\tSet dayTarget to DaysPassed"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_ando_alchemiststimer",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "4f8300f7ce03c222f9184a2e8cbecb473b1b8eda425a033359648d9fe66ae32a",
+    "status": "patched",
+    "category": "alchemy_preparation_and_repayment",
+    "reason_ru": "Алхимическая интрига: подготовка плана 30 и возврат долга 140 теперь готовы после явного диалогового запуска, без 1/3 суток. 140 здесь успех готовности выплаты, не провал: сохранены стадии >=130, смерть Хемметт/Невусы, управляющий глобал и остановка скрипта. Сами 400+100 золотых и зелья выдаются исходными Result только по прежним стадиям и не изменены.",
+    "edits": [
+      {
+        "line": 15,
+        "before": "\tSet dayTarget to ( DaysPassed + 1 )",
+        "after": "\tSet dayTarget to DaysPassed"
+      },
+      {
+        "line": 21,
+        "before": "if ( dayTarget > DaysPassed )",
+        "after": "; BTWQuest: dialogue-started preparation/repayment is ready without shared time."
+      },
+      {
+        "line": 22,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 23,
+        "before": "elseif ( dayTarget == DaysPassed )",
+        "after": ""
+      },
+      {
+        "line": 24,
+        "before": "\tif ( GameHour <= hourTarget )",
+        "after": ""
+      },
+      {
+        "line": 25,
+        "before": "\t\treturn",
+        "after": ""
+      },
+      {
+        "line": 26,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 27,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 31,
+        "before": "\tSet dayTarget to ( dayTarget + 2 )",
+        "after": "\tSet dayTarget to DaysPassed"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_ando_tilarainvest",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "5ff54a2d3213acc561619eb9b8d0f3dd763a33b50a57ce3fa2da8a4209ba022a",
+    "status": "patched",
+    "category": "investigation_ready_and_death_fact",
+    "reason_ru": "Расследование Тилары заканчивается после явного запуска, без проверки Day/часа, которая могла снова ждать каждый следующий день. OnDeath Тилары заменён устойчивым GetDeadCount: ранее погибший следователь не создаёт ложную успешную стадию. Сохранены NevusaDead, once-инициализация, Journal 98 и сброс слуха; обвинение/освобождение определяет исходный диалог.",
+    "edits": [
+      {
+        "line": 13,
+        "before": "if ( \"TR_m4_Tilara_Danar\"->OnDeath == 1 )",
+        "after": "if ( GetDeadCount \"TR_m4_Tilara_Danar\" > 0 )"
+      },
+      {
+        "line": 24,
+        "before": "\tset dayTarget to ( DaysPassed + 1 )",
+        "after": "\tset dayTarget to DaysPassed"
+      },
+      {
+        "line": 29,
+        "before": "if ( DaysPassed < dayTarget )",
+        "after": "; BTWQuest: the requested investigation does not wait for the shared clock."
+      },
+      {
+        "line": 30,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 31,
+        "before": "elseif ( GameHour <= hourTarget )",
+        "after": ""
+      },
+      {
+        "line": 32,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 33,
+        "before": "endif",
+        "after": ""
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_bal_npc_alvayah_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "8352a00325b3f23ba3d6d76d5395e2c5884c0b82777177836fd7f2d0b5948869",
+    "status": "patched",
+    "category": "visit_event_and_vampire_cadence",
+    "reason_ru": "Алвая на стадии AmuletsPacts 40 готовит продолжение 50 при следующем посещении/смене ячейки, а не при наступлении нового общего дня. Остальные блоки заражения, пепельной бури и солнечного урона раз в секунду сохранены: это обязательные вампирские механики. Истинная стадия 40 и последующие диалоги/предметы остаются необходимыми.",
+    "edits": [
+      {
+        "line": 196,
+        "before": "\tif ( DaysPassed != waitDay )",
+        "after": "\tif ( CellChanged )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_bal_npc_hannattulu_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "ef9a0e90885596b66021eb8984d1bce01d34b75f3a9146c5da487493be795eee",
+    "status": "reviewed_preserved",
+    "category": "vampire_availability_invariant",
+    "reason_ru": "Ханнат Тулу появляется ночью либо в пепельную бурю: это преднамеренная безопасность вампира от солнечного урона, связанная с его Chameleon/Disable, а не ожидание приготовления задания. Механическое снятие ночного условия без изменения всей солнечной модели убило бы NPC днём; сохранены инфекция, боевой Devourer, активный Hannat 10..99 и настоящий провал 200 при смерти. Открытие всех диалогов не означает ложную отмену его вампирской природы.",
+    "edits": []
+  },
+  {
+    "script": "tr_m4_bal_npc_sathramvolos_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "0149db383b1e6f9df5565c73cdd9ac5a858dcc06e167aae24776c434441e7942",
+    "status": "reviewed_preserved",
+    "category": "vampire_ability_polling",
+    "reason_ru": "Сатрам Волос: секундный интервал поддерживает способности Балуат и исправляет голову после смены вампирской магии. Единственный квестовый переход — действительная смерть с Bal4 200 при активном задании; календарного продолжения тут нет. Способности, заражение, OnDeath и частота проверки сохранены.",
+    "edits": []
+  },
+  {
+    "script": "tr_m4_cr_nirnboundsavior_scp",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "d75976bc25fe8a9e638cc2da4ef5def1639855e32f24b644d674c6ad64195b23",
+    "status": "patched",
+    "category": "temporary_ally_farewell_once",
+    "reason_ru": "Каари уже завершает NirnBoundSaintC 100 при приходе на помощь; её 120 секунд — продолжительность боевого союзника, не задержка квеста. После однократного прощального ForceGreeting таймер переводится в timerOn=2: эффект призыва и принудительный разговор больше не спамятся каждый кадр после 120 секунд. doOnce и исходный прощальный INFO с порогом 75 сохраняются.",
+    "edits": [
+      {
+        "line": 34,
+        "before": "if ( timer >= 120 )",
+        "after": "if ( timerOn == 1 )\nif ( timer >= 120 )"
+      },
+      {
+        "line": 38,
+        "before": "\t\t\tPlaceAtMe \"T_Glb_Var_SummonFX\" 1 1 1",
+        "after": "\t\t\tPlaceAtMe \"T_Glb_Var_SummonFX\" 1 1 1\n\t\t\tset timerOn to 2"
+      },
+      {
+        "line": 41,
+        "before": "endif",
+        "after": "endif\nendif"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_cr_saylenusramaril_scp",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "dcf12291eec2fe12d35f43cacd6f00f833947bfbbec609ce6c6e91057ffacfb9",
+    "status": "reviewed_preserved",
+    "category": "skeleton_form_and_speech_cycle",
+    "reason_ru": "Скелетная оболочка Сайленуса хранит настоящие позицию/угол и передаёт их нужной живой/мёртвой форме при подтверждённой стадии 100 либо OnDeath. Циклы 0,5/7/8/12/14 секунд обслуживают реплики и смену AiFollow/AiWander, не квестовую готовность. Сохранены SkeletonWizard 50, реальная смерть и запрет диалога при боевой агрессии.",
+    "edits": []
+  },
+  {
+    "script": "tr_m4_devanivampire_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "e470d48122c483a737bce88251d9925c1891063b279d056e989be70e5b0557e7",
+    "status": "reviewed_preserved",
+    "category": "vampire_variant_state",
+    "reason_ru": "Вампирская версия Девани включается только глобалом DredaseDevani. Её секундный таймер поддерживает пепельные способности, солнечный урон и заражение; OnDeath учитывает настоящего погибшего ординатора и порог защиты Барендрета. Ускорять эти циклы или выдавать квест по наличию скрипта нельзя; ошибка срока исправляется отдельно в DevaniVampire_Timer.",
+    "edits": []
+  },
+  {
+    "script": "tr_m4_devanivampire_timer",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "8b836119630b5b150211bef9a8ce9b94d1c8ef45200f17dd9c67c3e5cc047e87",
+    "status": "patched",
+    "category": "cure_deadline_removed",
+    "reason_ru": "Три дня являлись автоматическим провалом лечения Девани (Journal 100 и необратимое включение вампирской копии), поэтому этот срок удалён, а не ускорен. Скрипт продолжает ждать реального Effect CureCommonDisease у исходного NPC и только тогда даёт 200; постоянный GetDeadCount также останавливает наблюдение при настоящей смерти. Никакое зелье, стоимость или результат лечения не симулируются.",
+    "edits": [
+      {
+        "line": 27,
+        "before": "if ( DayTarget > DaysPassed )",
+        "after": "; BTWQuest: remain cureable until an actual cure effect or death is observed.\nreturn"
+      },
+      {
+        "line": 28,
+        "before": "\treturn",
+        "after": ""
+      },
+      {
+        "line": 29,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 31,
+        "before": "if ( DayTarget == 0 )",
+        "after": ""
+      },
+      {
+        "line": 32,
+        "before": "\tset DayTarget to ( DaysPassed + 3 )",
+        "after": ""
+      },
+      {
+        "line": 33,
+        "before": "\treturn  ",
+        "after": ""
+      },
+      {
+        "line": 34,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 36,
+        "before": "if ( GetJournalIndex TR_m4_wil_CureDredaseDevani >= 10 )",
+        "after": ""
+      },
+      {
+        "line": 37,
+        "before": "\tjournal TR_m4_wil_CureDredaseDevani 100",
+        "after": ""
+      },
+      {
+        "line": 38,
+        "before": "endif",
+        "after": ""
+      },
+      {
+        "line": 40,
+        "before": "set TR_m4_DredaseDevani to 1",
+        "after": ""
+      },
+      {
+        "line": 41,
+        "before": "StopScript TR_m4_DevaniVampire_Timer",
+        "after": ""
+      }
+    ],
+    "checks": [
+      {
+        "kind": "not_contains",
+        "text": "journal TR_m4_wil_CureDredaseDevani 100"
+      },
+      {
+        "kind": "not_contains",
+        "text": "set TR_m4_DredaseDevani to 1"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_fg_ushucrown_01_scp",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "f6822a610c2983b3350a0d54804268c6c5a963d8476260cc5d80c7b4e7660b7a",
+    "status": "reviewed_preserved",
+    "category": "crown_once_and_collapse_audio",
+    "reason_ru": "Корона Ушу-Димму добавляется только при активации ещё включённого объекта, сразу отключаемого после выдачи и Journal UshuKur5 100. Две секунды запускают звук обвала уже после получения предмета, не блокируют журнал. Сохранены единственная выдача, глобал освобождения и порядок эффекта/Disable.",
+    "edits": []
+  },
+  {
+    "script": "tr_m4_hh_anbarysdeathcheck",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "c1217ab21d84c44501a9f469bf40c36c5a5be03fb1c43ef5c53c10d093c0ed81",
+    "status": "patched",
+    "category": "persistent_guard_death_facts",
+    "reason_ru": "Проверка гибели Анбариса и двух охранников использует GetDeadCount вместо GetHealth по удалённой ссылке: смерть остаётся устойчивым фактом и не зависит от загрузки актёра на клиенте. Порог CaravanRansom 40..<60 и отдельные исходы 61/51 сохранены; награда расположением даётся только один раз до перехода журнала, а не при неизвестном сетевом здоровье.",
+    "edits": [
+      {
+        "line": 11,
+        "before": "\t\tif ( \"TR_m4_Anbarys Irathi\"->GetHealth < 1 )",
+        "after": "\t\tif ( GetDeadCount \"TR_m4_Anbarys Irathi\" > 0 )"
+      },
+      {
+        "line": 16,
+        "before": "\t\telseif ( \"TR_m4_Zadathys Malvayn\"->GetHealth < 1 )",
+        "after": "\t\telseif ( GetDeadCount \"TR_m4_Zadathys Malvayn\" > 0 )"
+      },
+      {
+        "line": 17,
+        "before": "\t\t\tif ( \"TR_m4_Millur Bolothren\"->GetHealth < 1 )",
+        "after": "\t\t\tif ( GetDeadCount \"TR_m4_Millur Bolothren\" > 0 )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_losttransit_control_sc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "d440446a6349473bdd821efed456035d41060d5c9e07fbcb3400816721dd5d83",
+    "status": "patched",
+    "category": "travelling_npc_event_progression",
+    "reason_ru": "Путешествие Амандина больше не привязано к 1/2/9 календарным дням: промежуточные переезды запускает CellChanged, а каждый ElseIf выполняет только одну фазу. Пленение 8 не исчезает само через три дня: требуются исходное освобождение, оплата, гибель похитителей или диалог, назначающий 9/10. Все оригинальные пункты PositionCell, передача брони похитителям и проверки дистанции>10000 сохранены. Последняя встреча 22 наступает при реальном выходе в наружную ячейку вместо GetPCSleep, с сохранением проверки возврата праха >=90. Награда, прах и смерть Врашамму не выдаются по таймеру.",
+    "edits": [
+      {
+        "line": 37,
+        "before": "if ( TR_m4_LostTransit_Days_glb >= 0 )",
+        "after": "if ( MenuMode )\n\treturn\nendif\n\nif ( TR_m4_LostTransit_Days_glb >= 0 )"
+      },
+      {
+        "line": 57,
+        "before": "\tif ( dayCounter > 2 )",
+        "after": "\tif ( CellChanged )"
+      },
+      {
+        "line": 114,
+        "before": "\tif ( dayCounter > 1 )",
+        "after": "\tif ( CellChanged )"
+      },
+      {
+        "line": 166,
+        "before": "\tif ( dayCounter > 3 )",
+        "after": "; BTWQuest: captivity ends through the existing rescue/payment dialogue, not a deadline."
+      },
+      {
+        "line": 167,
+        "before": "\t\tset TR_m4_LostTransit_Control_glb to 10",
+        "after": ""
+      },
+      {
+        "line": 168,
+        "before": "\tendif",
+        "after": ""
+      },
+      {
+        "line": 183,
+        "before": "\tif ( dayCounter > 1 )",
+        "after": "\tif ( CellChanged )"
+      },
+      {
+        "line": 214,
+        "before": "\tif ( dayCounter > 1 )",
+        "after": "\tif ( CellChanged )"
+      },
+      {
+        "line": 231,
+        "before": "\tif ( dayCounter > 1 )",
+        "after": "\tif ( CellChanged )"
+      },
+      {
+        "line": 248,
+        "before": "\tif ( dayCounter > 1 )",
+        "after": "\tif ( CellChanged )"
+      },
+      {
+        "line": 261,
+        "before": "\tif ( lastDay != Day )",
+        "after": "\tif ( CellChanged )"
+      },
+      {
+        "line": 274,
+        "before": "\tif ( lastDay != Day )",
+        "after": "\tif ( CellChanged )"
+      },
+      {
+        "line": 285,
+        "before": "\tif ( dayCounter > 9 )",
+        "after": "\tif ( CellChanged )"
+      },
+      {
+        "line": 293,
+        "before": "\tif ( GetPCSleep )",
+        "after": "\tif ( CellChanged )"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "not_contains",
+        "text": "if ( GetPCSleep )"
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_mg_samay",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "97367ab453f704192806513cbf9cb874258bc52ccc3687a496e374f0f40f6f3f",
+    "status": "reviewed_preserved",
+    "category": "ambush_greeting_sequence",
+    "reason_ru": "Самай: полутора-/трёхсекундные задержки запускают один ForceGreeting после появления и прибытия в Гильдию магов. Засада включается на Ando4 50 снаружи, а смерть действительно завершает бой и освобождает участников на 80. Нет календарного ожидания или бесконечного ожидания AI; боевые и разговорные состояния сохранены.",
+    "edits": []
+  },
+  {
+    "script": "tr_m4_mg_shockballsc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "9a0c62ce35f3fc92f3da1bb1e06cb2bb12a5b209ffabaebec32a58a3a908fad7",
+    "status": "reviewed_preserved",
+    "category": "training_combat_cadence",
+    "reason_ru": "Тренировка ударными шарами сознательно требует восемь настоящих Cast с интервалом три секунды; затем через 2,5 секунды выдаётся Ando2 50 и разговор. Эти интервалы ограничивают урон и визуальную нагрузку, а не ожидание квестового дня. Выход по X>6950 остаётся действительным отказом/сбросом; DoOnce и проверка входа X<6850 сохранены.",
+    "edits": []
+  },
+  {
+    "script": "tr_m4_mansiladdarsc",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "6065c8e24f2156d321845cd5893ba05f50e412eeee197faa40a2aee12fc0e682",
+    "status": "reviewed_preserved",
+    "category": "vampire_maintenance_and_death",
+    "reason_ru": "Мансил Аддар поддерживает вампирские способности и заражение раз в секунду; квест Protection 200 возникает только при его реальной смерти во время задания. Перенос солнечных/пепельных проверок в мгновенный цикл повышает нагрузку и меняет бой. Сохранены болезнь, fixHead и точная стадийность смерти.",
+    "edits": []
+  },
+  {
+    "script": "tr_m4_npc_almerescript",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "9d3f2868a7e0b34e8f94587cb06a011a6c28a2e482fe42c04a0e424a988202b6",
+    "status": "patched",
+    "category": "postquest_departure_event",
+    "reason_ru": "Алмер покидает сцену после уже завершённой And_Soul >=90 при следующей реальной смене ячейки, без ожидания суток и часа. controlQ становится 1 при исходном запуске ухода, затем действует прежний CellChanged/Disable. Незавершённый квест, смерть NPC и награды не изменяются; локальные DayTarget/HourTarget сохранены в ABI.",
+    "edits": [
+      {
+        "line": 17,
+        "before": "if ( GetJournalIndex TR_m4_And_Soul >= 90 )",
+        "after": "if ( GetJournalIndex TR_m4_And_Soul >= 90 )\n\tif ( controlQ == 0 )\n\t\tset DayTarget to DaysPassed\n\t\tset HourTarget to GameHour\n\t\tset controlQ to 1\n\tendif\nendif"
+      },
+      {
+        "line": 18,
+        "before": "  if ( DayTarget == 0 )",
+        "after": ""
+      },
+      {
+        "line": 19,
+        "before": "    set DayTarget to ( DaysPassed + 1 )",
+        "after": ""
+      },
+      {
+        "line": 20,
+        "before": "    set HourTarget to GameHour",
+        "after": ""
+      },
+      {
+        "line": 21,
+        "before": "  elseif ( DayTarget == DaysPassed )",
+        "after": ""
+      },
+      {
+        "line": 22,
+        "before": "    if ( HourTarget < GameHour )",
+        "after": ""
+      },
+      {
+        "line": 23,
+        "before": "      set controlQ to 1",
+        "after": ""
+      },
+      {
+        "line": 24,
+        "before": "    endif",
+        "after": ""
+      },
+      {
+        "line": 25,
+        "before": "  elseif ( DayTarget < DaysPassed )",
+        "after": ""
+      },
+      {
+        "line": 26,
+        "before": "    set controlQ to 1",
+        "after": ""
+      },
+      {
+        "line": 27,
+        "before": "  endif",
+        "after": ""
+      },
+      {
+        "line": 28,
+        "before": "endif",
+        "after": ""
+      }
+    ]
+  },
+  {
+    "script": "tr_m4_npc_als_bavani",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "ef5b9953fc722ab3efd2131d237ed77edc3a38b211491ee73204e3d988f6c44d",
+    "status": "reviewed_preserved",
+    "category": "surrender_combat_interval",
+    "reason_ru": "Алс Бавани: пятисекундная пауза прекращает реальную схватку после бегства и переводит Fight к 30. Это окно сдачи, а не день ожидания; GetHealth<60% выбирает настоящую боевую стойку. Сохранены смертельный исход 30, стадия >=110 для удаления экипировки и once-состояния.",
+    "edits": []
+  },
+  {
+    "script": "tr_m4_npc_alynu_radin",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "8c026adb0354a573982a8511341c3f15b3501530e325175290d789b5ab945118",
+    "status": "reviewed_preserved",
+    "category": "farewell_cast_interval",
+    "reason_ru": "Алину Радин после явного флага телепорта произносит Divine Intervention и исчезает через две секунды. Этот конечный интервал даёт проиграться заклинанию; смерть по SheKindlySpoke 200 остаётся фактом. Нет календарного или сетевого ожидания, и ускорение сломало бы прощальную анимацию.",
+    "edits": []
+  },
+  {
+    "script": "tr_m4_npc_delvenu_bavani",
+    "plugin": "TR_Mainland.esm",
+    "source_sha256": "ed6d3ba63fc068b3ed0e7ffc59d22ac068924325b0a1ef0b0441d9cfddbdb9d3",
+    "status": "reviewed_preserved",
+    "category": "surrender_and_actual_death",
+    "reason_ru": "Делвену Бавани имеет симметричную пятисекундную сдачу в бою и переключение оружия/магии при настоящем здоровье<40%. Смерть даёт отдельный исход 31, а >=110 лишь убирает экипировку при соответствующем controlQ. Сохранены реальные альтернативы, боевые интервалы и одноразовые действия; это не таймер подготовки задания.",
+    "edits": []
+  }
+]

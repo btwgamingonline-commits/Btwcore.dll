@@ -1,0 +1,78 @@
+begin TR_m1_Q59_MaI_Script_6
+
+;This script counts two days wait for Inera Ilneram to give the resolution.
+
+short state
+short state2
+short daycount
+short dday
+short noLore
+short TR_Map
+short T_Local_NPC
+short T_Local_NoLore
+
+if ( TR_Map != 1 )
+	set TR_Map to 1
+endif
+
+if ( state2 == 0 )
+	if ( GetJournalIndex "TR_m1_PT_MaI_4" >= 10 )
+		if ( GetJournalIndex "TR_m1_PT_MaI_4" < 109 )
+			if ( GetDeadCount "tr_m1_inera_ilneram" > 0 )
+				Journal "TR_m1_PT_MaI_4" 352
+				set state2 to 1 
+			endif
+		endif
+	endif
+	if ( GetJournalIndex "TR_m1_PT_MaI_4" >= 110 )
+		if ( GetJournalIndex "TR_m1_PT_MaI_4" < 119 )
+			if ( GetDeadCount "tr_m1_inera_ilneram" > 0 )
+				Journal "TR_m1_PT_MaI_4" 352
+				set state2 to 1 
+			endif
+		endif
+	endif
+	if ( GetJournalIndex "TR_m1_PT_MaI_4" >= 120 )
+		if ( GetJournalIndex "TR_m1_PT_MaI_4" < 129 )
+			if ( GetDeadCount "tr_m1_inera_ilneram" > 0 )
+				Journal "TR_m1_PT_MaI_4" 352
+				set state2 to 1 
+			endif
+		endif
+	endif
+	if ( GetJournalIndex "TR_m1_PT_MaI_4" >= 350 )
+		if ( GetJournalIndex "TR_m1_PT_MaI_4" < 500 )
+			if ( GetDeadCount "tr_m1_inera_ilneram" > 0 )
+				Journal "TR_m1_PT_MaI_4" 352
+				set state2 to 1 
+			endif
+		endif
+	endif
+endif
+
+If ( MenuMode )
+	Return
+endif
+
+if ( state == -1 )
+	Return
+endif
+
+if ( state == 0 )
+	if ( GetJournalIndex "TR_m1_PT_MaI_4" == 102 )
+		set state to 1
+		set daycount to DaysPassed
+	elseif ( GetJournalIndex "TR_m1_PT_MaI_4" == 112 )
+		set state to 1
+		set daycount to DaysPassed
+	endif
+endif
+
+if ( state == 1 )
+	set dday to ( DaysPassed - daycount )
+	if ( dday >= 2 )
+		set state to -1
+	endif
+endif
+
+end

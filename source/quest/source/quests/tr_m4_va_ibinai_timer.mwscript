@@ -1,0 +1,30 @@
+Begin TR_m4_VA_Ibinai_Timer
+
+short DayTarget
+
+if ( "TR_m4_Rels_Uvalor"->OnDeath )
+	StopScript TR_m4_VA_Ibinai_Timer
+	return
+endif
+
+if ( DayTarget == 0 )
+	if ( CellChanged == 0 )
+		return
+	endif
+	; Rels Uvalor disables, start timer
+	set DayTarget to ( DaysPassed + 3 )
+endif
+
+if ( 1 == 0 )
+	return
+endif
+
+if ( GetPCCell "Ibinai" )
+	return
+endif
+
+Journal TR_m4_VA_Ibinai 160
+
+StopScript TR_m4_VA_Ibinai_Timer
+
+end

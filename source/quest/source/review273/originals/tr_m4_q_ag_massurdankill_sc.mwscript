@@ -1,0 +1,49 @@
+Begin TR_m4_q_AG_MassurDanKill_sc
+
+; For Obainat quest Ancestral Guidance
+; attach on Massur-Dan
+
+short TR_Map
+short control
+short controlQ
+short NoLore
+short T_Local_NPC
+short doonce
+float timer
+
+if ( OnDeath )
+	if ( GetJournalIndex TR_m4_Ob_Ancestral_Guidance != 56 )
+		Journal TR_m4_Ob_ObainatKill 1
+		if ( GetJournalIndex TR_m4_Ob_Ancestral_Guidance > 0 )
+			Journal TR_m4_Ob_Ancestral_Guidance 200
+		endif
+	else
+		Journal TR_m4_Ob_Ancestral_Guidance 80
+	endif
+	if ( GetJournalIndex TR_m4_WickedWater >= 10 )
+		if ( GetJournalIndex TR_m4_WickedWater < 55 )
+			Journal TR_m4_WickedWater 140
+		endif
+	endif
+endif
+
+if ( GetJournalIndex TR_m4_Ob_Ancestral_Guidance == 55 )
+	if ( GetInterior == 0 )
+		if ( doonce == 0 )
+			set timer to ( timer + GetSecondsPassed )
+			if ( timer >= 2 )
+				Forcegreeting
+				set doonce to 1
+				set timer to 0
+			endif
+		endif
+	endif
+endif
+
+if ( TR_Map == 4 )
+	return
+endif
+
+set TR_Map to 4
+
+End

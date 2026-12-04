@@ -1,0 +1,91 @@
+Begin TR_m7_Ns_StageFright_ScGhost
+
+short ControlQ
+short TimerStart
+float timer
+
+if ( "TR_m7_Ns_StageFright_ActState" == 2 )
+	if ( GetDisabled == 1 )
+		if ( MenuMode == 0 )
+			Enable
+			placeatme "T_Glb_Var_SummonFX" 1 0 0
+			PlaySound3D "conjuration hit"
+			Set TimerStart to 1
+			Set timer to 0
+		endif
+	elseif ( CellChanged == 1 )
+		Disable ;If the player leaves the theater/main stage, the ghost also disappears
+		Set "TR_m7_Ns_StageFright_ActState" to 3
+	endif
+elseif ( "TR_m7_Ns_StageFright_ActState" == 3 )
+	if ( GetDisabled == 0 )
+		if ( MenuMode == 0 )
+			placeatme "T_Glb_Var_SummonFX" 1 0 0
+			Disable ;Fancy disable (kills or vanishes after Speaker dialogue)
+		endif
+	endif
+elseif ( "TR_m7_Ns_StageFright_ActState" == 5 )
+	if ( MenuMode == 0 )
+		if ( GetJournalIndex "TR_m7_Ns_StageFright" == 120 )
+			if ( GetJournalIndex "TR_m7_Ns_StageFright_G" == 110 ) ;Speaker killed Mederyl route, appears after talked to Balis
+				if ( GetDisabled == 1 )
+					Enable
+					PositionCell 435 1252 -379 19200 "Narsis, Hlaalu Theater"
+					AIWander 0 0 0
+					placeatme "T_Glb_Var_SummonFX" 1 0 0
+					PlaySound3D "conjuration hit"
+					Set TimerStart to 1
+					Set timer to 0
+				endif
+			elseif ( GetJournalIndex "TR_m7_Ns_StageFright_G" == 200 ) ;Vanishes after dialogue ends/blessing
+				if ( GetDisabled == 0 )
+					placeatme "T_Glb_Var_SummonFX" 1 0 0
+					Disable
+				endif
+			endif
+		endif
+	endif
+elseif ( "TR_m7_Ns_StageFright_ActState" == 7 )
+	if ( GetDisabled == 1 )
+		if ( MenuMode == 0 )
+			Enable
+			placeatme "T_Glb_Var_SummonFX" 1 0 0
+			PlaySound3D "conjuration hit"
+			Set TimerStart to 1
+			Set timer to 0
+		endif
+	endif
+elseif ( "TR_m7_Ns_StageFright_ActState" >= 8 )
+	if ( GetDisabled == 0 )
+		if ( MenuMode == 0 )
+			placeatme "T_Glb_Var_SummonFX" 1 0 0
+			Disable ;Fancy disable after Speaker reconciliation
+		endif
+	endif
+elseif ( GetDisabled == 0 )
+	Disable ;Initial disable
+endif
+
+if ( OnDeath == 1 )
+	if ( "TR_m7_Ns_StageFright_ActState" == 2 )
+		if ( player->HasSoulGem "TR_m7_Ns_DarathesGhost" > 0 )
+			Journal "TR_m7_Ns_StageFright" 60
+		endif
+		Set "TR_m7_Ns_StageFright_ActState" to 3
+	elseif ( "TR_m7_Ns_StageFright_ActState" >= 7 )
+		Set "TR_m7_Ns_StageFright_ActState" to 10 ;Failed reconciliation by banishing ghost, tracked for Greeting 1s
+	endif
+endif
+
+if ( TimerStart < 1 )
+	return
+endif
+
+Set timer to ( timer + GetSecondsPassed )
+if ( timer >= 2 )
+	ForceGreeting
+	Set TimerStart to -1
+	return
+endif		
+
+End

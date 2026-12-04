@@ -1,0 +1,54 @@
+{
+  "version": "0.7.3-test",
+  "cases": 153,
+  "quests": 93,
+  "supplementalCases": 2,
+  "actions": {
+    "redirect": 24,
+    "retain_continue": 22,
+    "retain_success": 43,
+    "resolve_at_source": 64
+  },
+  "redirects": 26,
+  "sourceEdits": 64,
+  "espSHA256": "0eb6867c72728c42e0b301850077cf830ac4949157fc512914ce0bc373e2e09f"
+}
+PASS Windows x64 PE, exports/imports, ASLR/NX, unwind, profile digest; host signatures verified; 0111767dfc37090710dc1f4a0e7793d6dcb4fb8e45476aef8935b2de87c5cfbd
+PASS final deltas; ESP SHA256 0eb6867c72728c42e0b301850077cf830ac4949157fc512914ce0bc373e2e09f
+PASS Lua alternatives: 26 redirects x entry/index, existing stages, reset-before-entry, timestamps, duplicate replay and later progress
+PASS journals, topics, faction progress and reputation are personal
+PASS mixed global packet never leaks personal values
+PASS world login replay does not overwrite personal quest globals
+PASS profile mismatch does not enable custom journal interception
+PASS matching profile enables transport
+PASS journal write and ack commit together
+PASS lost ACK retry is idempotent and does not repeat handlers
+PASS out of order request cannot skip a journal change
+PASS explicit index reset/decrease is preserved
+PASS failed durable save sends no success and rolls state back
+PASS translated topic IDs survive UTF-8 and retries
+PASS journal validators remain authoritative
+PASS nonexistent journal entry is rejected
+PASS invalid UTF-8, controls and oversized messages are rejected
+PASS wrong nonce and unauthenticated players cannot write
+PASS another player has independent journal, topics and globals
+PASS repeat auth hook does not reset a live queue/session
+PASS duplicate entry with a new sequence does not re-run rewards/hooks
+PASS synthetic native journal getters are always restored
+PASS journal replay retains entry/index array order
+PASS missing control ESP disables handshake without breaking privacy mode
+PASS reconnect resumes the same durable stream ACK without repeating rewards
+PASS different client streams use independent sequence numbers
+PASS verified checkpoint recovers an interrupted ordinary account save
+PASS a lying writer with truncated readback is never acknowledged
+PASS one corrupt checkpoint leaves the older verified slot usable
+PASS recovery identity never leaks into other players globals
+PASS duplicate and hello floods have a bounded reply budget
+PASS millisecond counter wrap does not permanently disable recovery
+PASS quest drop is server-bounded and a replay never debits twice
+PASS drop save failure rolls back inventory and cannot ACK
+PASS personal pickup checkpoint commits inventory and claim together
+PASS interrupted account save restores inventory, claim and drop ACK as one checkpoint
+PASS blocked failure consumes its ACK without blocking later events
+PASS 34 quest server scenarios
+PASS real recovery transaction: save failure rollback/no ACK, atomic note+reset+entry, duplicate/no reward, chronological replay, checkpoint and legacy hello migration

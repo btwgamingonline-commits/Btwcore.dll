@@ -1,0 +1,67 @@
+[
+  {
+    "path": "apps/openmw/mwmechanics/aicombataction.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmechanics/aicombataction.cpp",
+    "sha256": "93eb534ac83c6df468d92fd37999b6b9d164ac8005b5fd3c46e33851b2b17edf"
+  },
+  {
+    "path": "apps/openmw/mwmechanics/spellutil.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmechanics/spellutil.cpp",
+    "sha256": "b4b37375e446a39147a0126b6ea0559f4986aed4c7136c3a2047d5a2140eafd8"
+  },
+  {
+    "path": "apps/openmw/mwmechanics/creaturestats.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmechanics/creaturestats.hpp",
+    "sha256": "418bd55306cf7d5bd912b3eda78b02287547983f02833804ca1faa3cd4d110c2"
+  },
+  {
+    "path": "apps/openmw/mwmechanics/creaturestats.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmechanics/creaturestats.cpp",
+    "sha256": "eb0f97c7641464f6667ad1701ff80b6c2a392521c63e6f292bb240d1977fe0bb"
+  },
+  {
+    "path": "apps/openmw/mwmechanics/stat.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmechanics/stat.hpp",
+    "sha256": "d178e238ec5ff7d8f2554b5ae4d13fe5697b3a7b9e2ca3769019bd299ce88adb"
+  },
+  {
+    "path": "apps/openmw/mwmechanics/spellcasting.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmechanics/spellcasting.cpp",
+    "sha256": "4788bda8884440c6b930f92ebf491595b54cd1e9e301e8b47ba409d5285682d4"
+  },
+  {
+    "path": "apps/openmw/mwworld/worldimp.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwworld/worldimp.cpp",
+    "sha256": "45783a5a19740d91d0af94309c710885ce9fbdb6bc574eb22c7716c882cc9ebf"
+  },
+  {
+    "path": "apps/openmw/mwworld/cellref.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwworld/cellref.cpp",
+    "sha256": "087cb0559f87a28677bbab70cbabdc95b4ad79e3c4e70e584c197aa15389b843"
+  },
+  {
+    "path": "apps/openmw/mwworld/cellref.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwworld/cellref.hpp",
+    "sha256": "2d519ae3a3df52a5a39cc51010a0cc4706292433b4b01d5d677f2b3135eaa4ee"
+  },
+  {
+    "path": "apps/openmw/mwmechanics/actors.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmechanics/actors.cpp",
+    "sha256": "fbbb7c1ef7a90054caca69f19c7063b8a64bc6dfb94b821882037a5d9a519651"
+  },
+  {
+    "path": "apps/openmw/mwmechanics/spellpriority.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmechanics/spellpriority.cpp",
+    "sha256": "b7f27e3bbd6fc62e9210f4b502eb87e9063054eea25b99b558d3752834a16d91"
+  },
+  {
+    "path": "apps/openmw/mwmechanics/stat.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmechanics/stat.cpp",
+    "sha256": "9bb412a1d33b41d6ab13923fdef2cc7efa1d107692826abd1f093e5137bfec54"
+  },
+  {
+    "path": "apps/openmw/mwmechanics/tickableeffects.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmechanics/tickableeffects.cpp",
+    "sha256": "098c39ea76fb7410fc77d404554d30160fc6fefc71db15686d0a92cb40aa2507"
+  }
+]

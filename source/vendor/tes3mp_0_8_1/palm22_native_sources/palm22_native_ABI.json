@@ -1,0 +1,237 @@
+{
+  "status": "PASS",
+  "validation_level": "T0 exact image/source evidence; not Windows render or two-client test",
+  "exe_sha256": "84ba024348c281cfcc5cb55a6c288a2f5f9befa7f124b4db5ab77fa2c631a133",
+  "engine_commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+  "hooks": [
+    "getLoopingEffects 0x4d680 (16)",
+    "Animation::~Animation 0x47690 (15)"
+  ],
+  "owned_effect_ids": [
+    "0x42575010",
+    "0x42575011"
+  ],
+  "facts": [
+    {
+      "rva": "0x49bf0",
+      "bytes": "40555356574154415541564157488dac24b8fcffff",
+      "purpose": "Animation::addEffect"
+    },
+    {
+      "rva": "0x50290",
+      "bytes": "48895c2410488974241848897c242055",
+      "purpose": "Animation::removeEffect"
+    },
+    {
+      "rva": "0x4de30",
+      "bytes": "48895c241855565741544155415641574883ec60",
+      "purpose": "Animation::getNode"
+    },
+    {
+      "rva": "0x4d590",
+      "bytes": "48895c240848896c2410488974241848897c2420",
+      "purpose": "Animation::getInfo"
+    },
+    {
+      "rva": "0x28f4d0",
+      "bytes": "8b01c3",
+      "purpose": "CreatureStats::getDrawState, int at +0"
+    },
+    {
+      "rva": "0x367dd0",
+      "bytes": "0fb681a0010000c3",
+      "purpose": "CreatureStats::isDead, bool at +0x1a0"
+    },
+    {
+      "rva": "0x367770",
+      "bytes": "8b810802000083f8ff7517",
+      "purpose": "CreatureStats::getActorId, generation at +0x208"
+    },
+    {
+      "rva": "0x29ef50",
+      "bytes": "488b813802000048894208488bc248890a48c7421000000000c3",
+      "purpose": "World Player::getPlayer returns three-field Ptr"
+    },
+    {
+      "rva": "0x4d680",
+      "bytes": "48895c24185556574154415541564157",
+      "purpose": "getLoopingEffects trampoline, 16 bytes"
+    },
+    {
+      "rva": "0x47690",
+      "bytes": "48895c24084889742410574883ec20",
+      "purpose": "base Animation destructor trampoline, 15 bytes"
+    },
+    {
+      "rva": "0x4657c0",
+      "call_target": "0x4de30",
+      "purpose": "left hand native getNode existence check"
+    },
+    {
+      "rva": "0x465940",
+      "call_target": "0x4de30",
+      "purpose": "right hand native getNode existence check"
+    },
+    {
+      "rva": "0x465899",
+      "bytes": "4889442428",
+      "purpose": "sixth argument: ESM particle texture string"
+    },
+    {
+      "rva": "0x4658a5",
+      "bytes": "4889442420",
+      "purpose": "fifth argument: exact hand bone string"
+    },
+    {
+      "rva": "0x4658aa",
+      "bytes": "4533c941b8ffffffff",
+      "purpose": "R9 loop false; R8 effect ID -1 in stock non-loop cast hands"
+    },
+    {
+      "rva": "0x4658b3",
+      "bytes": "488d95901a0000488bce",
+      "purpose": "RDX model and RCX animation"
+    },
+    {
+      "rva": "0x4658bd",
+      "call_target": "0x49bf0",
+      "purpose": "stock left hand Animation::addEffect"
+    },
+    {
+      "rva": "0x465a3c",
+      "call_target": "0x49bf0",
+      "purpose": "stock right hand Animation::addEffect"
+    },
+    {
+      "rva": "0x49c47",
+      "bytes": "48397948",
+      "purpose": "Animation mObjectRoot gate at +0x48"
+    },
+    {
+      "rva": "0x49cd3",
+      "bytes": "498b4d40",
+      "purpose": "Animation mInsert at +0x40"
+    },
+    {
+      "rva": "0x49f69",
+      "bytes": "498b8de0000000",
+      "purpose": "Animation current mPtr.mRef at +0xe0"
+    },
+    {
+      "rva": "0x49f75",
+      "bytes": "498b8de8000000",
+      "purpose": "Animation current mPtr.mCell at +0xe8"
+    },
+    {
+      "rva": "0x49f81",
+      "bytes": "498b8df0000000",
+      "purpose": "Animation current mPtr.mContainerStore at +0xf0"
+    },
+    {
+      "rva": "0x4d5aa",
+      "bytes": "498bf8",
+      "purpose": "getInfo complete pointer in R8"
+    },
+    {
+      "rva": "0x4d5bf",
+      "bytes": "498bf1",
+      "purpose": "getInfo speed pointer in R9"
+    },
+    {
+      "rva": "0x4d6b5",
+      "bytes": "4038b144010000",
+      "purpose": "getLoopingEffects has-magic-effects flag at +0x144"
+    },
+    {
+      "rva": "0x4d783",
+      "bytes": "41807e5000",
+      "purpose": "callback loop flag"
+    },
+    {
+      "rva": "0x4d78e",
+      "bytes": "41807e1000",
+      "purpose": "callback finished flag"
+    },
+    {
+      "rva": "0x4d7a6",
+      "bytes": "418b464c8906",
+      "purpose": "append callback ID to native std::vector<int>"
+    },
+    {
+      "rva": "0x460e75",
+      "call_target": "0x4d680",
+      "purpose": "CharacterController::updateContinuousVfx gets native loops"
+    },
+    {
+      "rva": "0x460f19",
+      "call_target": "0x50290",
+      "purpose": "CharacterController removes loop absent from ESM MagicEffects"
+    },
+    {
+      "rva": "0x50490",
+      "bytes": "888744010000",
+      "purpose": "removeEffect updates only native has-effect flag"
+    },
+    {
+      "rva": "0x6a9e6",
+      "call_target": "0x51e00",
+      "purpose": "NpcAnimation::runAnimation calls native base run"
+    },
+    {
+      "rva": "0x6a9dd",
+      "bytes": "0f28fa488bf2488bd9",
+      "purpose": "Win64 runAnimation arguments: XMM2 duration, RDX output, RCX this"
+    },
+    {
+      "rva": "0x6420c",
+      "bytes": "8987c8040000",
+      "purpose": "NpcAnimation initializes view mode at +0x4c8"
+    },
+    {
+      "rva": "0x668c7",
+      "bytes": "4183bdc804000001",
+      "purpose": "view mode FirstPerson == 1"
+    },
+    {
+      "rva": "0x52b8d",
+      "bytes": "0f2eb168010000",
+      "purpose": "Animation alpha float at +0x168"
+    },
+    {
+      "rva": "0x52b9c",
+      "bytes": "f30f11b168010000",
+      "purpose": "native alpha store"
+    },
+    {
+      "rva": "0x4874f",
+      "call_target": "0x47690",
+      "purpose": "base deleting destructor -> base nondeleting destructor"
+    },
+    {
+      "rva": "0x6533f",
+      "call_target": "0x64980",
+      "purpose": "NPC deleting destructor -> NPC nondeleting destructor"
+    },
+    {
+      "rva": "0x64b0b",
+      "jump_target": "0x98600",
+      "purpose": "NPC destructor -> ActorAnimation destructor"
+    },
+    {
+      "rva": "0x987e5",
+      "jump_target": "0x47690",
+      "purpose": "ActorAnimation destructor -> base Animation destructor"
+    },
+    {
+      "rva": "0x476b4",
+      "bytes": "488b5748",
+      "purpose": "base destructor reads live object root"
+    },
+    {
+      "rva": "0x476bd",
+      "bytes": "488b4f40488b01ff90c8010000",
+      "purpose": "base destructor removes object-root graph from insert"
+    }
+  ],
+  "source_manifest": "docs/palm22_native_sources/PROVENANCE.json"
+}

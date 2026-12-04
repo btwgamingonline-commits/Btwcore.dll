@@ -1,0 +1,101 @@
+{
+  "status": "all_available_source_paths_restored_and_built",
+  "original_221": {
+    "commit": "c1d2c862dd6e001209c5238bec4948fce19d64b3",
+    "source_tree": "c0b8ae68f5a2573c8fe8a46d192a1b79b2ebc406",
+    "source_files": 2040,
+    "all_original_source_paths_present": true,
+    "unchanged_source_blobs": 2019,
+    "verified_local_files": 2788,
+    "excluded_historical_client_binary_and_workflow": true
+  },
+  "later_branches": {
+    "door-preview-combat-win64": "3e457664b4e2c89ff4ff0a0883b77562352444c5",
+    "server-scripts": "36ca03b685768bb72e166fb5548261d8e8242041",
+    "boss-rewards-rc107": "fc64f9c5351591da8e290658699d28c61e7ab513",
+    "btwcore-223-door-reanimate": "a4e47b47cff30ade9c9ff4fbf0154418b6798594",
+    "btwcore-224-spellforge": "23ed1a58e3c2463a9d92d9390277254832cf4c52",
+    "initial_225": "a10dd7741903e1e1285fc4844f3fb068c1cf6ceb"
+  },
+  "patches": [
+    {
+      "path": "223/BTW_223_Door_Reanimate.patch",
+      "git_blob": "fa62a54ae8476db6996c1ff95d62d1b73adee7d3",
+      "sha256": "c16d5ef63f911295da1fcfb3f35e983c1b544d117ceb00a2ad30ac369408b444",
+      "records": 22
+    },
+    {
+      "path": "223/BTW_223_Combat_Doors.patch",
+      "git_blob": "1e2fe12f0e4562117ea16ee01c805ac8fdfe8953",
+      "sha256": "d4cabaecb776e4ba1c0a67e1698000b653fa1b63f2ed989365ce7c87fd5fe659",
+      "records": 35
+    },
+    {
+      "path": "224/BTW_224_Spellforge.patch",
+      "git_blob": "a39b9052c6e6c306cffc32058da412ace9d8f74d",
+      "sha256": "689ed15d246b078084b3851c4bbd6f8623058e1b72fae0a45823434f35b23516",
+      "records": 27
+    },
+    {
+      "path": "225/BTW_225_BrutalCombat.patch",
+      "git_blob": "9a12f1e2f6a0ee906223b438ed6bb9300e24736f",
+      "sha256": "c59c674f6c7bcb405a16b505aa6c3b8d74528db599e4d56d2a42feb0d35d5382",
+      "records": 17
+    }
+  ],
+  "unique_223_224_patch_paths": 64,
+  "verified_overlay_paths": 392,
+  "active_scripts_snapshot_files": 368,
+  "weaponMastery_exact_post223_before_further_correction": "e411630ccd459560f5ca4ca107d3e137b82ec99d",
+  "final_source_files": 2053,
+  "final_source_changes_vs_merged_patch_and_overlay": [
+    {
+      "path": "source/auction/effect_scan126.h",
+      "previous_git_blob": null,
+      "new_git_blob": "9e8ff14e0beb283f2056d4d0673001f6d5d3ebfa"
+    },
+    {
+      "path": "source/auction/preview80.c",
+      "previous_git_blob": "ac09947c03d8615c6ff3a4f94d4360b25a77e0a2",
+      "new_git_blob": "48400123464d36fe573b9e2b1dc7cb2955b5d30c"
+    },
+    {
+      "path": "source/brutalcombat/BTWBrutalCombat.c",
+      "previous_git_blob": "fd7ecd2fe1f99924fd917049a837c6cd4ad85104",
+      "new_git_blob": "0b19d5f8cb1c6129b3677c2cc63452aab92ad6c8"
+    },
+    {
+      "path": "source/brutalcombat/BTWBrutalCombat.h",
+      "previous_git_blob": "18be141cb430b0dfb0929fcb20c4cf54f433f167",
+      "new_git_blob": "246871e2701175652ce78e457d22190a8fa25f1e"
+    },
+    {
+      "path": "source/skills/BTWCombat_embedded.c",
+      "previous_git_blob": "8ccb63d8810d333ebbf6ec7a586e20d70d062e55",
+      "new_git_blob": "1fba8ddffb2151b80939bf919a85c818b735ff94"
+    },
+    {
+      "path": "source/skills/BTWSkills_native.c",
+      "previous_git_blob": "f434c708788404133eae59e3f5f8bac8d7afa598",
+      "new_git_blob": "fff5c88729f11d9d5d927b6d0b8f5fc9d3164054"
+    },
+    {
+      "path": "source/skills/combat_brutal_runtime225.h",
+      "previous_git_blob": "db5fe3d3560f3cdd664897805f64a905754ea782",
+      "new_git_blob": "5206374d20a2f6e9aff20220e0a8fc8de13ac8c0"
+    },
+    {
+      "path": "source/skills/combat_forge_runtime49.h",
+      "previous_git_blob": "5f2fcb2a8b974375c235dae20c3e8716fe970011",
+      "new_git_blob": "cd61ef54babadb3f88e13389a052c7091aa07675"
+    },
+    {
+      "path": "source/skills/shield_damage68.h",
+      "previous_git_blob": "c102a2a5478962a5a7628ed02d9fca99607b5b68",
+      "new_git_blob": "37f105d58cd082011d99261e79e8635fecad5ed4"
+    }
+  ],
+  "core_sha256": "ff4d29b9a6dd296dc7354f703d376512a8b92801ddd19054767d26cc28462e59",
+  "reference_exe_sha256": "763b09f94b4c78c3a5c5a972233733b2efc61ea39309275419167f8612cfc985",
+  "limits": "The full available Git source was reconstructed, not a byte claim about an unpublished original ZIP. No Windows gameplay test."
+}

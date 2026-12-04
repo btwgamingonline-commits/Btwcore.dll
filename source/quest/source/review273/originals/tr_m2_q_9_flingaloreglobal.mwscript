@@ -1,0 +1,78 @@
+begin TR_m2_q_9_FlinGaloreGlobal
+
+;This is the global script activated twice during the Flin Galore! quest.
+;The first activation makes Vilyn Avani sneak around at night
+;The second activation moves Merro Galvix to Firewatch
+
+Float timer     		;general timer
+Short vilynvar		;0=normal, 1=stop script, -1 or -2 =don't execute script
+Short delay			;handles a one time delay
+Short trackday		;records the game day
+
+;This stops the script when necessary
+if ( vilynvar == 1 )
+	StopScript "TR_m2_q_9_FlinGaloreGlobal"
+	Return
+elseif ( vilynvar == -1 )											;If Vilyn has started today's loop
+	if ( GameHour > 20 )											;otherwise wait until after 8pm
+		if ( trackday != Day )										;(on the next day if the previous run happened before midnight)
+			Set vilynvar to 0										;and let Vilyn go for a walk again
+		endif
+	endif
+endif
+
+;this moves Merro back to the EEC HQ in Helnim
+if ( GetJournalIndex "TR_m2_AO_FlinGalore" >= 80 )					;if quest finished
+	if ( GetPCCell "Andar Mok, Andalas Tradehouse" == 0 )			;and player has exited tradehouse
+		"TR_m2_Merro_Galvix"->PositionCell 8937 4151 18304 16200 "Firewatch, East Empire Company"	;move Merro
+		"TR_m2_Merro_Galvix"->AiWander 0 0 0 0 0 0 0 0 0 0 0 0
+		Set vilynvar to 1														;toggle script to end
+		Return																	;don't execute rest of script
+	else
+		Return																	;if player is still in tradehouse, don't execute script
+	endif
+elseif ( GetJournalIndex "TR_m2_AO_FlinGalore" >= 60 )
+	Return																		;don't run if player has found the Flin
+endif
+
+
+;the rest of the script handles Vilyn Avani's sneaking about
+
+;don't run in menu mode
+if ( MenuMode )
+	return
+endif
+
+;we don't want vilyn disappearing whilst the player is in the shack
+if ( GetPCCell "Andar Mok, Vilyn Avani's Shack" )
+	return
+endif
+
+;This block creates a delay of 15 seconds between the player leaving the shack and the script executing
+;(so Vilyn doesn't leave the shack with the player, which would be slightly ridiculous)
+if ( delay == 0 )
+	Set Timer to ( Timer + GetSecondsPassed )		;count time
+	if ( Timer > 15 )											;if 15sec passed
+		Set Timer to 0										;reset timer
+		Set delay to 1										;allow rest of script to execute
+	else														;otherwise
+		return													;prevent script from running
+	endif
+endif
+
+
+;This makes Vilyn do his walk once each night
+if ( vilynvar == 0 )
+	if ( GameHour > 21 )																					;if it's after 9pm
+		"TR_m2_Vilyn Avani"->PositionCell 268051 -4871 249 331 "Andar Mok"		;trigger the walk by placing him outside
+		"TR_m2_Vilyn Avani"->AiWander 0 0 0 0 0 0 0 0 0 0 0 0
+		Set trackday to Day																				;record the day (prevents him walking again if he gets back before midnight)
+		Set vilynvar to -2																					;stop this block happening again
+	elseif ( GameHour < 5 )																				;if it's before 5am
+		"TR_m2_Vilyn Avani"->PositionCell 268051 -4871 249 331 "Andar Mok"		;trigger the walk by placing him outside (no need to record the hour because it's after midnight)
+		"TR_m2_Vilyn Avani"->AiWander 0 0 0 0 0 0 0 0 0 0 0 0
+		Set vilynvar to -2																					;stop this block happening again
+	endif
+endif
+
+End

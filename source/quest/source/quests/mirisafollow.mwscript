@@ -1,0 +1,72 @@
+Begin MirisaFollow
+
+short noLore
+short followNow
+short distanceCheck
+float timer
+;global NPCVoiceDistance
+
+if ( MenuMode == 1 )
+	Return
+endif
+
+if ( OnDeath == 1 ) 
+	if ( GetJournalIndex BM_Missionary >= 10 )
+		if ( GetJournalIndex BM_Missionary < 100 )
+			Journal BM_Missionary 120
+		endif
+	endif
+endif
+
+if ( GetJournalIndex BM_Missionary = 100 )
+	Return
+endif
+
+if ( GetJournalIndex "BM_Missionary" < 60 )
+	Return
+endif
+ 
+
+if ( GetHealth <= 0 )
+	return
+endif
+
+if ( GetCurrentAiPackage == 3 )
+;if follow is the current package, set followNow and continue...
+
+	set followNow to 1
+	SetHello 0
+
+	if ( timer < 2 )
+		set timer to ( timer + GetSecondsPassed )
+		return
+	endif
+
+	if ( GetPCCell "Fort Frostmoth, Imperial Cult Shrine" == 1 )
+		Journal BM_Missionary 100
+		set followNow to 0
+		AiWander 256 0 0 40 20 20 0 0 0 0 0 0
+		Say "Vo\R\F\Flw_RF006.mp3" "Благодарю."
+		SetHello 30
+		Return ; BTW: one completion per frame
+	endif
+
+	if ( GetDistance Player < NPCVoiceDistance )
+		if ( GetDistance Player < 500 )
+			set distanceCheck to 0
+		endif
+		set timer to 0
+		return
+	endif
+
+	if ( distanceCheck == 0 )
+		Say "Vo\R\F\Flw_RF004.mp3" "Подожди меня!"
+		set distanceCheck to 1
+	endif
+
+else
+	;if follow is NOT the current package, make sure followNow is zero
+	set followNow to 0
+endif
+
+End MirisaFollow

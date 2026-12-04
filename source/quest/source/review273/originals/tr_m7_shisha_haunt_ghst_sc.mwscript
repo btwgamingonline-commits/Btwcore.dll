@@ -1,0 +1,43 @@
+Begin TR_m7_ShiSha_Haunt_Ghst_sc
+; Script used on TR_m7_ShiSha_Haunt_Ghst in Shipal-Sharai's abandoned apartment
+; Handles behavior of ghost in quest TR_m7_ShiSha_Haunt
+
+short controlQ ; used in ghost's Greeting 1 dialogue and set here, in ghost's haunted music topic, and in TR_m7_ShiSha_Haunt_Shiratar_sc
+
+; variables used for disabling ghost after his death animation when he retires peacefully during quest
+short doonce 
+float timer
+
+; if player attacks ghost
+if ( GetAttacked )
+	set controlQ to 2 ; triggers ghost's enraged Greeting 1 dialogue
+endif
+
+; before quest, disable ghost
+; during quest, perform death handling (enabling ghost is done in TR_m7_ShiSha_Haunt_Shiratar_sc)
+; and disable ghost after he retires peacefully so player cannot loot him 
+if ( GetJournalIndex "TR_m7_ShiSha_Haunt" < 10 )
+	if ( GetDisabled == 0 )
+		Disable
+	endif
+elseif ( GetJournalIndex "TR_m7_ShiSha_Haunt" < 50 )
+	if ( OnDeath )
+		Journal TR_m7_ShiSha_Haunt 70
+	endif
+elseif ( GetJournalIndex "TR_m7_ShiSha_Haunt" >= 110 )
+	if ( GetDisabled == 0 )
+		Disable
+	endif
+elseif ( controlQ == -1 ) ; ghost is retiring peacefully
+	if ( MenuMode ) ; so timer doesn't increase while still in dialogue
+		return
+	elseif ( doonce == 0 )
+		set timer to ( timer + GetSecondsPassed )
+		if ( timer > 1 )
+			set doonce to 1
+			Disable
+		endif
+	endif
+endif
+
+End

@@ -1,0 +1,159 @@
+Begin TR_M1_FW_TG6_Display
+
+short doonce
+short onetime
+short oneattack
+short control
+short MessageOn
+short Button
+float Timer
+short caught
+short greet
+short kick
+float gilei
+float verginius
+float caro
+
+if ( doonce == 0 )
+	disable
+	set doonce to 1
+endif
+
+if ( GetJournalIndex TR_m1_FW_TG6_Stone >= 110 )
+	if ( GetDisabled == 1 )
+		if ( onetime == 0 )
+			enable
+			set onetime to 1
+		endif
+	endif
+endif
+
+if ( OnActivate == 1 )
+	if ( player->GetItemCount TR_m1_FW_StoneSeptimia >= 1 )
+		set MessageOn to 1
+	endif
+endif
+
+if ( MessageOn == 1 )
+	MessageBox "Вы желаете вернуть Камень Септимии?" "Да" "Нет"
+	set MessageOn to 2
+endif
+
+if ( MessageOn == 2 )
+	set Button to GetButtonPressed
+	if ( Button == -1 )
+		return
+	endif
+	if ( Button == 0 )
+		TR_m1_FW_TG6_Amulet->Enable
+		journal TR_m1_FW_TG6_Stone 190
+		disable
+		player->RemoveItem TR_m1_FW_StoneSeptimia 1
+		set MessageOn to 0
+		return
+	endif
+	if ( Button == 1 )
+		set MessageOn to 0
+		return
+	endif
+endif
+
+if ( MenuMode == 1 )
+	return
+endif
+
+if ( "TR_m1_Caro Temnel"->OnDeath == 1 )
+	set TR_m1_FW_TG6_Attack to ( TR_m1_FW_TG6_Attack + 1 )
+endif
+
+if ( "TR_m1_Verginius_Marcius"->OnDeath == 1 )
+	set TR_m1_FW_TG6_Attack to ( TR_m1_FW_TG6_Attack + 1 )
+endif
+
+if ( "TR_m1_Gi-Lei"->OnDeath == 1 )
+	set TR_m1_FW_TG6_Attack to ( TR_m1_FW_TG6_Attack + 1 )
+endif
+
+if ( TR_m1_FW_TG6_Attack >= 1 )
+	if ( control == 0 )
+		"TR_m1_Caro Temnel"->startcombat player
+		"TR_m1_Caro Temnel"->SetFight 100
+		"TR_m1_Caro Temnel"->SetDisposition 0
+		"TR_m1_Verginius_Marcius"->startcombat player
+		"TR_m1_Verginius_Marcius"->SetFight 100
+		"TR_m1_Verginius_Marcius"->SetDisposition 0
+		set control to 1
+	endif
+	return
+else
+	if ( oneattack == 0 )
+		if ( "TR_m1_Gi-Lei"->GetAttacked == 1 )
+			set TR_m1_FW_TG6_Attack to ( TR_m1_FW_TG6_Attack + 1 )
+			set oneattack to 1
+		endif
+		if ( "TR_m1_Caro Temnel"->GetAttacked == 1 )
+			set TR_m1_FW_TG6_Attack to ( TR_m1_FW_TG6_Attack + 1 )
+			set oneattack to 1
+		endif
+		if ( "TR_m1_Verginius_Marcius"->GetAttacked == 1 )
+			set TR_m1_FW_TG6_Attack to ( TR_m1_FW_TG6_Attack + 1 )
+			set oneattack to 1
+		endif
+	endif
+endif
+
+if ( GetJournalIndex TR_m1_FW_TG6_Stone >= 110 )
+	if ( GetJournalIndex TR_m1_FW_TG6_Stone <= 190 )
+		set Timer to ( Timer + GetSecondsPassed )
+		if ( Timer >= 1 )
+			set greet to 0
+			set Timer to 0
+			if ( GetDetected player == 1 )
+				set caught to 1
+			else
+				set caught to 0
+			endif
+		endif
+	endif
+endif
+
+if ( caught == 1 )
+	set gilei to ( player->GetDistance "TR_m1_Gi-Lei" )
+	set verginius to ( player->GetDistance "TR_m1_Verginius_Marcius" )
+	set caro to ( player->GetDistance "TR_m1_Caro Temnel" )
+	if ( player->GetPos Z <= -250 )
+		if ( "TR_m1_Caro Temnel".fighter == 0 )
+			if ( caro <= verginius )
+				if ( greet == 0 )
+					if ( "TR_m1_Caro Temnel"->GetLOS player == 1 )
+						set greet to 1
+						"TR_m1_Caro Temnel"->ForceGreeting
+					endif
+				endif
+			else
+				if ( greet == 0 )
+					if ( player->GetPos Z >= -300 )
+						if ( "TR_m1_Verginius_Marcius"->GetLOS player == 1 )
+							set greet to 1
+							"TR_m1_Verginius_Marcius"->ForceGreeting
+						endif
+					endif
+				endif
+			endif
+		endif
+	else
+		if ( verginius <= gilei )
+			if ( greet == 0 )
+				set greet to 1
+				"TR_m1_Verginius_Marcius"->ForceGreeting
+			endif
+		else
+			if ( greet == 0 )
+				set greet to 1
+				"TR_m1_Gi-Lei"->ForceGreeting
+			endif
+		endif
+	endif
+endif
+
+End

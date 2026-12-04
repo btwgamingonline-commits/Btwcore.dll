@@ -1,0 +1,187 @@
+begin TR_m2_q_38_s_ritbless
+
+; Gilas does some blessing stuff before he summons the ghost
+
+short controlvar
+short pausefirst
+short pausesecond
+short Gspeed
+float timer
+
+if ( MenuMode == 1 )
+	return
+endif
+
+; two pauses that crop up a lot
+; done at start to prevent having to copy/past the same script all over the place + for later fine-tuning
+if ( pausefirst == 1 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 0.8 )
+		set timer to 0
+		set pausefirst to 0
+	else
+		return
+	endif
+elseif ( pausesecond == 1 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 3 )
+		set timer to 0
+		set pausesecond to 0
+	else
+		return
+	endif
+endif
+
+if ( "TR_m2_Gilas Indalor"->GetHealth <= 0 )
+	EnablePlayerControls
+	StopScript TR_m2_q_38_s_ritbless
+	Return
+endif
+if ( "TR_m2_q_38_Favryn"->GetHealth <= 0 )
+	EnablePlayerControls
+	StopScript TR_m2_q_38_s_ritbless
+	Return
+endif
+if ( controlvar == 0 )
+	set Gspeed to "TR_m2_Gilas Indalor"->GetSpeed
+	; he walks slowly!
+	"TR_m2_Gilas Indalor"->SetSpeed 15
+	; music! will see how fitting this is?
+	set controlvar to 1
+elseif ( controlvar == 1 )
+	; first he says something, then a short pause
+	set TR_m2_q_38_status to 11
+	"TR_m2_Gilas Indalor"->ForceGreeting
+	set controlvar to 4
+	set pausefirst to 1
+	return
+elseif ( controlvar == 4 )
+	; casts spell on self, long pause
+	; bound cuirass as conjuration sparkles + not visible, aims at ghost so he doesn't turn around while casting
+	"TR_m2_Gilas Indalor"->Cast "T_Com_Cnj_FleshDremora" "TR_m2_q_38_Favrghost"
+	set pausesecond to 1
+	set controlvar to 7
+	return
+elseif ( controlvar == 7 )
+	; walks to behind Favryn - first checkpoint
+	; global change means spell effects from walls at this point
+	set TR_m2_q_38_status to 12
+if ( "TR_m2_Gilas Indalor"->GetHealth > 0 )
+	"TR_m2_Gilas Indalor"->SetPos X 4478
+	"TR_m2_Gilas Indalor"->SetPos Y 3387
+	"TR_m2_Gilas Indalor"->SetPos Z 11977
+	"TR_m2_Gilas Indalor"->AIWander 0 0 0
+endif
+	set controlvar to 8
+elseif ( controlvar == 8 )
+	; second checkpoint
+	if ( controlvar == 8 )
+if ( "TR_m2_Gilas Indalor"->GetHealth > 0 )
+	"TR_m2_Gilas Indalor"->SetPos X 4274
+	"TR_m2_Gilas Indalor"->SetPos Y 3426
+	"TR_m2_Gilas Indalor"->SetPos Z 11977
+	"TR_m2_Gilas Indalor"->AIWander 0 0 0
+endif
+		set controlvar to 10
+	endif
+elseif ( controlvar == 10 )
+	; once he gets to Favryn, he says something, then short pause
+	if ( controlvar == 10 )
+		"TR_m2_Gilas Indalor"->AIWander 0 0 0 0 0 0 0 0 0 0 0 0 
+		set TR_m2_q_38_status to 13
+		"TR_m2_Gilas Indalor"->ForceGreeting
+		set pausefirst to 1
+		set controlvar to 14
+		return
+	endif
+elseif ( controlvar == 14 )
+	; casts spell on Favryn, long pause
+	"TR_m2_Gilas Indalor"->Cast "command humanoid" "TR_m2_q_38_Favryn"
+	set pausesecond to 1
+	set controlvar to 18
+	return
+elseif ( controlvar == 18 )
+	; walks to behind the player - first checkpoint
+if ( "TR_m2_Gilas Indalor"->GetHealth > 0 )
+	"TR_m2_Gilas Indalor"->SetPos X 4013
+	"TR_m2_Gilas Indalor"->SetPos Y 3157
+	"TR_m2_Gilas Indalor"->SetPos Z 11977
+	"TR_m2_Gilas Indalor"->AIWander 0 0 0
+endif
+	; this causes spell effects from the walls
+	set TR_m2_q_38_status to 14
+	set controlvar to 19
+elseif ( controlvar == 19 )
+	; second checkpoint
+	if ( controlvar == 19 )
+if ( "TR_m2_Gilas Indalor"->GetHealth > 0 )
+	"TR_m2_Gilas Indalor"->SetPos X 4089
+	"TR_m2_Gilas Indalor"->SetPos Y 2930
+	"TR_m2_Gilas Indalor"->SetPos Z 11977
+	"TR_m2_Gilas Indalor"->AIWander 0 0 0
+endif
+		set controlvar to 20		
+	endif
+elseif ( controlvar == 20 )
+	; says something, short pause
+	if ( controlvar == 20 )
+		"TR_m2_Gilas Indalor"->AIWander 0 0 0 0 0 0 0 0 0 0 0 0 
+		set TR_m2_q_38_status to 15
+		"TR_m2_Gilas Indalor"->ForceGreeting
+		set pausefirst to 1
+		set controlvar to 22
+		return
+	endif
+elseif ( controlvar == 22 )
+	; casts (harmless, no worries!) spell on player, long pause
+	"TR_m2_Gilas Indalor"->Cast "commanding touch" Player
+	set pausesecond to 1
+	set controlvar to 24
+	return
+elseif ( controlvar == 24 )
+	; he returns to where he started - first checkpoint
+	set TR_m2_q_38_status to 16
+if ( "TR_m2_Gilas Indalor"->GetHealth > 0 )
+	"TR_m2_Gilas Indalor"->SetPos X 4398
+	"TR_m2_Gilas Indalor"->SetPos Y 2868
+	"TR_m2_Gilas Indalor"->SetPos Z 11973
+	"TR_m2_Gilas Indalor"->AIWander 0 0 0
+endif
+	set controlvar to 25
+elseif ( controlvar == 25 )
+	; second checkpoint
+	if ( controlvar == 25 )
+if ( "TR_m2_Gilas Indalor"->GetHealth > 0 )
+	"TR_m2_Gilas Indalor"->SetPos X 4478
+	"TR_m2_Gilas Indalor"->SetPos Y 3055
+	"TR_m2_Gilas Indalor"->SetPos Z 11973
+	"TR_m2_Gilas Indalor"->AIWander 0 0 0
+endif
+		set controlvar to 26
+	endif
+elseif ( controlvar == 26 )
+; stands still, faces center (or SHOULD grrr), short pause
+	if ( controlvar == 26 )
+		"TR_m2_Gilas Indalor"->AIWander 0 0 0 0 0 0 0 0 0 0 0 0
+		set TR_m2_q_38_status to 17
+		"TR_m2_Gilas Indalor"->Face 4302 3155
+		set pausefirst to 1
+		set controlvar to 27
+		return
+	endif
+elseif ( controlvar == 27 )
+; says something, short pause
+	; actually, commenting this out right now because I cannot THINK of proper dialogue here ack so sorry
+	;"TR_m2_Gilas Indalor"->ForceGreeting
+	set pausefirst to 1
+	set controlvar to -1
+	return
+elseif ( controlvar == -1 )
+	; make him move faster again
+	"TR_m2_Gilas Indalor"->SetSpeed Gspeed
+	; now we get into the summoning part of the ritual!
+	StartScript TR_m2_q_38_s_ritstart
+	StopScript TR_m2_q_38_s_ritbless
+endif
+
+end

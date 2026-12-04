@@ -1,0 +1,177 @@
+begin TR_m4_Cr_SaylenusRamaril_scp
+
+short sayOnce
+short hitmeOnce
+short OnPCHitMe
+float timer
+short doOnce
+float posX
+float posY
+float posZ
+float rotZ
+
+if ( GetDisabled == 1 )
+	return
+endif
+
+if ( GetJournalIndex TR_m4_wil_SkeletonWizardC == 100 )
+	if ( doOnce == 0 )
+		set doOnce to 1
+		set posX to GetPos X
+		set posY to GetPos Y
+		set posZ to GetPos Z
+		set rotZ to GetAngle Z
+		Disable
+		"TR_m4_Saylenus Ramaril"->Enable
+		"TR_m4_Saylenus Ramaril"->PositionCell -23670 -135907 1771 0 "Roth Roryn Region" ; TR_m4_MARK_Saylenus
+		"TR_m4_Saylenus Ramaril"->AIWander 0 0 0 0 10 60 20 10 0 0 0 0 0
+		"TR_m4_Saylenus Ramaril"->SetPos X posX
+		"TR_m4_Saylenus Ramaril"->SetPos Y posY
+		"TR_m4_Saylenus Ramaril"->SetPos Z posZ
+		"TR_m4_Saylenus Ramaril"->SetAngle Z rotZ
+	endif
+endif
+
+if ( MenuMode == 1 )
+	return
+endif
+
+if ( OnDeath == 1 )
+	if ( GetJournalIndex "TR_m4_wil_SkeletonWizard" < 50 )
+		Journal "TR_m4_wil_SkeletonWizard" 50
+
+		set doOnce to 1
+		set posX to GetPos X
+		set posY to GetPos Y
+		set posZ to GetPos Z
+		set rotZ to GetAngle Z
+		Disable
+		"TR_m4_Saylenus RamarilD"->PositionCell -23670 -135907 1771 0 "Roth Roryn Region" ; TR_m4_MARK_Saylenus
+		"TR_m4_Saylenus RamarilD"->AIWander 0 0 0 0 10 60 20 10 0 0 0 0 0
+		"TR_m4_Saylenus RamarilD"->SetPos X posX
+		"TR_m4_Saylenus RamarilD"->SetPos Y posY
+		"TR_m4_Saylenus RamarilD"->SetPos Z posZ
+		"TR_m4_Saylenus RamarilD"->SetAngle Z rotZ
+		PlaceAtMe "T_Glb_Var_DustPuffFX_01" 1 1 1
+		PlaySound "illusion hit"
+
+	endif
+endif
+
+if ( GetHealth < 25 )
+	return
+endif
+
+if ( OnActivate == 1 )
+	if ( GetFight < 20 )
+		"TR_m4_Saylenus Ramaril"->ForceGreeting
+	endif
+endif
+
+if ( GetDistance, player <= 320 )
+	if ( sayOnce == 0 )
+		player->Say, "vo\d\m\bHlo_DM004.mp3", "Хм... этому есть прекрасное объяснение, уверяю вас..."
+		set sayOnce to 1
+		set timer to 0
+		AiFollow, player, 0 0 0 0 0 0 0
+	endif
+endif
+
+if ( sayOnce == 1 )
+	if ( timer > 0.5 )
+		AiWander 0 0 0 0 0 0 0 0
+		set sayOnce to 2
+		set timer to 0
+	endif
+endif
+
+if ( sayOnce == 2 )
+	if ( GetDistance, player <= 320 )
+		if ( timer >= 8 )
+			set sayOnce to 3
+			set timer to 0
+			AiFollow, player, 0 0 0 0 0 0 0
+		endif
+	endif
+endif
+
+if ( sayOnce == 3 )
+	if ( timer > 0.5 )
+		player->Say, "vo\d\m\bIdl_DM007.mp3", "Ну, если это вас так сильно беспокоит, просто не смотрите на это, хорошо?"
+		set sayOnce to 4
+		set timer to 0
+		AiWander 0 0 0 0 0 0 0 0
+	endif
+endif
+
+if ( sayOnce == 4 )
+	if ( GetDistance, player <= 320 )
+		if ( timer >= 12 )
+			set sayOnce to 5
+			set timer to 0
+			AiFollow, player, 0 0 0 0 0 0 0
+		endif
+	endif
+endif
+
+if ( sayOnce == 5 )
+	if ( timer > 0.5 )
+		set sayOnce to 6
+		player->Say, "vo\d\m\tHlo_DM050.mp3", "Ну... да... я думаю, нам нужно поговорить."
+		set timer to 0
+		AiWander 0 0 0 0 0 0 0 0
+	endif
+endif
+
+if ( sayOnce == 6 )
+	if ( GetDistance, player <= 320 )
+		if ( timer >= 14 )
+			set sayOnce to 7
+			set timer to 0
+			AiFollow, player, 0 0 0 0 0 0 0
+		endif
+	endif
+endif
+
+if ( sayOnce == 7 )
+	if ( timer > 0.5 )
+		set sayOnce to 8
+		player->Say, "vo\d\m\tHlo_DM058.mp3", "Могло ли быть хуже...?"
+		set timer to 0
+		AiWander 0 0 0 0 0 0 0 0
+	endif
+endif
+
+if ( sayOnce == 8 )
+	if ( GetDistance, player <= 320 )
+		if ( timer >= 7 )
+			set sayOnce to 9
+			set timer to 0
+			AiFollow, player, 0 0 0 0 0 0 0
+		endif
+	endif
+endif
+
+if ( sayOnce == 9 )
+	if ( timer > 0.5 )
+		set sayOnce to 2
+		player->Say, "vo\d\m\Hlo_DM181.mp3", "Привет."
+		set timer to 0
+		AiWander 0 0 0 0 0 0 0 0
+	endif
+endif
+
+
+if ( OnPCHitMe == 1 )
+	if ( player->SayDone == 1 )
+		if ( hitmeOnce == 0 )
+			player->Say, "vo\d\m\Fle_DM004.mp3", "Оставьте меня!"
+			set OnPCHitMe to 0
+			set hitmeOnce to 1
+		endif
+	endif
+endif
+
+set timer to ( timer + GetSecondsPassed )
+
+end

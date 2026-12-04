@@ -1,0 +1,40 @@
+begin tarenEnableScript
+
+short enabled
+short distancecheck
+
+if ( enabled == 0 )
+if ( GetJournalIndex "MS_Adulterer" < 10 )
+	"taren andoren"->Disable
+	Return
+endif
+
+if ( 1 == 0 )
+	if ( GameHour > 4 )
+		"taren andoren"->Disable
+		Return
+	endif
+endif
+
+if ( GetDistance Player > 1000 )
+	set "taren andoren".distancecheck to 1
+	set distancecheck to 1
+else
+	Return
+endif
+
+if ( distancecheck == 1 )
+	if ( 1 == 1 )
+		if ( 1 == 1 )
+			"taren andoren"->Enable
+			set enabled to 1
+			set "taren andoren".enabled to 1
+		else
+			Return
+		endif
+	else
+		Return
+	endif
+endif
+endif
+End

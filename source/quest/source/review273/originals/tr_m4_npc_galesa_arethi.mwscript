@@ -1,0 +1,65 @@
+Begin TR_m4_NPC_Galesa_Arethi
+
+; script for the Hlaalu nightblade used in The Reverse Rescue
+
+short TR_Map
+short control
+short controlQ ; toggles force greet and teleport
+short doOnce
+short NoLore
+short NoIntruder
+short T_Local_NPC
+short T_Local_NoLore
+float timer
+
+if ( MenuMode )
+	return
+endif
+
+if ( GetJournalIndex "TR_m4_HH_AND_ReverseRescue" < 10 )
+	if ( GetDisabled == 0 )
+		Disable
+	endif
+	return
+elseif ( GetDisabled )
+	return
+endif
+
+if ( OnDeath )
+	if ( GetJournalIndex "TR_m4_HH_AND_ReverseRescue" < 50 )
+		Journal "TR_m4_HH_AND_ReverseRescue2" 70
+	endif
+	return
+endif	
+
+if ( controlQ == 1 )
+	if ( GetJournalIndex "TR_m4_HH_AND_ReverseRescue" >= 50 )
+		if ( GetDistance Player >= 200 )
+			return
+		endif
+	endif
+	if ( doOnce == 0 )
+		ClearForceSneak
+		RemoveSpellEffects TR_m4_lightInvis
+		ForceGreeting
+		set doOnce to 1
+	endif
+elseif ( controlQ == 4 )
+	Cast "almsivi intervention" "TR_m4_q_Galesa Arethi"
+	Set controlQ to 5
+	Set timer to 0
+elseif ( controlQ == 5 )
+	; wait for cast effect to finish
+	Set timer to ( timer + GetSecondsPassed )
+	if ( timer < 2.2 )
+		return
+	endif
+	Disable
+	Set controlQ to 7
+endif
+
+if ( TR_Map != 4 )
+	Set TR_Map to 4
+endif
+
+End

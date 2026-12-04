@@ -1,0 +1,133 @@
+Upstream source: https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwrender/npcanimation.cpp
+Ref: tes3mp-0.8.1
+Commit: 68954091c54d0596037c4fb54d2812313b7582a1
+Git blob SHA: b538f0b7b6258f54ad2e53ee74878af0786fdb88
+The numbered lines below are excerpts; line numbers refer to the original file.
+
+--- original lines 152-186 ---
+152: /// Subclass RotateController to add a Z-offset for sneaking in first person mode.
+153: /// @note We use inheritance instead of adding another controller, so that we do not have to compute the worldOrient twice.
+154: /// @note Must be set on a MatrixTransform.
+155: class NeckController : public RotateController
+156: {
+157: public:
+158:     NeckController(osg::Node* relativeTo)
+159:         : RotateController(relativeTo)
+160:     {
+161:     }
+162: 
+163:     void setOffset(const osg::Vec3f& offset)
+164:     {
+165:         mOffset = offset;
+166:     }
+167: 
+168:     void operator()(osg::Node* node, osg::NodeVisitor* nv) override
+169:     {
+170:         osg::MatrixTransform* transform = static_cast<osg::MatrixTransform*>(node);
+171:         osg::Matrix matrix = transform->getMatrix();
+172: 
+173:         osg::Quat worldOrient = getWorldOrientation(node);
+174:         osg::Quat orient = worldOrient * mRotate * worldOrient.inverse() * matrix.getRotate();
+175: 
+176:         matrix.setRotate(orient);
+177:         matrix.setTrans(matrix.getTrans() + worldOrient.inverse() * mOffset);
+178: 
+179:         transform->setMatrix(matrix);
+180: 
+181:         traverse(node,nv);
+182:     }
+183: 
+184: private:
+185:     osg::Vec3f mOffset;
+186: };
+
+--- original lines 511-549 ---
+511:     bool is1stPerson = mViewMode == VM_FirstPerson;
+512:     bool isBeast = (race->mData.mFlags & ESM::Race::Beast) != 0;
+513: 
+514:     std::string defaultSkeleton = SceneUtil::getActorSkeleton(is1stPerson, isFemale, isBeast, isWerewolf);
+515:     defaultSkeleton = Misc::ResourceHelpers::correctActorModelPath(defaultSkeleton, mResourceSystem->getVFS());
+516: 
+517:     std::string smodel = defaultSkeleton;
+518:     if (!is1stPerson && !isWerewolf && !mNpc->mModel.empty())
+519:         smodel = Misc::ResourceHelpers::correctActorModelPath("meshes\\" + mNpc->mModel, mResourceSystem->getVFS());
+520: 
+521:     setObjectRoot(smodel, true, true, false);
+522: 
+523:     updateParts();
+524: 
+525:     if(!is1stPerson)
+526:     {
+527:         const std::string base = Settings::Manager::getString("xbaseanim", "Models");
+528:         if (smodel != base && !isWerewolf)
+529:             addAnimSource(base, smodel);
+530: 
+531:         if (smodel != defaultSkeleton && base != defaultSkeleton)
+532:             addAnimSource(defaultSkeleton, smodel);
+533: 
+534:         addAnimSource(smodel, smodel);
+535: 
+536:         if(!isWerewolf && Misc::StringUtils::lowerCase(mNpc->mRace).find("argonian") != std::string::npos)
+537:             addAnimSource("meshes\\xargonian_swimkna.nif", smodel);
+538:     }
+539:     else
+540:     {
+541:         const std::string base = Settings::Manager::getString("xbaseanim1st", "Models");
+542:         if (smodel != base && !isWerewolf)
+543:             addAnimSource(base, smodel);
+544: 
+545:         addAnimSource(smodel, smodel);
+546: 
+547:         mObjectRoot->setNodeMask(Mask_FirstPerson);
+548:         mObjectRoot->addCullCallback(new OverrideFieldOfViewCallback(mFirstPersonFieldOfView));
+549:     }
+
+--- original lines 731-752 ---
+731: osg::Vec3f NpcAnimation::runAnimation(float timepassed)
+732: {
+733:     osg::Vec3f ret = Animation::runAnimation(timepassed);
+734: 
+735:     mHeadAnimationTime->update(timepassed);
+736: 
+737:     if (mFirstPersonNeckController)
+738:     {
+739:         if (mAccurateAiming)
+740:             mAimingFactor = 1.f;
+741:         else
+742:             mAimingFactor = std::max(0.f, mAimingFactor - timepassed * 0.5f);
+743: 
+744:         float rotateFactor = 0.75f + 0.25f * mAimingFactor;
+745: 
+746:         mFirstPersonNeckController->setRotate(osg::Quat(mPtr.getRefData().getPosition().rot[0] * rotateFactor, osg::Vec3f(-1,0,0)));
+747:         mFirstPersonNeckController->setOffset(mFirstPersonOffset);
+748:     }
+749: 
+750:     WeaponAnimation::configureControllers(mPtr.getRefData().getPosition().rot[0] + getBodyPitchRadians());
+751: 
+752:     return ret;
+
+--- original lines 944-966 ---
+944: void NpcAnimation::addControllers()
+945: {
+946:     Animation::addControllers();
+947: 
+948:     mFirstPersonNeckController = nullptr;
+949:     WeaponAnimation::deleteControllers();
+950: 
+951:     if (mViewMode == VM_FirstPerson)
+952:     {
+953:         NodeMap::iterator found = mNodeMap.find("bip01 neck");
+954:         if (found != mNodeMap.end())
+955:         {
+956:             osg::MatrixTransform* node = found->second.get();
+957:             mFirstPersonNeckController = new NeckController(mObjectRoot.get());
+958:             node->addUpdateCallback(mFirstPersonNeckController);
+959:             mActiveControllers.emplace_back(node, mFirstPersonNeckController);
+960:         }
+961:     }
+962:     else if (mViewMode == VM_Normal)
+963:     {
+964:         WeaponAnimation::addControllers(mNodeMap, mActiveControllers, mObjectRoot.get());
+965:     }
+966: }
+

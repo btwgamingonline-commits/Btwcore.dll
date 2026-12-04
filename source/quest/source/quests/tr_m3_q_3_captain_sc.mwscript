@@ -1,0 +1,128 @@
+Begin TR_m3_q_3_Captain_sc
+
+;script on the copy of Relamus Saravyne placed in the Vault at the end of the quest
+;is not Guard class so as not to break the quest with guard behavior wrt bounties
+
+short TR_Map
+short NoLore
+short state
+short dead
+float timer
+short hisDisposition
+short PCBounty	;dialogue
+short theDoor
+short T_Local_NPC
+short T_Local_NoLore
+
+If ( GetDisabled == 1 )
+	SetDelete 1
+	Return
+Endif
+
+If ( MenuMode == 1 )
+	Return
+Endif
+
+If ( dead == 1 )
+	Return
+ElseIf ( OnDeath == 1 )
+	set dead to 1
+	"TR_m3_Relamus_Saravyne"->Disable
+	if ( GetJournalIndex "TR_m3_Bo_Burglar2" >= 10 )
+		if ( GetJournalIndex "TR_m3_Bo_Burglar2" < 97 )
+			Journal "TR_m3_Bo_Burglar2" 96
+		endif
+	endif
+endif
+
+If ( CellChanged == 1 )									;make sure he doesn't stay in this cell if the player exits before him then comes back
+	If ( state >= 2 )
+		Disable
+		Return
+	ElseIf ( GetJournalIndex, "TR_m3_Bo_Burglar2" >= 96 )
+		Disable
+		Return
+	Endif
+Endif
+
+If ( state == 0 )												;the moment he's placed in the vault by the global script...
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer >= 0.8 )
+		set hisDisposition to ( TR_m3_Relamus_Saravyne->GetDisposition )
+		set hisDisposition to ( hisDisposition - GetDisposition )
+		ModDisposition hisDisposition
+		AiTravel 4400, 4200, 12350						;...moves inside till he gets close to the player
+		PlaySound3D "Wooden Door Open 1"
+		set timer to 0
+		set state to 1
+	endif
+ElseIf ( state == 1 )
+	set timer to ( timer + GetSecondsPassed )
+	If ( TR_m3_q_3_thieving == 1 )						;... and (unless the thief's still sneaking around - unlikely)...
+		If ( GetDistance, Player < 250 )
+			AiFollow Player 0 0 0 0
+		Endif
+		Return
+	ElseIf ( GetDistance, Player < 250 )
+		If ( timer < 1 )
+			Return
+		Endif
+		set timer to 0
+		ForceGreeting										;... greets to "finish" the quest
+		Return
+	ElseIf ( timer > 8 )										;make sure he forcegreets even if he gets stuck/...
+		set timer to 0
+		ForceGreeting
+		Return
+	Endif
+	If ( GetPos, X >= 4100 )								;open door if in his way
+		If ( GetPos, Y >= 4000 )
+			If ( theDoor == 0 )
+				If ( "TR_m3_q_3_VaultDoor02"->GetLocked == 1 )
+					"TR_m3_q_3_VaultDoor02"->PlaySound3D "Open Lock"
+					"TR_m3_q_3_VaultDoor02"->Unlock
+				Endif
+				If ( "TR_m3_q_3_VaultDoor02".isOpen == 0 ) 
+					Set "TR_m3_q_3_VaultDoor02".beOpen to 1
+				Endif
+				set theDoor to 1
+			Endif
+		Endif
+	Endif
+ElseIf ( state == 2 )										;after this dialogue with the PC, will have to speak to his (non-copy) version in his cell for the reward
+	if ( timer == 0 )
+		EnablePlayerControls			; restore controls disabled by script _Burglar_sc
+		SetHello 0
+		AiWander 0 0 0
+		if ( GetDeadCount, "TR_m3_q_3_Burglar" == 0 )
+			if ( TR_m3_q_3_thieving == 3 )
+				Say, "Vo\d\m\OP_DM008.mp3", "Хватайте его!"
+			endif
+		endif
+		If ( GetJournalIndex, "TR_m3_Bo_Burglar2" >= 101 )
+			AiTravel 3800, 3845, 12350, 1				;goes back right away
+			set state to 3
+		endif
+	endif
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer >= 2 )											;or gives captured burglar headstart
+		AiTravel 3800, 3845, 12350, 1
+		set state to 3
+	endif
+ElseIf ( state == 3 )
+	If ( GetAIPackageDone == 1 )
+		set state to 4										;he leaves
+		Disable
+	Endif
+Endif
+
+
+; regional filter & nolore
+
+if ( TR_Map == 3 )
+	return
+endif
+
+set TR_Map to 3
+
+End

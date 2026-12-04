@@ -1,0 +1,39 @@
+Begin TR_m2_q_35_rewardtimer
+
+short currentDay
+short localdaysPassed
+Short doonce
+
+if ( GetJournalIndex "TR_m2_MG_Ranosa2" >= 102 )
+	StopScript TR_m2_q_35_rewardtimer
+	Return
+endif
+if ( GetJournalIndex "TR_m2_MG_Ranosa2" < 100 )
+	Return
+endif
+if ( doonce == 0 )
+	if ( GetPCCell "Akamora" == 1 )
+		Journal "TR_m2_MG_Ranosa2" 110
+	else
+		Journal "TR_m2_MG_Ranosa2" 111
+	endif
+	set doonce to 1
+endif
+StopScript TR_m2_q_35_rewardtimer
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+End

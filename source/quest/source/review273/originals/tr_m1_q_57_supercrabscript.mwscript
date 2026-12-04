@@ -1,0 +1,189 @@
+Begin TR_m1_q_57_SuperCrabScript
+
+;This script handles the behavior of supercrab (the crab you are repeatedly collecting)
+;and the feather spear compass
+
+Float timer			;timer
+Float xcoord		;crab x coord
+Float ycoord		;crab y coord
+Float pxcoord		;player x coord
+Float pycoord		;player y coord
+Float xdiff			;crab x coord relative to player
+Float ydiff			;crab y coord relative to player
+Float xyratio		;angle of crab relative to player
+Short crabmove	;toggle to move the crab
+Short crabcount	;counts how many crabs have been collected
+
+
+If ( GetJournalIndex "TR_m1_wil_MudlapMosslog" >= 40 )
+	SetDelete 1
+	Return
+ElseIf ( GetJournalIndex "TR_m1_wil_MudlapMosslog" >= 30 )
+	If ( GetDisabled )
+		Enable
+	Endif
+Else
+	If ( GetDisabled == 0 )
+		Disable
+	Endif
+	Return
+Endif
+;makes our supercrab turn up when we need him and get deleted after that
+
+
+If ( Gethealth <= 0 )
+		ModCurrentHealth 100									;don't let supercrab die
+		Resurrect
+		PlaceAtMe "dead_mudcrab" 1 0 0						;create a fake dead crab
+		Set crabmove to ( 10 - crabmove )						;this is the toggle for moving supercrab  ( values -2 to -9 )
+Endif
+;creates a fake dead crab and teleport supercrab if you kill it
+
+
+If ( GetDistance "TR_m1_q_57_Mudlap" < 600 )			;if you bring supercrab sufficiently close to mudlap
+	Set crabcount to ( crabcount + 1 )							;note the collection
+	If ( crabcount >= 3 )											;if enough collected
+		Journal "TR_m1_wil_MudlapMosslog" 40			;update journal
+		PlaceAtMe "TR_m1_q_57_AttackCrab" 1 0 0		;replace supercrab with fake passive crab
+		Disable														;get rid of supercrab
+		Return
+	Else																;if not enough collected yet
+		MessageBox "Перьевое Копье вибрирует в руках, когда оно находит новую цель."
+		PlaceAtMe "TR_m1_q_57_AttackCrab" 1 0 0		;replace supercrab with fake passive crab
+		Set crabmove to ( 10 - crabmove )						;this is the toggle for moving supercrab  ( values -2 to -9 )
+	Endif
+Endif
+;checks how many crabs you have collected
+
+
+If ( crabmove < 0 )													;this is the toggle for moving supercrab  ( values -2 to -9 )
+	RemoveEffects 118											;gets rid of the command creature effect
+	If ( random100 <= 20 )										;a position is chosen randomly from 5 options
+		If ( crabmove != -2 )										;this prevents the same position being chosen twice consecutively
+			Set crabmove to 2										;this toggles to check if supercrab is visible to the player after moving ( values 2 to 9 )
+			Positioncell 350581 171522 248 18480 "Telvanni Isles"		;TR_m1_MARK_SuperCrab
+		Else
+			Positioncell 356906 165522 272 5760 "Telvanni Isles"		;TR_m1_MARK_SuperCrab; if the same position is chosen twice, run the script again with our crab out of sight (and more than 600 away)
+			Return
+		Endif
+	Elseif ( random100 <= 40 )									;the next four sections are identical, just for different 'spawning' positions
+		If ( crabmove != -3 )
+			Set crabmove to 3
+			Positioncell 351017 166045 177 5760 "Telvanni Isles"		;TR_m1_MARK_SuperCrab
+		Else
+			Positioncell 356906 165522 272 5760 "Telvanni Isles"		;TR_m1_MARK_SuperCrab
+			Return
+		Endif
+	Elseif ( random100 <= 60 )
+		If ( crabmove != -4 )
+			Set crabmove to 4
+			Positioncell 346509 162469 115 960 "Telvanni Isles"			;TR_m1_MARK_SuperCrab
+		Else
+			Positioncell 356906 165522 272 5760 "Telvanni Isles"		;TR_m1_MARK_SuperCrab
+			Return
+		Endif
+	Elseif ( random100 <= 80 )
+		If ( crabmove != -5 )
+			Set crabmove to 5
+			Positioncell 366417 173772 213 1740 "Telvanni Isles"		;TR_m1_MARK_SuperCrab
+		Else
+			Positioncell 356906 165522 272 5760 "Telvanni Isles"		;TR_m1_MARK_SuperCrab
+			Return
+		Endif
+	Else
+		If ( crabmove != -6 )
+			Set crabmove to 6
+			Positioncell 361361 173810 244 18840 "Telvanni Isles"		;TR_m1_MARK_SuperCrab
+		Else
+			Positioncell 356906 165522 272 5760 "Telvanni Isles"		;TR_m1_MARK_SuperCrab
+			Return
+		Endif
+	Endif
+ElseIf ( crabmove == 0 )											;this toggles so nothing is being checked ( values 11 to 19 )
+	Set crabmove to 11
+ElseIf ( crabmove < 10 )											;this is the toggle to check if supercrab is visible to the player ( values 2 to 9 )
+	If ( GetDistance "player" < 3800 )							;is the player close enough to see?
+		If ( GetLOS "player" == 1 )								;can the player see?
+			Set crabmove to ( ( -1 ) * ( crabmove ) )			;toggle movement so supercrab spawns somewhere else ( values -2 to -9 )
+		Endif
+	Else
+		Set crabmove to ( crabmove + 10 )					;this toggles so nothing is being checked ( values 11 to 19 )
+		StopCombat
+		SetFight 83
+	Endif	
+Endif
+;handles the teleporting of supercrab
+
+
+If ( player->getItemCount "TR_m1_q_57_FeatherSpear" == 0 )
+	return
+Endif
+;The remainder of the script describes the compass effect and only runs when the player has the Feather Spear
+
+
+If ( MenuMode == 1 )
+	Return
+Endif
+;This shouldn't run in menu mode
+
+
+Set timer to ( timer  + GetSecondsPassed )
+;could the time passed
+
+Set xcoord to GetPos, x					;crab x coord
+Set ycoord to GetPos, y					;crab y coord
+Set pxcoord to ( player->GetPos, x )	;player xcoord
+Set pycoord to ( player->GetPos, y )	;player y coord
+Set xdiff to ( xcoord - pxcoord )			;crab x coord relative to player
+Set ydiff to ( ycoord - pycoord )			;crab y coord relative to player
+
+If ( xdiff >= 0 )
+	If ( xdiff < 1 )
+		Return
+	Endif
+Else
+	If ( xdiff > -1 )
+		Return
+	Endif
+Endif
+;prevents issues with xyratio being too high
+
+Set xyratio to ( ydiff / xdiff )
+;measures the angle of the crab relative to player
+
+If  ( timer > 3.7 )
+	Set timer to 0
+	If ( ydiff >= 0 )
+		If ( xyratio < -2.41421 )
+			MessageBox "Перьевое Копье указывает на север."
+		Elseif ( xyratio < -0.41421 )
+			MessageBox "Перьевое Копье указывает на северо-запад."
+		Elseif ( xyratio < 0 )
+			MessageBox "Перьевое Копье указывает на запад."
+		Elseif ( xyratio < 0.41421 )
+			MessageBox "Перьевое Копье указывает на восток."
+		Elseif ( xyratio < 2.41421 )
+			MessageBox "Перьевое Копье указывает на северо-восток."
+		Else
+			MessageBox "Перьевое Копье указывает на север."
+		Endif
+	Else
+		If ( xyratio < -2.41421 )
+			MessageBox "Перьевое Копье указывает на юг."
+		Elseif ( xyratio < -0.41421 )
+			MessageBox "Перьевое Копье указывает на юго-восток."
+		Elseif ( xyratio < 0 )
+			MessageBox "Перьевое Копье указывает на восток."
+		Elseif ( xyratio < 0.41421 )
+			MessageBox "Перьевое Копье указывает на запад."
+		Elseif ( xyratio < 2.41421 )
+			MessageBox "Перьевое Копье указывает на юго-запад."
+		Else
+			MessageBox "Перьевое Копье указывает на юг."
+		Endif
+	Endif
+Endif
+;Gives appropriate direction depending on xyratio value.
+;0.41421 type values are calculated by trig
+
+End

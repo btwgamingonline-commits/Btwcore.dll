@@ -1,0 +1,43 @@
+[
+  {
+    "path": "apps/openmw/mwmechanics/spells.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmechanics/spells.cpp",
+    "sha256": "eb7e6fe850cbdc4d2ee111ceda9bfe04469fd5fca84a88583347c0b08aece953"
+  },
+  {
+    "path": "apps/openmw/mwmechanics/spells.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmechanics/spells.hpp",
+    "sha256": "26b9ad552e2208552a220a98ba0cbc3406e0c3c1cc336765091cfe4d322d0205"
+  },
+  {
+    "path": "apps/openmw/mwmechanics/aiaction.cpp",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "path": "apps/openmw/mwmechanics/aiaction.hpp",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "path": "apps/openmw/mwmp/ActorList.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmp/ActorList.hpp",
+    "sha256": "412ab8151f09722114daf4ef81eb3a97b70f5aa4f56bfd15525790733a632281"
+  },
+  {
+    "path": "apps/openmw/mwmp/LocalActor.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwmp/LocalActor.hpp",
+    "sha256": "d7bda6586906b1a55214e0fe131b37ce7000208bc2751c97ac4a7f0ecd54e1be"
+  },
+  {
+    "path": "apps/openmw/mwmp/BaseActor.hpp",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "path": "apps/openmw/mwmp/packets/actor/PacketActorCast.cpp",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "path": "apps/openmw/mwworld/projectilemanager.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/TES3MP/0.8.1/apps/openmw/mwworld/projectilemanager.cpp",
+    "sha256": "5e6bd8452812dc7b3f4e3283d4d935d51d73a252b79d4126cc406f9b80d02f36"
+  }
+]

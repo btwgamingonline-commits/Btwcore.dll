@@ -1,0 +1,62 @@
+Begin TR_m1_GS_MQ_5_WrapUp
+
+SHORT CurrentDay
+SHORT dayspassed ; it would be better use another variable name here (I.E. localdayspassed), but this is used already in many dialog filters...
+SHORT DoOnce
+
+IF ( DoOnce == 0 )
+	SET CurrentDay TO Day
+	SET DoOnce TO 1
+ENDIF
+
+IF ( CurrentDay != Day )
+	SET CurrentDay TO Day
+	SET dayspassed TO ( dayspassed + 1 )
+ENDIF
+
+IF ( GETJOURNALINDEX TR_m1_GS_MQ_5 >= 65 )
+	STOPSCRIPT TR_m1_GS_MQ_5_WrapUp
+ENDIF
+
+IF ( GETPCCELL Yashazmus )
+	RETURN
+ENDIF
+
+IF ( dayspassed < 2 )
+	return
+endif
+	
+TR_m1_O_DrynjotFrostBit->SETHEALTH 0
+TR_m1_O_Riniso->SETHEALTH 0
+TR_m1_O_Nidali_Drom->SETHEALTH 0
+TR_m1_O_IgnarTheButcher->SETHEALTH 0
+TR_m1_O_Ilwen->SETHEALTH 0
+TR_m1_O_Enarvy_Balvel->SETHEALTH 0
+TR_m1_O_Vilvan_Nelvani->SETHEALTH 0
+TR_m1_O_Volenu_Salvi->SETHEALTH 0
+TR_m1_O_Estina->SETHEALTH 0
+TR_m1_O_Riniso->SETHEALTH 0
+TR_m1_O_Rilam_Nethrend->SETHEALTH 0
+TR_m1_O_Hyaril->SETHEALTH 0
+TR_m1_q_Arelis_Lloran->DISABLE
+TR_m1_q_Eranil->DISABLE
+TR_m1_Melie->DISABLE
+
+IF ( GetDeadCount "TR_m1_Melie" > 0 )
+	JOURNAL TR_m1_GS_MQ_5 105
+	return
+ENDIF
+	
+IF ( GetDeadCount "TR_m1_Mjording" > 0 )					
+	return
+endif
+	
+IF ( GETJOURNALINDEX TR_m1_GS_MQ_5 < 55 )
+	JOURNAL TR_m1_GS_MQ_5 100
+ELSEIF ( GETJOURNALINDEX TR_m1_GS_MQ_5 == 65 )
+	JOURNAL TR_m1_GS_MQ_5 100
+ELSEIF ( GETJOURNALINDEX TR_m1_GS_MQ_5 < 100 )
+	JOURNAL TR_m1_GS_MQ_5 95
+ENDIF
+
+End

@@ -1,0 +1,46 @@
+Begin TR_m1_q71_timer
+
+short startinghour
+short myHour
+short done
+short control
+
+if ( "TR_m1_Shanath Teran"->OnDeath )
+	StopScript TR_m1_q71_timer
+	return
+endif
+
+if ( GetJournalIndex TR_m1_wil_SmuggleSeeker >= 25 )
+	if ( GetJournalIndex TR_m1_wil_SmuggleSeeker < 33 )
+		StopScript TR_m1_q71_timer
+		return
+	endif
+endif
+
+if ( done == 0 )
+	set startinghour to GameHour
+	set done to 1
+	return
+endif
+
+If ( ( GameHour - myHour ) >= 1 )
+	set myHour to GameHour
+Endif
+If ( GameHour >= 0 )
+	If ( GameHour < 1 )
+		set myHour to 0
+	Endif
+Endif
+
+if ( startinghour != myHour )
+	set control to ( control + 1 )
+	set startinghour to myHour
+endif
+
+if ( 1 == 0 )
+	set TR_m1_q71_timeout to 1
+	StopScript TR_m1_q71_timer
+	return
+endif
+
+end

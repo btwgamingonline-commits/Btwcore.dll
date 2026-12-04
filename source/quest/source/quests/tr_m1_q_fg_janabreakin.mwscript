@@ -1,0 +1,60 @@
+Begin TR_m1_q_FG_JanaBreakIn
+
+; global script for quest TR_m1_FG_Jana,
+; started from script TR_m1_q_FG_JanaMarker_Script.
+
+short playerhiding
+short playergone
+short doonce
+
+If ( GetJournalIndex TR_m1_FG_Burglary != 20 )
+	StopScript TR_m1_q_FG_JanaBreakIn
+	return
+Endif
+
+If ( TR_m1_q_FG_JanaMarker->GetDistance Player >= 750 )
+	set playerhiding to 1
+	if ( doonce == 0 )
+		TR_m1_Jana_Livia->PositionCell 3250 3975 277 5000 "Nivalis, The Black Ogre Tavern" 	;TR_m1_MARK_Jana
+		TR_m1_Jana_Livia->AiWander 0 0 0 0 0 0 0 0 0 0 0 0
+		set TR_m1_Jana_Livia.control to 2
+		set doonce to 1
+		MessageBox "Да, выглядит неплохо ! Грабитель вас там точно не увидит. Я, пожалуй, пойду."
+	endif
+Else
+	set playerhiding to 0
+Endif
+
+If ( GetPCCell "Nivalis, Jana Livia: Trader" != 1 )
+	set playergone to 1
+Else
+	set playergone to 0
+Endif
+
+If ( playergone == 0 )
+	if ( playerhiding == 1 )
+		if ( GetPCSleep == 0 )
+			MessageBox "Вы слышите, как открывается дверь магазина и раздаются приглушенные шаги."
+			Journal TR_m1_FG_Burglary 25
+		endif
+	endif
+endif
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+End

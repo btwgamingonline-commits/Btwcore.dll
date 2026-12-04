@@ -1,0 +1,63 @@
+Begin anoScript
+
+short doonce
+short nolore
+short greetonce
+
+if ( MenuMode == 1 )
+	Return
+endif
+
+if ( doonce == -1 )
+	return
+endif
+
+if ( PCVampire != 1 )
+	return
+endif
+
+If ( PCVampire == 1 )
+	If ( GetDistance Player <= 256 )
+		if ( greetonce == 0 )
+			ForceGreeting
+			set greetonce to -1
+		endif
+	endif
+endif
+
+if ( GetJournalIndex "VA_VampHunter" >= 20 )
+	if ( GetJournalIndex "VA_VampHunter" < 60 )
+		if ( OnDeath == 1 )
+			if ( 1 == 0 )
+				if ( GameHour <= 17 )
+					Journal "VA_VampHunter" 70
+					set doonce to -1
+				endif
+			endif
+		endif
+	endif
+endif
+
+if ( GetJournalIndex "VA_VampHunter" >= 20 )
+	if ( GetJournalIndex "VA_VampHunter" < 60 )
+		if ( OnDeath == 1 )
+			if ( 1 == 1 )
+				Journal "VA_VampHunter" 60
+				set doonce to -1
+			endif
+		endif
+	endif
+endif
+
+if ( GetJournalIndex "VA_VampHunter" >= 20 )
+	if ( GetJournalIndex "VA_VampHunter" < 60 )
+		if ( OnDeath == 1 )
+			if ( GameHour > 17 )
+					Journal "VA_VampHunter" 60
+					set doonce to -1
+			endif
+		endif
+	endif
+endif
+
+end anoScript

@@ -1,0 +1,29 @@
+Begin TR_m4_AA_VrashStudy_sc
+
+short DayTarget
+float HourTarget
+
+if ( GetDeadCount "TR_m4_q_Vrashammu" > 0 )
+	StopScript "TR_m4_AA_VrashStudy_sc"
+	return
+endif
+
+; BTWQuest: research is ready on the quest-started continuation.
+
+
+
+
+
+
+
+if ( DayTarget == 0 )
+	set DayTarget to DaysPassed
+	set HourTarget to ( GameHour )
+	return
+endif
+
+Journal TR_m4_VA_VrashMind 125
+
+StopScript "TR_m4_AA_VrashStudy_sc"
+
+End

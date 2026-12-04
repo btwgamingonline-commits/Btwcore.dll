@@ -1,0 +1,40 @@
+Begin TR_m4_NPC_AlmereScript
+
+short TR_Map
+short T_Local_NPC
+short NoLore
+short control
+short controlQ
+short DayTarget
+float HourTarget
+
+if ( GetJournalIndex "TR_m4_And_Soul" < 90 )
+       if ( OnDeath == 1 )
+		Journal "TR_m4_And_Soul" 110
+	endif
+endif
+
+if ( GetJournalIndex TR_m4_And_Soul >= 90 )
+  if ( DayTarget == 0 )
+    set DayTarget to ( DaysPassed + 1 )
+    set HourTarget to GameHour
+  elseif ( DayTarget == DaysPassed )
+    if ( HourTarget < GameHour )
+      set controlQ to 1
+    endif
+  elseif ( DayTarget < DaysPassed )
+    set controlQ to 1
+  endif
+endif
+
+if ( controlQ == 1 )
+  if ( GetDisabled == 0 )
+    if ( CellChanged == 1 )
+      disable
+    endif
+  endif
+endif
+
+set TR_Map to 4
+
+End

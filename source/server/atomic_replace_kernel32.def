@@ -1,0 +1,11 @@
+LIBRARY kernel32.dll
+EXPORTS
+CreateFileW
+CloseHandle
+GetFileSizeEx
+ReadFile
+DeleteFileW
+MultiByteToWideChar
+FlushFileBuffers
+MoveFileExW
+ExitProcess

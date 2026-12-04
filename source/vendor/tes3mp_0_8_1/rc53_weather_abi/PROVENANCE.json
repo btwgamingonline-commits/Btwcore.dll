@@ -1,0 +1,62 @@
+[
+  {
+    "path": "apps__openmw__mwworld__weather.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/tes3mp/0.8.1/apps/openmw/mwworld/weather.cpp",
+    "sha256": "1c03f5d2faa261a2f3cf152be5365efbbf26fcae4e248e0dc82ab09f5965c6ea"
+  },
+  {
+    "path": "apps__openmw__mwworld__weather.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/tes3mp/0.8.1/apps/openmw/mwworld/weather.hpp",
+    "sha256": "d4695fd27a5d19fcdfa571ba214a645134917989d9b335c05f8e36ad89595313"
+  },
+  {
+    "path": "apps__openmw__mwrender__sky.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/tes3mp/0.8.1/apps/openmw/mwrender/sky.cpp",
+    "sha256": "61a557ec4d0f541947b96b879d148da9c832ad8361ddb89de31b85e23427a676"
+  },
+  {
+    "path": "apps__openmw__mwrender__sky.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/tes3mp/0.8.1/apps/openmw/mwrender/sky.hpp",
+    "sha256": "bd61bc2d975aca2d11fc89923e3e6c4f4e39bba4fc78ddb693124407089f1283"
+  },
+  {
+    "path": "apps__openmw__mwrender__renderingmanager.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/tes3mp/0.8.1/apps/openmw/mwrender/renderingmanager.hpp",
+    "sha256": "0373203833f32d0f5f938077219b105ec1be4902f7c4a5bf8d26a1d7ba286505"
+  },
+  {
+    "path": "apps__openmw__mwrender__camera.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/tes3mp/0.8.1/apps/openmw/mwrender/camera.cpp",
+    "sha256": "1762a0437b2077961477a6ac533d3cacfc8b372ad154530428ecbf4a2c4c4f2b"
+  },
+  {
+    "path": "apps__openmw__mwrender__camera.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/tes3mp/0.8.1/apps/openmw/mwrender/camera.hpp",
+    "sha256": "6d782afe07065b73965fd4df1c3b84383fe3533db53e560c97018a6cc8a9815f"
+  },
+  {
+    "path": "apps__openmw__mwbase__environment.hpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/tes3mp/0.8.1/apps/openmw/mwbase/environment.hpp",
+    "sha256": "dd9b6e791aceec23cfdd86000fea674578039489ec115eaf64fd5f1f1f9862fd"
+  },
+  {
+    "path": "apps__openmw__mwbase__environment.cpp",
+    "url": "https://raw.githubusercontent.com/TES3MP/tes3mp/0.8.1/apps/openmw/mwbase/environment.cpp",
+    "sha256": "969984fde7ae4f5dbf8d10801059385f775a26cb6fb0e84bd0260c8d8c17c167"
+  },
+  {
+    "path": "LICENSE",
+    "url": "https://raw.githubusercontent.com/TES3MP/tes3mp/0.8.1/LICENSE",
+    "sha256": "98f242648272e2e02aa9cf2d907eff760d32d6201080edb752367c57cbbc46f8"
+  },
+  {
+    "path": "osg365__Matrixd",
+    "url": "https://raw.githubusercontent.com/openscenegraph/OpenSceneGraph/OpenSceneGraph-3.6.5/include/osg/Matrixd",
+    "sha256": "3d55ae593c75611db41186dcfbde1bb12a4b2100c97baed357d9eb22f04a6ce2"
+  },
+  {
+    "path": "osg365__PositionAttitudeTransform",
+    "url": "https://raw.githubusercontent.com/openscenegraph/OpenSceneGraph/OpenSceneGraph-3.6.5/include/osg/PositionAttitudeTransform",
+    "sha256": "e8d3d6ed6b1c2669e4667919fda4c15698aaf57dc5f78bb559c16f06b3b43251"
+  }
+]

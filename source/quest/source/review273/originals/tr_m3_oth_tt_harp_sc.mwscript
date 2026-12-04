@@ -1,0 +1,163 @@
+Begin TR_m3_Oth_TT_harp_sc
+
+short DoOnce
+short MessageOn
+short Button
+short RightWeather
+short CheckWeather
+short Pitch
+float timer
+
+; Give option to fix the harp during Othrenis Temple Quest 1
+
+if ( OnActivate )
+	if ( GetJournalIndex TR_m3_Oth_TT_1 == 0 )
+			MessageBox "Несколько струн истерлись или ослабли."
+	elseif ( GetJournalIndex TR_m3_Oth_TT_1 == 10 )
+		if ( GetDeadCount TR_m3_Oth_TT_guar == 0 )
+			MessageBox "Гуар жадно поглядывает на тыквенную арфу."
+		else
+			MessageBox "Несколько струн истерлись или ослабли. Починить тыквенную арфу?", "Да", "Нет"
+			set MessageOn to 1
+		endif
+	elseif ( GetJournalIndex TR_m3_Oth_TT_1 >= 50 )
+		MessageBox "Тыквенная арфа в хорошем состоянии."
+	endif
+endif
+
+if ( MessageOn == 1 )
+	set Button to GetButtonPressed
+	if ( Button == -1 )
+		Return
+	endif
+	if ( Button == 0 )
+		Journal TR_m3_Oth_TT_1 50
+		MessageBox "Тыквенная арфа в хорошем состоянии."
+		set MessageOn to 0
+		Return
+	endif
+	if ( Button == 1 )
+		set MessageOn to 0
+		Return
+	endif
+endif
+
+;Ensure the harp plays regardless of weather once fixed as feedback
+
+if ( GetJournalIndex TR_m3_Oth_TT_1 == 50 )
+	if ( GetSoundPlaying "T_SndObj_VelothGourd" == 0 )
+		PlayLoopSound3DVP "T_SndObj_VelothGourd", 1.00, 0.80
+	endif
+endif
+
+if ( GetJournalIndex TR_m3_Oth_TT_1 < 100 )
+	Return
+endif
+
+; Add offerings to the shrine after the pesky guar is dead
+
+if ( DoOnce == 0 )
+	if ( CellChanged )
+		PlaceItem Gold_025 139751.828 -244281.594 1147.897 284.1 ; corresponding MARK is TR_m3_MARK_Oth_TT_Harp
+		PlaceItem Gold_001 139755.891 -244272.328 1147.878 311.8 ; corresponding MARK is TR_m3_MARK_Oth_TT_Harp
+		PlaceItem Gold_001 139745.703 -244274.391 1147.878 9.1 ; corresponding MARK is TR_m3_MARK_Oth_TT_Harp
+		PlaceItem Gold_001 139745.469 -244274.594 1148.323 112.2 ; corresponding MARK is TR_m3_MARK_Oth_TT_Harp
+		PlaceItem Ingred_timsa-come-by_01 139747.781 -244270.250 1147.913 228.2 ; corresponding MARK is TR_m3_MARK_Oth_TT_Harp
+		PlaceItem Ingred_timsa-come-by_01 139731.703 -244256.922 1147.913 97.4 ; corresponding MARK is TR_m3_MARK_Oth_TT_Harp
+		PlaceItem Ingred_timsa-come-by_01 139720.641 -244242.422 1147.913 268.3 ; corresponding MARK is TR_m3_MARK_Oth_TT_Harp
+		PlaceItem T_De_Drink_LiquorLlotham_01 139720.641 -244254.000 1149.070 289.8 ; corresponding MARK is TR_m3_MARK_Oth_TT_Harp
+		Set DoOnce to 1
+	endif
+endif
+
+; Default gourd harp script
+
+if ( CellChanged == 1 )
+	set CheckWeather to 0
+endif
+
+;--the harp can only sing in certain weather conditions: no rain
+
+if ( CheckWeather == 0 )				
+	if ( GetCurrentWeather == 0 )	;the weather is Clear
+		set RightWeather to 1
+		set CheckWeather to 1
+		;MessageBox "Weather ok."
+	elseif ( GetCurrentWeather == 1 )	;the weather is Cloudy
+		set RightWeather to 1
+		set CheckWeather to 1
+		;MessageBox "Weather ok."
+	elseif ( GetCurrentWeather == 2 )	;the weather is Foggy
+		set RightWeather to 1
+		set CheckWeather to 1
+		;MessageBox "Weather ok."
+	elseif ( GetCurrentWeather == 3 )	;the weather is Overcast
+		set RightWeather to 1
+		set CheckWeather to 1
+		;MessageBox "Weather ok."
+	elseif ( GetCurrentWeather == 6 )	;the weather is Ash Stormy
+		set RightWeather to 1
+		set CheckWeather to 1
+		;MessageBox "Weather ok."
+	else
+		set RightWeather to 2
+		set CheckWeather to 1
+		StopSound, "T_SndObj_VelothGourd"
+		;MessageBox "Weather BAAAAAAD."
+		;MessageBox, "Sound stopped."
+	endif
+endif
+
+;--the scale affects the pitch, the larger the instrument the lower the pitch
+
+if ( Pitch == 0 )
+	if ( GetScale >= 1.60 )
+		set Pitch to 1
+	elseif ( GetScale >= 1.40 )
+		set Pitch to 2
+	elseif ( GetScale >= 1.20 )
+		set Pitch to 3
+	elseif ( GetScale >= 1.00 )
+		set Pitch to 4
+	elseif ( GetScale >= 0.80 )
+		set Pitch to 5
+	elseif ( GetScale >= 0.50 )
+		set Pitch to 6
+	endif
+endif
+
+;---after the correct weather and the pitch have been checked the harp can sing
+
+if ( CellChanged == 0 )
+	if ( RightWeather == 1 )
+		if ( GetSoundPlaying "T_SndObj_VelothGourd" == 0 )
+			if ( Pitch == 1 )
+				PlayLoopSound3DVP "T_SndObj_VelothGourd", 1.00, 0.40
+			elseif ( Pitch == 2 )
+				PlayLoopSound3DVP "T_SndObj_VelothGourd", 1.00, 0.50
+			elseif ( Pitch == 3 )
+				PlayLoopSound3DVP "T_SndObj_VelothGourd", 1.00, 0.60
+			elseif ( Pitch == 4 )
+				PlayLoopSound3DVP "T_SndObj_VelothGourd", 1.00, 0.80
+			elseif ( Pitch == 5 )
+				PlayLoopSound3DVP "T_SndObj_VelothGourd", 1.00, 0.90
+			elseif ( Pitch == 6 )
+				PlayLoopSound3DVP "T_SndObj_VelothGourd", 1.00, 1.00
+			endif
+		elseif ( GetSoundPlaying "T_SndObj_VelothGourd" == 1 )
+			return
+		endif
+	endif
+endif
+
+if ( timer >= 60 ) 	;check weather every minute in case it changes
+	set timer to 0
+	set CheckWeather to 0
+	;MessageBox "Timer reset. Weather check"
+endif
+
+set timer to ( timer + GetSecondsPassed )
+
+end
+
+

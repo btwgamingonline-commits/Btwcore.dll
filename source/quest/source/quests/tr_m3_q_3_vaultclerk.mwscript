@@ -1,0 +1,242 @@
+Begin TR_m3_q_3_VaultClerk
+
+;script on Ararvyne Saram
+;stays inside during the quest to 'make sure' the player doesn't rob the vaults
+;when the quest starts, teleports from uptairs to the locked area of the Vaults
+;teleports the guards in and out of it, so as not to mess with the locked doors and their traps
+
+short TR_Map
+short control
+short NoLore
+short dead
+
+short getmoving
+short greetonce
+short forcegreetonce
+short PCUnlockedTheDoor
+short PCKilledMe
+float timer
+short reset
+short T_Local_NPC
+short T_Local_NoLore
+
+
+If ( MenuMode == 1 )
+	Return
+Endif
+
+
+If ( dead == 1 )										;if he's somehow dead before the quest...
+	Return											;don't want his corpse teleporting around or breaking stuff
+ElseIf ( OnDeath == 1 )
+	set dead to 1
+	if ( GetJournalIndex, "TR_m3_Bo_Burglar2" >= 21 )
+		if ( GetJournalIndex, "TR_m3_Bo_Burglar2" < 95 )
+			set TR_m3_q_3_info to 99			;if he dies inside during the quest, the player will get blamed
+		endif
+	endif
+Endif
+
+
+;----------- Al movements and teleports
+
+If ( reset == 0 )										;reset his position if PC fails quest
+	If ( TR_m3_q_3_guardsGone == -1 )		;or if player slept into next day or wasn't in the cell when he should've teleported back up
+; BTWQuest: captain completion resets the clerk independently of time.
+			set reset to 1
+
+	Endif
+	If ( getmoving >= 1 )
+		If ( getmoving <= 10 )
+			If ( GetJournalIndex, "TR_m3_Bo_Burglar2" == 98 )
+				set reset to 1
+			ElseIf ( GetJournalIndex, "TR_m3_Bo_Burglar2" >= 25 )
+				If ( GetJournalIndex, "TR_m3_Bo_Burglar2" <= 27 )
+					set reset to 1
+				Endif
+			Endif
+		Endif
+	Endif
+	If ( reset == 1 )
+		If ( ( Player->GetPos, Y ) < 4200 )
+			"TR_m3_q_3_VaultDoor02"->Lock 100
+		Endif
+		"TR_m3_q_3_VaultDoor_03"->Lock 100
+		set timer to 1.5
+		set getmoving to 11
+	Endif
+Endif
+
+If ( getmoving == 1 )								;set from dialogue
+	AiTravel 4170, 4200, 12350, 1				;moves to open the door for the PC
+	"TR_m3_q_3_VaultDoor_03"->Lock 100		;making sure the second door's closed and locked
+	set timer to 0
+	SetHello, 0
+	set getmoving to 2
+ElseIf ( getmoving == 2 )
+	set timer to ( timer + GetSecondsPassed )
+	if ( timer > 2 )
+		SetPos X 4170
+		SetPos Y 4200
+		SetPos Z 12350
+		Face 4400 4200
+		AiWander 0 0 0 0 0 0 0 0 0
+		"TR_m3_q_3_VaultDoor02"->PlaySound3D "Open Lock"
+		"TR_m3_q_3_VaultDoor02"->Unlock
+		set "TR_m3_q_3_VaultDoor02".beOpen to 1
+		SetHello 30
+		set timer to 0
+		set getmoving to 3
+	endif
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ElseIf ( getmoving == 3 )
+	set timer to ( timer + GetSecondsPassed )
+	If ( timer > 1 )
+		set getmoving to 4
+		set timer to 0
+		ForceGreeting
+		Return
+	Endif
+ElseIf ( getmoving == 4 )							;closes the door after the PC gets in
+	If ( ( Player->GetPos, Y ) > 4350 )
+		set "TR_m3_q_3_VaultDoor02".beClosed to 1
+		set getmoving to 5
+	Endif
+ElseIf ( getmoving == 5 )
+	set timer to ( timer + GetSecondsPassed )
+	If ( timer > 0.3 )
+		set getmoving to 6
+		set timer to 0
+		ForceGreeting
+		Return
+	Endif
+ElseIf ( getmoving == 6 )							;locks the door
+	"TR_m3_q_3_VaultDoor02"->Lock 100
+	"TR_m3_q_3_VaultDoor02"->PlaySound3D "Open Lock"
+	AiTravel 3800, 4250, 12100					;prepare him for his new position, or he'll try to get back here as he's SetPos-ed while casting
+	set getmoving to 7
+ElseIf ( getmoving == 7 )							;teleports downstairs
+	set timer to ( timer + GetSecondsPassed )
+	If ( timer > 1 )
+		Cast, telekinesis, "TR_m3_Ararvyne_Saram"
+		set timer to 0
+		set getmoving to 8
+	Endif
+ElseIf ( getmoving == 8 )
+	set timer to ( timer + GetSecondsPassed )
+	If ( timer > 1.5 )
+		SetPos, X, 3800
+		SetPos, Y, 4250
+		SetPos, Z, 12100
+		set getmoving to 9
+	Endif
+ElseIf ( getmoving == 9 )
+	set timer to ( timer + GetSecondsPassed )
+	If ( timer > 2 )
+		AiWander 0 0 0
+		set timer to 0
+		set TR_m3_q_3_guardsGone to 1 	;tell the guards in the Vault to teleport away
+		set getmoving to 10
+	Endif
+ElseIf ( getmoving == 10 )						;is downstairs, and should stay here till the guards come back
+	If ( "TR_m3_q_3_VaultDoor_03"->GetAngle, Z > 210 )	;if the PC opens that door he's standing in front of...
+		If ( PCUnlockedTheDoor == 0 )
+			"TR_m3_q_3_VaultDoor_03"->Lock 100
+			Set PCUnlockedTheDoor to 1
+			set TR_m3_q_3_info to 98			;Saravyne could know when completing the quest -unused
+			ForceGreeting							;is not happy, because it's supposed to be locked
+			Return
+		ElseIf ( PCUnlockedTheDoor == 2 )
+			StartCombat, player
+			set PCUnlockedTheDoor to 3
+		Endif
+	Endif
+	If ( TR_m3_q_3_guardsGone == -1 )
+		AiTravel 3920, 4185, 12350, 0
+		set timer to 0
+		Cast, telekinesis, "TR_m3_Ararvyne_Saram"
+		set getmoving to 11
+	Endif
+ElseIf ( getmoving == 11 )						;teleports back upstairs
+	set timer to ( timer + GetSecondsPassed )
+	If ( timer > 1.5 )
+		SetPos, X, 3920
+		SetPos, Y, 4185
+		SetPos, Z, 12350
+		set timer to 0
+		set getmoving to 12
+	Endif
+Endif
+
+
+;----------- Alarm rating
+
+If ( TR_m3_q_3_thieving == 1 )					;during the vault burglary
+	If ( player->GetPos, y > 4300 )				;player isn't in the enclosed loot area
+		If ( GetAlarm > 0 )
+			SetAlarm 0								;make sure he doesn't report the PC if they're assaulting the burglar
+		Endif
+	ElseIf ( player->GetPos, z > 12300 )
+		If ( GetAlarm > 0 )
+			SetAlarm 0
+		Endif
+	Else												;but set back his Alarm in that area, in case the PC's stealing things
+		If ( GetAlarm < 100 )						;the thief won't go that far on his own anyway
+			SetAlarm 100
+		Endif
+	Endif
+Else
+	If ( GetAlarm < 100 )
+		SetAlarm 100
+	Endif
+Endif
+
+
+;----------- Force-start
+
+If ( forcegreetonce == 0 )							;forcegreet to start the quest if the player hasn't already from topic,
+	If ( getmoving == 0 )							;just so that he won't say "you're too late" if they were hanging around in time...
+		If ( GetJournalIndex "TR_m3_Bo_Burglar2" >= 19 )		;( WakeUpPC doesn't work in the Vault, illegal to sleep )
+			If ( GetJournalIndex "TR_m3_Bo_Burglar2" < 25 )
+
+
+						set forcegreetonce to 1
+						ForceGreeting
+						Return
+
+
+			Endif
+		Endif
+	Endif
+Endif
+
+
+; regional filter & nolore
+
+if ( TR_Map == 3 )
+	return
+endif
+
+set TR_Map to 3
+
+End

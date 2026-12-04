@@ -1,0 +1,52 @@
+{
+  "retrieved_utc": "2026-10-17",
+  "source_files": [
+    {
+      "path": "CoreScripts__scripts__logicHandler.lua",
+      "url": "https://github.com/TES3MP/CoreScripts/blob/0.8.1/scripts/logicHandler.lua",
+      "sha256": "24f460120d06cbc67da1ef36ecf105ae02341662c38c022f5a6b7e306dc957ec"
+    },
+    {
+      "path": "CoreScripts__scripts__cell__base.lua",
+      "url": "https://github.com/TES3MP/CoreScripts/blob/0.8.1/scripts/cell/base.lua",
+      "sha256": "df97d12a137f2c2fa5190d49502bad0bc23ed9064d63cdfbd7d2bbe3ed93a9ec"
+    },
+    {
+      "path": "CoreScripts__scripts__dataTableBuilder.lua",
+      "url": "https://github.com/TES3MP/CoreScripts/blob/0.8.1/scripts/dataTableBuilder.lua",
+      "sha256": "3578b4278b7bb05b3e0ff3c0ddd34569235712e0c2366afb01e358fd6620c5e4"
+    },
+    {
+      "path": "CoreScripts__scripts__packetBuilder.lua",
+      "url": "https://github.com/TES3MP/CoreScripts/blob/0.8.1/scripts/packetBuilder.lua",
+      "sha256": "2605dff84ed7e423c0a14dc9f01cb2117d302ef5a8f485a81b9d2bf4337e0296"
+    },
+    {
+      "path": "CoreScripts_LICENSE",
+      "url": "https://github.com/TES3MP/CoreScripts/blob/0.8.1/LICENSE",
+      "sha256": "2f9e8d57c735cd711a797c4c4072c434d768548eed2978abd72d7c1184d9ee3d"
+    },
+    {
+      "path": "apps__openmw__mwmp__Cell.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwmp/Cell.cpp",
+      "sha256": "d2bca70292632a7fceedcf5df223bf0396123fd6eebf9ea66af1636dd51277b9"
+    },
+    {
+      "path": "apps__openmw__mwmp__DedicatedActor.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwmp/DedicatedActor.cpp",
+      "sha256": "dea3ac6c76a34e05d238e353061eebb8465cfb7c1e569c0f43b47b25fa3db74a"
+    },
+    {
+      "path": "apps__openmw__mwmechanics__aitravel.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw/mwmechanics/aitravel.cpp",
+      "sha256": "08be1a45ed53afef48f44923c64d487d2dc6e1ad51e2f3d11f0f6265f97791d7"
+    },
+    {
+      "path": "apps__openmw-mp__Script__Functions__Actors.cpp",
+      "url": "https://github.com/TES3MP/TES3MP/blob/tes3mp-0.8.1/apps/openmw-mp/Script/Functions/Actors.cpp",
+      "sha256": "1abb0e21c5a9ba201b9ffd3f15bc828b1ee1d8cf681264816f3f259efabf0a65"
+    }
+  ],
+  "engine_license": "../rc32_engine/LICENSE",
+  "native_abi": "World vtable0x7b7268 +0xd8 -> RVA0x26bbf0, scene+0xb68, current cell, ESM Cell flags+0x58 bit0 == Interior; tests/test_necromancer_client_rc47.py pins actual EXE instructions"
+}

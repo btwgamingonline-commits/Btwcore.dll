@@ -1,0 +1,59 @@
+begin TR_m2_q_29_banneraralor
+
+short ran
+short control
+
+;this part is the standard OutsideBanner script
+	set ran to random 100
+	if ( ran < 30 )	;30% chance the flag does something new
+		if (GetCurrentWeather  >= 5 )			;thunder, ash, or blight
+			LoopGroup, Idle3, 5
+		endif
+		;the last anim called in this script is the one it will play
+		if ( ran <= 10 )
+			PlayGroup, Idle
+		elseif ( GetCurrentWeather < 5 ) 
+			PlayGroup, Idle2
+		endif
+	endif
+
+
+;this is the newest part
+;olmu won't start to leave the refuge until you've talked to her
+
+if ( GetJournalIndex "TR_m2_FG_Irano1" < 40 )
+	return
+elseif ( GetJournalIndex "TR_m2_FG_Irano1" >= 60 )
+	return
+endif
+
+if ( MenuMode == 0 )
+	;if ( GetDistance player >= 2000 )		;actually lagging more with this? not sure
+	if ( player->GetPos X > 364500 )
+		return
+	elseif ( player->GetPos X < 361500 )
+		return
+	elseif ( player->GetPos Y < -88500 )
+		return
+	elseif ( player->GetPos Y > -85500 )
+		return
+	endif
+
+	if ( control == 0 )
+		if ( GameHour >= 4.00 )
+			if ( GameHour <= 9.50 ) ;hour is 4:00 to 9:30 AM
+				; "Olmu went out."
+				"TR_m2_q_29_1_refugee"->PositionCell 363149 -86790 1460 0 "Necrom, Upper District"		;TR_m2_MARK_Olmu
+				StartScript "TR_m2_q_29_OlmuTravel"
+				if ( "TR_m2_q_29_1_refugee"->GetItemCount, "gold_001" >= 1000 )
+					PlaceItemCell "TR_m2_q_29_1_sack" "Necrom, Refuge of St. Aralor" -144 -306 60 1800	;TR_m2_MARK_Olmu
+				endif							;removes the gold from Olmu if she still has it all when leaving
+				"TR_m2_q_29_1_refugee"->RemoveItem "gold_001" 1000
+				set control to 1
+			endif
+		endif
+	endif
+
+endif
+
+end
