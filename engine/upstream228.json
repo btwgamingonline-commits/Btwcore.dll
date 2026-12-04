@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "source_prefix": "engine/tes3mp",
+  "branch": "btwengine-228-tes3mp-source",
+  "upstream_repository": "https://github.com/TES3MP/TES3MP.git",
+  "upstream_commit": "68954091c54d0596037c4fb54d2812313b7582a1",
+  "upstream_tree": "10351534e00fefb9d0c344578019d9f7283afc60",
+  "upstream_tag": "tes3mp-0.8.1",
+  "upstream_blob_count": 3172,
+  "upstream_gitlinks": [{"path": "extern/breakpad", "commit": "e6d1c032baa222d8a8dc87813e9067199ec0266d"}],
+  "core_parent": "340799234a8c1dd2894a2ed72d7a58341fac6cc9",
+  "overlay_manifest": "source/engine227/upstream.json",
+  "legacy_reference": {
+    "branch": "BTWmp-ClassicGrid.exe",
+    "commit": "9232b107991f2308f475042014caab7682ec998f",
+    "file": "BTWmp-ClassicGrid.exe",
+    "sha256": "763b09f94b4c78c3a5c5a972233733b2efc61ea39309275419167f8612cfc985"
+  },
+  "crabnet_commit": "19e66190e83f53bcdcbcd6513238ed2e54878a21"
+}

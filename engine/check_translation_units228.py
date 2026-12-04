@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Compile the touched C++ engine units through the generated Ninja build.
+
+No fake engine headers: derive exact targets from CMake's compile database.
+"""
+import json
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+
+root = Path(__file__).resolve().parents[1]
+source = root/'engine/tes3mp'
+build = Path(sys.argv[1]).resolve()
+manifest = json.loads((root/'source/engine227/upstream.json').read_text(encoding='utf-8'))
+database = json.loads((build/'compile_commands.json').read_text(encoding='utf-8'))
+targets=[]
+for change in manifest['files']:
+    if not change['path'].endswith('.cpp'):
+        continue
+    path=(source/change['path']).resolve()
+    entries=[entry for entry in database if (Path(entry['directory'])/entry['file']).resolve()==path]
+    if len(entries)!=1:
+        raise SystemExit('Expected one actual compile command for '+str(path))
+    entry=entries[0]
+    args=entry.get('arguments') or shlex.split(entry['command'])
+    output=(Path(entry['directory'])/args[args.index('-o')+1]).resolve()
+    targets.append(str(output.relative_to(build)))
+if len(targets)<8:
+    raise SystemExit('Incomplete real-engine compile target list')
+print('Compiling',len(targets),'real C++ translation units',flush=True)
+subprocess.run(['cmake','--build',str(build),'--parallel','2','--target',*targets],check=True)
+assert all((build/t).is_file() for t in targets)
+print('PASS all',len(targets),'modified C++ engine translation units compiled with actual TES3MP headers',flush=True)
