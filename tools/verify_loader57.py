@@ -50,10 +50,10 @@ local_dlls={x.name for x in (r/'client').glob('*.dll')}
 required = {'BTWCore.dll'}
 assert required <= local_dlls <= required|{'MyGUIEngine.dll'}
 assert {'TlsAlloc','TlsFree','TlsGetValue','TlsSetValue'} <= set(imports['kernel32.dll'])
-report={'release':'RC12.106','core_sha256':hashlib.sha256((r/'client/BTWCore.dll').read_bytes()).hexdigest(),'public_exports':sorted(exports),'private_functions':len(private),'private_constant_lookups':len(lookups),
+report={'release':'RC12.107','core_sha256':hashlib.sha256((r/'client/BTWCore.dll').read_bytes()).hexdigest(),'public_exports':sorted(exports),'private_functions':len(private),'private_constant_lookups':len(lookups),
         'imports':imports,'forbidden_atomic_imports':[],'single_ini':'client/BTWCore.ini',
         'host_signature_reference_sha256':host_sha,
         'reference_only':bool(args.reference_exe),
         'scope':'Static PE loader contract; no Windows process execution.'}
-(r/'docs/LOADER_CONTRACT_RC12_106.json').write_text(json.dumps(report,indent=2)+'\n')
+(r/'docs/LOADER_CONTRACT_RC12_107.json').write_text(json.dumps(report,indent=2)+'\n')
 print('PASS loader contract: 2 required EXE entry points, 133 private functions, no Interlocked/atomic imports, one INI')

@@ -63,12 +63,38 @@ static void door_camera_pose(double eyeOut[3],double centerOut[3],const double e
                              const double center[3],const double up[3],
                              const double approach[3],float progress)
 {
-    const double phase=sin(3.14159265358979323846*door_unit(progress));
+    if(!(progress>0.f&&progress<1.f)){
+        for(unsigned i=0;i<3;++i){eyeOut[i]=eye[i];centerOut[i]=center[i];}
+        return;
+    }
+    const double phase=sin(3.14159265358979323846*progress);
     const double weight=phase*phase;
+    double direction[3],vertical[3],length2=0.,up2=0.;
     for(unsigned i=0;i<3;++i){
-        const double shift=(approach[i]-up[i]*2.8)*weight;
+        direction[i]=center[i]-eye[i];length2+=direction[i]*direction[i];
+        up2+=up[i]*up[i];
+    }
+    if(!(length2>1.e-10&&length2<1.e12&&up2>1.e-10&&up2<1.e12)){
+        for(unsigned i=0;i<3;++i){eyeOut[i]=eye[i];centerOut[i]=center[i];}
+        return;
+    }
+    const double length=sqrt(length2),upLength=sqrt(up2);
+    double dot=0.,ortho2=0.;
+    for(unsigned i=0;i<3;++i){vertical[i]=up[i]/upLength;dot+=vertical[i]*direction[i]/length;}
+    double orthogonal[3];
+    for(unsigned i=0;i<3;++i){
+        orthogonal[i]=vertical[i]-dot*direction[i]/length;
+        ortho2+=orthogonal[i]*orthogonal[i];
+    }
+    /* Rotate the look direction by a genuine small pitch, independent of
+       eye/target separation. Preserve the engine's roll and view basis. */
+    const double tilt=.045*weight;
+    const double pitchScale=ortho2>1.e-8?length*sin(tilt)/sqrt(ortho2):0.;
+    const double viewScale=ortho2>1.e-8?cos(tilt):1.;
+    for(unsigned i=0;i<3;++i){
+        const double shift=(approach[i]-vertical[i]*3.6)*weight;
         eyeOut[i]=eye[i]+shift;
-        centerOut[i]=center[i]+shift-up[i]*(.025*weight);
+        centerOut[i]=eyeOut[i]+direction[i]*viewScale-orthogonal[i]*pitchScale;
     }
 }
 

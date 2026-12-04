@@ -7,7 +7,10 @@ r=Path(__file__).resolve().parents[1];s=r/'source';b=r/'build';b.mkdir(exist_ok=
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--retain-equivalent',action='store_true',help='Retain the existing published Core only if a fresh build differs exclusively in PE timestamps/CodeView GUID')
 parser.add_argument('--reference-exe',type=Path,help='Verify native call sites on a ClassicGrid reference PE')
+parser.add_argument('--publish-current',action='store_true',help='Explicitly update server allowlists after separate deployment approval')
 args=parser.parse_args()
+if args.publish_current and not args.reference_exe:
+ parser.error('--publish-current requires --reference-exe and an approved deployment')
 retained=(r/'client/BTWCore.dll').read_bytes() if args.retain_equivalent else None
 os.environ.pop('LINK',None)
 if os.environ.get('BUILD_COMPAT','0') != '0':
@@ -78,7 +81,10 @@ host_check = ['--reference-exe',str(args.reference_exe.resolve())] if args.refer
 subprocess.run([sys.executable,str(r/'tools/verify_loader57.py'),*host_check],check=True)
 subprocess.run([sys.executable,str(r/'tools/verify_system_imports57.py')],check=True)
 subprocess.run([sys.executable,str(r/'tools/verify_osg57.py')],check=True)
-subprocess.run([sys.executable,str(r/'tools/update_client_hashes.py'),'--add-current','--publish-current'],check=True)
+if args.publish_current:
+ subprocess.run([sys.executable,str(r/'tools/update_client_hashes.py'),'--add-current','--publish-current'],check=True)
+else:
+ print('Built candidate only; existing server hash allowlists were not modified.')
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 inputs=[p for p in sorted(s.rglob('*')) if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc' and not any(part.startswith('.') for part in p.relative_to(s).parts)]
 identity={'compiler':'ziglang 0.13.0 / x86_64-windows-msvc','core_sha256':sha(r/'client/BTWCore.dll'),
@@ -88,5 +94,5 @@ identity={'compiler':'ziglang 0.13.0 / x86_64-windows-msvc','core_sha256':sha(r/
           'retained_equivalent_build':equivalence,
           'source_inputs':[{'path':p.relative_to(r).as_posix(),'sha256':sha(p)} for p in inputs]}
 (r/'docs').mkdir(exist_ok=True)
-(r/'docs/BUILD_IDENTITY_RC12_106.json').write_text(json.dumps(identity,indent=2)+'\n')
+(r/'docs/BUILD_IDENTITY_RC12_107.json').write_text(json.dumps(identity,indent=2)+'\n')
 print('PASS clean build: BTWCore.dll (private submodules, exactly two EXE entry points)')

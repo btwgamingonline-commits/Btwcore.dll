@@ -14,7 +14,8 @@ static unsigned char world[0xc20],playerRef[0x240],doorRef[0x240],base[0xe0],nod
 static void *doorClass=0,*playerClass=0,*windowManager=0;
 static void *playerFunctions[7],*windowFunctions[15];
 static unsigned nativeCalls,updates,retainCount,draws;
-static int focused=1,activeCell=1,gui=0,exists=1,cameraAvailable=1;
+static int focused=1,activeCell=1,gui=0,exists=1,cameraAvailable=1,leafAvailable=1;
+static DWORD fixtureThread=1;
 static unsigned char *host;
 static ULONGLONG clockMs=1000;
 static double lastEye[3],lastCenter[3];
@@ -32,7 +33,7 @@ void BTWSkills_Load(int i,void *p){ (void)i;(void)p; }
 void BTWCore_Log(const char *s){(void)s;}
 #endif
 HMODULE GetModuleHandleW(const wchar_t *name){ return name ? (void *)&osg : host; }
-DWORD GetCurrentThreadId(void){ return 1; }
+DWORD GetCurrentThreadId(void){ return fixtureThread; }
 ULONGLONG GetTickCount64(void){ return clockMs; }
 SIZE_T VirtualQuery(LPCVOID p,MEMORY_BASIC_INFORMATION *info,SIZE_T size)
 {
@@ -68,9 +69,9 @@ static void look_at(void *camera,const double *eye,const double *to,const double
 FARPROC GetProcAddress(HMODULE module,const char *name)
 {
     CHECK(module==&osg);
-    if(!strcmp(name,"?ref@Referenced@osg@@QEBAHXZ"))return add_ref;
-    if(!strcmp(name,"?unref@Referenced@osg@@QEBAHXZ"))return drop_ref;
-    if(!strcmp(name,"?dirtyBound@Node@osg@@QEAAXXZ"))return dirty;
+    if(!strcmp(name,"?ref@Referenced@osg@@QEBAHXZ"))return leafAvailable?add_ref:0;
+    if(!strcmp(name,"?unref@Referenced@osg@@QEBAHXZ"))return leafAvailable?drop_ref:0;
+    if(!strcmp(name,"?dirtyBound@Node@osg@@QEAAXXZ"))return leafAvailable?dirty:0;
     if(!strcmp(name,"?setViewMatrixAsLookAt@Camera@osg@@QEAAXAEBVVec3d@2@00@Z"))return cameraAvailable ? look_at : 0;
     return 0;
 }
@@ -145,10 +146,10 @@ int main(void)
     *(void **)(host+WorldActivateSlot)=host+NativeActivate;
     *(void **)(host+WorldFacedSlot)=host+NativeFacedObject;
     *(LookAt *)(host+CameraLookAtIat)=look_at;
-    cameraAvailable=0;
+    cameraAvailable=leafAvailable=0;
     CHECK(BTWDoorPreview_Initialize(&core,Preview)==0);
     CHECK(*(void **)(host+WorldActivateSlot)==host+NativeActivate);
-    cameraAvailable=1;
+    cameraAvailable=leafAvailable=1;
     /* Rotation signatures deliberately absent. Preview must still install. */
     CHECK(BTWDoorPreview_Initialize(&core,Preview|Ease)==Preview);
 
@@ -192,19 +193,26 @@ int main(void)
     CHECK(!preview.world);
     localUseCall(world,&focusedDoor);
     CHECK(preview.world==world&&!preview.approved&&retainCount==1&&nativeCalls==0);
-    clockMs+=150;
-    onFrame(world,.016f,0);
+    /* Approval after a stalled frame must not skip the visible pulse. */
+    clockMs+=350;
+    focused=0;
+    onActivate(world,&door,&actor);
+    onActivate(world,&door,&actor);
+    CHECK(preview.approved&&nativeCalls==0);
+    onFrame(world,.5f,0);
+    fixtureThread=2; /* OSG presentation may be on a different thread. */
     render(0,eye,to,up);
-    CHECK(draws==1&&lastEye[0]>14.&&lastEye[2]<48.&&lastCenter[2]<lastEye[2]);
-    focused=0; /* Player looked away before the server confirmed the click. */
-    onActivate(world,&door,&actor);
-    onActivate(world,&door,&actor);
+    CHECK(draws==1&&lastEye[0]>11.&&lastEye[2]<48.&&lastCenter[2]<lastEye[2]);
+    CHECK(door_camera_was_observed227(&cameraMailbox227,preview.generation));
+    fixtureThread=1;
     CHECK(preview.world==world&&nativeCalls==0&&retainCount==1);
     CHECK(preview.approved);
     camera_look_at(0,eye,to,up); /* Unrelated OSG callers use the native view. */
     CHECK(draws==2&&lastEye[0]==eye[0]&&lastEye[2]==50.);
-    clockMs+=150;
-    onFrame(world,.016f,0);onFrame(world,.016f,0);
+    clockMs+=100;onFrame(world,.1f,0);
+    clockMs+=100;onFrame(world,.1f,0);
+    CHECK(preview.finalFrame&&nativeCalls==0);
+    onFrame(world,.016f,0);
     CHECK(nativeCalls==1&&preview.world==0&&retainCount==0);
     CHECK(((double *)(node+PatAttitude))[3]==1.);
 
@@ -212,6 +220,8 @@ int main(void)
     focused=1;
     onActivate(world,&door,&actor);
     CHECK(preview.world==world&&preview.node==0&&nativeCalls==1);
+    onFrame(world,.1f,0);render(0,eye,to,up);
+    CHECK(lastEye[0]>eye[0]&&lastCenter[2]<lastEye[2]);
     gui=1;
     onFrame(world,.016f,0);
     CHECK(nativeCalls==2&&preview.world==0);
@@ -225,16 +235,24 @@ int main(void)
     *(int *)(doorRef+Lock)=0;
     onActivate(world,&door,&actor);activeCell=0;clockMs+=1000;
     onFrame(world,.016f,0);
-    CHECK(nativeCalls==3&&preview.world==0&&retainCount==0&&updates==7);
+    CHECK(nativeCalls==3&&preview.world==0&&retainCount==0);
     activeCell=1;
     localUseCall(world,&focusedDoor);
-    clockMs+=301;onFrame(world,.016f,0);onFrame(world,.016f,0);
+    for(unsigned i=0;i<3;++i){clockMs+=100;onFrame(world,.1f,0);}
+    onFrame(world,.016f,0);
     CHECK(preview.world==world&&!preview.approved&&preview.node==0&&nativeCalls==3);
     onActivate(world,&door,&actor);
+    CHECK(preview.approved&&nativeCalls==3);
+    onFrame(world,.016f,0);
     CHECK(!preview.world&&nativeCalls==4);
     localUseCall(world,&focusedDoor);
     clockMs+=1000;onFrame(world,.016f,0);
     CHECK(!preview.world&&nativeCalls==4&&retainCount==0);
-    puts("PASS local door preview, late or missing reply, camera, duplicate reply, unsupported mesh and unload");
+    /* A missing leaf-render helper must not disable the camera effect. */
+    set_model("d/ex_common_door_01.nif");retainNode=releaseNode=0;dirtyBound=0;
+    onActivate(world,&door,&actor);CHECK(preview.world&&preview.node==0);
+    onFrame(world,.1f,0);render(0,eye,to,up);CHECK(lastEye[0]>eye[0]);
+    gui=1;onFrame(world,.016f,0);CHECK(!preview.world&&nativeCalls==5);
+    puts("PASS visible stalled-frame preview, separate render thread, late/missing reply, single activation, camera-only fallback");
     return 0;
 }

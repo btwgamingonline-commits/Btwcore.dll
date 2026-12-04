@@ -15,7 +15,7 @@ missing=sorted(lookups-exports);assert not missing,missing
 assert '?getInverseViewMatrix@Camera@osg@@QEBA?AVMatrixd@2@XZ' in lookups
 assert '?set@Uniform@osg@@QEAA_NAEBVVec4f@2@@Z' in lookups
 assert '?setScale@PositionAttitudeTransform@osg@@QEAAXAEBVVec3d@2@@Z' in lookups
-report={'release':'RC12.106','result':'PASS','core_sha256':hashlib.sha256((root/'client/BTWCore.dll').read_bytes()).hexdigest(),
+report={'release':'RC12.107','result':'PASS','core_sha256':hashlib.sha256((root/'client/BTWCore.dll').read_bytes()).hexdigest(),
  'provider':fixture['provider'],'provider_sha256':fixture['provider_sha256'],'provider_export_count':len(exports),
  'source_archive':'https://github.com/TES3MP/TES3MP/releases/download/tes3mp-0.8.1/tes3mp.Win64.release.0.8.1.zip',
  'source_archive_sha256':'72d35d574689e698196855c80e27bf79a86a591c2a7d42dddd03de0c597e2bad',
@@ -23,5 +23,5 @@ report={'release':'RC12.106','result':'PASS','core_sha256':hashlib.sha256((root/
  'matrix_abi_note':'This osg162 reference exports Matrixf MatrixTransform, while the supported custom EXE imports Matrixd setMatrix at IAT0x789b78; it is not a binary replacement for that EXE. Weather lookup checks alone do not certify the user osg.dll.',
  'limits':['Reference non-MatrixTransform OSG3.6.5 Win64 symbol resolution only, not user-installed osg.dll identity.',
            'No OSG provider DLL is bundled/replaced; no native Windows process execution.']}
-(root/'docs/OSG_EXPORTS_RC12_106.json').write_text(json.dumps(report,indent=2)+'\n')
+(root/'docs/OSG_EXPORTS_RC12_107.json').write_text(json.dumps(report,indent=2)+'\n')
 print('PASS',len(lookups),'OSG symbol lookups, including the Spellforge arc, in Win64 PE provider exports')

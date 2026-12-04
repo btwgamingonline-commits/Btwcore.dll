@@ -44,7 +44,7 @@ void BTWAuction_Log92(const char*);
 static int core_prefix92(const char*s,const char*p){while(*p){if(*s++!=*p++)return 0;}return 1;}
 void BTWCore_Log(const char *text){
  if(text&&(core_prefix92(text,"Auction")||core_prefix92(text,"AUCTION")||core_prefix92(text,"BTWAuction")))BTWAuction_Log92(text);
- if(text&&(core_prefix92(text,"Door226")||core_prefix92(text,"Enchantment226")||core_prefix92(text,"Brutal226")))core_log(text);
+ if(text&&(core_prefix92(text,"Door226")||core_prefix92(text,"Door227")||core_prefix92(text,"Enchantment226")||core_prefix92(text,"Brutal226")))core_log(text);
 }
 int BTWCore_CombatEnabled(void){return GetPrivateProfileIntW(L"Modules",L"Combat",1,coreIni)!=0;}
 
@@ -83,7 +83,7 @@ static DWORD WINAPI core_worker(void *self){
  DWORD n=GetModuleFileNameW(0,coreIni,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
  wchar_t *sep=wcsrchr(coreIni,L'\\');if(!sep)return 0;sep[1]=0;if(wcslen(coreIni)>MAX_PATH-32)return 0;
  wcscpy(coreLog,coreIni);wcscat(coreLog,L"BTWCore.log");wcscat(coreIni,L"BTWCore.ini");
- core_log("BOOT BTWCore 226: embedded door/enchantment and transaction recovery.");
+ core_log("BOOT BTWCore 227: door camera presentation and embedded 226 hotfixes.");
  /* One worker; no concurrent IAT rewrites. Skills validates exact EXE and MyGUI first. */
  if(!BTWSkills_Initialize()){core_log("REFUSED Skills ABI/hash check; no other module will initialize.");__atomic_store_n(&coreReady,-1,__ATOMIC_RELEASE);return 0;}
  moduleStatus=1;

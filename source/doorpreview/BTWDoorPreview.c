@@ -12,6 +12,7 @@ void BTWCore_Log(const char *);
 #endif
 
 #include "door_motion.h"
+#include "door_presentation227.h"
 
 typedef struct { void *ref,*cell,*container; } Ptr;
 typedef void (*Activate)(void *,const Ptr *,const Ptr *);
@@ -62,6 +63,8 @@ static DWORD gameThread;
 static NodeRef retainNode, releaseNode;
 static DirtyBound dirtyBound;
 static LookAt nativeLookAt;
+static unsigned cameraInstalled227,previewSequence227;
+static DoorCameraMailbox227 cameraMailbox227;
 
 static struct {
     void *world,*node;
@@ -74,7 +77,18 @@ static struct {
     double angle;
     ULONGLONG started;
     unsigned axis,finalFrame,approved;
+    unsigned generation;
+    DoorTimeline227 timeline;
 } preview;
+
+static void door_log227(const char *message)
+{
+#ifdef BTW_CORE_PRIVATE
+    BTWCore_Log(message);
+#else
+    (void)message;
+#endif
+}
 
 static int readable(const void *p,size_t size)
 {
@@ -212,6 +226,10 @@ static void release_leaf(void)
 
 static void clear_preview(void)
 {
+    if(preview.world&&cameraInstalled227)
+        door_log227(door_camera_was_observed227(&cameraMailbox227,preview.generation)?
+            "Door227 camera pulse submitted to native view.":"Door227 preview ended without a submitted camera pulse.");
+    door_camera_publish227(&cameraMailbox227,preview.generation,0,0.f,0);
     release_leaf();
     memset(&preview,0,sizeof(preview));
 }
@@ -280,10 +298,18 @@ static int begin(void *world,const Ptr *object,const Ptr *actor,unsigned approve
         preview.approach[1]=dy*scale;
     }
     begin_leaf(ref,actor);
+    /* Unsupported/multipart mesh: a camera-only preview is still valid.
+       If neither presentation path is available, leave activation native. */
+    if(!preview.node&&!cameraInstalled227){
+        clear_preview();return 0;
+    }
     preview.world=world; preview.door=*object; preview.actor=*actor;
     preview.refNum=refNum; preview.mpNum=mpNum;
     preview.approved=approved;
     preview.started=GetTickCount64();
+    if(++previewSequence227==0)++previewSequence227;
+    preview.generation=previewSequence227;
+    door_camera_publish227(&cameraMailbox227,preview.generation,cameraInstalled227,0.f,preview.approach);
     return 1;
 }
 
@@ -324,8 +350,8 @@ static void after_server_activate(void *world,const Ptr *object,const Ptr *actor
     if(preview.world){
         if(preview.world==world&&same(object,&preview.door)&&same(actor,&preview.actor)){
             preview.approved=1;
-            if(preview.finalFrame||GetTickCount64()-preview.started>=PreviewMs)
-                finish_preview(world,&player);
+            /* The acknowledgement authorizes activation; it is not a
+               presentation frame. Let world_update finish exactly once. */
             return;
         }
         if(preview.approved){
@@ -364,15 +390,20 @@ static void world_update(void *world,float duration,unsigned char paused)
                 finish_preview(world,&player);
             else if(preview.finalFrame){
                 if(preview.approved)finish_preview(world,&player);
-                else release_leaf();
+                else{
+                    release_leaf();
+                    door_camera_publish227(&cameraMailbox227,preview.generation,0,0.f,0);
+                }
             }else{
-                preview.progress=door_unit((float)elapsed/PreviewMs);
+                preview.progress=door_timeline_advance227(&preview.timeline,duration);
                 if(preview.node){
                     door_preview_pose(preview.lastRotation,preview.lastPosition,preview.rotation,
                         preview.position,preview.hinge,preview.axis,preview.angle*door_ease(preview.progress));
                     pose(preview.node,preview.lastPosition,preview.lastRotation);
                 }
-                preview.finalFrame=elapsed>=PreviewMs;
+                preview.finalFrame=preview.timeline.finalSubmitted;
+                door_camera_publish227(&cameraMailbox227,preview.generation,cameraInstalled227,
+                    preview.progress,preview.approach);
             }
         }
     }
@@ -486,12 +517,13 @@ static int resolve_osg(void)
 
 static __attribute__((noinline)) void camera_look_at(void *camera,const double *eye,const double *center,const double *up)
 {
+    DoorCameraFrame227 frame;
     if(__builtin_return_address(0)==image+CameraLookAtCall+6&&
-        GetCurrentThreadId()==__atomic_load_n(&gameThread,__ATOMIC_ACQUIRE)&&
-        preview.world&&preview.progress>0.f&&preview.progress<1.f){
+        door_camera_read227(&cameraMailbox227,&frame)){
         double shiftedEye[3],shiftedCenter[3];
-        door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,preview.approach,preview.progress);
+        door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,frame.approach,frame.progress);
         nativeLookAt(camera,shiftedEye,shiftedCenter,up);
+        door_camera_observed227(&cameraMailbox227,frame.generation);
     }else
         nativeLookAt(camera,eye,center,up);
 }
@@ -502,15 +534,20 @@ static int install_camera(void)
     LookAt *slot=(LookAt *)(image+CameraLookAtIat);
     HMODULE osg=GetModuleHandleW(L"osg.dll");
     if(!osg||!readable(image+CameraLookAtCall,sizeof(call))||
-        memcmp(image+CameraLookAtCall,call,sizeof(call))||!readable(slot,sizeof(*slot)))
+        memcmp(image+CameraLookAtCall,call,sizeof(call))||!readable(slot,sizeof(*slot))){
+        door_log227("Door227 camera preflight refused.");
         return 0;
+    }
     LookAt target=(LookAt)GetProcAddress(osg,"?setViewMatrixAsLookAt@Camera@osg@@QEAAXAEBVVec3d@2@00@Z");
     DWORD old,ignored;
-    if(!target||*slot!=target||!VirtualProtect(slot,sizeof(*slot),PAGE_READWRITE,&old))
+    if(!target||*slot!=target||!VirtualProtect(slot,sizeof(*slot),PAGE_READWRITE,&old)){
+        door_log227("Door227 camera provider unavailable or already owned; native view retained.");
         return 0;
+    }
     nativeLookAt=target;
     __atomic_store_n(slot,camera_look_at,__ATOMIC_RELEASE);
     VirtualProtect(slot,sizeof(*slot),old,&ignored);
+    door_log227("Door227 camera presentation callback installed.");
     return 1;
 }
 
@@ -528,9 +565,12 @@ static unsigned install_world_hooks(unsigned options)
     }
     if(options&Preview){
         if(!VirtualProtect(faced,8,PAGE_READWRITE,&oldFaced))options&=~Preview;
-        else if(!install_camera()){
-            VirtualProtect(faced,8,oldFaced,&ignored);
-            options&=~Preview;
+        else{
+            cameraInstalled227=(unsigned)install_camera();
+            if(!cameraInstalled227&&!(retainNode&&releaseNode&&dirtyBound)){
+                VirtualProtect(faced,8,oldFaced,&ignored);
+                options&=~Preview;
+            }
         }
         if(!(options&Preview))VirtualProtect(activate,8,oldActivate,&ignored);
     }
@@ -561,15 +601,24 @@ DOOR226_ENTRY unsigned BTWDoorPreview_Initialize(HMODULE core,unsigned options)
     (void)core; /* Only Core calls this after its exact host preflight. */
 #endif
     image=(unsigned char *)GetModuleHandleW(0);
-    if(!image||!world_signatures())
+    if(!image||!world_signatures()){
+        door_log227("Door227 world callback preflight refused; native door retained.");
         return 0;
+    }
     options&=Preview|Ease;
-    if((options&Preview)&&!activation_signatures())
+    if((options&Preview)&&!activation_signatures()){
+        door_log227("Door227 activation preflight refused; native activation retained.");
         options&=~Preview;
-    if((options&Ease)&&!easing_signature())
+    }
+    if((options&Ease)&&!easing_signature()){
+        door_log227("Door227 ordinary door easing preflight refused.");
         options&=~Ease;
-    if((options&Preview)&&!resolve_osg())
-        return 0; /* Defer all hooks until OSG is available. */
+    }
+    if(options&Preview){
+        if(!GetModuleHandleW(L"osg.dll"))return 0; /* Retry on the established GUI startup. */
+        if(!resolve_osg())
+            door_log227("Door227 leaf renderer unavailable; camera preflight remains independent.");
+    }
     if(options)
         installed=install_world_hooks(options);
     return installed;

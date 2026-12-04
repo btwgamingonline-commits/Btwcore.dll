@@ -1,7 +1,9 @@
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 #include "../source/doorpreview/door_motion.h"
+#include "../source/doorpreview/door_presentation227.h"
 
 static void check_frame_rate(unsigned fps)
 {
@@ -43,12 +45,34 @@ static void check_camera(void)
         assert(shiftedEye[k]==eye[k]&&shiftedCenter[k]==center[k]);
     door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,approach,.5f);
     assert(shiftedEye[0]==eye[0]+12.&&shiftedCenter[0]==center[0]+12.);
-    assert(fabs(shiftedEye[2]-47.2)<1e-10);
-    assert(fabs(shiftedCenter[2]-shiftedEye[2]+.025)<1e-10);
-    assert(shiftedCenter[1]-shiftedEye[1]==center[1]-eye[1]);
+    assert(fabs(shiftedEye[2]-46.4)<1e-10);
+    assert(fabs(shiftedCenter[2]-shiftedEye[2]+sin(.045))<1e-10);
+    assert(fabs(shiftedCenter[1]-shiftedEye[1]-cos(.045))<1e-10);
     door_camera_pose(shiftedEye,shiftedCenter,eye,center,up,approach,1.f);
     for(unsigned k=0;k<3;++k)
         assert(fabs(shiftedEye[k]-eye[k])<1e-10&&fabs(shiftedCenter[k]-center[k])<1e-10);
+}
+static void check_presentation(void)
+{
+    DoorTimeline227 timeline={0};
+    DoorCameraMailbox227 mail={0};
+    DoorCameraFrame227 frame={0};
+    double approach[3]={12.,0.,0.};
+    assert(!door_camera_read227(&mail,&frame));
+    float p=door_timeline_advance227(&timeline,.8f);
+    assert(p>.32f&&p<.34f&&!timeline.finalSubmitted);
+    door_camera_publish227(&mail,11,1,p,approach);
+    assert(door_camera_read227(&mail,&frame)&&frame.generation==11&&frame.approach[0]==12.);
+    door_camera_observed227(&mail,frame.generation);
+    assert(door_camera_was_observed227(&mail,11));
+    assert(door_timeline_advance227(&timeline,.8f)>.65f&&!timeline.finalSubmitted);
+    assert(door_timeline_advance227(&timeline,.8f)==1.f&&timeline.finalSubmitted);
+    door_camera_publish227(&mail,11,0,0,0);
+    assert(!door_camera_read227(&mail,&frame));
+    door_camera_publish227(&mail,12,1,.5f,approach);
+    door_camera_observed227(&mail,11);
+    assert(!door_camera_was_observed227(&mail,12));
+    assert(door_camera_read227(&mail,&frame)&&frame.generation==12);
 }
 int main(void)
 {
@@ -65,6 +89,7 @@ int main(void)
     check_hinge(2,(const double[]){-68.,0.,0.});
     check_hinge(0,(const double[]){0.,-62.,0.});
     check_camera();
+    check_presentation();
     puts("PASS door easing at 5–240 FPS, blocked-angle phase, hinge invariance, hatch and camera motion");
     return 0;
 }

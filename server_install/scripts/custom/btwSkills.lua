@@ -87,6 +87,9 @@ M.config = {
     -- RC226 staging enables the existing authenticated 225+ policy.
     -- Older clients keep their original mechanics; disable for rollout/rollback.
     brutalCombat225=true,
+    -- Native engine-source port is enabled explicitly on a verified test server.
+    nativeCombat227=false,
+    nativeMovement227=false, -- Enable only after the deployment's movement limits are approved.
     -- Cost formulas return one scalar. Per-resource multipliers are below.
     -- Point #p (p starts at 0): 10 + 5p + 2p².
     pointScalar=function(p) return 10 + math.floor((5*p + 2*p*p)*0.45+0.5) end,
@@ -1192,11 +1195,14 @@ local function brutalEpoch225(pid,ss)
     local session=type(oblivion)=="table" and type(oblivion.GetSession)=="function" and oblivion.GetSession(pid) or nil
     if type(session)~="table" or not session.verifiedAt or session.rejected or session.id~=marker or
        session.challenge~=challenge or not integer(session.coreVersion,0x00030669,MAX) then return 0 end
-    return ss.consumeEpoch
+    return ss.consumeEpoch,session.coreVersion
 end
 local function addBrutalGrant226(pid,ss)
-    local epoch=brutalEpoch225(pid,ss)
+    local epoch,coreVersion=brutalEpoch225(pid,ss)
     addSf("brutalepoch225",epoch)
+    local nativeEpoch=M.config.nativeCombat227==true and type(coreVersion)=="number" and coreVersion>=0x0003066B and epoch or 0
+    addSf("nativeepoch227",nativeEpoch)
+    addSf("moveepoch227",M.config.nativeMovement227==true and nativeEpoch or 0)
     if ss.brutalGranted226~=epoch then
         local previous=ss.brutalGranted226 or 0
         ss.brutalGranted226=epoch
@@ -1745,6 +1751,22 @@ local function requestSpellforge(pid,action,nonce,value,handToken)
     end
     return M.SyncSpellforge(pid,nonce,2)
 end
+
+-- These values belong to the verified server session, not client save
+-- data. Keep stock quest globals and every unrelated event unchanged.
+local combatSessionGlobals227={btw_ob_session=true,btw_ob_challenge=true,btw_sf_oblivion=true,
+    btw_sf_oblivionchallenge=true,btw_sf_consumeepoch=true,btw_sf_brutalepoch225=true,
+    btw_sf_nativeepoch227=true,btw_sf_moveepoch227=true,btw_sf_protocol=true}
+customEventHooks.registerValidator("OnClientScriptGlobal",function(_,pid,variables)
+    if type(variables)~="table" then return end
+    for id in pairs(variables) do
+        if type(id)=="string" and combatSessionGlobals227[id:lower()] then
+            local status=customEventHooks.makeEventStatus(false,false)
+            status.btwSecurityBlocked=true
+            return status
+        end
+    end
+end)
 
 customEventHooks.registerValidator("OnPlayerSpellbook",function(eventStatus,pid,packet)
     if eventStatus and (eventStatus.validDefaultHandler==false or eventStatus.validCustomHandlers==false) then return end
