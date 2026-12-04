@@ -71,12 +71,15 @@ namespace MWInput
         if (running)
         {
             const auto player = env.getWorld()->getPlayerPtr();
-            const bool enabled = !env.getWindowManager()->isGuiMode() && env.getInputManager()->getControlSwitch("playercontrols");
+            const bool enabled = !env.getWindowManager()->isGuiMode() && !env.getInputManager()->controlsDisabled() &&
+                env.getInputManager()->getControlSwitch("playercontrols");
             MWMechanics::Btw227::guardInput(player,
                 mBindingsManager->actionIsActive(A_BtwGuard),
                 enabled && env.getInputManager()->getControlSwitch("playerfighting"));
+            const bool forwardGesture = MWMechanics::Btw227::sprintGesture(player,
+                1.f-2.f*mBindingsManager->getActionValue(A_MoveForwardBackward),dt,enabled);
             sprintWanted = MWMechanics::Btw227::sprintInput(player,
-                mBindingsManager->actionIsActive(A_BtwSprint), enabled);
+                mBindingsManager->actionIsActive(A_BtwSprint) || forwardGesture, enabled);
         }
 
         // Disable movement in Gui mode

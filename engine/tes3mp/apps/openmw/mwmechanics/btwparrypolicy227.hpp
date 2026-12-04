@@ -66,6 +66,35 @@ namespace MWMechanics::Btw227
 
     // Stage two is an independent opt-in. Only the actor owner spends
     // resources or changes movement. Observers keep ordinary TES3MP positions.
+    // Double push of the existing forward analogue axis. Hysteresis prevents
+    // joystick noise, a long hold or a lost-control edge becoming two taps.
+    struct ForwardSprintGesture
+    {
+        bool down=false,active=false,blocked=false;
+        float pending=0.f;
+        bool step(float forward,float dt,bool allowed)
+        {
+            if(!std::isfinite(forward))forward=0.f;
+            const bool next=forward>=(down?.35f:.85f);
+            if(!allowed||!std::isfinite(dt)||dt<0.f||dt>.25f){
+                down=next;active=false;pending=0.f;blocked=next;return false;
+            }
+            pending=std::max(0.f,pending-dt);
+            if(!next){
+                down=false;active=false;blocked=false;return false;
+            }
+            if(!down&&!blocked){
+                active=pending>0.f;
+                pending=active?0.f:.33f;
+            }
+            down=true;return active&&!blocked;
+        }
+        void holdUntilRelease(bool held)
+        {
+            *this=ForwardSprintGesture{};down=blocked=held;
+        }
+    };
+
     struct SprintState
     {
         bool pressed=false,requested=false,exhausted=false;
@@ -103,6 +132,7 @@ namespace MWMechanics::Btw227
         std::uintptr_t actor=0,cell=0,weapon=0;
         bool held=false,armed=false,visual=false;
         SprintState sprintState;
+        ForwardSprintGesture forwardGesture;
         float window=0.f,counterWindow=0.f;
         int counterTarget=-1;
         void clear()
@@ -116,9 +146,11 @@ namespace MWMechanics::Btw227
                 // identity, session, weapon or cell.
                 const bool wasHeld=held;
                 const bool wasSprinting=sprintState.pressed;
+                const bool wasForward=forwardGesture.down;
                 clear();generation=next;actor=actorKey;cell=cellKey;held=wasHeld;
                 // Releasing the sprint control is required after identity change.
                 sprintState.pressed=wasSprinting;sprintState.exhausted=wasSprinting;
+                forwardGesture.holdUntilRelease(wasForward);
             }
         }
         void input(bool down,bool eligible,std::uintptr_t key)

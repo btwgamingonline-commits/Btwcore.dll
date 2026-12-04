@@ -9,6 +9,8 @@ namespace MWMechanics::Btw227
     void resetPermission();
     void serverGlobal(const std::string& name,int value);
     bool permitted();
+    // Same equipment and server grant as physical parry; no shield override.
+    bool weaponParryAvailable(const MWWorld::Ptr& actor);
     // Called by the original input/AI/controller paths, never a new NPC loop.
     bool guardInput(const MWWorld::Ptr& actor,bool pressed,bool controlsAllowed=true);
     bool guardArmed(const MWWorld::Ptr& actor);
@@ -24,6 +26,7 @@ namespace MWMechanics::Btw227
     bool presentConfirmedWeaponBlock(const MWWorld::Ptr& defender,bool block,bool success,float damage);
     bool takeParryVisual(const MWWorld::Ptr& actor);
     bool movementPermitted();
+    bool sprintGesture(const MWWorld::Ptr& actor,float forward,float dt,bool controlsAllowed);
     bool sprintInput(const MWWorld::Ptr& actor,bool pressed,bool controlsAllowed);
     float sprintSpeed(const MWWorld::Ptr& actor,float ordinarySpeed,float dt,bool eligible,float encumbrance);
     bool replicaLanding(const MWWorld::Ptr& actor);

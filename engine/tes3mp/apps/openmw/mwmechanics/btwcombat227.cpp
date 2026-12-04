@@ -121,6 +121,11 @@ namespace MWMechanics::Btw227
         auto* network=mp.getNetworking();
         return network&&network->isConnected()&&player&&player->isLoggedIn();
     }
+    bool weaponParryAvailable(const MWWorld::Ptr& actor)
+    {
+        return permitted()&&local(actor)&&!parryWeapon(actor).isEmpty()&&
+            !actor.getClass().getCreatureStats(actor).isDead();
+    }
     bool guardInput(const MWWorld::Ptr& actor,bool pressed,bool controlsAllowed)
     {
         if(!validActor(actor))return false;
@@ -239,6 +244,14 @@ namespace MWMechanics::Btw227
     }
 
     bool movementPermitted(){return permitted()&&permission.movementEnabled(true);}
+    bool sprintGesture(const MWWorld::Ptr& actor,float forward,float dt,bool controlsAllowed)
+    {
+        if(!validActor(actor)||actor!=getPlayer())return false;
+        auto& s=state(actor);bind(s,actor);
+        const auto& stats=actor.getClass().getCreatureStats(actor);
+        return s.forwardGesture.step(forward,dt,controlsAllowed&&movementPermitted()&&local(actor)&&
+            !stats.isDead()&&!stats.isParalyzed()&&!stats.getKnockedDown()&&!stats.getHitRecovery());
+    }
     bool sprintInput(const MWWorld::Ptr& actor,bool pressed,bool controlsAllowed)
     {
         if(!validActor(actor)||actor!=getPlayer())return false;
