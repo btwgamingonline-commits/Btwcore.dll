@@ -70,7 +70,7 @@ template<unsigned int F>
 struct Lua_dispatch_<0, F> {
     template<typename R, typename... Args>
     inline static R Lua_dispatch(lua_State*&&, Args&&... args) noexcept {
-        constexpr ScriptFunctionData const& F_ = ScriptFunctions::functions[F];
+        const auto& F_ = ScriptFunctions::runtimeFunctions[F];
         return reinterpret_cast<FunctionEllipsis<R>>(F_.func.addr)(std::forward<Args>(args)...);
     }
 };

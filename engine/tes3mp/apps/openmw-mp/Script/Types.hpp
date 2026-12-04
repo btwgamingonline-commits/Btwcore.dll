@@ -99,21 +99,28 @@ struct CallbackIdentity
 struct ScriptFunctionPointer : public ScriptIdentity
 {
     void *addr;
-#if (!defined(__clang__) && defined(__GNUC__))
     template<typename R, typename... Types>
-    constexpr ScriptFunctionPointer(Function<R, Types...> addr) : ScriptIdentity(addr), addr((void*)(addr)) {}
-#else
-    template<typename R, typename... Types>
-    constexpr ScriptFunctionPointer(Function<R, Types...> addr) : ScriptIdentity(addr), addr(addr) {}
-#endif
+    ScriptFunctionPointer(Function<R, Types...> address) : ScriptIdentity(address),
+        addr(reinterpret_cast<void*>(address)) {}
 };
 
+// API signatures are constexpr; addresses are materialized at runtime.
+// Modern GCC/Clang cannot use a function-pointer conversion as a constant.
 struct ScriptFunctionData
 {
     const char* name;
-    const ScriptFunctionPointer func;
+    const ScriptIdentity func;
 
-    constexpr ScriptFunctionData(const char* name, ScriptFunctionPointer func) : name(name), func(func) {}
+    template<typename R, typename... Types>
+    constexpr ScriptFunctionData(const char* name, Function<R,Types...> func) : name(name), func(func) {}
+};
+
+struct RuntimeScriptFunctionData
+{
+    const char* name;
+    const ScriptFunctionPointer func;
+    template<typename R, typename... Types>
+    RuntimeScriptFunctionData(const char* name,Function<R,Types...> func) : name(name),func(func) {}
 };
 
 struct ScriptCallbackData

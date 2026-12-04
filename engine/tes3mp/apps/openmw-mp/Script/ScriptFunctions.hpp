@@ -117,40 +117,24 @@ public:
     static bool IsTimerElapsed(int timerId) noexcept;
 
 
-    static constexpr ScriptFunctionData functions[]{
-            {"CreateTimer",         ScriptFunctions::CreateTimer},
-            {"CreateTimerEx",       ScriptFunctions::CreateTimerEx},
-            {"MakePublic",          ScriptFunctions::MakePublic},
-            {"CallPublic",          ScriptFunctions::CallPublic},
-
-            {"StartTimer",          ScriptFunctions::StartTimer},
-            {"StopTimer",           ScriptFunctions::StopTimer},
-            {"RestartTimer",        ScriptFunctions::RestartTimer},
-            {"FreeTimer",           ScriptFunctions::FreeTimer},
-            {"IsTimerElapsed",      ScriptFunctions::IsTimerElapsed},
-
-            ACTORAPI,
-            BOOKAPI,
-            CELLAPI,
-            CHARCLASSAPI,
-            CHATAPI,
-            DIALOGUEAPI,
-            FACTIONAPI,
-            GUIAPI,
-            ITEMAPI,
-            MECHANICSAPI,
-            MISCELLANEOUSAPI,
-            POSITIONAPI,
-            QUESTAPI,
-            RECORDSDYNAMICAPI,
-            SHAPESHIFTAPI,
-            SERVERAPI,
-            SETTINGSAPI,
-            SPELLAPI,
-            STATAPI,
-            OBJECTAPI,
-            WORLDSTATEAPI
-    };
+    // A single authoritative list supplies compile-time types and runtime
+    // function addresses. The public API names/order are unchanged.
+#define TES3MP_SCRIPT_API_ENTRIES \
+            {"CreateTimer",         ScriptFunctions::CreateTimer}, \
+            {"CreateTimerEx",       ScriptFunctions::CreateTimerEx}, \
+            {"MakePublic",          ScriptFunctions::MakePublic}, \
+            {"CallPublic",          ScriptFunctions::CallPublic}, \
+            {"StartTimer",          ScriptFunctions::StartTimer}, \
+            {"StopTimer",           ScriptFunctions::StopTimer}, \
+            {"RestartTimer",        ScriptFunctions::RestartTimer}, \
+            {"FreeTimer",           ScriptFunctions::FreeTimer}, \
+            {"IsTimerElapsed",      ScriptFunctions::IsTimerElapsed}, \
+            ACTORAPI, BOOKAPI, CELLAPI, CHARCLASSAPI, CHATAPI, DIALOGUEAPI, \
+            FACTIONAPI, GUIAPI, ITEMAPI, MECHANICSAPI, MISCELLANEOUSAPI, \
+            POSITIONAPI, QUESTAPI, RECORDSDYNAMICAPI, SHAPESHIFTAPI, SERVERAPI, \
+            SETTINGSAPI, SPELLAPI, STATAPI, OBJECTAPI, WORLDSTATEAPI
+    static constexpr ScriptFunctionData functions[]{TES3MP_SCRIPT_API_ENTRIES};
+    static const RuntimeScriptFunctionData runtimeFunctions[sizeof(functions)/sizeof(functions[0])];
 
     static constexpr ScriptCallbackData callbacks[]{
             {"OnServerInit",             Callback<>()},

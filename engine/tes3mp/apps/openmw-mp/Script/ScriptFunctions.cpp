@@ -9,6 +9,7 @@
 template<typename... Types>
 constexpr char TypeString<Types...>::value[];
 constexpr ScriptFunctionData ScriptFunctions::functions[];
+const RuntimeScriptFunctionData ScriptFunctions::runtimeFunctions[]{TES3MP_SCRIPT_API_ENTRIES};
 constexpr ScriptCallbackData ScriptFunctions::callbacks[];
 
 void ScriptFunctions::MakePublic(ScriptFunc _public, const char *name, char ret_type, const char *def) noexcept
