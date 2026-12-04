@@ -7,6 +7,7 @@
 #include <components/sceneutil/textkeymap.hpp>
 #include <components/sceneutil/util.hpp>
 
+#include <memory>
 #include <vector>
 
 namespace ESM
@@ -35,6 +36,7 @@ namespace MWRender
 class ResetAccumRootCallback;
 class RotateController;
 class TransparencyUpdater;
+namespace Btw229 { class CorpsePose; }
 
 class EffectAnimationTime : public SceneUtil::ControllerSource
 {
@@ -233,6 +235,7 @@ protected:
 
     osg::ref_ptr<osg::Group> mObjectRoot;
     SceneUtil::Skeleton* mSkeleton;
+    std::unique_ptr<Btw229::CorpsePose> mCorpsePose;
 
     // The node expected to accumulate movement during movement animations.
     osg::ref_ptr<osg::Node> mAccumRoot;
@@ -381,6 +384,9 @@ public:
     void addSpellCastGlow(const ESM::MagicEffect *effect, float glowDuration = 1.5);
 
     virtual void updatePtr(const MWWorld::Ptr &ptr);
+    // Cosmetic deceased NPC physics; native death animation state is retained.
+    bool beginCorpseRagdoll();
+    void endCorpseRagdoll();
 
     bool hasAnimation(const std::string &anim) const;
 

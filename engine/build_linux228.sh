@@ -37,12 +37,19 @@ cmake -S "$engine_source" -B "$build_dir" -G Ninja \
   -DUSE_SYSTEM_TINYXML=ON -DOPENMW_USE_SYSTEM_BULLET=OFF -DBULLET_STATIC=ON \
   -DOPENMW_USE_SYSTEM_MYGUI=ON -DOPENMW_USE_SYSTEM_OSG=ON \
   -DOPENMW_USE_SYSTEM_RECASTNAVIGATION=OFF -DOPENMW_UNITY_BUILD=OFF \
+  -DBTW_CORPSE229_TESTS="${BTW_CORPSE229_TESTS:-OFF}" \
   -DRakNet_INCLUDES="$crabnet_prefix/include" \
   -DRakNet_LIBRARY_RELEASE="$crabnet_prefix/lib/libRakNetLibStatic.a" \
   -DRakNet_LIBRARY_DEBUG="$crabnet_prefix/lib/libRakNetLibStatic.a"
 # Compile the actual modified engine translation units first, using their
 # generated CMake targets and official headers rather than a mock engine.
 python3 "$repo/engine/check_translation_units228.py" "$build_dir"
+if [[ "${BTW_CORPSE229_TESTS:-OFF}" = ON ]]; then
+  cmake --build "$build_dir" --target btw_corpse229_test --parallel 2
+  test_binary="$(find "$build_dir" -type f -name btw_corpse229_test -perm -111 -print -quit)"
+  test -n "$test_binary" && test -f "$test_binary"
+  "$test_binary"
+fi
 if [[ "${BTW228_FULL_BUILD:-1}" = 1 ]]; then
   cmake --build "$build_dir" --target tes3mp --parallel 2
   mkdir -p "$engine_job_dir/artifact"

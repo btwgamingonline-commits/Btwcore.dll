@@ -25,11 +25,15 @@ if history_file.is_file():
     changed.update(line.removeprefix(prefix) for line in diff.splitlines()
                    if line.startswith(prefix) and line.endswith('.cpp'))
 for change in sorted(changed):
+    if change.endswith('_test.cpp'):
+        continue # separately linked and executed by the real Bullet test target
     path=(source/change).resolve()
     if not path.is_file():
         # A reviewed deletion is not a translation unit.
         continue
     entries=[entry for entry in database if (Path(entry['directory'])/entry['file']).resolve()==path]
+    if len(entries)>1:
+        entries=[entry for entry in entries if 'CMakeFiles/tes3mp.dir/' in entry.get('command',' '.join(entry.get('arguments',[])))]
     if len(entries)!=1:
         raise SystemExit('Expected one actual compile command for '+str(path))
     entry=entries[0]

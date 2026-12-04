@@ -20,7 +20,7 @@ source_group(game FILES ${GAME} ${GAME_HEADER})
 add_openmw_dir (mwrender
     actors objects renderingmanager animation rotatecontroller sky npcanimation vismask
     creatureanimation effectmanager util renderinginterface pathgrid rendermode weaponanimation screenshotmanager
-    bulletdebugdraw globalmap characterpreview camera viewovershoulder localmap water terrainstorage ripplesimulation
+    bulletdebugdraw globalmap characterpreview camera viewovershoulder localmap water terrainstorage ripplesimulation btwcorpsepose229
     renderbin actoranimation landmanager navmesh actorspaths recastmesh fogmanager objectpaging groundcover
     )
 
@@ -73,7 +73,7 @@ add_openmw_dir (mwworld
 add_openmw_dir (mwphysics
     physicssystem trace collisiontype actor convert object heightfield closestnotmerayresultcallback
     contacttestresultcallback deepestnotmecontacttestresultcallback stepper movementsolver projectile
-    actorconvexcallback raycasting mtphysics contacttestwrapper projectileconvexcallback
+    actorconvexcallback raycasting mtphysics contacttestwrapper projectileconvexcallback btwcorpse229 btwcorpsegeometry229
     )
 
 add_openmw_dir (mwclass
@@ -282,3 +282,11 @@ endif (MSVC)
 if (WIN32)
     INSTALL(TARGETS tes3mp RUNTIME DESTINATION ".")
 endif (WIN32)
+
+# Native simulation regression target. Never installed or shipped in BTW.btw.
+option(BTW_CORPSE229_TESTS "Build the isolated corpse physics regression" OFF)
+if(BTW_CORPSE229_TESTS)
+    add_executable(btw_corpse229_test mwphysics/btwcorpse229.cpp mwphysics/btwcorpse229_test.cpp)
+    target_compile_definitions(btw_corpse229_test PRIVATE BT_USE_DOUBLE_PRECISION)
+    target_link_libraries(btw_corpse229_test ${BULLET_LIBRARIES})
+endif()

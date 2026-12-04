@@ -5,6 +5,7 @@
 #include <memory>
 #include <map>
 #include <set>
+#include <vector>
 #include <algorithm>
 
 #include <osg/Quat>
@@ -136,6 +137,11 @@ namespace MWPhysics
             const Actor* getActor(const MWWorld::ConstPtr& ptr) const;
 
             const Object* getObject(const MWWorld::ConstPtr& ptr) const;
+
+            // Read-only, bounded local collision snapshot for cosmetic corpses.
+            // Output is relative to origin, scaled to simulation units.
+            bool corpseSurfaceSnapshot(const osg::Vec3f& origin,float radius,
+                std::vector<std::array<osg::Vec3f,3>>& triangles) const;
 
             Projectile* getProjectile(int projectileId) const;
 

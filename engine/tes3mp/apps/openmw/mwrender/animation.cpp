@@ -1,4 +1,5 @@
 #include "animation.hpp"
+#include "btwcorpsepose229.hpp"
 
 #include <iomanip>
 #include <limits>
@@ -42,6 +43,8 @@
 #include "../mwworld/cellstore.hpp"
 
 #include "../mwmechanics/character.hpp" // FIXME: for MWMechanics::Priority
+#include "../mwmechanics/btwcombat227.hpp"
+#include "../mwmechanics/creaturestats.hpp"
 
 #include "vismask.hpp"
 #include "util.hpp"
@@ -634,6 +637,7 @@ namespace MWRender
 
     Animation::~Animation()
     {
+        mCorpsePose.reset(); // no scene graph writes from the unref thread
         Animation::setLightEffect(0.f);
 
         if (mObjectRoot)
@@ -658,7 +662,35 @@ namespace MWRender
 
     void Animation::updatePtr(const MWWorld::Ptr &ptr)
     {
+        if(mCorpsePose&&(mPtr!=ptr||mPtr.mCell!=ptr.mCell))endCorpseRagdoll();
         mPtr = ptr;
+    }
+
+    bool Animation::beginCorpseRagdoll()
+    {
+        if(mCorpsePose||!mSkeleton||!mObjectRoot||
+            !MWMechanics::Btw227::movementPermitted())return false;
+        try
+        {
+            mCorpsePose=Btw229::CorpsePose::create(mPtr,*mObjectRoot,getNodeMap());
+            if(!mCorpsePose)return false;
+            resetActiveGroups();
+            return bool(mCorpsePose);
+        }
+        catch(const std::exception& e)
+        {
+            Log(Debug::Warning) << "BTW corpse physics unavailable: " << e.what();
+            endCorpseRagdoll();
+            return false;
+        }
+    }
+
+    void Animation::endCorpseRagdoll()
+    {
+        if(!mCorpsePose)return;
+        mCorpsePose->restoreSkeleton();
+        mCorpsePose.reset();
+        resetActiveGroups();
     }
 
     void Animation::setAccumulation(const osg::Vec3f& accum)
@@ -1113,6 +1145,19 @@ namespace MWRender
             }
         }
         addControllers();
+        if(mCorpsePose)
+        {
+            // Keep the existing animation states, text keys and accumulation
+            // controller data. Detach only their visual callbacks on the
+            // captured humanoid bones, so skinning sees the Bullet pose.
+            for(auto& controller:mActiveControllers)
+                if(mCorpsePose->owns(controller.first.get()))
+                {
+                    controller.first->removeUpdateCallback(controller.second);
+                    controller.second->setNestedCallback(nullptr);
+                }
+            if(!mCorpsePose->compatibleControllers())endCorpseRagdoll();
+        }
     }
 
     void Animation::adjustSpeedMult(const std::string &groupname, float speedmult)
@@ -1366,6 +1411,11 @@ namespace MWRender
                 mHeadController->setRotate(osg::Quat(mHeadPitchRadians, osg::Vec3f(1,0,0)) * osg::Quat(yaw, osg::Vec3f(0,0,1)));
         }
 
+        if(mCorpsePose&&(!MWMechanics::Btw227::movementPermitted()||
+            !mPtr.getClass().getCreatureStats(mPtr).isDead()||
+            !mCorpsePose->step(duration,mPtr.getRefData().getPosition().asVec3())))
+            endCorpseRagdoll();
+
         // Scripted animations should not cause movement
         if (hasScriptedAnims)
             return osg::Vec3f(0, 0, 0);
@@ -1478,6 +1528,7 @@ namespace MWRender
 
     void Animation::setObjectRoot(const std::string &model, bool forceskeleton, bool baseonly, bool isCreature)
     {
+        mCorpsePose.reset(); // the old skeleton and its private bodies are being replaced
         osg::ref_ptr<osg::StateSet> previousStateset;
         if (mObjectRoot)
         {

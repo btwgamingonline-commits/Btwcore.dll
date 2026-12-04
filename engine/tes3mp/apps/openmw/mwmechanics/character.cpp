@@ -2940,6 +2940,11 @@ CharacterController::KillResult CharacterController::kill()
 {
     if (mDeathState == CharState_None)
     {
+        // One native death edge, never a new enumeration of living/dead NPCs.
+        // Skip persisted corpses whose original death has already completed.
+        if(mAnimation&&mPtr.getClass().isNpc()&&mPtr!=getPlayer()&&
+            !mPtr.getClass().getCreatureStats(mPtr).isDeathAnimationFinished())
+            mAnimation->beginCorpseRagdoll();
         playRandomDeath();
 
         mAnimation->disable(mCurrentIdle);
@@ -2973,6 +2978,7 @@ CharacterController::KillResult CharacterController::kill()
 
 void CharacterController::resurrect()
 {
+    if(mAnimation)mAnimation->endCorpseRagdoll();
     if(mDeathState == CharState_None)
         return;
 
