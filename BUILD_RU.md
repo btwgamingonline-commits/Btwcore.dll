@@ -18,6 +18,8 @@ python3 tools/build_zig.py --reference-exe /path/to/BTWmp-ClassicGrid.exe
 
 Успешная сборка — единый `client/BTWCore.dll`; DoorPreview и EnchantmentFix линкуются напрямую. Старые отдельные компаньоны архивируются в `build/retired_companions_225/`. Сохраняются два публичных экспорта, закрытые внутренние функции и точный хост. Новые паспорта: `BUILD_IDENTITY_RC12_107.json`, `LOADER_CONTRACT_RC12_107.json`, `SYSTEM_IMPORTS_RC12_107.json`, `OSG_EXPORTS_RC12_107.json`; только после успешных проверок.
 
+Сборка 227 уже выполнена в [GitHub Actions](https://github.com/btwgamingonline-commits/Btwcore.dll/actions/runs/47397690100) на коммите `b31d2a8b7d921db065735dfc1bb060c1b3d93739`. SHA-256 кандидата `052f01ca1a1d316a68dfdfd134d1a5d15b57c9332b09046a9b49931fbccbfc4f`. Историческую DLL из дерева `client/` не выдавать за этот артефакт.
+
 **Сборка теперь не публикует новый допуск автоматически.** Кандидат проверяется отдельно; согласованное обновление допусков требует `--publish-current` с точным `--reference-exe`. Не применять к неподтверждённому кандидату. `--retain-equivalent` предназначен только для PE-эквивалентной повторной сборки, не перехода версий.
 
 ## 2. Новый EXE
