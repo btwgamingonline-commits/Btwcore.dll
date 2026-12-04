@@ -1,0 +1,39 @@
+name: BTW Engine 230 - full Linux client reference and independent physics gate
+on:
+  push:
+    branches: [btwcore-230-server-stability]
+    paths:
+      - 'engine/tes3mp/apps/openmw/**'
+      - 'engine/tests/corpse_permission230.cpp'
+      - '.github/workflows/engine230-client.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-client:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 engine/verify_source228.py
+      - name: Check independent physics capability
+        run: |
+          c++ -std=c++17 -O2 -Wall -Wextra -Werror -I engine/tes3mp/apps/openmw/mwmechanics engine/tests/corpse_permission230.cpp -o "$RUNNER_TEMP/corpse-gate"
+          "$RUNNER_TEMP/corpse-gate"
+      - name: Install original compiler dependencies
+        run: |
+          sudo bash engine/tes3mp/CI/install_debian_deps.sh gcc openmw-deps openmw-deps-dynamic
+          sudo apt-get install -y --no-install-recommends ninja-build libboost-thread-dev libboost-date-time-dev libboost-chrono-dev
+      - name: Build full reference client and linked Bullet regression
+        env:
+          BTW228_FULL_BUILD: '1'
+          BTW_CORPSE229_TESTS: 'ON'
+        run: bash engine/build_linux228.sh "$RUNNER_TEMP/btwengine230"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BTW230_TES3MP081_Linux_Client_Reference
+          path: ${{ runner.temp }}/btwengine230/artifact
+          if-no-files-found: error

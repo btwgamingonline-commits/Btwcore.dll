@@ -14,7 +14,7 @@ namespace MWMechanics::Btw227
     struct Permission
     {
         unsigned session=0, challenge=0, spellSession=0, spellChallenge=0;
-        unsigned consume=0, grant=0, nativeGrant=0, movementGrant=0, protocol=0, generation=1;
+        unsigned consume=0, grant=0, nativeGrant=0, movementGrant=0, corpseGrant=0, protocol=0, generation=1;
         void invalidate()
         {
             if(++generation==0)++generation;
@@ -47,12 +47,13 @@ namespace MWMechanics::Btw227
             else if(sameName(name,"btw_sf_brutalepoch225"))member=&grant;
             else if(sameName(name,"btw_sf_nativeepoch227"))member=&nativeGrant;
             else if(sameName(name,"btw_sf_moveepoch227"))member=&movementGrant;
+            else if(sameName(name,"btw_sf_corpseepoch230"))member=&corpseGrant;
             else if(sameName(name,"btw_sf_protocol"))member=&protocol;
             if(!member||*member==v)return;
             // A changed established login binding cannot keep an old grant.
             if((member==&session||member==&challenge||
                 member==&spellSession||member==&spellChallenge)&&*member)
-                grant=consume=nativeGrant=movementGrant=0;
+                grant=consume=nativeGrant=movementGrant=corpseGrant=0;
             *member=v;invalidate();
         }
         bool enabled(bool logged) const
@@ -62,6 +63,7 @@ namespace MWMechanics::Btw227
                 grant==consume&&nativeGrant==consume&&grant>0&&grant<=1999999999u;
         }
         bool movementEnabled(bool logged) const {return enabled(logged)&&movementGrant==consume;}
+        bool corpseEnabled(bool logged) const {return enabled(logged)&&corpseGrant==consume;}
     };
 
     // Stage two is an independent opt-in. Only the actor owner spends

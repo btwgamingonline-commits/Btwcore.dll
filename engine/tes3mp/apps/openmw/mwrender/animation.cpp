@@ -669,7 +669,7 @@ namespace MWRender
     bool Animation::beginCorpseRagdoll()
     {
         if(mCorpsePose||!mSkeleton||!mObjectRoot||
-            !MWMechanics::Btw227::movementPermitted())return false;
+            !MWMechanics::Btw227::corpsePermitted())return false;
         try
         {
             mCorpsePose=Btw229::CorpsePose::create(mPtr,*mObjectRoot,getNodeMap());
@@ -1411,7 +1411,7 @@ namespace MWRender
                 mHeadController->setRotate(osg::Quat(mHeadPitchRadians, osg::Vec3f(1,0,0)) * osg::Quat(yaw, osg::Vec3f(0,0,1)));
         }
 
-        if(mCorpsePose&&(!MWMechanics::Btw227::movementPermitted()||
+        if(mCorpsePose&&(!MWMechanics::Btw227::corpsePermitted()||
             !mPtr.getClass().getCreatureStats(mPtr).isDead()||
             !mCorpsePose->step(duration,mPtr.getRefData().getPosition().asVec3())))
             endCorpseRagdoll();

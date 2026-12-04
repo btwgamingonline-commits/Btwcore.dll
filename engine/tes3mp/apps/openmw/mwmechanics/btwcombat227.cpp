@@ -244,6 +244,7 @@ namespace MWMechanics::Btw227
     }
 
     bool movementPermitted(){return permitted()&&permission.movementEnabled(true);}
+    bool corpsePermitted(){return permitted()&&permission.corpseEnabled(true);}
     bool sprintGesture(const MWWorld::Ptr& actor,float forward,float dt,bool controlsAllowed)
     {
         if(!validActor(actor)||actor!=getPlayer())return false;

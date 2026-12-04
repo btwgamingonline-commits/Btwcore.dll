@@ -26,6 +26,7 @@ namespace MWMechanics::Btw227
     bool presentConfirmedWeaponBlock(const MWWorld::Ptr& defender,bool block,bool success,float damage);
     bool takeParryVisual(const MWWorld::Ptr& actor);
     bool movementPermitted();
+    bool corpsePermitted();
     bool sprintGesture(const MWWorld::Ptr& actor,float forward,float dt,bool controlsAllowed);
     bool sprintInput(const MWWorld::Ptr& actor,bool pressed,bool controlsAllowed);
     float sprintSpeed(const MWWorld::Ptr& actor,float ordinarySpeed,float dt,bool eligible,float encumbrance);
