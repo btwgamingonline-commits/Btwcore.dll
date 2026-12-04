@@ -1,0 +1,33 @@
+name: BTW 230 - exact Lua source audit and baseline regressions
+on:
+  push:
+    branches: [btwcore-230-server-stability]
+    paths:
+      - 'tools/audit_server230.py'
+      - '.github/workflows/server230-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install lupa==2.8
+      - name: Parse actual Lua sources and inventory require, callback and API conflicts
+        run: python tools/audit_server230.py --output "$RUNNER_TEMP/server-audit.json" --source-snapshot "$RUNNER_TEMP/BTW230_server_audit_sources.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BTW230_audit_sources
+          path: |
+            ${{ runner.temp }}/server-audit.json
+            ${{ runner.temp }}/BTW230_server_audit_sources.zip
+          if-no-files-found: error
+      - name: Baseline full offline regressions on the exact repository
+        run: python tools/test_full225.py
