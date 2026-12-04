@@ -17,7 +17,10 @@ local policyOK,questPolicy=pcall(require,'custom.btwQuestDropPolicy78')
 local function terminal()local s=customEventHooks.makeEventStatus(false,false);s.btwSecurityBlocked=true;return s end
 -- Every balance/item delta creates a durable, account-bound sync fence. It is
 -- deliberately independent of the auction GUI session and survives reconnects.
-local guards={};local capable={};local timerId;local ticking=false;local lastMillis=0;local millisEpoch=0
+local guards={};local capable={};local syncProtocol={};local timerId;local ticking=false;local lastMillis=0;local millisEpoch=0
+local SYNC_ATTEMPTS=4
+local SYNC_TIMEOUT_MS=12000
+local MAX_RECOVERY_SESSIONS=2
 local function milliseconds()
  local raw=tes3mp.GetMillisecondsSinceServerStart and tes3mp.GetMillisecondsSinceServerStart()or os.time()*1000
  if raw<lastMillis and lastMillis-raw>2147483648 then millisEpoch=millisEpoch+4294967296 end
@@ -44,6 +47,9 @@ local function saveFile(path,value)
  local verified=same(value,load(path));if not verified then diag.log('ERROR','storage.verify','saved value did not match readback')end;return verified
 end
 local function log(s)diag.log('ERROR','operation.failed',s)end
+local function syncLog(pid,text)
+ if tes3mp.LogMessage then pcall(tes3mp.LogMessage,enumerations.log.ERROR,'[Auction226] pid='..tostring(pid)..' '..text)end
+end
 local function player(pid)
  local p=type(Players)=='table'and Players[pid]
  if type(p)~='table'or type(p.data)~='table'or type(p.IsLoggedIn)~='function'then return nil end
@@ -64,7 +70,8 @@ local function syncSeconds(pid)
  if not g then
   local saved=p.data.customVariables and p.data.customVariables.btwAuctionSync
   if type(saved)=='table'and core.integer(saved.token,1,2147483647)then
-   g={token=saved.token,targets=type(saved.targets)=="table" and saved.targets or {},untilMs=milliseconds()+math.max(0,(saved.untilWall or os.time())-os.time())*1000,ackP=false,ackO=false,ackW=false,ackS=false,lastPush=-1000000};guards[name]=g
+   -- A saved fence is only delivered after a fresh capability handshake.
+   g={token=saved.token,targets=type(saved.targets)=="table" and saved.targets or {},untilMs=milliseconds(),ackP=false,ackO=false,ackW=false,ackS=false,attempts=0,lastPush=-1000000,waitingLogin=true};guards[name]=g
   end
  end
  if not g then return 0 end
@@ -79,24 +86,30 @@ local function synchronizing(pid)
 end
 -- Auction SET is a transport envelope only. The Core applies exact,
 -- absolute counts for these identities; ordinary TES3MP SET is unchanged.
-local function guardedLoadInventory(pid,p,g)
+local function guardedLoadInventory(pid,g)
  tes3mp.ClearInventoryChanges(pid)
  tes3mp.SetInventoryChangesAction(pid,enumerations.inventory.SET)
  for _,target in ipairs(g.targets)do
-  local row=core.copy(target);row.count=0
-  for _,it in pairs(p.data.inventory or{})do if core.same(it,target)then row.count=row.count+it.count end end
-  packetBuilder.AddPlayerInventoryItemChange(pid,row)
+  packetBuilder.AddPlayerInventoryItemChange(pid,core.copy(target))
  end
  packetBuilder.AddPlayerInventoryItemChange(pid,{refId='__btwauction_sync_v3',count=0,charge=g.token,enchantmentCharge=-1,soul=''})
  tes3mp.SendInventoryChanges(pid)
 end
+local function acknowledged(g)return g.ackP and g.ackO and g.ackW and g.ackS end
 local function pushSync(pid,force)
  local p=player(pid);local name=owner(pid);local g=name and guards[name]
- if not p or not g or not capable[pid]then return end
+ if not p or not g or not capable[pid]or g.waitingLogin or g.failed or acknowledged(g)then return end
  local now=milliseconds();if not force and now-g.lastPush<2000 then return end
- g.lastPush=now;guardedLoadInventory(pid,p,g)
+ if now>=g.deadline then return end
+ -- Legacy clients cannot distinguish a verified token from an uncertain
+ -- native write. Send once; recover by login, never replay a legacy SET.
+ local limit=syncProtocol[pid]==3 and SYNC_ATTEMPTS or 1
+ if g.attempts>=limit then return end
+ g.lastPush=now;g.attempts=g.attempts+1
+ local ok,err=xpcall(function()guardedLoadInventory(pid,g)end,diag.trace)
+ if not ok then g.failed=true;syncLog(pid,'Inventory delivery failed; receipt retained.')end
 end
-local function beginSync(p,cv,deltas)
+local function beginSync(p,cv,deltas,inv,recovering)
  local token=(cv.btwAuctionSyncToken or 0)+1
  assert(core.integer(token,1,2147483647),'auction sync token exhausted')
  local old=cv.btwAuctionSync
@@ -105,10 +118,22 @@ local function beginSync(p,cv,deltas)
   local seen=false;for _,item in ipairs(targets)do if core.same(item,d.item)then seen=true;break end end
   if not seen then if #targets>=128 then return false end;targets[#targets+1]=core.copy(d.item)end
  end end
+ -- Freeze absolute post-commit counts; retries must carry the same snapshot.
+ if type(inv)~='table'then return false end
+ for _,it in pairs(inv)do if type(it)~='table'or type(it.refId)~='string'or not core.integer(it.count,0,2147483647)then return false end end
+ for _,target in ipairs(targets)do
+  if type(target)~='table'or type(target.refId)~='string'then return false end
+  target.count=0
+  for _,it in pairs(inv or {})do if core.same(it,target)then
+   if it.count>2147483647-target.count then return false end
+   target.count=target.count+it.count
+  end end
+ end
+ local recoveryCount=recovering and (tonumber(type(old)=='table'and old.recoveryCount)or 0)+1 or 0
  cv.btwAuctionSyncToken=token
- cv.btwAuctionSync={token=token,targets=targets,untilWall=os.time()+(cfg.syncSeconds or 2)+1}
- guards[p.accountFile]={token=token,targets=targets,untilMs=milliseconds()+(cfg.syncSeconds or 2)*1000,ackP=false,ackO=false,ackW=false,ackS=false,lastPush=-1000000}
- return true
+ cv.btwAuctionSync={token=token,targets=targets,recoveryCount=recoveryCount,untilWall=os.time()+(cfg.syncSeconds or 2)+1}
+ local now=milliseconds();local hold=(cfg.syncSeconds or 2)*1000
+ return {token=token,targets=targets,untilMs=now+hold,deadline=now+math.max(SYNC_TIMEOUT_MS,hold+4000),ackP=false,ackO=false,ackW=false,ackS=false,attempts=0,lastPush=-1000000}
 end
 local function notify(name,key,text)
  local pid=pidFor(name);local p=pid and player(pid);if not p then return false end
@@ -174,7 +199,7 @@ local function apply(name,receipt,deltas,craftSequence)
  if type(p.accountFile)~='string'or p.accountFile:find('[/\\%z]')then return false end
  local custom=p.data.customVariables or{};local receipts=custom.btwAuctionReceipts or{}
  if not craftSequence and receipts[receipt]then return true end
- if dropPending(pid)then return false end
+ if dropPending(pid)or syncSeconds(pid)>0 then return false end
  local bucket=math.floor(milliseconds()/1000);local budget=applyBudget[name]
  if not budget or budget.bucket~=bucket then budget={bucket=bucket,n=0};applyBudget[name]=budget end
  if budget.n>=8 then return false end
@@ -217,7 +242,7 @@ local function apply(name,receipt,deltas,craftSequence)
  local cv=core.copy(custom)
  if craftSequence then cv.btwCraftReceipt186=craftSequence
  else cv.btwAuctionReceipts=core.copy(receipts);cv.btwAuctionReceipts[receipt]=true end
- if not beginSync(p,cv,deltas)then return false end
+ local guard=beginSync(p,cv,deltas,inv,false);if not guard then return false end
  local oldInv,oldCv=p.data.inventory,p.data.customVariables;p.data.inventory,p.data.customVariables=inv,cv
  -- Maintain CoreScripts generated-record ownership and send enchantment
  -- dependencies before inventory changes. Escrow pins protect zero-inventory
@@ -230,9 +255,11 @@ local function apply(name,receipt,deltas,craftSequence)
  local ok=saveFile(path,p.data)
  if not ok then
   p.data.inventory,p.data.customVariables=oldInv,oldCv
-  log('Player write uncertain; disconnecting '..name..' before further inventory activity')
+  syncLog(pid,'Player write uncertain; inventory delivery suppressed.')
   tes3mp.Kick(pid);return false
  end
+ -- Publish the fence only after the authoritative receipt and counts are saved.
+ guards[name]=guard
  -- Ordinary CoreScripts inventory synchronization; no optimistic client edits.
  pushSync(pid,true);return true
 end
@@ -299,7 +326,7 @@ end
 local function forget(pid)
  local name=playerAccounts[pid]or owner(pid)
  if name and(accountPids[name]==nil or accountPids[name]==pid)then accountPids[name]=nil;guards[name]=nil;applyBudget[name]=nil end
- playerAccounts[pid]=nil;capable[pid]=nil;rate[pid]=nil;readyLast[pid]=nil;openLast[pid]=nil
+ playerAccounts[pid]=nil;capable[pid]=nil;syncProtocol[pid]=nil;rate[pid]=nil;readyLast[pid]=nil;openLast[pid]=nil
 end
 function A.OnServerPostInit()
  diag.log('INFO','startup.begin','loading market state')
@@ -395,38 +422,61 @@ end
 function A.OnPlayerDisconnect(_,pid)reset(pid);forget(pid)end
 function A.OnPlayerCellChange(_,pid)if not canUse(pid)then reset(pid);tes3mp.SendMessage(pid,'@BA2|0|0|X\n',false)end end
 function A.ready(pid,cmd)
- if not market or type(cmd)~='table'or #cmd~=2 or cmd[2]~='2'or not player(pid)then return end
+ if not market or type(cmd)~='table'or #cmd~=2 or(cmd[2]~='2'and cmd[2]~='3')or not player(pid)then return end
  remember(pid);local now=milliseconds()
  if not readyLast[pid]or now-readyLast[pid]>=1000 then tes3mp.SendMessage(pid,'@BA2|0|0|V|2\n',false);readyLast[pid]=now end
- if capable[pid]then return end;capable[pid]=true
+ if capable[pid]then return end;capable[pid]=true;syncProtocol[pid]=tonumber(cmd[2])
  local p=player(pid);syncSeconds(pid)
  if guards[p.accountFile]then
   -- Renew after reconnect so the former connection's late ACK cannot release
   -- this connection's fence. Save the token before emitting the packet.
-  local old=p.data.customVariables;local cv=core.copy(old or{});beginSync(p,cv);p.data.customVariables=cv
+  local old=p.data.customVariables;local cv=core.copy(old or{})
+  local saved=cv.btwAuctionSync
+  if type(saved)=='table'and (tonumber(saved.recoveryCount)or 0)>=MAX_RECOVERY_SESSIONS then
+   guards[p.accountFile].failed=true;guards[p.accountFile].kicked=true
+   syncLog(pid,'Inventory recovery limit reached; administrator review required.')
+   tes3mp.SendMessage(pid,'[Аукцион] Требуется проверка сохранённого инвентаря администратором. Покупки не списываются повторно.\n',false)
+   tes3mp.Kick(pid);return
+  end
+  local guard=beginSync(p,cv,nil,p.data.inventory,true)
+  if not guard then tes3mp.Kick(pid);return end
+  p.data.customVariables=cv
   if not saveFile('player/'..p.accountFile,p.data)then p.data.customVariables=old;tes3mp.Kick(pid);return end
+  guards[p.accountFile]=guard
   pushSync(pid,true)
  end
  local ok,e=xpcall(function()market:recover(owner(pid));if market.tick then market:tick()end end,diag.trace)
  if not ok then log(tostring(e))end
 end
 function A.syncAck(pid,cmd)
- if not capable[pid]or type(cmd)~='table'or #cmd~=3 or(cmd[3]~='p'and cmd[3]~='o'and cmd[3]~='w'and cmd[3]~='s')then return end
+ if not capable[pid]or type(cmd)~='table'or #cmd~=3 or(cmd[3]~='p'and cmd[3]~='o'and cmd[3]~='w'and cmd[3]~='s'and cmd[3]~='f')then return end
  local token=tonumber(cmd[2]);local name=owner(pid);local g=name and guards[name]
- if g and core.integer(token,1,2147483647)and token==g.token then if cmd[3]=='p'then g.ackP=true elseif cmd[3]=='o'then g.ackO=true elseif cmd[3]=='w'then g.ackW=true else g.ackS=true end end
+ if g and not g.waitingLogin and not g.failed and g.attempts>0 and core.integer(token,1,2147483647)and token==g.token then
+  if cmd[3]=='f'then if syncProtocol[pid]==3 then g.failed=true end
+  elseif cmd[3]=='p'then g.ackP=true elseif cmd[3]=='o'then g.ackO=true elseif cmd[3]=='w'then g.ackW=true else g.ackS=true end
+ end
 end
 function A.tick()
- if ticking or not market or market.frozen then return end;ticking=true
+ if ticking or not market then return end;ticking=true
  local ok,e=xpcall(function()
   local before=market.state.revision
-  if market.tick then market:tick()end
+  if not market.frozen and market.tick then
+   local recovered,err=xpcall(function()market:tick()end,diag.trace);if not recovered then log(tostring(err))end
+  end
   for name,g in pairs(guards)do
    local pid=pidFor(name);local p=pid and player(pid)
    if p then
-    if g.ackP and g.ackO and g.ackW and g.ackS and milliseconds()>=g.untilMs then
+    if not g.failed and acknowledged(g)and milliseconds()>=g.untilMs then
      local old=p.data.customVariables;local cv=core.copy(old or{});cv.btwAuctionSync=nil;p.data.customVariables=cv
-     if not saveFile('player/'..p.accountFile,p.data)then p.data.customVariables=old;tes3mp.Kick(pid)
+     if not saveFile('player/'..p.accountFile,p.data)then p.data.customVariables=old;g.failed=true
      else guards[name]=nil;if clients[pid]then emit(pid,0,'R',market.state.revision)end end
+    elseif not g.waitingLogin and (g.failed or(not acknowledged(g)and milliseconds()>=g.deadline))then
+     if not g.kicked then
+      g.failed=true;g.kicked=true
+      syncLog(pid,'Inventory synchronization stopped; saved receipt retained.')
+      tes3mp.SendMessage(pid,'[Аукцион] Синхронизация остановлена. Перезайдите для загрузки сохранённого инвентаря.\n',false)
+      tes3mp.Kick(pid)
+     end
     else pushSync(pid,false)end
    else guards[name]=nil;accountPids[name]=nil;applyBudget[name]=nil end
   end
@@ -435,7 +485,7 @@ function A.tick()
  ticking=false;if not ok then log(tostring(e))end
 end
 _G.BTWAuction_Tick_v2=function()
- diag.protect('timer.tick',A.tick,'handler')();if timerId and market and not market.frozen then tes3mp.StartTimer(timerId)end
+ diag.protect('timer.tick',A.tick,'handler')();if timerId and market then tes3mp.StartTimer(timerId)end
 end
 local function guardEvent(eventStatus,pid,packet)
  if eventStatus and eventStatus.btwSecurityBlocked then return eventStatus end
@@ -444,9 +494,6 @@ local function guardEvent(eventStatus,pid,packet)
  return eventStatus
 end
 local guardedEvents={'OnPlayerInventory','OnPlayerEquipment','OnContainer','OnObjectPlace','OnObjectSpawn','OnObjectDelete','OnObjectActivate','OnPlayerItemUse','OnRecordDynamic'}
-for _,event in ipairs({'OnPlayerInventory','OnPlayerEquipment','OnContainer','OnObjectPlace','OnObjectSpawn','OnObjectDelete','OnObjectActivate','OnPlayerItemUse','OnRecordDynamic'})do
- customEventHooks.registerValidator(event,guardEvent)
-end
 -- Other server scripts should consult this before directly changing auction
 -- participants' inventory; validators cannot guard arbitrary third-party code.
 function A.isSynchronizing(pid)return synchronizing(pid)end
@@ -463,8 +510,12 @@ end
 -- The target is always the authenticated PID, never a supplied character name.
 function A.ApplyBoosty86(pid,receipt,deltas)
  if type(receipt)~='string'or #receipt<1 or #receipt>180 or type(deltas)~='table'or #deltas>6 then return false end
- local name=remember(pid);if not name or synchronizing(pid)then return false end
- return apply(name,'boosty86|'..receipt,deltas)
+ local name=remember(pid);if not name then return false end
+ local p=player(pid);local key='boosty86|'..receipt
+ local receipts=p.data.customVariables and p.data.customVariables.btwAuctionReceipts or{}
+ if receipts[key]then return true end
+ if synchronizing(pid)then return false end
+ return apply(name,key,deltas)
 end
 
 local function guiGuard(eventStatus,pid,id)
@@ -485,11 +536,16 @@ local function guiGuard(eventStatus,pid,id)
  end
  return eventStatus
 end
-customEventHooks.registerValidator('OnGUIAction',guiGuard)
+local inventoryGuard=diag.protect('auction inventory guard',guardEvent,'validator')
+local dialogGuard=diag.protect('auction GUI guard',guiGuard,'validator')
 function A.InstallFirstValidators()
- guardEvent=diag.protect('auction inventory guard',guardEvent,'validator');guiGuard=diag.protect('auction GUI guard',guiGuard,'validator')
- for _,event in ipairs(guardedEvents)do local rows=customEventHooks.validators and customEventHooks.validators[event];if type(rows)=='table'then for i=#rows,1,-1 do if rows[i]==guardEvent then table.remove(rows,i)end end;table.insert(rows,1,guardEvent)end end
- local rows=customEventHooks.validators and customEventHooks.validators.OnGUIAction;if type(rows)=='table'then for i=#rows,1,-1 do if rows[i]==guiGuard then table.remove(rows,i)end end;table.insert(rows,1,guiGuard)end
+ local function first(event,fn)
+  local rows=nativeHooks.validators and nativeHooks.validators[event]
+  if type(rows)=='table'then for i=#rows,1,-1 do if rows[i]==fn then table.remove(rows,i)end end;table.insert(rows,1,fn)
+  else nativeHooks.registerValidator(event,fn)end
+ end
+ for _,event in ipairs(guardedEvents)do first(event,inventoryGuard)end
+ first('OnGUIAction',dialogGuard)
 end
 A.InstallFirstValidators()
 customEventHooks.registerHandler('OnServerPostInit',A.InstallFirstValidators)

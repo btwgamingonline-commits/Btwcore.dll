@@ -308,7 +308,7 @@ class Engine:
                     ORDER BY created,id LIMIT 500
                 """,names))
         eligible.sort(key=lambda row:(row['created'] or 0,row['id']))
-        grants=[{'id':row['id'],'character':row['character'],'count':row['boxes'],'refId':'gift_01'}
+        grants=[{'id':row['id'],'character':row['character'],'count':row['boxes'],'refId':'gift'}
                 for row in eligible[:500]]
         return {'schema':86,'responses':responses,'grants':grants,'updated':self.now()}
     def review(self,payment,receipt):
@@ -377,16 +377,34 @@ def tick(engine,bridge,previous=None,health=None):
     if health is not None and req.get('schema')==86:
         echo=req.get('backendSeen')
         if type(echo) is int and 0<echo<=engine.now():health['gameEcho']=echo
-    for r in rows[:100]:
+    def process(r):
         try:responses.append(engine.request(r))
-        except Exception as e:LOG.error('Game request deferred (%s)',type(e).__name__)
+        except Exception as e:
+            LOG.error('Game request deferred (%s)',type(e).__name__)
+            # Do not cache a success or acknowledge a payment after errors.
+            # Return a bounded, non-sensitive failure to an open game dialog.
+            if isinstance(r,dict) and isinstance(r.get('id'),str) and isinstance(r.get('character'),str) and r.get('action') in ('status','select','begin','verify'):
+                responses.append({'id':r['id'],'character':r['character'],'action':r['action'],
+                                  'ok':False,'message':'Boosty временно недоступен. Повторите запрос.'})
     online=req.get('online')
-    result=engine.snapshot(responses,online if isinstance(online,list)else [])
-    if previous and previous['responses']==result['responses'] and previous['grants']==result['grants'] \
-        and result['updated']-previous['updated']<60 and response_path.is_file():
-        return previous
-    atomic(response_path,result)
-    return result
+    def publish(old):
+        result=engine.snapshot(list(responses),online if isinstance(online,list)else [])
+        if old and old['responses']==result['responses'] and old['grants']==result['grants'] \
+            and result['updated']-old['updated']<60 and response_path.is_file():
+            return old
+        atomic(response_path,result)
+        return result
+    mail=[]
+    for r in rows[:100]:
+        if isinstance(r,dict) and r.get('action')=='begin':mail.append(r)
+        else:process(r)
+    if mail:
+        # A slow SMTP call must not hold already computed recipient/status
+        # replies or grants in memory. Publish them before sending at most one
+        # new/cached email challenge per bridge tick.
+        previous=publish(previous)
+        process(mail[0])
+    return publish(previous)
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self,*a):pass

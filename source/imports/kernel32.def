@@ -38,6 +38,10 @@ VirtualQuery
 WideCharToMultiByte
 WriteFile
 VirtualFree
+TlsAlloc
+TlsFree
+TlsGetValue
+TlsSetValue
 AcquireSRWLockExclusive
 ReleaseSRWLockExclusive
 CreateEventW

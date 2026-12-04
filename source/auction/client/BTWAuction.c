@@ -39,6 +39,7 @@ static char outgoing[320];
 static int remoteOpen113;
 static int initialized, syncHolding, capabilityAccepted, capabilitySent, requestFailed90;
 static uint64_t capabilityLast;
+static unsigned capabilityAttempts226;
 typedef struct{uint32_t id,version,category;char ref[161];} BACategoryHint90;
 static BACategoryHint90 categoryHints90[64];
 static uint32_t categoryPhase90,categoryCursor90,categoryAfter90,categoryRows90;
@@ -190,7 +191,7 @@ int BTWAuction_Initialize(const BAHost *host) {
  memset(stageMarketExpires,0,sizeof(stageMarketExpires));
  nonce=request=nextRequest=hello=staging=0;
  sent=quoteExpires=lastRefresh=syncExpires=stageSyncExpires=0;
- syncHolding=capabilityAccepted=capabilitySent=0; capabilityLast=0;
+ syncHolding=capabilityAccepted=capabilitySent=0; capabilityLast=0;capabilityAttempts226=0;
  categoryReset90();requestFailed90=0; initialized=1; return 1;
 }
 void BTWAuction_Shutdown(void) {
@@ -230,12 +231,18 @@ int BTWAuction_InventoryApplied(uint32_t token) {
  int systemSent=h.send(h.user,ack);
  return playerSent && objectSent && worldstateSent && systemSent;
 }
+int BTWAuction_InventoryFailed(uint32_t token) {
+ if (!initialized || !h.loggedIn(h.user) || token<1 || token>2147483647u) return 0;
+ char ack[64]; snprintf(ack,sizeof(ack),"/btwauctionack %u f",token);
+ return h.send(h.user,ack);
+}
 int BTWAuction_Action(uint32_t action,uint32_t value) {
  if (!initialized) return 0;
  refreshTimes(h.milliseconds(h.user));
  if (action==BA_OPEN) {
   if (f.visible) return 1;
   if (!h.loggedIn(h.user)) return 0;
+  if(!capabilityAccepted&&capabilityAttempts226>=6){capabilityAttempts226=0;capabilitySent=0;}
   categoryReset90();confirmKind135=0;f.category=0; f.visible=1; f.ready=0; f.quoteToken=0; f.selectionSource=0; nonce=0; hello=1;
   h.modal(h.user,1); if(!f.visible)return 0; status("Обновление аукциона…"); requestSend("hello2"); return 1;
  }
@@ -469,11 +476,13 @@ void BTWAuction_Tick(void) {
  if (!h.loggedIn(h.user)) {
   if (f.visible) h.modal(h.user,0);
   f.visible=f.ready=f.pending=f.quoteToken=0; confirmKind135=0;nonce=0; staging=0;
-  capabilityAccepted=capabilitySent=0;categoryReset90();
- } else if (!capabilityAccepted && (!capabilitySent || now-capabilityLast>=2000)) {
+  capabilityAccepted=capabilitySent=0;capabilityAttempts226=0;categoryReset90();
+ } else if (!capabilityAccepted && capabilityAttempts226<6 && (!capabilitySent || now-capabilityLast>=2000)) {
   /* Capability handshake has its own stream: it must never overwrite a trade
    * request, its retry buffer, or the GUI session nonce. */
-  capabilitySent=1; capabilityLast=now; h.send(h.user,"/btwauctionready 2");
+  capabilitySent=1; capabilityLast=now;
+  ++capabilityAttempts226;
+  h.send(h.user,capabilityAttempts226<=3?"/btwauctionready 3":"/btwauctionready 2");
  }
  if (f.visible && f.pending && now-sent>=1500) {
   if (attempts<6) { h.send(h.user,outgoing); sent=now; ++attempts; }

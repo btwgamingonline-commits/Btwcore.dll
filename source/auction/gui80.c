@@ -5,6 +5,7 @@
 #include "client/BTWAuction.h"
 #include "gui80.h"
 #include "preview80.h"
+#include "notice226.h"
 #include "../shop/ui_tree.h"
 int BTWAuctionNative_Logged80(void);
 void BTWAudio119_Play(int id);
@@ -461,18 +462,12 @@ int BTWAuctionGUI_Input80(int eventCode){
 void BTWAuctionGUI_Notice119(const char*text,size_t size){
  if(!agReady80||GetCurrentThreadId()!=agThread80||!text||!size||size>=512)return;
  char b[512];memcpy(b,text,size);b[size]=0;while(size&&(b[size-1]=='\n'||b[size-1]=='\r'))b[--size]=0;
- const char*prefix="[Аукцион] Аукцион: ";size_t n=strlen(prefix);if(size<=n||memcmp(b,prefix,n))return;
- const char*p=b+n;unsigned flag=0;
- const char*buy="покупка лота №";const char*sale="лот №";const char*win="вы выиграли лот №";
- if(strlen(p)>=strlen(buy)&&!memcmp(p,buy,strlen(buy))){flag=1;p+=strlen(buy);}else if(strlen(p)>=strlen(sale)&&!memcmp(p,sale,strlen(sale))){flag=2;p+=strlen(sale);}else if(strlen(p)>=strlen(win)&&!memcmp(p,win,strlen(win))){flag=1;p+=strlen(win);}else return;
- const char*digits=p;unsigned long long id=0;while(*p>='0'&&*p<='9'){id=id*10+(unsigned)(*p++-'0');if(id>2147483647u)return;}if(p==digits||!id)return;
- if(flag==2){if(strcmp(p," продан. Оплата зачислена в инвентарь."))return;}
- else if(strcmp(p," завершена. Предмет выдан в инвентарь.")&&strcmp(p,". Предмет выдан в инвентарь."))return;
+ unsigned flag=ba226Notice(b,size);if(!flag)return;
  unsigned hash=2166136261u;for(const unsigned char*q=(const unsigned char*)b;*q;q++)hash=(hash^*q)*16777619u;if(!hash)hash=1;
  for(unsigned i=0;i<16;i++)if(agNoticeHashes119[i]==hash)return;
  agNoticeHashes119[agNoticeAt119++%16]=hash;agNotice119|=flag;
 }
-void BTWAuctionGUI_Frame80(float dt){if(!agReady80||GetCurrentThreadId()!=agThread80)return;if(agQueued90){unsigned action=agQueued90;agQueued90=0;char row[100];_snprintf(row,sizeof(row),"Auction92 action=%u",action);BTWCore_Log(row);agActivate80(action);}agDt80=dt;if(agDt80<0||agDt80>.2f)agDt80=0;int logged=BTWAuctionNative_Logged80();unsigned sounds=agNotice119;agNotice119=0;if(logged){if(sounds&1)BTWAudio119_Play(6);if(sounds&2)BTWAudio119_Play(7);}else{memset(agNoticeHashes119,0,sizeof(agNoticeHashes119));agNoticeAt119=0;}if(logged&&!agLoggedState80){agDirty80=1;}ULONGLONG now=GetTickCount64();if(now-agSearch80>=1000||!agSearch80){agSearch80=now;(void)agHudButton(1);if(logged)(void)bcHud186(1);}BTWAuction_Tick();bcFrame186(logged);if(agLoggedState80&&!logged){BTWAuctionPreview_Shutdown80();agLastValid80=0;}agLoggedState80=logged;}
+void BTWAuctionGUI_Frame80(float dt){if(!agReady80||GetCurrentThreadId()!=agThread80)return;if(agQueued90){unsigned action=agQueued90;agQueued90=0;char row[100];_snprintf(row,sizeof(row),"Auction92 action=%u",action);BTWCore_Log(row);agActivate80(action);}agDt80=dt;if(agDt80<0||agDt80>.2f)agDt80=0;int logged=BTWAuctionNative_Logged80();unsigned sounds=agNotice119;agNotice119=0;if(logged){if(sounds&(1|4))BTWAudio119_Play(6);if(sounds&2)BTWAudio119_Play(7);}else{memset(agNoticeHashes119,0,sizeof(agNoticeHashes119));agNoticeAt119=0;}if(logged&&!agLoggedState80){agDirty80=1;}ULONGLONG now=GetTickCount64();if(now-agSearch80>=1000||!agSearch80){agSearch80=now;(void)agHudButton(1);if(logged)(void)bcHud186(1);}BTWAuction_Tick();bcFrame186(logged);if(agLoggedState80&&!logged){BTWAuctionPreview_Shutdown80();agLastValid80=0;}agLoggedState80=logged;}
 void BTWAuctionGUI_Shutdown80(void){if(!agReady80)return;bcReset186();BTWAuction_Shutdown();agReady80=0;agThread80=0;agRoot80=agHUD80=0;agModalOwned80=agLastValid80=agDirty80=agBroken80=agLoggedState80=agModeOwned90=agModalAdded90=0;agQueued90=agNotice119=agNoticeAt119=0;agHudPressed163=agPressed80=0;memset(agNoticeHashes119,0,sizeof(agNoticeHashes119));}
 int BTWAuctionGUI_Start80(void){if(agReady80)return GetCurrentThreadId()==agThread80;HMODULE gui=GetModuleHandleW(L"MyGUIEngine.dll");agHost80=GetModuleHandleW(0);if(!gui||!agHost80||!BtwUiInit(gui))return 0;HMODULE user32=GetModuleHandleW(L"user32.dll");if(!user32)return 0;FARPROC key=GetProcAddress(user32,"GetAsyncKeyState");memcpy(&agLeftState80,&key,sizeof(key));if(!agLeftState80)return 0;
 #define AG_GET80(v,n) do{FARPROC p=GetProcAddress(gui,n);memcpy(&v,&p,sizeof(v));if(!v){BTWCore_Log("Auction92 missing MyGUI export: " n);return 0;}}while(0)

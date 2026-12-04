@@ -45,12 +45,12 @@ static int ba80Channel(const char*s){
  const char*ack="/btwauctionack ";unsigned i=0;while(ack[i]&&s[i]==ack[i])i++;
  if(!ack[i]){unsigned long long token=0;unsigned digits=0;while(s[i]>='0'&&s[i]<='9'){token=token*10+(s[i++]-'0');if(token>2147483647u)return -1;digits++;}
   if(!digits||!token||s[i++]!=' '||!s[i]||s[i+1])return -1;
-  return s[i]=='p'?2:s[i]=='o'?3:s[i]=='w'?5:s[i]=='s'?0:-1;
+  return s[i]=='p'||s[i]=='f'?2:s[i]=='o'?3:s[i]=='w'?5:s[i]=='s'?0:-1;
  }
  const char*craft="/btwcraft ";i=0;while(craft[i]&&s[i]==craft[i])i++;
  if(!craft[i]&&s[i])return 0;
  const char*normal="/btwauction ";i=0;while(normal[i]&&s[i]==normal[i])i++;
  if(!normal[i]&&s[i])return 0;
- return ba80Equal(s,"/btwauctionready 2")?0:-1;
+ return ba80Equal(s,"/btwauctionready 2")||ba80Equal(s,"/btwauctionready 3")?0:-1;
 }
 #endif

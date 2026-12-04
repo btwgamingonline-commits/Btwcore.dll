@@ -84,6 +84,9 @@ M.config = {
     quoteSeconds=30,
     activeSkills={},
     levelProvider=nil,
+    -- RC226 staging enables the existing authenticated 225+ policy.
+    -- Older clients keep their original mechanics; disable for rollout/rollback.
+    brutalCombat225=true,
     -- Cost formulas return one scalar. Per-resource multipliers are below.
     -- Point #p (p starts at 0): 10 + 5p + 2p².
     pointScalar=function(p) return 10 + math.floor((5*p + 2*p*p)*0.45+0.5) end,
@@ -692,22 +695,14 @@ local function oldMageCast134(id)
 end
 local function migrateMage134(p,st)
     if mageChecked134[p]==st then return true end
-    local oldBook,oldActive,points,revision=p.data.spellbook,p.data.spellsActive,st.points,st.revision
-    local highest,obsolete,changed={},{},false
+    local oldBook,oldActive,revision=p.data.spellbook,p.data.spellsActive,st.revision
+    local obsolete,changed={},false
     for _,id in ipairs(spellbookIds(p))do
-        local n,r=lower(id):match("^btw_skill_2_(%d+)_([ivx]+)$")
-        n=tonumber(n);local rank=ROMAN_TO_LEVEL[(r or ""):upper()]
-        if n and n>=15 and n<=17 and rank and rank>1 and M.Effects.catalog[2][n].elementMastery134 then
-            highest[n]=math.max(highest[n] or 1,rank);obsolete[id]=true
-        elseif oldMageCast134(id) then obsolete[id]=true end
+        if oldMageCast134(id) then obsolete[id]=true end
     end
     if next(obsolete) then
         p.data.spellbook=copyArray(oldBook)
         for id in pairs(obsolete) do removeSpellExact(p,id) end
-        for n,rank in pairs(highest)do
-            addSpellData(p,M.Effects.catalog[2][n].id.."_I")
-            st.points=math.min(MAX,st.points+rank-1)
-        end
         changed=true
     end
     local active
@@ -721,7 +716,7 @@ local function migrateMage134(p,st)
     if changed then
         st.revision=st.revision%(MAX-1)+1
         if not save(p)then
-            p.data.spellbook=oldBook;p.data.spellsActive=oldActive;st.points=points;st.revision=revision
+            p.data.spellbook=oldBook;p.data.spellsActive=oldActive;st.revision=revision
             return false
         end
     end
@@ -1007,25 +1002,42 @@ local function session(pid)
     if not sessions[pid] or sessions[pid].player121~=p then sessions[pid]={last=0,quote=nil,player121=p} end
     return sessions[pid]
 end
--- Quick slots and the selected spell store IDs instead of skill ranks.
--- Only retarget an older rank to a newer, actually learned cast of that node.
+-- Upgrade saved quick keys only to a cast already owned by the character.
+-- Older plugins exposed some rank markers themselves as castable spells.
+local legacyQuickTraps={thief_trap_1=8,thief_trap_2=11,thief_trap_4=13}
 local function repairCastBindings(p)
+    local keys=type(p.data.quickKeys)=="table" and p.data.quickKeys or {}
+    local misc=type(p.data.miscellaneous)=="table" and p.data.miscellaneous
+    if not next(keys) and not (misc and misc.selectedSpell) then return {} end
     local index=spellbookIndex(p)
     local function replacement(id)
-        if type(id)~="string" or hasSpell(p,id,index) then return end
-        local c,n,roman=lower(id):match("^btw_cast_([1-9])_(%d+)_([ivx]+)$")
-        if not c then return end
-        local old=ROMAN_TO_LEVEL[roman:upper()]
-        if not old then return end
-        c,n=tonumber(c),tonumber(n)
+        if type(id)~="string" then return end
+        local key=lower(id)
+        local c,n,roman=key:match("^btw_cast_([1-9])_(%d+)_([ivx]+)$")
+        if c then
+            if not ROMAN_TO_LEVEL[roman:upper()] then return end
+            c,n=tonumber(c),tonumber(n)
+            local d=M.Effects.catalog[c] and M.Effects.catalog[c][n]
+            if not d or key~=lower(d.castId).."_"..roman then return end
+        elseif key=="btw_cast_3_26" then
+            c,n=3,26
+        else
+            n=legacyQuickTraps[key]
+            if n then
+                c=8
+            else
+                c,n=parseClassSkill(id)
+                local d=c and M.Effects.catalog[c][n]
+                if not d or d.disabled or not (d.active or d.projectile or d.bookCast) then return end
+            end
+        end
         local rank=classSkillLevel(p,c,n,index)
-        if rank<=old then return end
         local cast=classSkillCastId(c,n,rank)
-        if cast and hasSpell(p,cast,index) then return cast end
+        if cast and lower(cast)~=key and hasSpell(p,cast,index) then return cast end
     end
     local changes={}
-    for _,slot in pairs(p.data.quickKeys or {}) do
-        if type(slot)=="table" and slot.keyType==1 then
+    for _,slot in pairs(keys) do
+        if type(slot)=="table" and tonumber(slot.keyType)==1 then
             local cast=replacement(slot.itemId)
             if cast then
                 changes[#changes+1]={slot,"itemId",slot.itemId}
@@ -1033,8 +1045,7 @@ local function repairCastBindings(p)
             end
         end
     end
-    local misc=p.data.miscellaneous
-    local selected=type(misc)=="table" and replacement(misc.selectedSpell)
+    local selected=misc and replacement(misc.selectedSpell)
     if selected then
         changes[#changes+1]={misc,"selectedSpell",misc.selectedSpell}
         misc.selectedSpell=selected
@@ -1171,9 +1182,47 @@ local function addSfPackedText(prefix,text,maxBytes)
     while slot<=maxSlots do addSf(prefix..slot,0);slot=slot+1 end
 end
 
+-- Reuse the existing authenticated login. A single additional integer is
+-- sufficient; no independent token, timer, replay queue or packet is created.
+local function brutalEpoch225(pid,ss)
+    if M.config.brutalCombat225~=true then return 0 end
+    local marker,challenge=oblivionSessions[pid],oblivionChallenges[pid]
+    if not integer(marker,1,MAX) or not integer(challenge,1,MAX) then return 0 end
+    local oblivion=package.loaded["custom.oblivion"]
+    local session=type(oblivion)=="table" and type(oblivion.GetSession)=="function" and oblivion.GetSession(pid) or nil
+    if type(session)~="table" or not session.verifiedAt or session.rejected or session.id~=marker or
+       session.challenge~=challenge or not integer(session.coreVersion,0x00030669,MAX) then return 0 end
+    return ss.consumeEpoch
+end
+local function addBrutalGrant226(pid,ss)
+    local epoch=brutalEpoch225(pid,ss)
+    addSf("brutalepoch225",epoch)
+    if ss.brutalGranted226~=epoch then
+        local previous=ss.brutalGranted226 or 0
+        ss.brutalGranted226=epoch
+        if (previous>0 or epoch>0) and tes3mp.LogMessage then
+            pcall(tes3mp.LogMessage,enumerations and enumerations.log and enumerations.log.INFO or 1,
+                "[Brutal226] pid="..tostring(pid)..(epoch>0 and " verified permission published" or " permission withdrawn"))
+        end
+    end
+end
+
+-- A proof accepted after the first Spellforge snapshot must not leave the
+-- player permanently at epoch zero. Publish only the already verified grant;
+-- the normal login snapshot supplies the remaining state.
+function M.RefreshBrutalPermission225(pid)
+    if not player(pid) then return false end
+    local ss=sfSession(pid)
+    tes3mp.ClearClientGlobals()
+    addBrutalGrant226(pid,ss)
+    tes3mp.SendClientScriptGlobal(pid,false,false)
+    return true
+end
+
 local function addSpellforgeGlobals(pid,p)
     local sf=spellforgeDerived(pid,p);local ss=sfSession(pid)
     addSf("protocol",9);addSf("nonce",ss.nonce or 0);addSf("serial",ss.serial or 1);addSf("status",ss.status or 0);addSf("revision",sf.revision);addSf("oblivion",oblivionSessions[pid] or 0);addSf("oblivionchallenge",oblivionChallenges[pid] or 0)
+    addBrutalGrant226(pid,ss)
     addSf("enabled",sf.enabled and 1 or 0);addSf("projectiles",sf.projectiles);addSf("maxprojectiles",sf.maxProjectiles);addSf("spread",sf.spread);addSf("speed",sf.speed);addSf("size",100);addSf("learned",sf.learned)
     addSf("homing",sf.homing);addSf("ricochet",sf.ricochet);addSf("split",sf.split);addSf("chain",sf.chain);addSf("castspeed",sf.castSpeed);addSf("droptop",sf.dropTop)
     local stealthState,stealthRevision,stealthSequence=0,0,0
@@ -1806,10 +1855,12 @@ local function nearCaster118(source,pid)
         and (ax-bx)^2+(ay-by)^2+(az-bz)^2<=65536^2
 end
 local elementalWeakness193={[14]=28,[16]=29,[15]=30}
+local mageMasteryNodes224={}
 local mageChance193,magePower193
 for n,d in ipairs(M.Effects.catalog[2])do
     if d.criticalChance then mageChance193=n end
     if d.criticalPower then magePower193=n end
+    if d.elementMastery134 then mageMasteryNodes224[d.elementMastery134]=n end
 end
 local function activeWeakness193(p,now)
     local ch=p.data.character or {}
@@ -1849,8 +1900,12 @@ local function expectedProjectile118(d,rank,source,c,weaknesses,instance)
         local magnitude=type(effect.magnitudeLevels)=="table" and effect.magnitudeLevels[rank] or effect.magnitude or 0
         magnitude=tonumber(magnitude) or 0
         local id=effect.effect
-        local mastery=c==2 and ({[14]=15,[16]=16,[15]=17})[id]
-        if mastery and M.GetSkillLevel(source,2,mastery)>0 then magnitude=magnitude*1.20 end
+        local mastery=c==2 and mageMasteryNodes224[id]
+        if mastery then
+            local masteryRank=M.GetSkillLevel(source,2,mastery)
+            local bonus=M.Effects.catalog[2][mastery].elementMasteryLevels224[masteryRank] or 0
+            magnitude=magnitude*(1+bonus*.01)
+        end
         if poisonSpell and id==27 then
             local poisonWeakness=weaknesses and weaknesses[35] or 0
             for _,received in pairs(type(instance.effects)=="table" and instance.effects or {}) do
@@ -1881,7 +1936,10 @@ local function expectedProjectile118(d,rank,source,c,weaknesses,instance)
             end
             magnitude=magnitude*(1+1.e-6) -- float magnitude on the TES3MP wire
         end
-        out[#out+1]={id=id,magnitude=magnitude,duration=math.max(1,tonumber(effect.duration)or 1),arg=effect.arg or -1}
+        if c==1 and id==75 and M.GetSkillLevel(source,1,24)>0 then
+            magnitude=magnitude*(2+.25*M.GetSkillLevel(source,1,25))
+        end
+        out[#out+1]={id=id,magnitude=magnitude,duration=math.max(1,tonumber(effect.durationLevels and effect.durationLevels[rank] or effect.duration)or 1),arg=effect.arg or -1}
     end
     return out
 end

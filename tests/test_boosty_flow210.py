@@ -9,6 +9,7 @@ import threading
 import time
 from pathlib import Path
 from test_boosty_recovery192 import service, ROOT
+from lua_runtime226 import game as load_game, runtimes
 
 def run(runtime, folder):
     now=int(time.time());data=folder/"game";private=folder/"private"
@@ -21,8 +22,7 @@ def run(runtime, folder):
     health=dict(provider="connected",lastSync=now,smtpConfigured=True)
     def backend(): return service.tick(engine,bridge,health=health)
     def restart():
-        lua=importlib.import_module("lupa."+runtime).LuaRuntime(unpack_returned_tuples=True)
-        return lua.execute((ROOT/"tests/boosty_game210.lua").read_text(),str(ROOT),str(data),now)
+        return load_game(runtime,(ROOT/"tests/boosty_game210.lua").read_text(),str(ROOT),str(data),now)
     game=restart()
     def command(op,*args): return json.loads(game(now,op,*args))
     def amount(s,ref): return sum(i["count"] for i in s["inventory"] if i["refId"]==ref)
@@ -37,7 +37,7 @@ def run(runtime, folder):
         assert command("gui",25180,1)["menu"]["id"]==25181
         command("gui",25181,email);backend()
         assert command("tick")["menu"]["id"]==25182 and len(codes[email])==6
-        command("gui",25182,codes[email]);backend();assert email in command("tick")["menu"]["text"]
+        command("gui",25182,codes[email]);backend();assert "Почта Boosty подтверждена" in command("tick")["menu"]["text"]
         assert command("gui",25180,0)["menu"]["id"]==25183
         command("gui",25183,0);backend();assert "Fixture" in command("tick")["menu"]["text"]
         assert "[[BTWSHOP:OPEN:"+token+"]]" in "".join(command("gui",25180,3)["messages"])
@@ -58,16 +58,16 @@ def run(runtime, folder):
         assert service.reconcile_income(engine,Complete(),0)==(3,1)
         assert len(backend()["grants"])==1
         first=command("tick")
-        assert amount(first,"gift_01")==2 and len(first["items"])==2 and first["receipts"]["boosty86|payment:boosty:test-210"]
-        assert amount(command("tick"),"gift_01")==2
+        assert amount(first,"gift")==2 and len(first["items"])==2 and first["receipts"]["boosty86|payment:boosty:test-210"]
+        assert amount(command("tick"),"gift")==2
         game=restart();now+=4;command("fence");backend()
-        assert amount(command("tick"),"gift_01")==2
+        assert amount(command("tick"),"gift")==2
         assert not backend()["grants"]
         assert engine.query("SELECT state FROM payments WHERE id='boosty:test-210'").fetchone()[0]=="delivered"
         assert command("gift")["menu"]["id"]==25184
         opened=command("gui",25184,0)
-        assert amount(opened,"gift_01")==1 and all(5<=amount(opened,r)<=8 for r in ("gold_001","clas_pieces","w_wave_orb","arm_orb","aaa_nerevar_fallen_39_2"))
-        assert amount(command("gui",25184,0),"gift_01")==1
+        assert amount(opened,"gift")==1 and all(10<=amount(opened,r)<=14 for r in ("gold_001","clas_pieces","w_wave_orb","arm_orb","aaa_nerevar_fallen_39_2"))
+        assert amount(command("gui",25184,0),"gift")==1
         srv=http.server.ThreadingHTTPServer(("127.0.0.1",0),service.Handler)
         srv.key="x"*48;srv.health=dict(health,lastSync=int(time.time()),gameEcho=int(time.time()))
         service.atomic(private/"admin.json",{"token":srv.key})
@@ -83,6 +83,6 @@ def run(runtime, folder):
     finally:engine.db.close()
 
 if __name__=="__main__":
-    for runtime in ("lua51","luajit21"):
+    for runtime in runtimes():
         with tempfile.TemporaryDirectory() as temp:run(runtime,Path(temp))
         print("PASS",runtime,"site with/without backend, link, selection, duplicate receipt, persistent inventory, restart before ACK, five resources, owner health")

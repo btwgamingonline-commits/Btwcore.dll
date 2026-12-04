@@ -954,7 +954,7 @@ static int sdl_to_mygui_button(unsigned char b){if(b==1)return 0;if(b==3)return 
 static int hook_sdl_poll(void* eventPtr){
     int r=origSDLPollEvent?origSDLPollEvent(eventPtr):0;if(gEnabled){if(!gUiThread)gUiThread=GetCurrentThreadId();if(gUiThread==GetCurrentThreadId()){
         ULONGLONG now=GetTickCount64();if(now-gUiPollAt>=50){gUiPollAt=now;BTWCore_Tick();chat_sync_state();}if(gShopQueued){gShopQueued=0;request_shop();}
-        if(gPendingToken[0]&&now-gShopPendingAt>660000&&!pIsModalAny(pInputInstance())){gPendingToken[0]=0;logline("shop pending timeout cleared");}
+        if(gPendingToken[0]&&now-gShopPendingAt>45000&&!pIsModalAny(pInputInstance())){gPendingToken[0]=0;logline("shop pending timeout cleared");}
         if(r>0&&eventPtr){BYTE* e=(BYTE*)eventPtr;uint32_t type=*(uint32_t*)e;void* im=pInputInstance?pInputInstance():0;void* edit=findw("edit_Command");int chatOpen=edit&&BtwUiVisible(edit)&&im;
             if(chatOpen&&type==0x400){ /* WORKING DLL: absolute SDL motion -> full MyGUI viewport, never gameplay. */
                 int x=*(int*)(e+20),y=*(int*)(e+24);normalize_sdl_point(&x,&y);gLastMouseX=x;gLastMouseY=y;if(pInjectMouseMove)pInjectMouseMove(im,x,y,0);*(uint32_t*)e=0x302;

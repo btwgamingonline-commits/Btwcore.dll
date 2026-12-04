@@ -33,6 +33,8 @@ compile('quest/source/native/quest.c','BTWQuestEmbedded72',['-DBTW_QUEST_EMBEDDE
 compile('auction/client/BTWAuction.c','BTWAuctionClient80',['-DBTW_AUCTION_EMBEDDED80'])
 for name in ['native80','gui80','preview80','log92']:compile('auction/'+name+'.c','BTWAuction'+name)
 compile('shop/BTWShop.cpp','BTWShop',['-fno-exceptions','-fno-rtti'])
+compile('doorpreview/BTWDoorPreview.c','BTWDoorPreviewEmbedded226')
+compile('enchantmentfix/BTWEnchantmentFix.c','BTWEnchantmentFixEmbedded226')
 compile('bettercombat/BetterCombat.c','BetterCombatEmbedded',['-DBTW_BETTERCOMBAT_EMBEDDED','-Ibettercombat'])
 for unit,obj in [('BTWNetSync','BTWNetSyncEmbedded'),('blend_core','BTWNetSyncBlend')]:
  compile('netsync/'+unit+'.c',obj,['-DBTWNETSYNC_EMBEDDED','-Inetsync','-Ibridge'])
@@ -42,17 +44,6 @@ def link(name,objs,libs):
 # A failed previous run can leave Combat.obj behind while another build is
 # still closing its handle. Never let that standalone DLL object enter Core.
 link('BTWCore',sorted(p for p in b.glob('*.obj') if p.name not in ('Combat.obj','oblivion.obj')),['kernel32','msvcrt','bcrypt','winmm','shell32','winhttp'])
-companions = {'doorpreview':'BTWDoorPreview','enchantmentfix':'BTWEnchantmentFix'}
-for folder, name in companions.items():
- addon_dir = b / folder
- addon_dir.mkdir(exist_ok=True)
- for lib in ('BTWCore','kernel32'):
-  run(['lib','/machine:x64','/def:'+folder+'/'+lib+'.def','/out:'+str(addon_dir/(lib+'.lib'))])
- obj = addon_dir / (name+'.obj')
- run(['cc']+flags[:-3]+['-c',folder+'/'+name+'.c','-o',str(obj)])
- run(['build-lib','-target','x86_64-windows-msvc','-dynamic','-fentry=DllMain','-O','ReleaseFast',
-      '-femit-bin='+str(r/'client'/(name+'.dll')),str(obj),str(addon_dir/'BTWCore.lib'),
-      str(addon_dir/'kernel32.lib'),str(b/'msvcrt.lib')])
 fresh=(r/'client/BTWCore.dll').read_bytes()
 equivalence=None
 if retained is not None:
@@ -74,6 +65,15 @@ if retained is not None:
  assert masked(fresh)==masked(retained),'Fresh executable/data differs beyond build metadata; rerun without --retain-equivalent for an intentional code change'
  equivalence={'status':'PASS','scope':'Entire PE equal after masking only COFF/debug timestamps and CodeView GUID; not byte-reproducible by default','fresh_build_sha256':hashlib.sha256(fresh).hexdigest(),'retained_sha256':hashlib.sha256(retained).hexdigest(),'metadata_ranges':[{'offset':off,'bytes':size}for off,size in spans],'different_bytes':sum(a!=b for a,b in zip(fresh,retained))}
  (r/'client/BTWCore.dll').write_bytes(retained)
+# Historical companions must not accidentally be distributed beside the new
+# unified build. Keep their exact bytes in the build workspace for rollback.
+for name in ('BTWDoorPreview','BTWEnchantmentFix'):
+ for suffix in ('.dll','.lib','.pdb'):
+  old=r/'client'/(name+suffix)
+  if old.is_file():
+   retired=b/'retired_companions_225';retired.mkdir(exist_ok=True)
+   target=retired/(name+'-'+hashlib.sha256(old.read_bytes()).hexdigest()+suffix)
+   old.replace(target)
 host_check = ['--reference-exe',str(args.reference_exe.resolve())] if args.reference_exe else []
 subprocess.run([sys.executable,str(r/'tools/verify_loader57.py'),*host_check],check=True)
 subprocess.run([sys.executable,str(r/'tools/verify_system_imports57.py')],check=True)
@@ -83,10 +83,10 @@ sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 inputs=[p for p in sorted(s.rglob('*')) if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc' and not any(part.startswith('.') for part in p.relative_to(s).parts)]
 identity={'compiler':'ziglang 0.13.0 / x86_64-windows-msvc','core_sha256':sha(r/'client/BTWCore.dll'),
           'build_script_sha256':sha(Path(__file__).resolve()),
-          'door_preview_sha256':sha(r/'client/BTWDoorPreview.dll'),
-          'enchantment_fix_sha256':sha(r/'client/BTWEnchantmentFix.dll'),
+          'embedded_door_source_sha256':sha(s/'doorpreview/BTWDoorPreview.c'),
+          'embedded_enchantment_source_sha256':sha(s/'enchantmentfix/BTWEnchantmentFix.c'),
           'retained_equivalent_build':equivalence,
           'source_inputs':[{'path':p.relative_to(r).as_posix(),'sha256':sha(p)} for p in inputs]}
 (r/'docs').mkdir(exist_ok=True)
-(r/'docs/BUILD_IDENTITY_RC12_105.json').write_text(json.dumps(identity,indent=2)+'\n')
+(r/'docs/BUILD_IDENTITY_RC12_106.json').write_text(json.dumps(identity,indent=2)+'\n')
 print('PASS clean build: BTWCore.dll (private submodules, exactly two EXE entry points)')

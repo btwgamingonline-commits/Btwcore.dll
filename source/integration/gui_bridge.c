@@ -9,6 +9,7 @@
 int BTWCore_IsReady(void);
 void BTWCore_SetModuleBit(unsigned);
 void BTWCore_Log(const char *);
+void BTWCore_RetryDoors226(void);
 int BTWWeather_Initialize(void);
 int BTWWeather_Activate(void);
 void BTWWeather_Shutdown(void);
@@ -77,6 +78,7 @@ static void integration_main_start(void){
  if(mainThread&&mainThread!=GetCurrentThreadId())return;
  if(!mainThread)mainThread=GetCurrentThreadId();
  if(mainStarted)return;
+ BTWCore_RetryDoors226();
  BTWCombat_PotionsBindGUI124();mainStarted=1;integrationStatus|=4u;BTWAudio119_Initialize();
  retryAuction80=GetTickCount64();integration_auction_start80();
  if(useOblivion){

@@ -9,6 +9,9 @@
  * retain the existing damage/animation pipeline. */
 int BTWSkills_BrutalSession225(BtwBrutalSession225 *out);
 int BTWSkills_IsLocalConsumptionActor(const void *actor);
+#ifdef BTW_CORE_PRIVATE
+void BTWCore_Log(const char *);
+#endif
 
 typedef struct {
     PtrABI actor, weapon;
@@ -72,6 +75,9 @@ static int brutal_fatigue225(const PtrABI *actor, void **statsOut, ForgeStat49 *
 
 static void brutal_clear225(void)
 {
+#ifdef BTW_CORE_PRIVATE
+    if (brutalState225.session.epoch) BTWCore_Log("Brutal226 session ended; baseline combat restored.");
+#endif
     if (brutalState225.session.epoch || brutalState225.guardDown || brutalState225.activeSerial)
         btw_brutal_reset225(&brutalState225);
     brutalGuardShield225 = 0;
@@ -90,9 +96,13 @@ void BTWCombat_BrutalSync225(BtwBrutalSession225 session, const void *actor)
     if (!brutal_fatigue225((const PtrABI *)actor, &stats, &fatigue)) {
         brutal_clear225(); return;
     }
-    if (!btw_brutal_session_equal225(brutalState225.session, session))
+    int changed=!btw_brutal_session_equal225(brutalState225.session, session);
+    if (changed)
         brutalGuardShield225 = 0;
     btw_brutal_observe225(&brutalState225, session, fatigue.base, fatigue.current);
+#ifdef BTW_CORE_PRIVATE
+    if (changed && brutalState225.session.epoch) BTWCore_Log("Brutal226 authenticated 225 fatigue/guard policy active.");
+#endif
 }
 
 static void brutal_guard_cancel225(void)

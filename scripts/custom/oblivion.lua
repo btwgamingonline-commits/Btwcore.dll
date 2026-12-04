@@ -363,6 +363,12 @@ function M.Report(pid, command)
         local ok,err=pcall(resume,pid)
         if not ok then M.lastAdmissionError99=tostring(err):sub(1,256);reject(pid,"Не удалось завершить вход на сервер.");return false end
     end
+    if btwSkills and btwSkills.RefreshBrutalPermission225 then
+        -- Do not grant the mode before proof/storage/admission have succeeded.
+        -- Optional combat publication must not abort an already valid login.
+        local refreshed=pcall(btwSkills.RefreshBrutalPermission225,pid)
+        if not refreshed then M.lastBrutalSyncError226="permission publication failed" end
+    end
     audit("client_check", characterName(pid), "Oblivion capability accepted", "server", digest)
     return true
 end

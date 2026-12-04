@@ -2,8 +2,14 @@
 
 double sin(double), cos(double), sqrt(double);
 BOOL WINAPI VirtualFree(LPVOID,SIZE_T,DWORD);
+#ifndef BTW_CORE_PRIVATE
 BOOL WINAPI GetModuleHandleExW(DWORD,const wchar_t *,HMODULE *);
 __declspec(dllimport) void BTWSkills_Load(int,void *);
+#define DOOR226_ENTRY __declspec(dllexport)
+#else
+void BTWCore_Log(const char *);
+#define DOOR226_ENTRY
+#endif
 
 #include "door_motion.h"
 
@@ -338,8 +344,14 @@ static void world_update(void *world,float duration,unsigned char paused)
 {
     if(!__atomic_load_n(&gameThread,__ATOMIC_RELAXED))
         __atomic_store_n(&gameThread,GetCurrentThreadId(),__ATOMIC_RELEASE);
-    if(__atomic_exchange_n(&pendingEase,0u,__ATOMIC_ACQ_REL))
-        install_easing(); /* Patch the CALL from the simulation thread. */
+    if(__atomic_exchange_n(&pendingEase,0u,__ATOMIC_ACQ_REL)){
+        int ready=install_easing(); /* Install once from the simulation thread. */
+#ifdef BTW_CORE_PRIVATE
+        BTWCore_Log(ready?"Door226 easing active.":"Door226 easing refused on simulation thread.");
+#else
+        (void)ready;
+#endif
+    }
     if(preview.world){
         Ptr player={0};
         if(preview.world!=world||!local_player(world,&player)||
@@ -536,14 +548,18 @@ static unsigned install_world_hooks(unsigned options)
     return options;
 }
 
-__declspec(dllexport) unsigned BTWDoorPreview_Initialize(HMODULE core,unsigned options)
+DOOR226_ENTRY unsigned BTWDoorPreview_Initialize(HMODULE core,unsigned options)
 {
     if(installed)
         return installed;
+#ifndef BTW_CORE_PRIVATE
     HMODULE owner=0;
     const DWORD fromAddressUnchanged=0x04u|0x02u;
     if(!GetModuleHandleExW(fromAddressUnchanged,(const wchar_t *)&BTWSkills_Load,&owner)||owner!=core)
         return 0;
+#else
+    (void)core; /* Only Core calls this after its exact host preflight. */
+#endif
     image=(unsigned char *)GetModuleHandleW(0);
     if(!image||!world_signatures())
         return 0;
@@ -552,15 +568,17 @@ __declspec(dllexport) unsigned BTWDoorPreview_Initialize(HMODULE core,unsigned o
         options&=~Preview;
     if((options&Ease)&&!easing_signature())
         options&=~Ease;
-    if(options&Preview)
-        resolve_osg();
+    if((options&Preview)&&!resolve_osg())
+        return 0; /* Defer all hooks until OSG is available. */
     if(options)
         installed=install_world_hooks(options);
     return installed;
 }
 
+#ifndef BTW_CORE_PRIVATE
 BOOL WINAPI DllMain(HINSTANCE instance,DWORD reason,LPVOID reserved)
 {
     (void)instance;(void)reason;(void)reserved;
     return TRUE;
 }
+#endif

@@ -52,10 +52,10 @@ for d in core.DIRECTORY_ENTRY_IMPORT:
   assert i.name,('unexpected ordinal import',d.dll,i.ordinal)
   chains.append(resolve(d.dll.decode().lower(),i.name.decode()))
 dynamic_unwind={name:resolve('kernel32.dll',name) for name in ('RtlAddFunctionTable','RtlDeleteFunctionTable')}
-report={'release':'RC12.105','core_sha256':hashlib.sha256((r/'client/BTWCore.dll').read_bytes()).hexdigest(),
+report={'release':'RC12.106','core_sha256':hashlib.sha256((r/'client/BTWCore.dll').read_bytes()).hexdigest(),
  'provider':str(args.system_dir) if args.system_dir and not args.capture else data['provider'],'resolved_imports':len(chains),'chains':chains,
  'dynamic_unwind_lookups':dynamic_unwind,
  'regression':'Both erroneous RC49 kernel32 Interlocked imports rejected by provider export lookup',
  'limitations':['Static PE import/export/forwarder resolution; not a Windows process or gameplay run.']}
-(r/'docs/SYSTEM_IMPORTS_RC12_105.json').write_text(json.dumps(report,indent=2)+'\n')
+(r/'docs/SYSTEM_IMPORTS_RC12_106.json').write_text(json.dumps(report,indent=2)+'\n')
 print('PASS all',len(chains),'PE import symbols and forwarders; both original RC49 missing exports rejected')

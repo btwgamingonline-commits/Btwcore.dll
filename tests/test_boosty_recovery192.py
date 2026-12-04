@@ -29,7 +29,7 @@ def main():
         assert engine.snapshot([], ["character"])["grants"] == []
         engine.import_event(dict(event, status="settled"))
         assert engine.snapshot([], ["character"])["grants"] == [
-            {"id": key, "character": "character", "count": 2, "refId": "gift_01"}
+            {"id": key, "character": "character", "count": 2, "refId": "gift"}
         ]
         for _ in range(2):
             engine.import_event(dict(event, status="refund"))

@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 
 from test_boosty_recovery192 import ROOT, service
+from lua_runtime226 import game as load_game, runtimes
 
 
 def run(runtime, events_path, events_first, folder):
@@ -21,8 +22,7 @@ def run(runtime, events_path, events_first, folder):
     token = 'a' * 64
 
     def restart():
-        lua = importlib.import_module('lupa.' + runtime).LuaRuntime(unpack_returned_tuples=True)
-        return lua.execute((ROOT / 'tests/boosty_game210.lua').read_text(),
+        return load_game(runtime, (ROOT / 'tests/boosty_game210.lua').read_text(),
                            str(ROOT), str(data), now, events_path, events_first)
 
     def command(op, *args):
@@ -98,7 +98,7 @@ def run(runtime, events_path, events_first, folder):
 
 
 if __name__ == '__main__':
-    for runtime in ('lua51', 'luajit21'):
+    for runtime in runtimes():
         for path in ('scripts/custom/CombinedEvents.lua', 'scripts/CombinedEvents.lua', 'server/CombinedEvents.lua'):
             for first in (True, False):
                 with tempfile.TemporaryDirectory() as temp:

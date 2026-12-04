@@ -64,6 +64,7 @@ BA_API int BTWAuction_SetSale(uint32_t mode,uint32_t durationSeconds);
  * counts and confirmed its synchronization sentinel. The host routes the p/o/w/s ACK commands onto the
  * ordered player/object/worldstate/system channels. Chat receipt alone is not inventory apply. */
 BA_API int BTWAuction_InventoryApplied(uint32_t token);
+BA_API int BTWAuction_InventoryFailed(uint32_t token);
 BA_API const BAFrame* BTWAuction_GetFrame(void);
 int BTWAuction_IsPassiveRefresh128(void);
 #ifdef __cplusplus

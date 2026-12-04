@@ -84,9 +84,9 @@ M.config = {
     quoteSeconds=30,
     activeSkills={},
     levelProvider=nil,
-    -- Server-wide gameplay opt-in. Enable only after deploying compatible
-    -- clients; an ordinary 224 session retains its exact previous mechanics.
-    brutalCombat225=false,
+    -- RC226 staging enables the existing authenticated 225+ policy.
+    -- Older clients keep their original mechanics; disable for rollout/rollback.
+    brutalCombat225=true,
     -- Cost formulas return one scalar. Per-resource multipliers are below.
     -- Point #p (p starts at 0): 10 + 5p + 2p².
     pointScalar=function(p) return 10 + math.floor((5*p + 2*p*p)*0.45+0.5) end,
@@ -1194,11 +1194,35 @@ local function brutalEpoch225(pid,ss)
        session.challenge~=challenge or not integer(session.coreVersion,0x00030669,MAX) then return 0 end
     return ss.consumeEpoch
 end
+local function addBrutalGrant226(pid,ss)
+    local epoch=brutalEpoch225(pid,ss)
+    addSf("brutalepoch225",epoch)
+    if ss.brutalGranted226~=epoch then
+        local previous=ss.brutalGranted226 or 0
+        ss.brutalGranted226=epoch
+        if (previous>0 or epoch>0) and tes3mp.LogMessage then
+            pcall(tes3mp.LogMessage,enumerations and enumerations.log and enumerations.log.INFO or 1,
+                "[Brutal226] pid="..tostring(pid)..(epoch>0 and " verified permission published" or " permission withdrawn"))
+        end
+    end
+end
+
+-- A proof accepted after the first Spellforge snapshot must not leave the
+-- player permanently at epoch zero. Publish only the already verified grant;
+-- the normal login snapshot supplies the remaining state.
+function M.RefreshBrutalPermission225(pid)
+    if not player(pid) then return false end
+    local ss=sfSession(pid)
+    tes3mp.ClearClientGlobals()
+    addBrutalGrant226(pid,ss)
+    tes3mp.SendClientScriptGlobal(pid,false,false)
+    return true
+end
 
 local function addSpellforgeGlobals(pid,p)
     local sf=spellforgeDerived(pid,p);local ss=sfSession(pid)
     addSf("protocol",9);addSf("nonce",ss.nonce or 0);addSf("serial",ss.serial or 1);addSf("status",ss.status or 0);addSf("revision",sf.revision);addSf("oblivion",oblivionSessions[pid] or 0);addSf("oblivionchallenge",oblivionChallenges[pid] or 0)
-    addSf("brutalepoch225",brutalEpoch225(pid,ss))
+    addBrutalGrant226(pid,ss)
     addSf("enabled",sf.enabled and 1 or 0);addSf("projectiles",sf.projectiles);addSf("maxprojectiles",sf.maxProjectiles);addSf("spread",sf.spread);addSf("speed",sf.speed);addSf("size",100);addSf("learned",sf.learned)
     addSf("homing",sf.homing);addSf("ricochet",sf.ricochet);addSf("split",sf.split);addSf("chain",sf.chain);addSf("castspeed",sf.castSpeed);addSf("droptop",sf.dropTop)
     local stealthState,stealthRevision,stealthSequence=0,0,0

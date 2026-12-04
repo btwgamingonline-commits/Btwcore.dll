@@ -1,12 +1,17 @@
 #include "../skills/win_min.h"
 
 BOOL WINAPI VirtualFree(LPVOID, SIZE_T, DWORD);
-BOOL WINAPI GetModuleHandleExW(DWORD, const wchar_t *, HMODULE *);
 DWORD WINAPI TlsAlloc(void);
 BOOL WINAPI TlsFree(DWORD);
 LPVOID WINAPI TlsGetValue(DWORD);
 BOOL WINAPI TlsSetValue(DWORD, LPVOID);
+#ifndef BTW_CORE_PRIVATE
+BOOL WINAPI GetModuleHandleExW(DWORD, const wchar_t *, HMODULE *);
 __declspec(dllimport) void BTWSkills_Load(int, void *);
+#define ENCHANT226_ENTRY __declspec(dllexport)
+#else
+#define ENCHANT226_ENTRY
+#endif
 
 /* Win64 ClassicGrid 0.8.1. Only the magic notification and the two physical
    packet branches are redirected. Vanilla onHit still handles aggression. */
@@ -76,15 +81,19 @@ static void writeRelay(unsigned char *address, const void *destination)
     memcpy(address + sizeof(jump), &destination, sizeof(destination));
 }
 
-__declspec(dllexport) int BTWEnchantmentFix_Initialize(HMODULE core)
+ENCHANT226_ENTRY int BTWEnchantmentFix_Initialize(HMODULE core)
 {
     if (magicCasterSlot != 0xffffffffu)
         return 1;
+#ifndef BTW_CORE_PRIVATE
     HMODULE importedCore = 0;
     const DWORD fromAddressUnchanged = 0x04u | 0x02u;
     if (!GetModuleHandleExW(fromAddressUnchanged, (const wchar_t *)&BTWSkills_Load, &importedCore) ||
         importedCore != core)
         return 0;
+#else
+    (void)core;
+#endif
 
     unsigned char *host = (unsigned char *)GetModuleHandleW(0);
     if (!host)
@@ -144,6 +153,7 @@ failed:
     return 0;
 }
 
+#ifndef BTW_CORE_PRIVATE
 BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
 {
     (void)instance;
@@ -151,3 +161,4 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
     (void)reserved;
     return TRUE;
 }
+#endif

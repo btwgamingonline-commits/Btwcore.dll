@@ -7,12 +7,15 @@
 #endif
 BOOL VirtualFree(LPVOID,SIZE_T,DWORD);
 #include "native_protocol80.h"
+#include "sync_gate226.h"
 _Static_assert(sizeof(BA80Item)==80,"Native inventory item is80bytes");
 _Static_assert(sizeof(BA80Vector)==24,"Native vector is24bytes");
 static BYTE*ba80Host,*ba80Relay;static DWORD ba80Thread;static int ba80Active,ba80Retained,ba80Busy;
 static void(*ba80RefreshInventory215)(void*);
 static BYTE ba80OldCall[5],ba80NewCall[5];static void(*ba80OldChat)(void*,void*,void*);
 static BA80Item ba80Shadow[BA80_MAX_ITEMS];
+static BA226Gate ba226Gate;
+static void *ba226Player;
 static int ba80Readable(const void*p,size_t size){uintptr_t a=(uintptr_t)p;if(!a||size>(uintptr_t)-1-a)return 0;uintptr_t end=a+size;
  while(a<end){MEMORY_BASIC_INFORMATION m;if(!VirtualQuery((void*)a,&m,sizeof(m))||m.State!=MEM_COMMIT||(m.Protect&(PAGE_NOACCESS|PAGE_GUARD)))return 0;
   uintptr_t next=(uintptr_t)m.BaseAddress+m.RegionSize;if(next<=a)return 0;a=next<end?next:end;}return 1;}
@@ -21,7 +24,14 @@ static int ba80Readable(const void*p,size_t size){uintptr_t a=(uintptr_t)p;if(!a
 #endif
 static void*ba80Local(void){if(!ba80Host)return 0;void*m=BA80_NATIVE(void*(*)(void),0x46e760u)();if(!ba80Readable(m,24))return 0;
  void*p=BA80_NATIVE(void*(*)(void*),0x2ad480u)(m);return ba80Readable(p,0x17c9)?p:0;}
-int BTWAuctionNative_Logged80(void){void*p=ba80Local();return p&&BA80_NATIVE(BYTE(*)(void*),0x3d0b20u)(p)!=0;}
+static void ba226Login(void *player){
+ if(player!=ba226Player){ba226Player=player;ba226Reset(&ba226Gate);}
+ if(!player)ba226Reset(&ba226Gate);
+}
+int BTWAuctionNative_Logged80(void){
+ void*p=ba80Local();int logged=p&&BA80_NATIVE(BYTE(*)(void*),0x3d0b20u)(p)!=0;
+ ba226Login(logged?p:0);return logged;
+}
 static int ba80Compare(const char*id,const BA80String*key){char b[161];if(!ba80Copy(key,b,160,ba80Readable))return 2;
  for(unsigned i=0;;i++){unsigned char a=id[i],c=b[i];if(a>='A'&&a<='Z')a+=32;if(c>='A'&&c<='Z')c+=32;if(a!=c)return a<c?-1:1;if(!a)return 0;}}
 static int ba80Known(const char*id){
@@ -73,7 +83,7 @@ static int ba125Totals(void*inv,const BA80Item*target,int*count,int*freeCount){
  }
  return 1;
 }
-static int ba125Apply(void*self,BA80Vector*v,unsigned n){
+static int ba125Apply(void*self,BA80Vector*v,unsigned n,int *enteredMutation){
  if(!n)return 1;
  void*env=*(void**)(ba80Host+0x98a010u);if(!ba80Readable(env,32))return 0;
  BYTE*wm=*(BYTE**)((BYTE*)env+24);if(!ba80Readable(wm,0x148)||*(void**)wm!=ba80Host+0x7a44a0u)return 0;
@@ -117,12 +127,13 @@ static int ba125Apply(void*self,BA80Vector*v,unsigned n){
   int left=have-ba80Shadow[i].count;
   for(int j=0;j<rows&&left>0;j++){
    int take=ba125Remove[j].take<left?ba125Remove[j].take:left;
+   *enteredMutation=1;
    int removed=((int(*)(void*,BA125Ptr*,int,BA125Ptr*,BYTE,BYTE))(*(void***)inv)[5])(inv,&ba125Remove[j].ptr,take,&actor,0,0);
    if(removed!=take)return 0;left-=removed;
   }
   if(left)return 0;
  }
- if(adds){BA80Vector saved=*v;v->begin=ba125Add;v->end=v->capacity=ba125Add+adds;
+ if(adds){*enteredMutation=1;BA80Vector saved=*v;v->begin=ba125Add;v->end=v->capacity=ba125Add+adds;
   BA80_NATIVE(void(*)(void*),0x3cfb90u)(self);*v=saved;}
  for(unsigned i=0;i<n;i++){int have,rows;if(!ba125Totals(inv,ba80Shadow+i,&have,&rows)||have!=ba80Shadow[i].count)return 0;}
  /* LocalPlayer::addItems already rebuilds the displayed list. A removal-only
@@ -139,8 +150,15 @@ static void ba80SetHook(void*self){
  if(!result){original(self);return;}
  if(result<0||!ba80Active||GetCurrentThreadId()!=ba80Thread||self!=ba80Local())return;
  if(!ba80Readable(self,0x17cbu)||!((BYTE*)self)[0x17ca])return;
- ba80Busy=1;int applied=ba125Apply(self,v,n);ba80Busy=0;
- if(applied)BTWAuction_InventoryApplied(token);
+ ba226Login(self);
+ enum BA226Decision decision=ba226Begin(&ba226Gate,token);
+ if(decision==BA226_APPLY){
+  int enteredMutation=0;
+  ba80Busy=1;int applied=ba125Apply(self,v,n,&enteredMutation);ba80Busy=0;
+  decision=ba226Finish(&ba226Gate,applied,enteredMutation);
+ }
+ if(decision==BA226_ACK)BTWAuction_InventoryApplied(token);
+ else if(decision==BA226_FAIL)BTWAuction_InventoryFailed(token);
 }
 int BTWCraft_ServerMessage186(const char*,size_t);
 static void ba80ChatHook(void*self,void*packet,void*player){

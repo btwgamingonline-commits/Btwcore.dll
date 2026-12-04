@@ -21,12 +21,16 @@ static double lastEye[3],lastCenter[3];
 static Ptr get_door(void){ return (Ptr){doorRef,&cell,0}; }
 static Ptr get_player(void){ return (Ptr){playerRef,&cell,0}; }
 
+#ifndef BTW_CORE_PRIVATE
 BOOL WINAPI GetModuleHandleExW(DWORD opts,const wchar_t *fn,HMODULE *out)
 {
     CHECK(opts==6&&fn==(const wchar_t *)&BTWSkills_Load);
     *out=&core;return 1;
 }
 void BTWSkills_Load(int i,void *p){ (void)i;(void)p; }
+#else
+void BTWCore_Log(const char *s){(void)s;}
+#endif
 HMODULE GetModuleHandleW(const wchar_t *name){ return name ? (void *)&osg : host; }
 DWORD GetCurrentThreadId(void){ return 1; }
 ULONGLONG GetTickCount64(void){ return clockMs; }
