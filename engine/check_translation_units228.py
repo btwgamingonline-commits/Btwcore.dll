@@ -15,10 +15,20 @@ build = Path(sys.argv[1]).resolve()
 manifest = json.loads((root/'source/engine227/upstream.json').read_text(encoding='utf-8'))
 database = json.loads((build/'compile_commands.json').read_text(encoding='utf-8'))
 targets=[]
-for change in manifest['files']:
-    if not change['path'].endswith('.cpp'):
+changed={change['path'] for change in manifest['files'] if change['path'].endswith('.cpp')}
+history_file=root/'engine/source-history228.json'
+if history_file.is_file():
+    history=json.loads(history_file.read_text(encoding='utf-8'))
+    prefix='engine/tes3mp/'
+    diff=subprocess.check_output(['git','-C',str(root),'diff','--name-only',
+        history['upstream_import_commit'],'HEAD','--',prefix+'apps/openmw/'],text=True)
+    changed.update(line.removeprefix(prefix) for line in diff.splitlines()
+                   if line.startswith(prefix) and line.endswith('.cpp'))
+for change in sorted(changed):
+    path=(source/change).resolve()
+    if not path.is_file():
+        # A reviewed deletion is not a translation unit.
         continue
-    path=(source/change['path']).resolve()
     entries=[entry for entry in database if (Path(entry['directory'])/entry['file']).resolve()==path]
     if len(entries)!=1:
         raise SystemExit('Expected one actual compile command for '+str(path))

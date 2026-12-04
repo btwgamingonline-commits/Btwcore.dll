@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "upstream_import_commit": "e7aa8a1746f84ea6274482304bfcb9414b42a8cf",
+  "initial_overlay_commit": "231bbdb3795f979194a5f46a997fa01a3e33f878",
+  "initial_overlay_tree": "2f98703e3577e3ca8422f50b0cf95cdd8cd6e0b6",
+  "upstream_tracked_entries": 3173,
+  "initial_overlay_tracked_entries": 3176,
+  "unchanged_upstream_entries": 3162,
+  "modified_upstream_files": 11,
+  "added_overlay_files": 3,
+  "bootstrap_workflow_run": 47401526261,
+  "legacy_reference_commit": "9232b107991f2308f475042014caab7682ec998f"
+}

@@ -1,10 +1,7 @@
 name: BTW Engine 228 - import and full C++ build
+# The initial import succeeded. Keep the one-shot importer as provenance;
+# normal development now uses the read-only engine228-build workflow.
 on:
-  push:
-    branches: [btwengine-228-tes3mp-source]
-    paths:
-      - 'engine/**'
-      - '.github/workflows/engine228-bootstrap.yml'
   workflow_dispatch:
 permissions:
   contents: read
