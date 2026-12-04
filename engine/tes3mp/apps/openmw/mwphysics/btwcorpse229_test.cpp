@@ -12,7 +12,7 @@ namespace
     {
         if(!ok)throw std::runtime_error(why);
     }
-    const std::vector<Triangle> floor={
+    const std::vector<Triangle> floorMesh={
         {{btVector3(-4,-4,0),btVector3(4,-4,0),btVector3(4,4,0)}},
         {{btVector3(-4,-4,0),btVector3(4,4,0),btVector3(-4,4,0)}}
     };
@@ -35,7 +35,7 @@ int main()
     using namespace MWPhysics::Btw229;
     try
     {
-        auto simulation=CorpseWorld::create(body,floor,btVector3(0,-.28,0));
+        auto simulation=CorpseWorld::create(body,floorMesh,btVector3(0,-.28,0));
         require(bool(simulation)&&simulation->size()==11,"rig not created");
         std::vector<btVector3> parentFrames,childFrames;
         const auto initial=simulation->transform(0).getOrigin();
@@ -65,21 +65,21 @@ int main()
         std::vector<std::unique_ptr<CorpseWorld>> active;
         for(unsigned i=0;i<CorpseWorld::maxActive;++i)
         {
-            auto world=CorpseWorld::create(body,floor,btVector3(0,0,0));
+            auto world=CorpseWorld::create(body,floorMesh,btVector3(0,0,0));
             require(bool(world),"active slot lost");active.push_back(std::move(world));
         }
-        require(!CorpseWorld::available()&&!CorpseWorld::create(body,floor,btVector3(0,0,0)),"active budget exceeded");
+        require(!CorpseWorld::available()&&!CorpseWorld::create(body,floorMesh,btVector3(0,0,0)),"active budget exceeded");
         active.pop_back();
         require(CorpseWorld::available(),"destroyed world did not release its budget");
         active.clear();
         std::cout<<"PASS bounded simultaneous physics and complete body/constraint cleanup\n";
 
         auto broken=body;broken[1].parent=2;
-        require(!CorpseWorld::create(broken,floor,btVector3(0,0,0)),"invalid hierarchy accepted");
+        require(!CorpseWorld::create(broken,floorMesh,btVector3(0,0,0)),"invalid hierarchy accepted");
         require(!CorpseWorld::create(body,{},btVector3(0,0,0)),"missing static surface accepted");
-        auto invalid=floor;invalid[0][1]=invalid[0][0];
+        auto invalid=floorMesh;invalid[0][1]=invalid[0][0];
         require(!CorpseWorld::create(body,invalid,btVector3(0,0,0)),"degenerate triangle accepted");
-        simulation=CorpseWorld::create(body,floor,btVector3(0,0,0));
+        simulation=CorpseWorld::create(body,floorMesh,btVector3(0,0,0));
         require(bool(simulation),"valid fixture failed");
         require(!simulation->step(std::numeric_limits<btScalar>::quiet_NaN())&&!simulation->valid(),"NaN timestep accepted");
         std::cout<<"PASS malformed/unsupported poses and non-finite timesteps fail closed to native presentation\n";
