@@ -389,6 +389,8 @@ customEventHooks.registerHandler('OnServerPostInit',function()
  local previous=load(FILE).generation
  -- LuaJIT can repeat its initial PRNG sequence after a same-second restart.
  if type(previous)=='number' and previous%1==0 and previous>=1 and previous<2147483647 then generation=previous+1 end
- requests={};flush();timer=tes3mp.CreateTimer('BTWBoostyTick86',2000);tes3mp.StartTimer(timer)
+ requests={};flush()
+ if type(timer)~='number' or timer<0 then timer=tes3mp.CreateTimer('BTWBoostyTick86',2000)end
+ assert(type(timer)=='number'and timer>=0,'Boosty timer allocation failed');tes3mp.StartTimer(timer)
 end)
 return M

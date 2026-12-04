@@ -5,6 +5,7 @@
 -- legacy auction/Boosty or second resurrection system is loaded here.
 -- Second Life must register before the optional Healer bleedout fallback.
 require("custom.btwSecurityGate")
+require("custom.btwTimerCompat230").Install()
 require("custom.DataManager")
 require("custom.DecorateScript")
 require("custom.kanaHousing")

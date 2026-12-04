@@ -327,13 +327,22 @@ local function sync(pid,s)
     tes3mp.SendClientScriptGlobal(pid,false,false)
 end
 local function stopTimer(s)
-    if s.timer~=0 and tes3mp.StopTimer then pcall(tes3mp.StopTimer,s.timer) end
+    if s.timer~=0 then
+        local runtime=rawget(_G,"BTWTimerCompat230")
+        if runtime then runtime.Retire(s.timer) elseif tes3mp.StopTimer then pcall(tes3mp.StopTimer,s.timer) end
+    end
     s.timer=0;s.leaseToken=0
 end
 local function armLease(pid,s)
     leaseSerial=leaseSerial%2000000000+1;s.leaseToken=leaseSerial
-    s.timer=tes3mp.CreateTimerEx("BTWNecromancerLease44",500,"ii",pid,s.leaseToken)
-    tes3mp.StartTimer(s.timer)
+    local runtime=rawget(_G,"BTWTimerCompat230")
+    if runtime and runtime.installed then
+        s.timer=runtime.Once("BTWNecromancerLease44",500,"ii",pid,s.leaseToken)
+    else
+        s.timer=tes3mp.CreateTimerEx("BTWNecromancerLease44",500,"ii",pid,s.leaseToken)
+        if type(s.timer)=="number" and s.timer>=0 then tes3mp.StartTimer(s.timer) end
+    end
+    if type(s.timer)~="number" or s.timer<0 then s.timer=0;s.leaseToken=0 end
 end
 function M.ResetAggression(pid,reason)
     local s=states[pid];if not s then s=state(pid) end

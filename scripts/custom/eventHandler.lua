@@ -406,32 +406,79 @@ eventHandler.InitializeDefaultHandlers = function()
 
 end
  -- ========== АВТОЛОГИН ПО IP (с задержкой 3 секунды) ==========
-function DelayedAutoLogin(pid, accountName)
-    if Players[pid] == nil then
-        return
+-- RC230: account-local failure and lifecycle helpers. No change to login policy.
+local autoLoginSerial230=0
+local disconnectSeen230={}
+local function report230(operation,pid)
+    if tes3mp and type(tes3mp.LogMessage)=="function" then
+        pcall(tes3mp.LogMessage,3,"[BTW230 lifecycle] "..operation.." pid="..tostring(pid))
     end
-    if Players[pid].accountName ~= accountName then
-        return
-    end
-    if Players[pid]:IsLoggedIn() then
-        return
-    end
-    if Players[pid].autoLoginTimerId then
-        Players[pid].autoLoginTimerId = nil
-        Players[pid]:FinishLogin()
-        Players[pid]:Message(config.chatWindowInstructions)
-        if not WorldInstance:HasRunStartupScripts() then
-           Players[pid]:Message(config.startupScriptsInstructions)
+end
+local function safe230(label,pid,fn,...)
+    if type(fn)~="function" then report230(label,pid);return false end
+    local ok,result=pcall(fn,...)
+    if not ok then report230(label,pid) end
+    return ok,result
+end
+local function retire230(id)
+    if id==nil then return end
+    local timer=rawget(_G,"BTWTimerCompat230")
+    if timer then timer.Retire(id) elseif tes3mp.StopTimer then pcall(tes3mp.StopTimer,id) end
+end
+local function rejectAccount230(p,pid,label)
+    report230(label,pid)
+    if Players and Players[pid]==p and p then
+        p._btwLoadFailed230=true;p.loggedIn=false
+        if not p._btwNameGuardRejected then
+            if tes3mp.SendMessage then pcall(tes3mp.SendMessage,pid,"Не удалось безопасно загрузить персонажа. Обратитесь к администратору.\n",false) end
+            if tes3mp.Kick then pcall(tes3mp.Kick,pid) end
         end
     end
+    return false
+end
+local function loadAccount230(pid)
+    local p=Players and Players[pid]
+    if not p then return false end
+    local ok,result=safe230("account read failed",pid,p.LoadFromDrive,p)
+    if not ok or result==false or Players[pid]~=p or p._btwNameGuardRejected or type(p.data)~="table" then
+        return rejectAccount230(p,pid,"account unavailable")
+    end
+    for _,field in ipairs({"login","settings","character","stats","attributes","skills","location","inventory","equipment","spellbook"}) do
+        if type(p.data[field])~="table" then return rejectAccount230(p,pid,"invalid account document") end
+    end
+    if type(p.data.login.passwordSalt)~="string" or type(p.data.login.passwordHash)~="string" or
+        (p.data.timestamps~=nil and type(p.data.timestamps)~="table") or
+        (p.data.ipAddresses~=nil and type(p.data.ipAddresses)~="table") then
+        return rejectAccount230(p,pid,"invalid account document")
+    end
+    p._btwLoadFailed230=nil
+    return true
+end
+local function finishLogin230(pid)
+    local p=Players and Players[pid]
+    if not p or p._btwLoadFailed230 or p._btwNameGuardRejected then return false end
+    local ok,result=safe230("login initialization failed",pid,p.FinishLogin,p)
+    if not ok then return rejectAccount230(p,pid,"login initialization failed") end
+    return result~=false and Players[pid]==p and not p._btwNameGuardRejected and p:IsLoggedIn()
+end
+function DelayedAutoLogin(pid,accountName,generation)
+    local p=Players and Players[pid]
+    if not p or p.accountName~=accountName or p.autoLoginGeneration230~=generation or
+        not p.autoLoginTimerId or p:IsLoggedIn() then return end
+    retire230(p.autoLoginTimerId);p.autoLoginTimerId=nil;p.autoLoginGeneration230=nil
+    if not finishLogin230(pid) then return end
+    p:Message(config.chatWindowInstructions)
+    if not WorldInstance:HasRunStartupScripts() then p:Message(config.startupScriptsInstructions) end
 end
  -- ========== АВТОЛОГИН ПО IP (OnPlayerConnect) ==========
 eventHandler.OnPlayerConnect = function(pid, playerName)
+    disconnectSeen230[pid]=nil
     Players[pid] = Player(pid, playerName)
+    local connection230=Players[pid]
     Players[pid].name = playerName
     logicHandler.SetCellAuthorityPlayerInvalid(pid, false)
     local eventStatus = customEventHooks.triggerValidators("OnPlayerConnect", {pid})
-    if eventStatus.validDefaultHandler then 
+    if eventStatus.validDefaultHandler and Players[pid]==connection230 then
         -- Отправьте запись экземпляра ячейки возрождения сейчас, чтобы она успела прибыть.
         if config.useInstancedSpawn == true and config.instancedSpawn ~= nil then
             spawnUsed = tableHelper.shallowCopy(config.instancedSpawn)
@@ -508,7 +555,7 @@ eventHandler.OnPlayerConnect = function(pid, playerName)
         end
         -- ========== АВТОЛОГИН ПО IP (с задержкой 1 секунды) ==========
         if Players[pid]:HasAccount() then
-		    Players[pid]:LoadFromDrive()
+		    if not loadAccount230(pid) then return end
             local currentIp = tes3mp.GetIP(pid)
             local knownIps = Players[pid].data.ipAddresses or {}
             local ipAlreadyKnown = false
@@ -527,9 +574,14 @@ eventHandler.OnPlayerConnect = function(pid, playerName)
                     return
                 end
                 -- Автологин с задержкой 3 секунды для полной прогрузки персонажа
-                local autoLoginTimerId = tes3mp.CreateTimerEx("DelayedAutoLogin", time.seconds(1), "is", pid, Players[pid].accountName)
-                tes3mp.StartTimer(autoLoginTimerId)
+                autoLoginSerial230=autoLoginSerial230%2147483646+1
+                Players[pid].autoLoginGeneration230=autoLoginSerial230
+                local autoLoginTimerId = tes3mp.CreateTimerEx("DelayedAutoLogin", time.seconds(1), "isi", pid, Players[pid].accountName,autoLoginSerial230)
+                if type(autoLoginTimerId)~="number" or autoLoginTimerId<0 then
+                    Players[pid].autoLoginGeneration230=nil;guiHelper.ShowLogin(pid);return
+                end
                 Players[pid].autoLoginTimerId = autoLoginTimerId
+                tes3mp.StartTimer(autoLoginTimerId)
                 tes3mp.SendMessage(pid, color.Green .. "Загрузка персонажа...\n", false)
                 return
             else
@@ -549,178 +601,113 @@ eventHandler.OnPlayerConnect = function(pid, playerName)
 end
 
 eventHandler.OnPlayerDisconnect = function(pid)
-    -- ============================================================
-    -- 1. Безопасное имя для чата и логов
-    -- ============================================================
-    local playerName = "Игрок"
-    if Players[pid] and Players[pid].name then
-        playerName = Players[pid].name
-        DisconnectedPlayers[pid] = playerName
-    end
+    if disconnectSeen230[pid] then return end
+    disconnectSeen230[pid]=true
+    local p=Players and Players[pid]
+    local name=p and tostring(p.name or p.accountName or "Игрок") or "Игрок"
+    if DisconnectedPlayers then DisconnectedPlayers[pid]=name end
+    if p and tes3mp.SendMessage then pcall(tes3mp.SendMessage,pid,color.Green..name.." вышел из игры.\n",true) end
 
-    local message = color.Green .. playerName .. " вышел из игры.\n"
-    tes3mp.SendMessage(pid, message, true)
-
-    -- Сразу чистим, чтобы не копилось и не попадало в следующий вход
-    DisconnectedPlayers[pid] = nil
-
-    -- ============================================================
-    -- 2. Очистка pidsByIpAddress, если IP уже невалиден
-    -- ============================================================
-    if tes3mp.GetIP(pid) == "UNASSIGNED_SYSTEM_ADDRESS" then
-        for ipAddress, pids in pairs(pidsByIpAddress) do
-            if tableHelper.containsValue(pids, pid) then
-                tableHelper.removeValue(pids, pid)
+    -- Release the transient connection state even for rejected/nonlogged
+    -- accounts and even when an optional custom cleanup callback failed.
+    if pidsByIpAddress then
+        for address,visitors in pairs(pidsByIpAddress) do
+            if type(visitors)=="table" then
+                tableHelper.removeValue(visitors,pid)
+                if not next(visitors) then pidsByIpAddress[address]=nil end
             end
         end
     end
+    local status=customEventHooks.makeEventStatus(true,true)
+    if p then
+        for _,field in ipairs({"autoLoginTimerId","loginTimerId","resurrectTimerId"}) do
+            retire230(p[field]);p[field]=nil
+        end
+        p.autoLoginGeneration230=nil
+        safe230("invalidate authority",pid,logicHandler.SetCellAuthorityPlayerInvalid,pid,true)
+        local logged=p:IsLoggedIn()
+        if logged then status=customEventHooks.triggerValidators("OnPlayerDisconnect",{pid}) end
+        if logged and status.validDefaultHandler and not p._btwLoadFailed230 and not p._btwNameGuardRejected then
+            local saveOk=true
+            local timestamps=type(p.data)=="table" and p.data.timestamps
+            if type(timestamps)=="table" and type(timestamps.lastLogin)=="number" then
+                timestamps.lastDisconnect=os.time()
+                timestamps.lastSessionDuration=math.max(0,os.time()-timestamps.lastLogin)
+            else saveOk=false;report230("invalid session timestamps",pid) end
+            if not safe230("active spell cleanup",pid,p.UpdateActiveSpellTimes,p) then saveOk=false end
+            if not safe230("summon cleanup",pid,p.DeleteSummons,p) then saveOk=false end
+            if p.confiscationTargetName then
+                local ok,target=safe230("confiscation cleanup",pid,logicHandler.GetPlayerByName,p.confiscationTargetName)
+                if ok and target then safe230("release confiscation",pid,target.SetConfiscationState,target,false) end
+                p.confiscationTargetName=nil
+            end
+            local ok,cellPacket=safe230("read final cell",pid,packetReader.GetPlayerPacketTables,pid,"PlayerCellChange")
+            if ok and type(cellPacket)=="table" and type(cellPacket.location)=="table" and
+                type(cellPacket.location.cell)=="string" and cellPacket.location.cell~="" then
+                if not safe230("save final cell",pid,p.SaveCell,p,cellPacket) then saveOk=false end
+            end
+            local readOk,statsPacket=safe230("read final stats",pid,packetReader.GetPlayerPacketTables,pid,"PlayerStatsDynamic")
+            local validStats=readOk and type(statsPacket)=="table" and type(statsPacket.stats)=="table"
+            if validStats then
+                for _,field in ipairs({"healthBase","healthCurrent","magickaBase","magickaCurrent","fatigueBase","fatigueCurrent"}) do
+                    local value=statsPacket.stats[field]
+                    if type(value)~="number" or value~=value or math.abs(value)==math.huge then validStats=false;break end
+                end
+            end
+            if validStats and not safe230("save final stats",pid,p.SaveStatsDynamic,p,statsPacket) then saveOk=false end
+            -- A missing final packet does not replace the last valid saved
+            -- values. A failed data mutation must not persist a broken record.
+            if saveOk then safe230("save player",pid,p.SaveToDrive,p) end
+        end
 
-    -- ============================================================
-    -- 3. Основная логика — только если игрок ещё существует
-    -- ============================================================
-    if Players[pid] == nil then
-        -- Pid уже вычищен (например, киком за IP-лимит). Идём в хвост.
-        if tableHelper.isEmpty(Players) then
-            WorldInstance:SaveToDrive()
-            for _, recordStore in pairs(RecordStores) do
-                recordStore:DeleteUnlinkedRecords()
-                recordStore:SaveToDrive()
+        local cells={}
+        for _,description in pairs(p.cellsLoaded or {}) do cells[#cells+1]=description end
+        for _,description in ipairs(cells) do
+            local cellStatus=customEventHooks.triggerValidators("OnCellUnload",{pid,description})
+            if cellStatus.validDefaultHandler then safe230("unload cell",pid,logicHandler.UnloadCellForPlayer,pid,description) end
+            local cell=LoadedCells and LoadedCells[description]
+            if cell and type(cell.visitors)=="table" and tableHelper.containsValue(cell.visitors,pid) then
+                safe230("remove stale visitor",pid,cell.RemoveVisitor,cell,pid)
+            end
+            customEventHooks.triggerHandlers("OnCellUnload",cellStatus,{pid,description})
+        end
+        safe230("release authority",pid,logicHandler.ReleaseCellAuthorityForPlayer,pid,"player disconnected")
+        if WorldInstance and type(WorldInstance.storedRegions)=="table" then
+            local regions={}
+            for region,info in pairs(WorldInstance.storedRegions) do
+                if type(info)=="table" and type(info.visitors)=="table" and tableHelper.containsValue(info.visitors,pid) then regions[#regions+1]=region end
+            end
+            for _,region in ipairs(regions) do
+                local ok=safe230("unload region",pid,logicHandler.UnloadRegionForPlayer,pid,region)
+                local info=WorldInstance.storedRegions[region]
+                if not ok and info and type(info.visitors)=="table" and tableHelper.containsValue(info.visitors,pid) then
+                    safe230("remove stale region visitor",pid,WorldInstance.RemoveRegionVisitor,WorldInstance,pid,region)
+                end
             end
         end
-        return
+        safe230("destroy player runtime",pid,p.Destroy,p)
+        if Players[pid]==p then Players[pid]=nil end
     end
-
-    -- 3.1. Отмена таймера автологина
-    if Players[pid].autoLoginTimerId then
-        pcall(tes3mp.StopTimer, Players[pid].autoLoginTimerId)
-        Players[pid].autoLoginTimerId = nil
-    end
-
-    -- 3.2. Помечаем pid невалидным для authority до очистки
-    logicHandler.SetCellAuthorityPlayerInvalid(pid, true)
-
-    -- ============================================================
-    -- 4. Валидаторы OnPlayerDisconnect (кастомные моды)
-    -- ============================================================
-    local eventStatus = customEventHooks.makeEventStatus(true, true)
-    if Players[pid]:IsLoggedIn() then
-        eventStatus = customEventHooks.triggerValidators("OnPlayerDisconnect", {pid})
-    end
-
-    -- ============================================================
-    -- 5. Default handler — только если валидаторы разрешили
-    -- ============================================================
-    if Players[pid]:IsLoggedIn() and eventStatus.validDefaultHandler then
-
-        -- 5.1. Убираем pid из pidsByIpAddress
-        local ipAddress = Players[pid].ipAddress
-        if ipAddress ~= nil
-           and pidsByIpAddress[ipAddress] ~= nil
-           and tableHelper.containsValue(pidsByIpAddress[ipAddress], pid) then
-            tableHelper.removeValue(pidsByIpAddress[ipAddress], pid)
-        end
-
-        -- 5.2. Таймстемпы сессии
-        Players[pid].data.timestamps.lastDisconnect = os.time()
-        Players[pid].data.timestamps.lastSessionDuration =
-            os.time() - Players[pid].data.timestamps.lastLogin
-
-        -- 5.3. Спеллбук/призывы
-        Players[pid]:UpdateActiveSpellTimes()
-        Players[pid]:DeleteSummons()
-
-        -- 5.4. Снятие состояния конфискации (targetPlayer мог отключиться раньше)
-        if Players[pid].confiscationTargetName ~= nil then
-            local targetName = Players[pid].confiscationTargetName
-            local targetPlayer = logicHandler.GetPlayerByName(targetName)
-            if targetPlayer ~= nil then
-                targetPlayer:SetConfiscationState(false)
-            end
-            Players[pid].confiscationTargetName = nil
-        end
-
-        -- 5.5. Сохранение ячейки — БЕЗОПАСНО
-        --     GetCell при дисконнекте может вернуть nil — пропускаем SaveCell,
-        --     иначе Cell(nil) упадёт в base.lua:20.
-        local cellPacket = packetReader.GetPlayerPacketTables(pid, "PlayerCellChange")
-        if cellPacket ~= nil
-           and cellPacket.location ~= nil
-           and type(cellPacket.location.cell) == "string"
-           and cellPacket.location.cell ~= "" then
-            Players[pid]:SaveCell(cellPacket)
-        else
-            tes3mp.LogAppend(enumerations.log.WARN,
-                "- Skipping SaveCell for " .. playerName .. " (empty cell at disconnect)")
-        end
-
-        -- 5.6. Сохранение stats (здесь nil не бывает — структура статична)
-        Players[pid]:SaveStatsDynamic(
-            packetReader.GetPlayerPacketTables(pid, "PlayerStatsDynamic"))
-
-        -- 5.7. Запись игрока на диск
-        Players[pid]:SaveToDrive()
-
-        -- 5.8. Выгрузка загруженных ячеек
-        local cellsLoadedSnapshot = {}
-        for _, loadedCellDescription in pairs(Players[pid].cellsLoaded) do
-            table.insert(cellsLoadedSnapshot, loadedCellDescription)
-        end
-
-        for _, loadedCellDescription in ipairs(cellsLoadedSnapshot) do
-            local cellEventStatus = customEventHooks.triggerValidators(
-                "OnCellUnload", {pid, loadedCellDescription})
-
-            if cellEventStatus.validDefaultHandler then
-                logicHandler.UnloadCellForPlayer(pid, loadedCellDescription)
-            end
-
-            -- ВАЖНО: handlers вызываем всегда, даже если default заблокирован
-            customEventHooks.triggerHandlers("OnCellUnload", cellEventStatus,
-                {pid, loadedCellDescription})
-        end
-
-        -- 5.9. Финальная чистка authority (на случай, если ячейка не была в cellsLoaded)
-        logicHandler.ReleaseCellAuthorityForPlayer(pid, "authority disconnected or logged out")
-
-        -- 5.10. Выгрузка всех регионов, где игрок мог остаться
-        --      (а не только текущего — иначе тысячи "SendWorldWeather not found")
-        if Players[pid].data.location.regionName ~= nil then
-            logicHandler.UnloadRegionForPlayer(pid, Players[pid].data.location.regionName)
-        end
-        for regionName, regionData in pairs(WorldInstance.storedRegions or {}) do
-            if regionData.visitors ~= nil
-               and tableHelper.containsValue(regionData.visitors, pid) then
-                WorldInstance:RemoveRegionVisitor(pid, regionName)
-            end
-        end
-
-        -- 5.11. Уничтожение объекта игрока
-        Players[pid]:Destroy()
-        Players[pid] = nil
-    end
-
-    -- ============================================================
-    -- 6. Хендлеры всегда вызываются, даже если default handler заблокирован
-    --    (иначе моды, ожидающие OnPlayerDisconnect, не получат событие)
-    -- ============================================================
-    customEventHooks.triggerHandlers("OnPlayerDisconnect", eventStatus, {pid})
-
-    -- ============================================================
-    -- 7. Если сервер опустел — сохраняем мир и рекорд-сторы
-    -- ============================================================
-    if tableHelper.isEmpty(Players) then
-        WorldInstance:SaveToDrive()
-        for _, recordStore in pairs(RecordStores) do
-            recordStore:DeleteUnlinkedRecords()
-            recordStore:SaveToDrive()
+    customEventHooks.triggerHandlers("OnPlayerDisconnect",status,{pid})
+    if DisconnectedPlayers then DisconnectedPlayers[pid]=nil end
+    -- Save once for the actual last departing connection, not for duplicate
+    -- disconnect callbacks or a PID that never had a Player object.
+    if p and Players and not next(Players) and WorldInstance then
+        safe230("save world",pid,WorldInstance.SaveToDrive,WorldInstance)
+        for _,store in pairs(RecordStores or {}) do
+            safe230("clean record store",pid,store.DeleteUnlinkedRecords,store)
+            safe230("save record store",pid,store.SaveToDrive,store)
         end
     end
 end
 
 eventHandler.OnGUIAction = function(pid, idGui, data)
     if Players[pid] ~= nil then
+        local connection230=Players[pid]
+        local missingData230=data==nil
         data = tostring(data) -- data can be numeric, but we should convert it to a string
         local eventStatus = customEventHooks.triggerValidators("OnGUIAction", {pid, idGui, data})
+        if Players[pid]~=connection230 then return false end
         if eventStatus.validDefaultHandler then
           if Players[pid]:IsLoggedIn() then
 			if idGui == guiHelper.ID.CHAT_GLOBAL then
@@ -741,7 +728,14 @@ eventHandler.OnGUIAction = function(pid, idGui, data)
                     local targetPlayer = logicHandler.GetPlayerByName(targetName)
                     -- Because the window's item index starts from 0 while the Lua table for
                     -- inventories starts from 1, adjust the former here
-                    local inventoryItemIndex = data + 1
+                    local selected=tonumber(data)
+                    if not targetPlayer or not targetPlayer.data or type(targetPlayer.data.inventory)~="table" or
+                        not selected or selected<0 or selected%1~=0 then
+                        if targetPlayer then safe230("release confiscation",pid,targetPlayer.SetConfiscationState,targetPlayer,false) end
+                        Players[pid].confiscationTargetName=nil
+                        return false
+                    end
+                    local inventoryItemIndex = selected + 1
                     local item = targetPlayer.data.inventory[inventoryItemIndex]
                     if item ~= nil then
                         inventoryHelper.addItem(Players[pid].data.inventory, item.refId, item.count, item.charge, item.enchantmentCharge, item.soul)
@@ -765,9 +759,13 @@ eventHandler.OnGUIAction = function(pid, idGui, data)
                     targetPlayer:QuicksaveToDrive()
                     Players[pid].confiscationTargetName = nil
                 elseif idGui == config.customMenuIds.menuHelper and Players[pid].currentCustomMenu ~= nil then
-                    local buttonIndex = tonumber(data) + 1
+                    local selected=tonumber(data)
+                    if not selected or selected<0 or selected%1~=0 or type(Players[pid].displayedMenuButtons)~="table" then return false end
+                    local buttonIndex = selected + 1
                     local buttonPressed = Players[pid].displayedMenuButtons[buttonIndex]
+                    if buttonPressed==nil then return false end
                     local destination = menuHelper.GetButtonDestination(pid, buttonPressed)
+                    if type(destination)~="table" then return false end
                     Players[pid].previousCustomMenu = Players[pid].currentCustomMenu
                     menuHelper.ProcessEffects(pid, destination.effects)
                     if destination.targetMenu ~= nil then
@@ -777,13 +775,13 @@ eventHandler.OnGUIAction = function(pid, idGui, data)
                 end
             else
                 if idGui == guiHelper.ID.LOGIN then
-                    if data == nil then
+                    if missingData230 then
 					    message = color.Red .. "Неверный пароль!\n"
                         Players[pid]:Message(message)
                         guiHelper.ShowLogin(pid)
                         return
                     end
-                    Players[pid]:LoadFromDrive()
+                    if not loadAccount230(pid) then return false end
                     local passwordSalt = Players[pid].data.login.passwordSalt
                     if Players[pid].data.login.passwordHash ~= tes3mp.GetSHA256Hash(data .. passwordSalt) then
 					    message = color.Red .. "Неверный пароль!\n"
@@ -798,7 +796,7 @@ eventHandler.OnGUIAction = function(pid, idGui, data)
                         Players[pid]:Message(Players[pid].accountName .. "Вы натворили что-то не очень хорошее.\n")
                         tes3mp.BanAddress(tes3mp.GetIP(pid))
                     else
-                        Players[pid]:FinishLogin()
+                        if not finishLogin230(pid) then return false end
                         message = color.Green .. "Вы успешно зашли в игру.\n" .. config.chatWindowInstructions
                         Players[pid]:Message(message)
                         if WorldInstance:HasRunStartupScripts() == false then
@@ -807,11 +805,14 @@ eventHandler.OnGUIAction = function(pid, idGui, data)
                     end
                 elseif idGui == guiHelper.ID.REGISTER then
                     if Players[pid]:HasAccount() then
-                        table.insert(banList.ipAddresses, ipAddress)
-                        SaveBanList()
-                        tes3mp.BanAddress(tes3mp.GetIP(pid))
+                        local address=tes3mp.GetIP(pid)
+                        if type(address)=="string" and address~="" and address~="UNASSIGNED_SYSTEM_ADDRESS" then
+                            table.insert(banList.ipAddresses,address)
+                            SaveBanList()
+                            tes3mp.BanAddress(address)
+                        else tes3mp.Kick(pid) end
                         return
-                    elseif data == nil then
+                    elseif missingData230 then
                         Players[pid]:Message("Введите пароль от учетной записи...\n")
                         guiHelper.ShowRegister(pid)
                         return
@@ -2059,6 +2060,7 @@ end
 
 eventHandler.OnDeathTimeExpiration = function(pid, accountName)
     if Players[pid] ~= nil and Players[pid]:IsLoggedIn() and Players[pid].accountName == accountName then
+        retire230(Players[pid].resurrectTimerId);Players[pid].resurrectTimerId=nil
         local eventStatus = customEventHooks.triggerValidators("OnDeathTimeExpiration", {pid})
         if eventStatus.validDefaultHandler then
             Players[pid]:Resurrect()

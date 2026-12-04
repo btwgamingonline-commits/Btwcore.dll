@@ -68,7 +68,11 @@ local lang = {
 local HealMethod = {}
 local bleedoutTimers, bleedoutOwners = {}, {}
 local function stopBleedout(pid)
-    if bleedoutTimers[pid] ~= nil then tes3mp.StopTimer(bleedoutTimers[pid]) end
+    if bleedoutTimers[pid] ~= nil then
+        local runtime=rawget(_G,"BTWTimerCompat230")
+        if runtime then runtime.Retire(bleedoutTimers[pid]) elseif tes3mp.StopTimer then tes3mp.StopTimer(bleedoutTimers[pid]) end
+        bleedoutTimers[pid]=nil
+    end
     bleedoutOwners[pid] = nil
 end
 
@@ -396,8 +400,10 @@ HealMethod.SetPlayerDowned = function(pid, timeRemaining)
         bleedoutOwners[pid] = Players[pid]
         if timerId == nil then
             timerId = tes3mp.CreateTimerEx("BleedoutTick", time.seconds(1), "i", pid)
-            bleedoutTimers[pid] = timerId
-            tes3mp.StartTimer(timerId)
+            if type(timerId)=="number" and timerId>=0 then
+                bleedoutTimers[pid] = timerId
+                tes3mp.StartTimer(timerId)
+            end
         else
             tes3mp.RestartTimer(timerId, time.seconds(1))
         end

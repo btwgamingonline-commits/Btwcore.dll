@@ -1,4 +1,5 @@
 require("custom.btwSecurityGate")
+require("custom.btwTimerCompat230").Install()
 require("custom.DataManager")
 require("custom.DecorateScript")
 require("custom.kanaHousing")

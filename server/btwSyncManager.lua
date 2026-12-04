@@ -20,6 +20,11 @@ local function isValidPlayer(pid)
     return pid ~= nil and Players ~= nil and Players[pid] ~= nil and Players[pid]:IsLoggedIn()
 end
 
+local function stickyAuthority()
+    return type(logicHandler)=="table" and type(logicHandler.IsCellAuthorityValid)=="function" and
+        type(logicHandler.ReassignCellAuthority)=="function"
+end
+
 local function getVisitorPing(cache, pid)
     if cache[pid] == nil then
         if not isValidPlayer(pid) then
@@ -52,6 +57,23 @@ end
 function BTWSyncManager.Rebalance()
     if cfg("enabled", true) ~= true or LoadedCells == nil then
         return 0
+    end
+
+    -- The current BTW logicHandler already owns authority on load, unload,
+    -- disconnect and resurrection. Never take a healthy actor owner away
+    -- from it for latency reasons. Explicit repair remains available.
+    if stickyAuthority() then
+        local switches=0
+        for description,cell in pairs(LoadedCells) do
+            if cell and cell.isResetting~=true then
+                local current=cell:GetAuthority()
+                if not logicHandler.IsCellAuthorityValid(description,current) then
+                    local replacement=logicHandler.ReassignCellAuthority(description,nil,"explicit BTW authority repair")
+                    if replacement~=current then switches=switches+1 end
+                end
+            end
+        end
+        return switches
     end
 
     for name in pairs(BTWSyncManager.lastSwitchAt) do
@@ -96,6 +118,12 @@ function BTWSyncManager.Initialize()
         return
     end
 
+    if stickyAuthority() then
+        BTWSyncManager.initialized=true
+        BTWSyncManager.mode="event"
+        return
+    end
+
     local timerId = tes3mp.CreateTimer(
         "BTWSyncRebalanceTimer",
         time.seconds(cfg("authorityRecheckSeconds", 5)))
@@ -103,6 +131,7 @@ function BTWSyncManager.Initialize()
     BTWSyncManager.timerId = timerId
     tes3mp.StartTimer(timerId)
     BTWSyncManager.initialized = true
+    BTWSyncManager.mode = "legacy"
 end
 
 function BTWSyncManager.Shutdown()
@@ -113,6 +142,7 @@ function BTWSyncManager.Shutdown()
         tes3mp.FreeTimer(timerId)
     end
     BTWSyncManager.initialized = false
+    BTWSyncManager.mode = nil
 end
 
 function BTWSyncRebalanceTimer()

@@ -1,13 +1,23 @@
-name: BTW 230 - exact Lua source audit and baseline regressions
+name: BTW 230 - Lua compatibility, native-host regressions and verified update
 on:
   push:
     branches: [btwcore-230-server-stability]
     paths:
+      - 'scripts/**'
+      - 'server/**'
+      - 'server_install/scripts/**'
       - 'tools/audit_server230.py'
+      - 'tools/test_server230.py'
+      - 'tools/install_server_lua230.py'
+      - 'tools/package_server230.py'
+      - 'engine/test_timer_compat230.py'
+      - 'engine/tests/timer_compat230.lua'
+      - 'docs/SERVER230_INSTALL_RU.md'
       - '.github/workflows/server230-audit.yml'
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   source-audit:
     runs-on: ubuntu-22.04
@@ -15,19 +25,44 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: python -m pip install lupa==2.8
       - name: Parse actual Lua sources and inventory require, callback and API conflicts
-        run: python tools/audit_server230.py --output "$RUNNER_TEMP/server-audit.json" --source-snapshot "$RUNNER_TEMP/BTW230_server_audit_sources.zip"
+        run: |
+          python tools/audit_server230.py --output "$RUNNER_TEMP/server-audit.json"
+          python -c 'import json,os; a=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"server-audit.json"))); assert not a["syntax_failures"], a["syntax_failures"]'
+      - name: Full existing regressions and new lifecycle fixtures
+        run: |
+          set -o pipefail
+          python tools/test_full225.py | tee "$RUNNER_TEMP/full225-tests.txt"
+          python tools/test_hotfix226.py | tee "$RUNNER_TEMP/hotfix226-tests.txt"
+          python tools/test_engine227.py | tee "$RUNNER_TEMP/engine227-tests.txt"
+          python tools/test_server230.py | tee "$RUNNER_TEMP/stability230-tests.txt"
+      - uses: actions/download-artifact@v4
+        with:
+          name: BTW230_TES3MP081_Linux_Server_Reference
+          run-id: 47427185668
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/reference230
+      - name: Run compatibility Lua on the previously compiled dedicated host
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends libluajit-5.1-2 libboost-filesystem1.74.0 libboost-program-options1.74.0
+          (cd "$RUNNER_TEMP/reference230" && sha256sum -c SHA256SUMS.txt)
+          set -o pipefail
+          python engine/test_timer_compat230.py "$RUNNER_TEMP/reference230" | tee "$RUNNER_TEMP/native-compat230-tests.txt"
+      - name: Create variant-aware update and verify installer on a disposable server copy
+        run: |
+          python tools/package_server230.py --base 55a07a2998c82e8926b7ab4a187fc17e4d27476a --output "$RUNNER_TEMP/BTW230_Server_Lua_Update.zip" --audit "$RUNNER_TEMP/server-audit.json" --self-test
       - uses: actions/upload-artifact@v4
         with:
-          name: BTW230_audit_sources
+          name: BTW230_Server_Lua_Update
           path: |
             ${{ runner.temp }}/server-audit.json
-            ${{ runner.temp }}/BTW230_server_audit_sources.zip
+            ${{ runner.temp }}/BTW230_Server_Lua_Update.zip
+            ${{ runner.temp }}/*-tests.txt
           if-no-files-found: error
-      - name: Baseline full offline regressions on the exact repository
-        run: python tools/test_full225.py

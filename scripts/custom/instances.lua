@@ -4,6 +4,38 @@ local teamGroup = require("custom.teamGroup")
 local summonedCreatures = {}
 local playerInstanceInfo = {}   -- [pid] = { instanceId, groupKey, instancedCell } музыка
 local invitationTimers = {}   -- [targetPid] = timerId
+local invitationTokens230 = {}
+local timerSerial230=0
+local function nextTimerToken230()
+    timerSerial230=timerSerial230%2147483646+1
+    return timerSerial230
+end
+local function retireTimer230(id)
+    if id==nil then return end
+    local timers=rawget(_G,"BTWTimerCompat230")
+    if timers then timers.Retire(id) elseif tes3mp.StopTimer then pcall(tes3mp.StopTimer,id) end
+end
+local function startTimer230(callback,delay,types,...)
+    local id=tes3mp.CreateTimerEx(callback,delay,types,...)
+    if type(id)~="number" or id<0 then return nil end
+    tes3mp.StartTimer(id);return id
+end
+local function onceTimer230(callback,delay,types,...)
+    local timers=rawget(_G,"BTWTimerCompat230")
+    if timers and timers.installed then
+        local id=timers.Once(callback,delay,types,...)
+        return type(id)=="number" and id>=0 and id or nil
+    end
+    return startTimer230(callback,delay,types,...)
+end
+local function liveOwner230(pid,owner)
+    return owner~=nil and Players[pid]==owner and owner:IsLoggedIn()
+end
+local function captureOwners230(participants)
+    local owners={}
+    for pid in pairs(participants or {}) do if Players[pid] then owners[pid]=Players[pid] end end
+    return owners
+end
 local sphereDropSpells = {    -- Шанс дропа сфер с обычных мобов
     ["o_s_sphere_1"] = 5,     -- +5%
     ["o_s_sphere_2"] = 10,
@@ -311,6 +343,7 @@ local function TeleportParticipants(instanceId, participants)
     end
     local instancedCell = GetInstancedCell(instanceId, inst.startCell, groupKey)
     local powerLevel = GetGroupPowerLevel(finalParticipants)
+    if pendingTeleport[firstPid] then retireTimer230(pendingTeleport[firstPid].timer) end
     pendingTeleport[firstPid] = {
         instanceId = instanceId,
         participants = tableHelper.deepCopy(finalParticipants),
@@ -318,10 +351,13 @@ local function TeleportParticipants(instanceId, participants)
         pos = inst.spawnPoint,
         powerLevel = powerLevel,
         buffs = buffLevels[powerLevel],
-        groupKey = groupKey
+        groupKey = groupKey,
+        owner=Players[firstPid],owners=captureOwners230(finalParticipants),
+        token=nextTimerToken230()
     }
-    local timerId = tes3mp.CreateTimerEx("DelayedInstanceTeleport", time.seconds(3), "i", firstPid)
-    tes3mp.StartTimer(timerId)
+    local entry=pendingTeleport[firstPid]
+    entry.timer=onceTimer230("DelayedInstanceTeleport",time.seconds(3),"ii",firstPid,entry.token)
+    if not entry.timer then pendingTeleport[firstPid]=nil;return end
     for pid in pairs(finalParticipants) do
         if Players[pid] and Players[pid]:IsLoggedIn() then
             tes3mp.SendMessage(pid, "Вы войдете через 3 секунды...\n", false)
@@ -332,17 +368,23 @@ end
 -- ========== ОБРАБОТЧИКИ ПРИГЛАШЕНИЙ ==========
 local function stopInvitationTimer(targetPid)
     if invitationTimers[targetPid] then
-        pcall(function() tes3mp.StopTimer(invitationTimers[targetPid]) end)
+        retireTimer230(invitationTimers[targetPid])
         invitationTimers[targetPid] = nil
     end
+    invitationTokens230[targetPid]=nil
 end
 
 local function checkInvitationCompletion(inviterPid)
     local invData = invitationData[inviterPid]
     if not invData then return end
+    if not liveOwner230(inviterPid,invData.owner) then
+        for targetPid in pairs(invData.pending)do stopInvitationTimer(targetPid)end
+        invitationData[inviterPid]=nil;return
+    end
     for pid in pairs(invData.participants) do     -- Убираем из participants вышедших игроков
-        if not Players[pid] or not Players[pid]:IsLoggedIn() then
+        if not liveOwner230(pid,invData.owners[pid]) then
             invData.participants[pid] = nil
+            invData.owners[pid]=nil
         end
     end
     local acceptedCount = 0     -- Считаем согласившихся
@@ -379,30 +421,36 @@ local function checkInvitationCompletion(inviterPid)
     end
 end
 
-function InvitationTimeoutTarget(inviterPid, targetPid) -- Таймер таймаута для конкретного приглашения
+function InvitationTimeoutTarget(inviterPid, targetPid, token) -- Таймер таймаута для конкретного приглашения
     local invData = invitationData[inviterPid]
-    if not invData or not invData.pending[targetPid] then return end     -- Игрок не ответил за 10 секунд – отклоняем приглашение
+    if not invData or not invData.pending[targetPid] or invitationTokens230[targetPid]~=token then return end
     invData.pending[targetPid] = nil
-    invitationTimers[targetPid] = nil 
+    stopInvitationTimer(targetPid)
     checkInvitationCompletion(inviterPid)     -- Проверяем, не завершилась ли обработка
 end
 
-function BuffInstanceRetry(pid, instancedCell)
+function BuffInstanceRetry(pid, instancedCell, token)
     local data = pendingBuff[instancedCell]
-    if not data then return end
+    if not data or data.token~=token or data.pid~=pid then return end
+    if not liveOwner230(pid,data.owner) or data.attempts>=15 then
+        pendingBuff[instancedCell]=nil;retireTimer230(data.timer);return
+    end
     if LoadedCells[instancedCell] then
-        BuffAllNPCsInCell(LoadedCells[instancedCell], data.buffs, data.pid)
         pendingBuff[instancedCell] = nil
+        retireTimer230(data.timer)
+        BuffAllNPCsInCell(LoadedCells[instancedCell], data.buffs, data.pid)
     else         -- Повторная попытка через секунду
-        local retryTimer = tes3mp.CreateTimerEx("BuffInstanceRetry", time.seconds(1), "is", pid, instancedCell)
-        tes3mp.StartTimer(retryTimer)
+        data.attempts=data.attempts+1
+        tes3mp.RestartTimer(data.timer,time.seconds(1))
     end
 end
 
-function DelayedInstanceTeleport(pid)
+function DelayedInstanceTeleport(pid,token)
     local data = pendingTeleport[pid]
-    if not data then return end
+    if not data or data.token~=token then return end
     pendingTeleport[pid] = nil
+    retireTimer230(data.timer)
+    if not liveOwner230(pid,data.owner) then return end
     local firstPid = pid
     local participants = data.participants
     local instancedCell = data.instancedCell
@@ -418,20 +466,22 @@ function DelayedInstanceTeleport(pid)
         tes3mp.SendPos(firstPid)
     end
     for targetPid in pairs(participants) do     -- Остальных к лидеру
-        if targetPid ~= firstPid and Players[targetPid] and Players[targetPid]:IsLoggedIn() then
+        if targetPid ~= firstPid and liveOwner230(targetPid,data.owners[targetPid]) then
             logicHandler.TeleportToPlayer(targetPid, targetPid, firstPid)
         end
     end
     if LoadedCells[instancedCell] then
         BuffAllNPCsInCell(LoadedCells[instancedCell], buffs, firstPid)
     else
-        pendingBuff[instancedCell] = { buffs = buffs, pid = firstPid }
-        local retryTimer = tes3mp.CreateTimerEx("BuffInstanceRetry", time.seconds(1), "is", firstPid, instancedCell)
-        tes3mp.StartTimer(retryTimer)
+        if pendingBuff[instancedCell] then retireTimer230(pendingBuff[instancedCell].timer) end
+        local pending={buffs=buffs,pid=firstPid,owner=data.owner,attempts=0,token=nextTimerToken230()}
+        pendingBuff[instancedCell]=pending
+        pending.timer=startTimer230("BuffInstanceRetry",time.seconds(1),"isi",firstPid,instancedCell,pending.token)
+        if not pending.timer then pendingBuff[instancedCell]=nil end
     end
     for targetPid in pairs(participants) do
-        if Players[targetPid] and Players[targetPid]:IsLoggedIn() then
-		    tes3mp.PlaySpeech(pid, "doorw1.wav")
+        if liveOwner230(targetPid,data.owners[targetPid]) then
+		    tes3mp.PlaySpeech(targetPid, "doorw1.wav")
 		    tes3mp.SendMessage(targetPid, color.Red .. string.format("Сила монстров: %d.\n", powerLevel), false)
         end
     end
@@ -548,12 +598,12 @@ customEventHooks.registerValidator("OnObjectActivate", function(eventStatus, pid
                     end
                 end
                 if tableHelper.getCount(participants) > 1 then
-                    pendingEnter[pid] = { instanceId = instanceId, participants = participants, mode = "group" }
+                    pendingEnter[pid] = { instanceId = instanceId, participants = participants, mode = "group",owner=Players[pid],owners=captureOwners230(participants) }
                     tes3mp.CustomMessageBox(pid, 100000 + instanceId,
                         string.format("Войти в инстанс \"%s\" вместе с группой?", inst.name),
                         "Да;Нет")
                 else
-                    pendingEnter[pid] = { instanceId = instanceId, participants = participants, mode = "solo" }
+                    pendingEnter[pid] = { instanceId = instanceId, participants = participants, mode = "solo",owner=Players[pid] }
                     tes3mp.CustomMessageBox(pid, 100000 + instanceId,
                         string.format("Войти в инстанс \"%s\"? Хотите позвать авантюристов рядом?", inst.name),
                         "Идти одному;Позвать авантюристов;Отказаться")
@@ -569,7 +619,7 @@ end)
 customEventHooks.registerHandler("OnGUIAction", function(eventStatus, pid, idGui, data)
     if idGui >= 100001 and idGui <= 100003 then
         local pending = pendingEnter[pid]
-        if not pending then return customEventHooks.makeEventStatus(false, false) end
+        if not pending or not liveOwner230(pid,pending.owner) then pendingEnter[pid]=nil;return customEventHooks.makeEventStatus(false,false) end
         pendingEnter[pid] = nil
         local choice = tonumber(data)
         if pending.mode == "solo" then
@@ -581,28 +631,40 @@ customEventHooks.registerHandler("OnGUIAction", function(eventStatus, pid, idGui
                     tes3mp.SendMessage(pid, color.Red .. "Рядом нет игроков.\n", false)
                     TeleportParticipants(pending.instanceId, { [pid] = true })
                 else
+                    if invitationData[pid] then
+                        for targetPid in pairs(invitationData[pid].pending) do stopInvitationTimer(targetPid) end
+                    end
                     invitationData[pid] = {
                         instanceId = pending.instanceId,
                         participants = { [pid] = true },
-                        pending = {}
+                        pending = {},owner=Players[pid],owners={[pid]=Players[pid]}
                     }
                     -- Отправляем приглашения не более чем 3 игрокам (чтобы итог ≤4)
                     for i, targetPid in ipairs(nearby) do
                         if i > 3 then break end
-                        invitationData[pid].pending[targetPid] = true
+                        if not invitationTimers[targetPid] and Players[targetPid] and Players[targetPid]:IsLoggedIn() then
+                        local token=nextTimerToken230()
+                        local timerId=onceTimer230("InvitationTimeoutTarget",time.seconds(10),"iii",pid,targetPid,token)
+                        if timerId then
+                        invitationData[pid].pending[targetPid] = Players[targetPid]
+                        invitationTimers[targetPid]=timerId;invitationTokens230[targetPid]=token
                         tes3mp.SendMessage(targetPid, color.Blue .. string.format("%s приглашает вас в инстанс \"%s\".", Players[pid].accountName, instances[pending.instanceId].name) .. "\n", false)
                         tes3mp.CustomMessageBox(targetPid, 200000 + pid, "Принять приглашение?", "Да;Нет")
                         -- Запускаем таймер таймаута на 10 секунд
-                        local timerId = tes3mp.CreateTimerEx("InvitationTimeoutTarget", time.seconds(10), "ii", pid, targetPid)
-                        tes3mp.StartTimer(timerId)
-                        invitationTimers[targetPid] = timerId
+                        end
+                        end
                     end
+                    checkInvitationCompletion(pid)
                     tes3mp.SendMessage(pid, color.Blue .. "Приглашения разосланы. Ожидание...\n")
                 end
             end
         elseif pending.mode == "group" then
             if choice == 0 then
-                TeleportParticipants(pending.instanceId, pending.participants)
+                local participants={}
+                for targetPid in pairs(pending.participants or {})do
+                    if liveOwner230(targetPid,pending.owners[targetPid])then participants[targetPid]=true end
+                end
+                if next(participants)then TeleportParticipants(pending.instanceId,participants)end
             end
         end
         return customEventHooks.makeEventStatus(false, false)
@@ -610,11 +672,13 @@ customEventHooks.registerHandler("OnGUIAction", function(eventStatus, pid, idGui
     if idGui >= 200000 and idGui <= 299999 then    -- Обработка ответа на приглашение
         local inviterPid = idGui - 200000
         local invData = invitationData[inviterPid]
-        if invData and invData.pending[pid] then
+        if invData and liveOwner230(inviterPid,invData.owner) and
+            liveOwner230(pid,invData.pending[pid]) then
             stopInvitationTimer(pid)               -- Останавливаем таймер этого приглашения
             invData.pending[pid] = nil
             if tonumber(data) == 0 then
                 invData.participants[pid] = true
+                invData.owners[pid]=Players[pid]
             end
             checkInvitationCompletion(inviterPid)  -- Проверяем, не завершилась ли обработка (достигнуто 4 согласия или все ответили)
         end
@@ -711,6 +775,7 @@ customEventHooks.registerHandler("OnPlayerDisconnect", function(eventStatus, pid
         invitationData[pid] = nil
     end
     for inviterPid, invData in pairs(invitationData) do         -- Если игрок был в списке pending у какого-то инициатора
+        invData.participants[pid]=nil;invData.owners[pid]=nil
         if invData.pending[pid] then
             stopInvitationTimer(pid)
             invData.pending[pid] = nil
@@ -718,7 +783,14 @@ customEventHooks.registerHandler("OnPlayerDisconnect", function(eventStatus, pid
         end
     end
     pendingEnter[pid] = nil        -- Если игрок был в pendingEnter
-    pendingTeleport[pid] = nil     -- Если игрок был в pendingTeleport
+    if pendingTeleport[pid]then retireTimer230(pendingTeleport[pid].timer);pendingTeleport[pid]=nil end
+    for cell,data in pairs(pendingBuff)do
+        if data.pid==pid then retireTimer230(data.timer);pendingBuff[cell]=nil end
+    end
+    playerInstanceInfo[pid]=nil
+    for _,groups in pairs(instanceGroups)do
+        for _,group in pairs(groups)do group.members[pid]=nil end
+    end
 end)
 
 -- Инициализация

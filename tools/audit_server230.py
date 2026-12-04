@@ -88,7 +88,7 @@ def inventory(source):
             api.add(vals[i+2])
         if value=='function' and i+2<n and ts[i+1][0]=='word' and vals[i+2]=='(' and (i==0 or vals[i-1]!='local'):
             globals_.append([vals[i+1],line])
-        if i+2<n and vals[i+1:i+3]==['=','function'] and (i==0 or vals[i-1] not in ('local','.',':')):
+        if i+2<n and vals[i+1:i+3]==['=','function'] and (i==0 or vals[i-1] not in ('local','.',':') or (i>=2 and vals[i-2:i]==['_G','.'])):
             globals_.append([value,line])
     return {'requires':sorted(set(requires)),'dynamic_require_lines':dynamic,
             'hooks':hooks,'timers':timers,'commands':commands,'global_functions':globals_,
@@ -138,7 +138,7 @@ def closure(roots):
 
 api=set()
 for path in (ROOT/'engine/tes3mp/apps/openmw-mp/Script').rglob('*.hpp'):
-    api.update(re.findall(r'\{\s*"([A-Za-z_][A-Za-z_0-9]*)"\s*,\s*ScriptFunctions::',path.read_text(errors='replace')))
+    api.update(re.findall(r'\{\s*"([A-Za-z_][A-Za-z_0-9]*)"\s*,\s*(?:[A-Za-z_]\w*::)+',path.read_text(errors='replace')))
 
 def summarize(roots):
     active,external,links=closure(roots)

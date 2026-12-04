@@ -525,10 +525,10 @@ function M.Install(current,levels,buffs,combat)
     _G.BTWReanimate73Timer=function()
         local ok,err=pcall(M.Poll)
         if not ok and tes3mp.LogMessage then tes3mp.LogMessage(3,"[Reanimate73] "..tostring(err):sub(1,256)) end
-        if timer~=nil and timer~=false then tes3mp.RestartTimer(timer,500)end
+        if type(timer)=='number' and timer>=0 then tes3mp.RestartTimer(timer,500)end
     end
     timer=tes3mp.CreateTimerEx("BTWReanimate73Timer",500,"")
-    if timer~=nil and timer~=false then tes3mp.StartTimer(timer) end
+    if type(timer)=='number' and timer>=0 then tes3mp.StartTimer(timer) end
     return M
 end
 return M

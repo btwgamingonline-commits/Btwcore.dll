@@ -30,6 +30,7 @@ enumerations={recordType={CELL=1},log={ERROR=1}}
 time={seconds=function(n)return n*1000 end}
 color={Red=''}
 local gui,timer,record,position
+local timerCount,restarts,stops=0,0,0
 local cell='Seyda Neen'
 packetBuilder={AddCellRecord=function(id,data)record={id=id,base=data.baseId}end}
 tes3mp={
@@ -43,10 +44,12 @@ tes3mp={
     ClearRecords=noop,
     SetRecordType=function(kind)assert(kind==enumerations.recordType.CELL)end,
     SendRecordDynamic=function(player,others,skip)assert(player==pid and not others and not skip and record)end,
-    CreateTimerEx=function(callback,delay,_,target,instance)
-        assert(target==pid);timer={callback=callback,delay=delay,instance=instance};return 17
+    CreateTimerEx=function(callback,delay,_,target,instance,token)
+        assert(target==pid);timerCount=timerCount+1;timer={id=16+timerCount,callback=callback,delay=delay,instance=instance,token=token};return timer.id
     end,
-    StartTimer=function(id)assert(id==17)end,
+    StartTimer=function(id)assert(id==timer.id)end,
+    RestartTimer=function(id,ms)assert(id==timer.id and ms==1000);restarts=restarts+1 end,
+    StopTimer=function()stops=stops+1 end,
     SetCell=function(player,name)assert(player==pid);cell=name end,
     SendCell=noop,SetRot=noop,SendPos=noop,PlaySpeech=noop,
     SetPos=function(player,x,y,z)assert(player==pid);position={x,y,z}end,
@@ -63,6 +66,24 @@ customEventHooks.triggerHandlers('OnGUIAction',customEventHooks.makeEventStatus(
 assert(record.base=='Addamasartus' and record.id:match('^Addamasartus %- Instance for tester%-%d+$'))
 assert(timer.callback=='DelayedInstanceTeleport' and timer.delay==3000)
 LoadedCells[record.id]={data={objectData={}}}
-_G[timer.callback](pid)
+_G[timer.callback](pid,timer.instance)
 assert(cell==record.id and position[1]==1280 and position[2]==992 and position[3]==3493)
 print('PASS server-install loader, one instance registration, entrance GUI, dynamic CELL record and solo teleport')
+-- A second normal instance whose cell has not arrived yet: reuse a single
+-- retry timer and stop instead of creating a perpetual chain.
+cell='Seyda Neen';LoadedCells={};Players[pid].accountName='FixtureTwo'
+customEventHooks.triggerValidators('OnObjectActivate',{pid,cell,{['100-0']={refId='!instance_entrance_1',activatingPid=pid}},{}})
+customEventHooks.triggerHandlers('OnGUIAction',customEventHooks.makeEventStatus(true,true),{pid,gui.id,'0'})
+assert(timer.callback=='DelayedInstanceTeleport');_G[timer.callback](pid,timer.instance)
+assert(timer.callback=='BuffInstanceRetry'and timerCount==3)
+local retry=timer
+for i=1,20 do _G[retry.callback](pid,retry.instance,retry.token)end
+assert(timerCount==3 and restarts==15 and stops>=3)
+-- A delayed teleport may not apply to a subsequent connection.
+cell='Seyda Neen';Players[pid].accountName='FixtureThree'
+customEventHooks.triggerValidators('OnObjectActivate',{pid,cell,{['100-0']={refId='!instance_entrance_1',activatingPid=pid}},{}})
+customEventHooks.triggerHandlers('OnGUIAction',customEventHooks.makeEventStatus(true,true),{pid,gui.id,'0'})
+local original=Players[pid];local delayed=timer
+Players[pid]={accountName='NextFixture',IsLoggedIn=original.IsLoggedIn}
+_G[delayed.callback](pid,delayed.instance);assert(cell=='Seyda Neen'and timerCount==4)
+print('PASS bounded instance retries and connection-local delayed teleport')

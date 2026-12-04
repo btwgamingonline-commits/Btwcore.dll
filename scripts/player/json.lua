@@ -47,20 +47,23 @@ function Player:QuicksaveToDrive()
 end
 
 function Player:LoadFromDrive()
-    self.data = jsonInterface.load("player/" .. self.accountFile)
-
-    if self.data == nil then
-        tes3mp.LogMessage(enumerations.log.ERROR, "player/" .. self.accountFile .. " cannot be read!")
-        tes3mp.StopServer(2)
-    else
-        -- JSON doesn't allow numerical keys, but we use them, so convert
-        -- all string number keys into numerical keys
-        tableHelper.fixNumericalKeys(self.data)
-
-        if self.data.login.password ~= nil and self.data.login.passwordHash == nil then
-            self:ConvertPlaintextPassword()
-        end
+    local ok,document=pcall(jsonInterface.load,"player/"..self.accountFile)
+    if not ok or type(document)~="table" or type(document.login)~="table" then
+        self._btwLoadFailed230=true
+        tes3mp.LogMessage(enumerations.log.ERROR,"Account document could not be read; login rejected")
+        return false
     end
+    local previous=self.data
+    self.data=document
+    local migrated=pcall(function()
+        tableHelper.fixNumericalKeys(self.data)
+        if self.data.login.password~=nil and self.data.login.passwordHash==nil then self:ConvertPlaintextPassword() end
+    end)
+    if not migrated then
+        self.data=previous;self._btwLoadFailed230=true;return false
+    end
+    self._btwLoadFailed230=nil
+    return true
 end
 
 -- Deprecated functions with confusing names, kept around for backwards compatibility
@@ -69,7 +72,7 @@ function Player:Save()
 end
 
 function Player:Load()
-    self:LoadFromDrive()
+    return self:LoadFromDrive()
 end
 
 return Player

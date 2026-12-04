@@ -1576,10 +1576,18 @@ local function syncPartyHud(pid, force)
     tes3mp.SendClientScriptGlobal(pid, false, false)
 end
 
+local function retirePartyTimer230(pid)
+    local id=partyHudTimers[pid]
+    if id~=nil then
+        local runtime=rawget(_G,"BTWTimerCompat230")
+        if runtime then runtime.Retire(id) elseif tes3mp.StopTimer then pcall(tes3mp.StopTimer,id) end
+    end
+    partyHudTimers[pid]=nil
+end
 function BTWPartyHUDDisplay(pid)
     if not pid then return end
     if not Players[pid] or not Players[pid]:IsLoggedIn() then
-        partyHudTimers[pid] = nil
+        retirePartyTimer230(pid)
         partyHudLease129[pid] = nil
         partyHudMetaRevision[pid] = nil
         partyHudStatsRevision[pid] = nil
@@ -1604,10 +1612,7 @@ local function startPartyHud(pid)
     if active and active.player==p and partyHudTimers[pid]~=nil then return end
     partyHudSequence129=partyHudSequence129%8388607+1
     partyHudLease129[pid]={player=p,sequence=partyHudSequence129,refresh=0}
-    if partyHudTimers[pid] then
-        pcall(tes3mp.StopTimer, partyHudTimers[pid])
-        partyHudTimers[pid] = nil
-    end
+    retirePartyTimer230(pid)
     partyHudMetaRevision[pid] = 0
     partyHudStatsRevision[pid] = 0
     partyHudLastMeta[pid] = nil
@@ -1621,7 +1626,7 @@ local function startPartyHud(pid)
     syncPartyHud(pid, true)
 
     local timerId = tes3mp.CreateTimerEx("BTWPartyHUDDisplay", time.seconds(PARTY_HUD_INTERVAL), "i", pid)
-    if timerId then
+    if type(timerId)=="number" and timerId>=0 then
         partyHudTimers[pid] = timerId
         tes3mp.StartTimer(timerId)
     end
@@ -1636,8 +1641,7 @@ customEventHooks.registerHandler("OnPlayerAuthentified",startPartyOnLogin129)
 customEventHooks.registerHandler("OnPlayerEndCharGen",startPartyOnLogin129)
 
 customEventHooks.registerValidator("OnPlayerDisconnect", function(eventStatus, pid)
-    if partyHudTimers[pid] then pcall(tes3mp.StopTimer, partyHudTimers[pid]) end
-    partyHudTimers[pid] = nil
+    retirePartyTimer230(pid)
     partyHudLease129[pid] = nil
     partyHudMetaRevision[pid] = nil
     partyHudStatsRevision[pid] = nil

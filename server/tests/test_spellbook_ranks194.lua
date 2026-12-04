@@ -357,7 +357,11 @@ local function brutalFlags225(expectedEpoch, expectedMarker, expectedChallenge)
         assert(globals.btw_sf_oblivion==expectedMarker and globals.btw_sf_oblivionchallenge==expectedChallenge)
     end
 end
-assert(skills.config.brutalCombat225==false)
+-- Current release intentionally keeps the authenticated legacy 225+ mode;
+-- exercise the disabled state explicitly rather than assuming an old default.
+assert(skills.config.brutalCombat225==true)
+assert(skills.config.nativeCombat227==false and skills.config.nativeMovement227==false and skills.config.nativeCorpse230==false)
+skills.config.brutalCombat225=false
 assert(skills.SetOblivionSession(1,111,222));brutalFlags225(0,0,0)
 local previousOblivion225=package.loaded["custom.oblivion"]
 local verified225

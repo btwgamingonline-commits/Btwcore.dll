@@ -342,8 +342,10 @@ function A.OnServerPostInit()
  for _,row in pairs(market.state.legacyStock or{})do assert(pin(row.item),'Cannot retain legacy stock record')end
  for _,r in pairs(RecordStores or{})do for ref in pairs(r.data.recordLinks or{})do if linkedToEscrow(r,ref)then releasePin({refId=ref})end end end
  assert(tes3mp.CreateTimerEx and tes3mp.StartTimer,'TES3MP timer API unavailable')
- if timerId and tes3mp.StopTimer then tes3mp.StopTimer(timerId)end
- timerId=tes3mp.CreateTimerEx('BTWAuction_Tick_v2',cfg.tickMilliseconds or 1000,'');tes3mp.StartTimer(timerId)
+ if type(timerId)~='number' or timerId<0 then
+  timerId=tes3mp.CreateTimerEx('BTWAuction_Tick_v2',cfg.tickMilliseconds or 1000,'')
+ end
+ assert(type(timerId)=='number'and timerId>=0,'Auction timer allocation failed');tes3mp.StartTimer(timerId)
  A.tick()
  diag.log('INFO','startup.ready',#q..' forbidden quest refIds; '..#cfg.currencies..' currencies')
 end

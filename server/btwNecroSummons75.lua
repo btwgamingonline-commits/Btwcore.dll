@@ -265,8 +265,8 @@ function M.Install(current,levels,buffs,combat)
    end
   end
  end)
- _G.BTWNecro75Timer=function()local ok,err=pcall(M.Poll);if not ok and tes3mp.LogMessage then tes3mp.LogMessage(3,'[Necro75] '..tostring(err):sub(1,256))end;if timer~=nil and timer~=false then tes3mp.RestartTimer(timer,1000)end end
- timer=tes3mp.CreateTimerEx('BTWNecro75Timer',1000,'');if timer~=nil and timer~=false then tes3mp.StartTimer(timer)end
+ _G.BTWNecro75Timer=function()local ok,err=pcall(M.Poll);if not ok and tes3mp.LogMessage then tes3mp.LogMessage(3,'[Necro75] '..tostring(err):sub(1,256))end;if type(timer)=='number'and timer>=0 then tes3mp.RestartTimer(timer,1000)end end
+ timer=tes3mp.CreateTimerEx('BTWNecro75Timer',1000,'');if type(timer)=='number'and timer>=0 then tes3mp.StartTimer(timer)end
  return M
 end
 return M

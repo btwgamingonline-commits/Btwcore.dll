@@ -129,7 +129,16 @@ local function count(pid)
  return a,b
 end
 local function armTimer()
- if not timer and(next(live)or next(pending))then timer=tes3mp.CreateTimerEx('BTWTraps96Tick',250,'');tes3mp.StartTimer(timer)end
+ if not timer and(next(live)or next(pending))then
+  local runtime=rawget(_G,'BTWTimerCompat230')
+  if runtime and runtime.installed then
+   timer=runtime.After(250,function()timer=nil;M.Poll()end)
+  else
+   timer=tes3mp.CreateTimerEx('BTWTraps96Tick',250,'')
+   if type(timer)=='number'and timer>=0 then tes3mp.StartTimer(timer)end
+  end
+  if type(timer)~='number'or timer<0 then timer=nil end
+ end
 end
 hash=function(id)
  local h=2166136261;for i=1,#id do local c=id:byte(i);if c>=65 and c<=90 then c=c+32 end
@@ -307,6 +316,8 @@ local function targets(t,stamp,snapshots)
  table.sort(out,function(a,b)return a.distance==b.distance and a.uid<b.uid or a.distance<b.distance end);while #out>M.MAX_TARGETS do table.remove(out)end;return out
 end
 function M.Poll()
+ local runtime=rawget(_G,'BTWTimerCompat230')
+ if timer and runtime and runtime.installed then runtime.Retire(timer)end
  timer=nil;local stamp=now();local snapshots={};local criticalDirty101,dirty=false,false;partyCache={};ownerCache={}
  for id,t in pairs(live)do
   if not ownerOK(t)or stamp>=t.expires then live[id]=nil;dirty=true

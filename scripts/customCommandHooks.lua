@@ -1,4 +1,6 @@
-local customCommandHooks = {}
+local existing=package.loaded["customCommandHooks"]
+if type(existing)=="table" and existing.__btwStable230 then return existing end
+local customCommandHooks = {__btwStable230=true}
 local specialCharacter = "/"
 customCommandHooks.commands = {}
 customCommandHooks.rankRequirement = {}
@@ -39,17 +41,23 @@ function customCommandHooks.removeNameRequirement(cmd)
     customCommandHooks.nameRequirement[cmd] = nil
 end
 function customCommandHooks.validator(eventStatus, pid, message)
-    if message:sub(1,1) == specialCharacter then
+    if type(message) == "string" and message:sub(1,1) == specialCharacter then
         local cmd = (message:sub(2, #message)):split(" ")
         local callback = customCommandHooks.getCallback(cmd[1])
         if callback ~= nil then
+            local player = Players and Players[pid]
             if customCommandHooks.nameRequirement[cmd[1]] ~= nil then
-                if tableHelper.containsValue(customCommandHooks.nameRequirement[cmd[1]], Players[pid].accountName) then
+                if not player or type(player.accountName) ~= "string" then
+                    return customEventHooks.makeEventStatus(false, nil)
+                end
+                if tableHelper.containsValue(customCommandHooks.nameRequirement[cmd[1]], player.accountName) then
                     callback(pid, cmd)
                     return customEventHooks.makeEventStatus(false, nil)
                 end
             elseif customCommandHooks.rankRequirement[cmd[1]] ~= nil then
-                if Players[pid].data.settings.staffRank >= customCommandHooks.rankRequirement[cmd[1]] then
+                local rank=player and player.data and player.data.settings and player.data.settings.staffRank
+                if type(rank) ~= "number" then return customEventHooks.makeEventStatus(false, nil) end
+                if rank >= customCommandHooks.rankRequirement[cmd[1]] then
                     callback(pid, cmd)
                     return customEventHooks.makeEventStatus(false, nil)
                 end
@@ -61,4 +69,6 @@ function customCommandHooks.validator(eventStatus, pid, message)
     end
 end
 customEventHooks.registerValidator("OnPlayerSendMessage", customCommandHooks.validator)
+package.loaded["customCommandHooks"]=customCommandHooks
+package.loaded["custom.customCommandHooks"]=customCommandHooks
 return customCommandHooks

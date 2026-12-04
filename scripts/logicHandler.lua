@@ -183,7 +183,9 @@ logicHandler.GetPlayerByName = function(targetName)
     local targetPlayer = Player(nil, targetName)
 
     if targetPlayer:HasAccount() == true then
-        targetPlayer:LoadFromDrive()
+        local ok,result=pcall(targetPlayer.LoadFromDrive,targetPlayer)
+        if not ok or result==false or targetPlayer._btwNameGuardRejected or targetPlayer._btwLoadFailed230 or
+            type(targetPlayer.data)~="table" or type(targetPlayer.data.login)~="table" then return nil end
         return targetPlayer
     else
         return nil

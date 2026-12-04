@@ -86,18 +86,25 @@ end
 -- TES3MP Timer.cpp takes integer milliseconds. The old 0.5 truncated to0
 -- and allocated a new timer on every pass. Keep one half-second timer.
 local weaponMasteryTimer75=nil
+local function deferred230(name,delay,types,...)
+    local runtime=rawget(_G,"BTWTimerCompat230")
+    if runtime and runtime.installed then return runtime.Once(name,delay,types,...) end
+    local id=tes3mp.CreateTimerEx(name,delay,types,...)
+    if type(id)=="number" and id>=0 then tes3mp.StartTimer(id) end
+    return id
+end
 local function poll()
     for pid in pairs(Players) do
         local ok,err=pcall(checkPlayer,pid)
         if not ok then tes3mp.LogMessage(enumerations.log.ERROR,"[WeaponMastery] poll: "..tostring(err)) end
     end
-    if weaponMasteryTimer75~=nil and weaponMasteryTimer75~=false then tes3mp.RestartTimer(weaponMasteryTimer75,500) end
+    if type(weaponMasteryTimer75)=="number" and weaponMasteryTimer75>=0 then tes3mp.RestartTimer(weaponMasteryTimer75,500) end
 end
 
 customEventHooks.registerHandler("OnServerPostInit", function()
-    if weaponMasteryTimer75~=nil and weaponMasteryTimer75~=false then return end
+    if type(weaponMasteryTimer75)=="number" and weaponMasteryTimer75>=0 then return end
     weaponMasteryTimer75=tes3mp.CreateTimerEx("WeaponMasteryPoll",500,"")
-    if weaponMasteryTimer75~=nil and weaponMasteryTimer75~=false then tes3mp.StartTimer(weaponMasteryTimer75) end
+    if type(weaponMasteryTimer75)=="number" and weaponMasteryTimer75>=0 then tes3mp.StartTimer(weaponMasteryTimer75) end
 end)
 
 function WeaponMasteryPoll() poll() end
@@ -1218,6 +1225,8 @@ local rc10StealthSequence={}
 local rc10StealthRevision={}
 local rc10StealthCell={}
 local rc10StealthRenewToken={}
+local rc10StealthTimer230={}
+local rc10StealthSerial230=0
 local RC10_STEALTH_KEY="Class_Assassin_Stealth"
 local RC10_STEALTH_MAX_SEQ=2000000000
 -- One-minute lease; renewal is a single server timer edge, not a polling loop.
@@ -1417,7 +1426,7 @@ local function rc10SmithVisual(pid,x,y,z)
     if ok and uid then
         rc10SmithVisualSeq=rc10SmithVisualSeq+1;if rc10SmithVisualSeq>2000000000 then rc10SmithVisualSeq=1 end
         rc10SmithVisualState[rc10SmithVisualSeq]={cell=cell,uid=uid}
-        local t=tes3mp.CreateTimerEx("BTWSmithVisualDelete",900,"i",rc10SmithVisualSeq);tes3mp.StartTimer(t)
+        deferred230("BTWSmithVisualDelete",900,"i",rc10SmithVisualSeq)
     else rc12ImpactWarning("ObjectPlace failed; damage remains active")
     end
 end
@@ -1454,8 +1463,14 @@ local function rc10StealthRevisionNext(pid)
     return n
 end
 local function rc10StealthRenewTokenNext(pid)
-    local n=(tonumber(rc10StealthRenewToken[pid]) or 0)+1
-    if n>RC10_STEALTH_MAX_SEQ then n=1 end
+    local runtime=rawget(_G,"BTWTimerCompat230")
+    local id=rc10StealthTimer230[pid]
+    if id~=nil then
+        if runtime then runtime.Retire(id) elseif tes3mp.StopTimer then pcall(tes3mp.StopTimer,id) end
+        rc10StealthTimer230[pid]=nil
+    end
+    rc10StealthSerial230=rc10StealthSerial230%RC10_STEALTH_MAX_SEQ+1
+    local n=rc10StealthSerial230
     rc10StealthRenewToken[pid]=n
     return n
 end
@@ -1481,8 +1496,7 @@ local function rc10StealthRenew(pid,token)
     if tonumber(token)~=(tonumber(rc10StealthRenewToken[pid]) or 0) then return end
     if not rc10StealthState[pid] then return end
     if not rc10StealthGrant(pid) then rc10StealthClear(pid,"lease-expired");return end
-    local timer=tes3mp.CreateTimerEx("BTWStealthRenew",RC10_STEALTH_RENEW_SECONDS*1000,"ii",pid,rc10StealthRenewToken[pid])
-    tes3mp.StartTimer(timer)
+    rc10StealthTimer230[pid]=deferred230("BTWStealthRenew",RC10_STEALTH_RENEW_SECONDS*1000,"ii",pid,rc10StealthRenewToken[pid])
 end
 _G.BTWStealthRenew=rc10StealthRenew
 local function rc10StealthSet(pid,on,sequence,reason,internal)
@@ -1505,7 +1519,7 @@ local function rc10StealthSet(pid,on,sequence,reason,internal)
     if on then
         rc10StealthState[pid]=true;rc10StealthCell[pid]=cell;rc10StealthRenewTokenNext(pid);rc10StealthRevisionNext(pid)
         if not rc10StealthGrant(pid) then rc10StealthState[pid]=nil;rc10StealthCell[pid]=nil;rc10StealthRenewTokenNext(pid);return false,"grant-failed" end
-        local timer=tes3mp.CreateTimerEx("BTWStealthRenew",RC10_STEALTH_RENEW_SECONDS*1000,"ii",pid,rc10StealthRenewToken[pid]);tes3mp.StartTimer(timer)
+        rc10StealthTimer230[pid]=deferred230("BTWStealthRenew",RC10_STEALTH_RENEW_SECONDS*1000,"ii",pid,rc10StealthRenewToken[pid])
         rc10StealthPublish(pid)
         return true,"entered"
     end
@@ -1559,6 +1573,7 @@ end)
 customEventHooks.registerHandler("OnPlayerAuthentified",function(_,pid)
     -- A reused pid starts a fresh monotonic command stream and cannot inherit
     -- the previous session's invisibility state or revision.
+    rc10StealthRenewTokenNext(pid)
     rc10StealthState[pid]=nil;rc10StealthSequence[pid]=nil;rc10StealthRevision[pid]=nil;rc10StealthCell[pid]=nil;rc10StealthRenewToken[pid]=nil
 end)
 
@@ -1808,7 +1823,7 @@ function BTWTrapPulse(token)
     if damage>0 then rc10DamageArea(q.cell,q.x,q.y,q.z,q.radius,damage,q.pid,nil) end
     if q.pulse>=3 then
         if q.uid then pcall(logicHandler.DeleteObjectForEveryone,q.cell,q.uid) end;rc10TrapState[token]=nil
-    else local t=tes3mp.CreateTimerEx("BTWTrapPulse",1000,"i",token);tes3mp.StartTimer(t) end
+    else deferred230("BTWTrapPulse",1000,"i",token) end
 end
 _G.BTWTrapPulse=BTWTrapPulse
 

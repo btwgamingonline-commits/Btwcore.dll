@@ -32,10 +32,15 @@ function BasePlayer:__init(pid, playerName)
     self.hasFinishedInitialTeleportation = false
 end
 function BasePlayer:Destroy()
-    if self.loginTimerId ~= nil then
-        tes3mp.StopTimer(self.loginTimerId)
-        self.loginTimerId = nil
+    local timers=rawget(_G,"BTWTimerCompat230")
+    for _,field in ipairs({"loginTimerId","resurrectTimerId","autoLoginTimerId"}) do
+        local id=self[field]
+        if id~=nil then
+            if timers then timers.Retire(id) elseif tes3mp.StopTimer then pcall(tes3mp.StopTimer,id) end
+            self[field]=nil
+        end
     end
+    self.autoLoginGeneration230=nil
     self.loggedIn = false
     self.hasAccount = nil
 end
@@ -371,8 +376,22 @@ function BasePlayer:ProcessDeath()
     local message = fractionColor .. logicHandler.GetChatName(self.pid) .. color.Default .. " " .. deathReason .. color.Default .. ".\n"
     tes3mp.SendMessage(self.pid, message, true)
     if config.playersRespawn then
-        self.resurrectTimerId = tes3mp.CreateTimerEx("OnDeathTimeExpiration", time.seconds(config.deathTime), "is", self.pid, self.accountName)
-        tes3mp.StartTimer(self.resurrectTimerId)
+        local timers=rawget(_G,"BTWTimerCompat230")
+        if self.resurrectTimerId~=nil then
+            if timers then timers.Retire(self.resurrectTimerId) else pcall(tes3mp.StopTimer,self.resurrectTimerId) end
+        end
+        if timers and timers.installed then
+            local owner=self
+            self.resurrectTimerId=timers.After(time.seconds(config.deathTime),function()
+                if Players and Players[owner.pid]==owner and owner:IsLoggedIn() then
+                    OnDeathTimeExpiration(owner.pid,owner.accountName)
+                end
+            end)
+        else
+            self.resurrectTimerId=tes3mp.CreateTimerEx("OnDeathTimeExpiration",time.seconds(config.deathTime),"is",self.pid,self.accountName)
+            if type(self.resurrectTimerId)=="number" and self.resurrectTimerId>=0 then tes3mp.StartTimer(self.resurrectTimerId) end
+        end
+        if type(self.resurrectTimerId)~="number" or self.resurrectTimerId<0 then self.resurrectTimerId=nil end
     else
         tes3mp.SendMessage(self.pid, "Вы мгновенно умерли.", false)
     end

@@ -196,9 +196,17 @@ function M.install()
                     if not ok or type(document) ~= "table" or type(document.login) ~= "table" then
                         return reject(self, "Не удалось прочитать существующего персонажа. Обратитесь к администратору.")
                     end
+                    local previousDocument=self.data
                     self.data = document
-                    if tableHelper and tableHelper.fixNumericalKeys then tableHelper.fixNumericalKeys(self.data) end
-                    if document.login.password ~= nil and document.login.passwordHash == nil then self:ConvertPlaintextPassword() end
+                    local migrated=pcall(function()
+                        if tableHelper and tableHelper.fixNumericalKeys then tableHelper.fixNumericalKeys(self.data) end
+                        if document.login.password ~= nil and document.login.passwordHash == nil then self:ConvertPlaintextPassword() end
+                    end)
+                    if not migrated then
+                        self.data=previousDocument;self._btwLoadFailed230=true
+                        return reject(self,"Не удалось прочитать существующего персонажа. Обратитесь к администратору.")
+                    end
+                    self._btwLoadFailed230=nil
                     state.loaded = true
                     return true
                 end
