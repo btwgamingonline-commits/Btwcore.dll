@@ -291,7 +291,13 @@ boost::any LangLua::Call(const char *name, const char *argl, const std::vector<b
                 break;
 
             case 's':
-                luabridge::Stack<const char *>::push(lua, boost::any_cast<const char *>(args.at(index)));
+                if(args.at(index).type()==typeid(std::string))
+                {
+                    const auto& value=boost::any_cast<const std::string&>(args.at(index));
+                    lua_pushlstring(lua,value.data(),value.size());
+                }
+                else
+                    luabridge::Stack<const char *>::push(lua, boost::any_cast<const char *>(args.at(index)));
                 break;
 
             case 'b':

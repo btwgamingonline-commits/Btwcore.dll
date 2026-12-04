@@ -2,6 +2,10 @@
 #define OPENMW_TIMERAPI_HPP
 
 #include <string>
+#include <chrono>
+#include <memory>
+#include <set>
+#include <unordered_map>
 
 #include <Script/Script.hpp>
 #include <Script/ScriptFunction.hpp>
@@ -28,10 +32,9 @@ namespace mwmp
         void Start();
         void Restart(int msec);
     private:
-        double startTime, targetMsec;
-        std::string publ, arg_types;
+        std::chrono::steady_clock::time_point startTime{};
+        long targetMsec;
         std::vector<boost::any> args;
-        Script *scr;
         bool isEnded;
     };
 
@@ -52,7 +55,10 @@ namespace mwmp
 
         static void Tick();
     private:
-        static std::unordered_map<int, Timer* > timers;
+        static std::unordered_map<int, std::shared_ptr<Timer>> timers;
+        static std::set<int> active;
+        static int Insert(std::shared_ptr<Timer> timer);
+        static std::shared_ptr<Timer> Find(int id);
         static int pointer;
     };
 }

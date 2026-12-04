@@ -1,201 +1,165 @@
 #include "TimerAPI.hpp"
 
 #include <chrono>
-
 #include <iostream>
+#include <limits>
+#include <utility>
 using namespace mwmp;
 
-Timer::Timer(ScriptFunc callback, long msec, const std::string& def, std::vector<boost::any> args) : ScriptFunction(callback, 'v', def)
+namespace
 {
-    targetMsec = msec;
-    this->args = args;
-    isEnded = true;
+    bool validInterval(long msec)
+    {
+        return msec >= 0 && msec <= std::numeric_limits<int>::max();
+    }
+}
+
+Timer::Timer(ScriptFunc callback, long msec, const std::string& def, std::vector<boost::any> values)
+    : ScriptFunction(callback, 'v', def), targetMsec(msec), args(std::move(values)), isEnded(true)
+{
 }
 
 #if defined(ENABLE_LUA)
-Timer::Timer(lua_State *lua, ScriptFuncLua callback, long msec, const std::string& def, std::vector<boost::any> args): ScriptFunction(callback, lua, 'v', def)
+Timer::Timer(lua_State *lua, ScriptFuncLua callback, long msec, const std::string& def, std::vector<boost::any> values)
+    : ScriptFunction(callback, lua, 'v', def), targetMsec(msec), args(std::move(values)), isEnded(true)
 {
-    targetMsec = msec;
-    this->args = args;
-    isEnded = true;
 }
 #endif
 
 void Timer::Tick()
 {
-    if (isEnded)
-        return;
-
-    const auto duration = std::chrono::system_clock::now().time_since_epoch();
-    const auto time = std::chrono::duration_cast<std::chrono::milliseconds>(duration).count();
-
-    if (time - startTime >= targetMsec)
+    if (!isEnded && std::chrono::steady_clock::now() - startTime >= std::chrono::milliseconds(targetMsec))
     {
         isEnded = true;
         Call(args);
     }
 }
-
-bool Timer::IsEnded()
-{
-    return isEnded;
-}
-
-void Timer::Stop()
-{
-    isEnded = true;
-}
-
-void Timer::Restart(int msec)
-{
-    targetMsec = msec;
-    Start();
-}
-
+bool Timer::IsEnded() { return isEnded; }
+void Timer::Stop() { isEnded = true; }
+void Timer::Restart(int msec) { targetMsec = msec; Start(); }
 void Timer::Start()
 {
+    startTime = std::chrono::steady_clock::now();
     isEnded = false;
-
-    const auto duration = std::chrono::system_clock::now().time_since_epoch();
-    const auto msec = std::chrono::duration_cast<std::chrono::milliseconds>(duration).count();
-    startTime = msec;
 }
 
+// Timer operations and callbacks are on the original server thread. IDs are
+// not recycled: a delayed cleanup for an old task cannot address a new task.
 int TimerAPI::pointer = 0;
-std::unordered_map<int, Timer* > TimerAPI::timers;
+std::unordered_map<int,std::shared_ptr<Timer>> TimerAPI::timers;
+std::set<int> TimerAPI::active;
+
+int TimerAPI::Insert(std::shared_ptr<Timer> timer)
+{
+    if (!timer || pointer == std::numeric_limits<int>::max())
+        return -1;
+    const int id = pointer;
+    if (!timers.emplace(id, std::move(timer)).second)
+        return -1;
+    ++pointer;
+    return id;
+}
+
+std::shared_ptr<Timer> TimerAPI::Find(int id)
+{
+    const auto found = timers.find(id);
+    return found == timers.end() ? std::shared_ptr<Timer>{} : found->second;
+}
 
 #if defined(ENABLE_LUA)
 int TimerAPI::CreateTimerLua(lua_State *lua, ScriptFuncLua callback, long msec, const std::string& def, std::vector<boost::any> args)
 {
-    int id = -1;
-
-    for (auto timer : timers)
+    if (!lua || callback.empty() || !validInterval(msec) || def.size()!=args.size())
+        return -1;
+    try
     {
-        if (timer.second != nullptr)
-            continue;
-        timer.second = new Timer(lua, callback, msec, def, args);
-        id = timer.first;
+        // Delayed arguments must own their bytes, independent of the Lua
+        // caller's stack lifetime and garbage collector.
+        for (std::size_t n=0; n<def.size(); ++n)
+            if (def[n]=='s' && args[n].type()==typeid(const char*))
+            {
+                const char* value=boost::any_cast<const char*>(args[n]);
+                args[n]=std::string(value ? value : "");
+            }
+        return Insert(std::make_shared<Timer>(lua, std::move(callback), msec, def, std::move(args)));
     }
-
-    if (id == -1)
+    catch (...)
     {
-        timers[pointer] = new Timer(lua, callback, msec, def, args);
-        id = pointer;
-        pointer++;
+        std::cerr << "[timer] unable to create Lua timer" << std::endl;
+        return -1;
     }
-
-    return id;
 }
 #endif
 
-
-int TimerAPI::CreateTimer(ScriptFunc callback, long msec, const std::string &def, std::vector<boost::any> args)
+int TimerAPI::CreateTimer(ScriptFunc callback, long msec, const std::string& def, std::vector<boost::any> args)
 {
-    int id = -1;
-
-    for (auto timer : timers)
-    {
-        if (timer.second != nullptr)
-            continue;
-        timer.second = new Timer(callback, msec, def, args);
-        id = timer.first;
-    }
-
-    if (id == -1)
-    {
-        timers[pointer] = new Timer(callback, msec, def, args);
-        id = pointer;
-        pointer++;
-    }
-
-    return id;
-}
-
-void TimerAPI::FreeTimer(int timerid)
-{
-
+    if (!callback || !validInterval(msec) || def.size()!=args.size())
+        return -1;
     try
     {
-        if (timers.at(timerid) != nullptr)
-        {
-            delete timers[timerid];
-            timers[timerid] = nullptr;
-        }
+        return Insert(std::make_shared<Timer>(callback,msec,def,std::move(args)));
     }
-    catch(...)
+    catch (...)
     {
-        std::cerr << "Timer " << timerid << " not found!" << std::endl;
+        std::cerr << "[timer] unable to create native timer" << std::endl;
+        return -1;
     }
 }
 
-void TimerAPI::ResetTimer(int timerid, long msec)
+void TimerAPI::FreeTimer(int id)
 {
-    try
-    {
-        timers.at(timerid)->Restart(msec);
-    }
-    catch(...)
-    {
-        std::cerr << "Timer " << timerid << " not found!" << std::endl;
-    }
+    const auto timer=Find(id);
+    if(timer)timer->Stop();
+    active.erase(id);
+    timers.erase(id);
 }
-
-void TimerAPI::StartTimer(int timerid)
+void TimerAPI::StartTimer(int id)
 {
-    try
-    {
-        Timer *timer = timers.at(timerid);
-        if (timer == nullptr)
-            throw 1;
-        timer->Start();
-    }
-    catch(...)
-    {
-        std::cerr << "Timer " << timerid << " not found!" << std::endl;
-    }
+    const auto timer=Find(id);
+    if(!timer)return;
+    try { active.insert(id); timer->Start(); }
+    catch (...) { timer->Stop(); active.erase(id); }
 }
-
-void TimerAPI::StopTimer(int timerid)
+void TimerAPI::ResetTimer(int id,long msec)
 {
-    try
-    {
-        timers.at(timerid)->Stop();
-    }
-    catch(...)
-    {
-        std::cerr << "Timer " << timerid << " not found!" << std::endl;
-    }
+    const auto timer=Find(id);
+    if(!timer || !validInterval(msec))return;
+    try { active.insert(id); timer->Restart(static_cast<int>(msec)); }
+    catch (...) { timer->Stop(); active.erase(id); }
 }
-
-bool TimerAPI::IsTimerElapsed(int timerid)
+void TimerAPI::StopTimer(int id)
 {
-    bool ret = false;
-    try
-    {
-        ret = timers.at(timerid)->IsEnded();
-    }
-    catch(...)
-    {
-        std::cerr << "Timer " << timerid << " not found!" << std::endl;
-    }
-    return ret;
+    const auto timer=Find(id);
+    if(timer)timer->Stop();
+    active.erase(id);
 }
-
+bool TimerAPI::IsTimerElapsed(int id)
+{
+    const auto timer=Find(id);
+    return timer && timer->IsEnded();
+}
 void TimerAPI::Terminate()
 {
-    for (auto timer : timers)
-    {
-        if (timer.second != nullptr)
-            delete timer.second;
-        timer.second = nullptr;
-    }
+    for (const auto& entry:timers)entry.second->Stop();
+    active.clear();
+    timers.clear();
 }
-
 void TimerAPI::Tick()
 {
-    for (auto timer : timers)
+    // The registry may change inside a callback. A stable ID snapshot and
+    // shared ownership of the current timer preserve ordinary cancellation
+    // and rescheduling semantics without visiting stopped timers.
+    const std::vector<int> ready(active.begin(),active.end());
+    for(const int id:ready)
     {
-        if (timer.second != nullptr)
-            timer.second->Tick();
+        const auto timer=Find(id);
+        if(!timer || !active.count(id))continue;
+        try { timer->Tick(); }
+        catch (...)
+        {
+            timer->Stop();
+            std::cerr << "[timer] isolated a failed callback; timer id " << id << std::endl;
+        }
+        if(timer->IsEnded())active.erase(id);
     }
 }

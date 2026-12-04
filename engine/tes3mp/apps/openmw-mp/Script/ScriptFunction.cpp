@@ -37,6 +37,14 @@ boost::any ScriptFunction::Call(const std::vector<boost::any> &args)
 #if defined (ENABLE_LUA)
     else if (script_type == SCRIPT_LUA)
     {
+        // Keep the caller's stack intact for nested public calls and restore
+        // it also when a Lua callback fails.
+        struct StackRestore
+        {
+            lua_State* lua;
+            int top;
+            ~StackRestore() { lua_settop(lua,top); }
+        } stack{fLua.lua,lua_gettop(fLua.lua)};
         LangLua langLua(fLua.lua);
         boost::any any = langLua.Call(fLua.name.c_str(), def.c_str(), args);
 
@@ -61,7 +69,6 @@ boost::any ScriptFunction::Call(const std::vector<boost::any> &args)
                 throw std::runtime_error("Lua call: Unknown return type" + ret_type);
         }
 
-        lua_settop(fLua.lua, 0);
     }
 #endif
 
