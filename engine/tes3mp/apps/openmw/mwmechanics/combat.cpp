@@ -1,4 +1,5 @@
 #include "combat.hpp"
+#include "btwcombat227.hpp"
 
 #include <components/misc/rng.hpp>
 #include <components/settings/settings.hpp>
@@ -71,6 +72,9 @@ namespace MWMechanics
 
     bool blockMeleeAttack(const MWWorld::Ptr &attacker, const MWWorld::Ptr &blocker, const MWWorld::Ptr &weapon, float damage, float attackStrength)
     {
+        if (Btw227::parryContact(attacker, blocker, weapon, damage))
+            return true;
+
         if (!blocker.getClass().hasInventoryStore(blocker))
             return false;
 
@@ -180,6 +184,7 @@ namespace MWMechanics
             if (blocker == getPlayer())
                 blocker.getClass().skillUsageSucceeded(blocker, ESM::Skill::Block, 0);
 
+            Btw227::nativeBlockConfirmed(attacker, blocker, damage);
             return true;
         }
         return false;

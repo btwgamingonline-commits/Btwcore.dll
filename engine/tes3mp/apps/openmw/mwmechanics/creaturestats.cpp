@@ -213,6 +213,7 @@ namespace MWMechanics
                 mTimeOfDeath = MWBase::Environment::get().getWorld()->getTimeStamp();
 
             mDead = true;
+            mBtwCombat227.clear();
 
             mDynamic[index].setModifier(0);
             mDynamic[index].setCurrentModifier(0);
@@ -300,6 +301,7 @@ namespace MWMechanics
     {
         if (mDead)
         {
+            mBtwCombat227.clear();
             if (mDynamic[0].getModified() < 1)
                 mDynamic[0].setModified(1, 0);
 
@@ -595,6 +597,7 @@ namespace MWMechanics
 
     void CreatureStats::readState (const ESM::CreatureStats& state)
     {
+        mBtwCombat227.clear();
         for (int i=0; i<ESM::Attribute::Length; ++i)
             mAttributes[i].readState (state.mAttributes[i]);
 

@@ -73,6 +73,9 @@ namespace MWInput
         A_ZoomIn,
         A_ZoomOut,
 
+        A_BtwGuard,                 // Timed melee weapon parry (BTW)
+        A_BtwSprint,                // Stamina-limited forward sprint (BTW)
+
         A_Last                      // Marker for the last item
     };
 }

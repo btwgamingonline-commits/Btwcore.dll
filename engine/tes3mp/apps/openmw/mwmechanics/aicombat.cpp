@@ -41,9 +41,15 @@
 #include "character.hpp"
 #include "aicombataction.hpp"
 #include "actorutil.hpp"
+#include "btwcombat227.hpp"
 
 namespace
 {
+    bool btwMeleeAction227(const ESM::Weapon* weapon)
+    {
+        return weapon && weapon->mData.mType >= ESM::Weapon::ShortBladeOneHand &&
+            weapon->mData.mType <= ESM::Weapon::AxeTwoHand;
+    }
 
     //chooses an attack depending on probability to avoid uniformity
     std::string chooseBestAttack(const ESM::Weapon* weapon);
@@ -178,6 +184,18 @@ namespace MWMechanics
         }
         storage.mActionCooldown -= duration;
 
+        // NPC guard is evaluated within the existing active combat package.
+        // No world/cell enumeration and no new AI timer.
+        if (Btw227::permitted() && actor.getClass().isNpc())
+        {
+            const bool prepare = !storage.isFleeing() && !storage.mAttack && storage.mReadyToAttack && storage.mLOS &&
+                storage.mCurrentAction && btwMeleeAction227(storage.mCurrentAction->getWeapon()) &&
+                characterController.readyToStartAttack() &&
+                MWBase::Environment::get().getMechanicsManager()->isAttackPreparing(target) &&
+                Btw227::canGuardTarget(actor, target) && !Btw227::counterReady(actor, target);
+            Btw227::guardInput(actor, prepare);
+        }
+
         if (storage.mReaction.update(duration) == Misc::TimerStatus::Waiting)
             return false;
 
@@ -254,10 +272,14 @@ namespace MWMechanics
 
         if (!forceFlee)
         {
-            if (actionCooldown > 0)
+            // A confirmed block may advance the *existing* melee action.
+            // Never turn a cast, flee/potion action, or remote AI into a new hit.
+            const bool counter = currentAction && btwMeleeAction227(currentAction->getWeapon()) &&
+                currentAction->isAttackingOrSpell() && Btw227::counterReady(actor, target);
+            if (actionCooldown > 0 && !counter)
                 return false;
 
-            if (characterController.readyToPrepareAttack())
+            if (characterController.readyToPrepareAttack() && !counter)
             {
                 currentAction = prepareNextAction(actor, target);
                 actionCooldown = currentAction->getActionCooldown();
@@ -320,8 +342,15 @@ namespace MWMechanics
         if (storage.mReadyToAttack)
         {
             storage.startCombatMove(isRangedCombat, distToTarget, rangeAttack, actor, target);
-            // start new attack
-            storage.startAttackIfReady(actor, characterController, weapon, isRangedCombat);
+            const bool counter = !isRangedCombat && btwMeleeAction227(weapon) &&
+                Btw227::counterReady(actor, target);
+            const bool wasAttacking = storage.mAttack;
+            if (counter && !wasAttacking && characterController.readyToStartAttack())
+                storage.mAttackCooldown = 0.f;
+            if (!Btw227::guardArmed(actor) || counter)
+                storage.startAttackIfReady(actor, characterController, weapon, isRangedCombat);
+            if (counter && !wasAttacking && storage.mAttack)
+                Btw227::counterStarted(actor, target);
         }
 
         // If actor uses custom destination it has to try to rebuild path because environment can change

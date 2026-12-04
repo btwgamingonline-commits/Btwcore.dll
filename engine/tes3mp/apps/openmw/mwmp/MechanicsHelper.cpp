@@ -9,6 +9,7 @@
 
 #include "../mwmechanics/creaturestats.hpp"
 #include "../mwmechanics/combat.hpp"
+#include "../mwmechanics/btwcombat227.hpp"
 #include "../mwmechanics/levelledlist.hpp"
 #include "../mwmechanics/spellcasting.hpp"
 #include "../mwmechanics/spellutil.hpp"
@@ -477,7 +478,8 @@ void MechanicsHelper::processAttack(Attack attack, const MWWorld::Ptr& attacker)
                 }
             }
 
-            if (!isRanged)
+            if (!isRanged && !MWMechanics::Btw227::presentConfirmedWeaponBlock(
+                    victim, attack.block, attack.success, attack.damage))
                 MWMechanics::blockMeleeAttack(attacker, victim, weaponPtr, attack.damage, 1);
 
             victim.getClass().onHit(victim, attack.damage, isHealthDamage, weaponPtr, attacker, attack.hitPosition.asVec3(),

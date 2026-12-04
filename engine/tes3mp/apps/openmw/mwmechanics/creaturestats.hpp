@@ -11,6 +11,7 @@
 #include "activespells.hpp"
 #include "aisequence.hpp"
 #include "drawstate.hpp"
+#include "btwparrypolicy227.hpp"
 
 #include <components/esm/attr.hpp>
 #include <components/esm/magiceffects.hpp>
@@ -84,6 +85,9 @@ namespace MWMechanics
         // The difference between view direction and lower body direction.
         float mSideMovementAngle;
 
+        // BTW: transient controller state, never written into save records.
+        Btw227::ActorState mBtwCombat227;
+
     private:
         std::map<ESM::SummonKey, int> mSummonedCreatures; // <SummonKey, ActorId>
 
@@ -98,6 +102,8 @@ namespace MWMechanics
 
     public:
         CreatureStats();
+
+        Btw227::ActorState& btwCombat227() { return mBtwCombat227; }
 
         DrawState_ getDrawState() const;
         void setDrawState(DrawState_ state);

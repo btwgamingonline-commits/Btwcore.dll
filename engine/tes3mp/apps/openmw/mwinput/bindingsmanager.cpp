@@ -230,6 +230,9 @@ namespace MWInput
                                 A_QuickKey7, A_QuickKey8, A_QuickKey9, A_QuickKey10,
                                 A_Use, A_Journal};
 
+        // Guard/sprint channels track release even while GUI disables player
+        // controls; ActionManager gates their effects explicitly.
+
         for(int pc : playerChannels)
         {
             mInputBinder->getChannel(pc)->setEnabled(enabled);
@@ -273,6 +276,8 @@ namespace MWInput
         defaultKeyBindings[A_QuickKeysMenu] = SDL_SCANCODE_F1;
         defaultKeyBindings[A_Console] = SDL_SCANCODE_GRAVE;
         defaultKeyBindings[A_Run] = SDL_SCANCODE_LSHIFT;
+        defaultKeyBindings[A_BtwGuard] = SDL_SCANCODE_G;
+        defaultKeyBindings[A_BtwSprint] = SDL_SCANCODE_LALT;
         defaultKeyBindings[A_Sneak] = SDL_SCANCODE_LCTRL;
         defaultKeyBindings[A_AutoMove] = SDL_SCANCODE_Q;
         defaultKeyBindings[A_Jump] = SDL_SCANCODE_E;
@@ -470,6 +475,10 @@ namespace MWInput
                 return "#{sConsoleTitle}";
             case A_Run:
                 return "#{sRun}";
+            case A_BtwGuard:
+                return "BTW Weapon Parry";
+            case A_BtwSprint:
+                return "BTW Sprint";
             case A_Sneak:
                 return "#{sCrouch_Sneak}";
             case A_AutoMove:
@@ -569,7 +578,7 @@ namespace MWInput
         static const std::vector<int> actions
         {
             A_MoveForward, A_MoveBackward, A_MoveLeft, A_MoveRight, A_TogglePOV, A_ZoomIn, A_ZoomOut,
-            A_Run, A_AlwaysRun, A_Sneak, A_Activate, A_Use, A_ToggleWeapon, A_ToggleSpell,
+            A_Run, A_BtwSprint, A_AlwaysRun, A_Sneak, A_Activate, A_Use, A_BtwGuard, A_ToggleWeapon, A_ToggleSpell,
             A_CycleSpellLeft, A_CycleSpellRight, A_CycleWeaponLeft, A_CycleWeaponRight, A_AutoMove,
             A_Jump, A_Inventory, A_Journal, A_Rest, A_Console, A_QuickSave, A_QuickLoad,
             A_ToggleHUD, A_Screenshot, A_QuickKeysMenu, A_QuickKey1, A_QuickKey2, A_QuickKey3,
@@ -582,7 +591,7 @@ namespace MWInput
     {
         static const std::vector<int> actions
         {
-            A_TogglePOV, A_ZoomIn, A_ZoomOut, A_Sneak, A_Activate, A_Use, A_ToggleWeapon, A_ToggleSpell,
+            A_TogglePOV, A_ZoomIn, A_ZoomOut, A_Sneak, A_Activate, A_Use, A_BtwGuard, A_BtwSprint, A_ToggleWeapon, A_ToggleSpell,
             A_AutoMove, A_Jump, A_Inventory, A_Journal, A_Rest, A_QuickSave, A_QuickLoad, A_ToggleHUD,
             A_Screenshot, A_QuickKeysMenu, A_QuickKey1, A_QuickKey2, A_QuickKey3, A_QuickKey4,
             A_QuickKey5, A_QuickKey6, A_QuickKey7, A_QuickKey8, A_QuickKey9, A_QuickKey10,

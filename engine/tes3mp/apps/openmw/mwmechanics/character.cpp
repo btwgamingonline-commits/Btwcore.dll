@@ -37,6 +37,7 @@
 #include "../mwmp/Main.hpp"
 #include "../mwmp/LocalPlayer.hpp"
 #include "../mwmp/LocalActor.hpp"
+#include "../mwmp/Networking.hpp"
 #include "../mwmp/PlayerList.hpp"
 #include "../mwmp/DedicatedPlayer.hpp"
 #include "../mwmp/CellController.hpp"
@@ -64,6 +65,7 @@
 #include "creaturestats.hpp"
 #include "security.hpp"
 #include "actorutil.hpp"
+#include "btwcombat227.hpp"
 #include "spellcasting.hpp"
 
 namespace
@@ -291,14 +293,26 @@ void CharacterController::refreshHitRecoilAnims(CharacterState& idle)
                 }
             }
         }
-        else if (block && mAnimation->hasAnimation("shield"))
+        else if (block)
         {
-            mHitState = CharState_Block;
-            mCurrentHit = "shield";
-            MWRender::Animation::AnimPriority priorityBlock (Priority_Hit);
-            priorityBlock[MWRender::Animation::BoneGroup_LeftArm] = Priority_Block;
-            priorityBlock[MWRender::Animation::BoneGroup_LowerBody] = Priority_WeaponLowerBody;
-            mAnimation->play(mCurrentHit, priorityBlock, MWRender::Animation::BlendMask_All, true, 1, "block start", "block stop", 0.0f, 0);
+            const bool weaponParry = Btw227::takeParryVisual(mPtr);
+            if (weaponParry && mAnimation->hasAnimation("btw_weapon_parry"))
+            {
+                mHitState = CharState_Block;
+                mCurrentHit = "btw_weapon_parry";
+                mAnimation->play(mCurrentHit, Priority_Hit, MWRender::Animation::BlendMask_All, true, 1, "start", "stop", 0.0f, 0);
+            }
+            else if (mAnimation->hasAnimation("shield"))
+            {
+                mHitState = CharState_Block;
+                mCurrentHit = "shield";
+                MWRender::Animation::AnimPriority priorityBlock (Priority_Hit);
+                priorityBlock[MWRender::Animation::BoneGroup_LeftArm] = Priority_Block;
+                priorityBlock[MWRender::Animation::BoneGroup_LowerBody] = Priority_WeaponLowerBody;
+                mAnimation->play(mCurrentHit, priorityBlock, MWRender::Animation::BlendMask_All, true, 1, "block start", "block stop", 0.0f, 0);
+            }
+            else if (weaponParry)
+                mPtr.getClass().getCreatureStats(mPtr).setBlock(false);
         }
 
         // Cancel upper body animations
@@ -1174,6 +1188,9 @@ void CharacterController::handleTextKey(const std::string &groupname, SceneUtil:
 
 void CharacterController::updatePtr(const MWWorld::Ptr &ptr)
 {
+    if (!ptr.isEmpty() && ptr.getClass().isActor() &&
+        (mPtr != ptr || mPtr.mCell != ptr.mCell))
+        ptr.getClass().getCreatureStats(ptr).btwCombat227().clear();
     mPtr = ptr;
 }
 
@@ -2076,6 +2093,8 @@ void CharacterController::update(float duration)
 {
     MWBase::World *world = MWBase::Environment::get().getWorld();
     const MWWorld::Class &cls = mPtr.getClass();
+    if (cls.isActor() && cls.getCreatureStats(mPtr).btwCombat227().needsTick())
+        Btw227::tickActor(mPtr, duration, readyToStartAttack());
     osg::Vec3f movement(0.f, 0.f, 0.f);
     float speed = 0.f;
 
@@ -2256,6 +2275,17 @@ void CharacterController::update(float duration)
             mAnimation->setUpperBodyYawRadians(mAnimation->getUpperBodyYawRadians() + mAnimation->getHeadYaw() / 2);
 
         speed = cls.getCurrentSpeed(mPtr);
+        // Stage 2: multiply the actual movement & movement-animation speed,
+        // not a persistent Speed attribute or a client clock. Existing Run,
+        // position and dynamic stats updates remain the network transport.
+        if (isPlayer && Btw227::movementPermitted())
+            speed = Btw227::sprintSpeed(mPtr, speed, duration,
+                isrunning && onground && solid && canMove && !inwater && !flying && !sneak && !incapacitated &&
+                !godmode && mHitState == CharState_None && mJumpState == JumpState_None &&
+                !MWBase::Environment::get().getMechanicsManager()->isAttackingOrSpell(mPtr) &&
+                movementSettings.mPosition[1] > .5f && std::abs(movementSettings.mPosition[0]) <= .5f &&
+                !movementSettings.mPosition[2] && cls.getEncumbrance(mPtr) <= cls.getCapacity(mPtr),
+                cls.getNormalizedEncumbrance(mPtr));
         vec.x() *= speed;
         vec.y() *= speed;
 
@@ -2385,19 +2415,50 @@ void CharacterController::update(float duration)
             if (healthLost > 0.0f)
             {
                 const float fatigueTerm = cls.getCreatureStats(mPtr).getFatigueTerm();
+                const bool replica = Btw227::replicaLanding(mPtr);
+                bool heavyImpact = false;
 
-                // inflict fall damages
-                if (!godmode)
+                // The one stock Bullet landing transition consumes fall
+                // height once. Replicas receive the owner's dynamic stats.
+                if (!godmode && !replica)
                 {
                     float realHealthLost = static_cast<float>(healthLost * (1.0f - 0.25f * fatigueTerm));
                     cls.onHit(mPtr, realHealthLost, true, MWWorld::Ptr(), MWWorld::Ptr(), osg::Vec3f(), true);
+                    heavyImpact = Btw227::landingImpact(mPtr, realHealthLost);
                 }
 
                 const float acrobaticsSkill = cls.getSkill(mPtr, ESM::Skill::Acrobatics);
-                if (healthLost > (acrobaticsSkill * fatigueTerm))
+                if (heavyImpact || healthLost > (acrobaticsSkill * fatigueTerm))
                 {
-                    if (!godmode)
+                    if (!godmode && !replica)
+                    {
                         cls.getCreatureStats(mPtr).setKnockedDown(true);
+                        // Visual only on other clients: publish the existing
+                        // AnimPlay group once, never synthesize an Attack.
+                        if (Btw227::movementPermitted() && !cls.getCreatureStats(mPtr).isDead() &&
+                            mAnimation->hasAnimation("knockdown") && !isPersistentAnimPlaying())
+                        {
+                            const mwmp::Animation landingAnim{"knockdown", 1, 1, false};
+                            if (isPlayer)
+                            {
+                                auto* player = mwmp::Main::get().getLocalPlayer();
+                                if (!player->isPlayingAnimation)
+                                {
+                                    const auto prior = player->animation;
+                                    player->animation = landingAnim;
+                                    auto* packet = mwmp::Main::get().getNetworking()->getPlayerPacket(ID_PLAYER_ANIM_PLAY);
+                                    packet->setPlayer(player);
+                                    packet->Send();
+                                    player->animation = prior;
+                                }
+                            }
+                            else if (mwmp::Main::get().getCellController()->isLocalActor(mPtr))
+                            {
+                                auto* owner = mwmp::Main::get().getCellController()->getLocalActor(mPtr);
+                                if (owner->animation.groupname.empty())owner->animation = landingAnim;
+                            }
+                        }
+                    }
                 }
                 else
                 {

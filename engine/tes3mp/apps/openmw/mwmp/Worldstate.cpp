@@ -5,6 +5,7 @@
 #include "../mwgui/windowmanagerimp.hpp"
 
 #include "../mwmechanics/mechanicsmanagerimp.hpp"
+#include "../mwmechanics/btwcombat227.hpp"
 
 #include "../mwworld/player.hpp"
 #include "../mwworld/worldimp.hpp"
@@ -21,6 +22,7 @@ using namespace mwmp;
 
 Worldstate::Worldstate()
 {
+    MWMechanics::Btw227::resetPermission();
     hasPlayerCollision = true;
     hasActorCollision = true;
     hasPlacedObjectCollision = false;
@@ -29,7 +31,7 @@ Worldstate::Worldstate()
 
 Worldstate::~Worldstate()
 {
-
+    MWMechanics::Btw227::resetPermission();
 }
 
 Networking *Worldstate::getNetworking()
@@ -410,9 +412,15 @@ void Worldstate::setClientGlobals()
         }
 
         if (clientGlobal.variableType == mwmp::VARIABLE_TYPE::SHORT || clientGlobal.variableType == mwmp::VARIABLE_TYPE::LONG)
+        {
             world->setGlobalInt(clientGlobal.id, clientGlobal.intValue);
+            MWMechanics::Btw227::serverGlobal(clientGlobal.id, clientGlobal.intValue);
+        }
         else if (clientGlobal.variableType == mwmp::VARIABLE_TYPE::FLOAT)
+        {
             world->setGlobalFloat(clientGlobal.id, clientGlobal.floatValue);
+            MWMechanics::Btw227::serverGlobal(clientGlobal.id, 0);
+        }
     }
 
     LOG_APPEND(TimedLog::LOG_INFO, "- %s", debugMessage.c_str());

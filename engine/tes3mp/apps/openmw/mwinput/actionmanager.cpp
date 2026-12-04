@@ -3,6 +3,7 @@
 #include <MyGUI_InputManager.h>
 
 #include <SDL_keyboard.h>
+#include <cmath>
 
 #include <components/settings/settings.hpp>
 
@@ -32,6 +33,8 @@
 
 #include "../mwmechanics/npcstats.hpp"
 #include "../mwmechanics/actorutil.hpp"
+#include "../mwmechanics/movement.hpp"
+#include "../mwmechanics/btwcombat227.hpp"
 
 #include "actions.hpp"
 #include "bindingsmanager.hpp"
@@ -59,6 +62,23 @@ namespace MWInput
 
     void ActionManager::update(float dt, bool triedToMove)
     {
+        // Use the stock input update and preserve the existing RMB and Use
+        // channels (inventory and Spellforge). Menu/disabled controls cancel
+        // the timed guard; a held key does not restart the window each frame.
+        const auto& env = MWBase::Environment::get();
+        const bool running = env.getStateManager()->getState() == MWBase::StateManager::State_Running;
+        bool sprintWanted = false;
+        if (running)
+        {
+            const auto player = env.getWorld()->getPlayerPtr();
+            const bool enabled = !env.getWindowManager()->isGuiMode() && env.getInputManager()->getControlSwitch("playercontrols");
+            MWMechanics::Btw227::guardInput(player,
+                mBindingsManager->actionIsActive(A_BtwGuard),
+                enabled && env.getInputManager()->getControlSwitch("playerfighting"));
+            sprintWanted = MWMechanics::Btw227::sprintInput(player,
+                mBindingsManager->actionIsActive(A_BtwSprint), enabled);
+        }
+
         // Disable movement in Gui mode
         if (MWBase::Environment::get().getWindowManager()->isGuiMode()
             || MWBase::Environment::get().getStateManager()->getState() != MWBase::StateManager::State_Running)
@@ -158,6 +178,18 @@ namespace MWInput
                 player.setRunState(!mBindingsManager->actionIsActive(A_Run));
             else
                 player.setRunState(mBindingsManager->actionIsActive(A_Run));
+
+            if (sprintWanted)
+            {
+                auto* world = env.getWorld();
+                const auto ptr = world->getPlayerPtr();
+                const auto& movement = ptr.getClass().getMovementSettings(ptr);
+                if (movement.mPosition[1] > .5f && std::abs(movement.mPosition[0]) <= .5f &&
+                    !movement.mPosition[2] && world->isOnGround(ptr) && !world->isSwimming(ptr) &&
+                    !world->isFlying(ptr) && world->isActorCollisionEnabled(ptr) &&
+                    ptr.getClass().getEncumbrance(ptr) <= ptr.getClass().getCapacity(ptr))
+                    player.setRunState(true);
+            }
         }
 
         if (mBindingsManager->actionIsActive(A_MoveForward) ||
@@ -168,7 +200,9 @@ namespace MWInput
             mBindingsManager->actionIsActive(A_Sneak) ||
             mBindingsManager->actionIsActive(A_TogglePOV) ||
             mBindingsManager->actionIsActive(A_ZoomIn) ||
-            mBindingsManager->actionIsActive(A_ZoomOut))
+            mBindingsManager->actionIsActive(A_ZoomOut) ||
+            mBindingsManager->actionIsActive(A_BtwGuard) ||
+            mBindingsManager->actionIsActive(A_BtwSprint))
         {
             resetIdleTime();
         }
