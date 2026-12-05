@@ -36,6 +36,9 @@ for rva,signature in {
     0x45e788:'ff9080000000498d5608',
     0x468c27:'e8c440ffff488b4b10',
     0x468ddc:'e80f3fffffe8daf9f5ff',
+    0x3c930a:'488d1593b53f00',
+    0x3c931a:'ba0a000000',
+    0x7c48a4:'312e302e3000',
 }.items():
     pattern=bytes.fromhex(signature)
     assert exe.get_data(rva,len(pattern))==pattern,hex(rva)

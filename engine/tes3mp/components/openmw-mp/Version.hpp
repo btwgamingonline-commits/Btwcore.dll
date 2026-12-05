@@ -1,7 +1,11 @@
 #ifndef OPENMW_VERSION_HPP
 #define OPENMW_VERSION_HPP
 
+#ifdef BTW_TES3MP_PROFILE
+#define TES3MP_VERSION "1.0.0"
+#else
 #define TES3MP_VERSION "0.8.1"
+#endif
 #define TES3MP_PROTO_VERSION 10
 
 #define TES3MP_DEFAULT_PASSW "blankpassword"
