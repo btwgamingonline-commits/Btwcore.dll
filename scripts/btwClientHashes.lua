@@ -1,5 +1,6 @@
 -- All previously approved client hashes from the active server and release 224.
 return {
+    ["9a837ad07d63b1f53063cf52a1da4b71c7684f52d03dba521194476caf34a328"] = true, -- ClassicGrid Windows integration artifact from a1d2bc1.
     ["ff4d29b9a6dd296dc7354f703d376512a8b92801ddd19054767d26cc28462e59"] = true, -- Windows BTWCore build
     ["74c23d73869b1837fca9e712be39c288011417f2f08ae5175bbe53809fa37054"] = true,
     ["43547f9395f1634e48ba00e9be6c357fa6a226ac7236ed5fd9d7b07f0ad9635a"] = true,
