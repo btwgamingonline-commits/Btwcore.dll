@@ -70,6 +70,10 @@ static int combat_async_impact(void*cc,int h,CombatAsyncHand*s){
 }
 static void combat_async_break_invisibility(const PtrABI*actor){void*env=((void*(*)(void))(gHost+0x3c87c0u))();void*world=env?((void*(*)(void*))(gHost+0x8bf70u))(env):0;if(world)((void(*)(void*,const PtrABI*))(gHost+0x25f6e0u))(world,actor);}
 static unsigned combat_async_attack_type(void*cc,const PtrABI*item){
+#ifdef BTW_CORE_PRIVATE
+ int directional=brutal_direction_type44((const PtrABI*)((char*)cc+CC_PTR_OFF));
+ if(directional>=0)return (unsigned)directional;
+#endif
  if(btw_best_unlocked82(BTWSkills_BestAttackLevel82())){int best=combat_best_item82(item);if(best>=0)return(unsigned)best;}
  /* Shipped native update 4661ce calls 45bfa0 unconditionally. The helper's
     only output is CC+1b0; scope it to retain the other hand's chosen type. */

@@ -1464,6 +1464,9 @@ static void apply_class_attack_speed(void *anim,const char *start,float *speedmu
 /* Independent melee impacts share the same native Forge scope as stock hits. */
 static void combat_forge_hit(void*,const PtrABI*,float,int);
 static void combat_forge_invoke83(NpcHitFn,void*,const PtrABI*,float,int);
+#ifdef BTW_CORE_PRIVATE
+static int brutal_direction_type44(const PtrABI *);
+#endif
 #include "best_attack_runtime82.h"
 #include "combat_async_runtime.h"
 #include "combat_right_sheath54.h"
@@ -1655,11 +1658,17 @@ static void weapon_elements205(const PtrABI*,const PtrABI*,const float*,float,in
 #define CRITICAL_WEAPON_ELEMENTS205(a,v,p,f,r) weapon_elements205(a,v,p,f,r)
 #define CRITICAL_BRUTAL_UNARMED225(a,w,d,h,ok) brutal_unarmed225(a,w,d,h,ok)
 #ifdef BTW_CORE_PRIVATE
+static float brutal_scale44(float,const PtrABI *,const PtrABI *);
+#define FINISHER_SCALE44(a,b,d) brutal_scale44(d,a,b)
 #include "finisher_runtime231.h"
 #include "parry_runtime228.h"
+static float brutal_slide44(const void *,const PtrABI *,const float *,float,int);
+#define BRUTAL_SLIDE44(s,a,i,d,ok) brutal_slide44(s,a,i,d,ok)
 #include "movement_runtime228.h"
+#include "combat_brutal44.h"
 #define CRITICAL_NPC_HIT231(original,...) \
  finisher_invoke231(critical_on_hit68,original,(uintptr_t)__builtin_return_address(0),__VA_ARGS__)
+#define CRITICAL_COMMIT44(original,...) brutal_commit44(original,__VA_ARGS__)
 #endif
 #include "critical_runtime68.h"
 #define ARROW_SMITH_ACTIVE102() smith_active102()
@@ -1748,6 +1757,9 @@ static unsigned char hook_weapon_update(void *cc,void *idle){
       (gAsyncHands[0].phase&&gAsyncHands[0].type<3)||
       (gAsyncHands[1].phase&&gAsyncHands[1].type<3);
  }
+#ifdef BTW_CORE_PRIVATE
+ adrenaline_frame44(loadoutActor74,brutalActivity225||gShieldHeld||parry228.deadline);
+#endif
  brutal_frame225(loadoutActor74,brutalActivity225);
  if(gEnableOffhand&&gLocalPlayer){
   if(player_dual_ready(gLocalPlayer)){

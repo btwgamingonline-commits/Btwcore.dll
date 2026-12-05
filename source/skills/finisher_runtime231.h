@@ -96,6 +96,10 @@ static float finisher_scale231(float damage,const PtrABI *attacker,const PtrABI 
 {
     float resolved=finisherNative231.scale(damage,attacker,victim);
     if(!brutal_game_thread225())return resolved;
+#ifdef FINISHER_SCALE44
+    const float charged=FINISHER_SCALE44(attacker,victim,resolved);
+    if(charged>resolved)return charged;
+#endif
     FinisherContact231 *contact=finisherContact231;
     if(!contact||!contact->eligible||!forge_same49(attacker,&contact->attacker)||
        !forge_same49(victim,&contact->victim))return resolved;

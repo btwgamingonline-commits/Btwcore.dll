@@ -101,6 +101,11 @@ static int lineCount;
 
 /* BTWSkills RC12.24.1: two-ring tree + independent hand chooser + Party/Pickup integration host. */
 static void *sfPane,*sfTitle,*sfBasicPage,*sfAdvancedPage,*sfChooserPage,*sfSpellLabel,*sfSpellValue,*sfLearnedText,*sfPrimaryChanceBar,*sfSecondaryChanceBar,*sfStatus,*sfProjLabel,*sfSpreadLabel,*sfSpeedLabel,*sfSizeLabel,*sfBack;
+#ifdef BTW_CORE_PRIVATE
+static void *sfAdrenaline44;
+static int sfAdrenalineValue44=-2;
+int BTWCombat_Adrenaline44(void);
+#endif
 static void *sfProjMinus,*sfProjPlus,*sfProjValue,*sfSpreadMinus,*sfSpreadPlus,*sfSpreadValue;
 static void *sfSpeedMinus,*sfSpeedPlus,*sfSpeedValue,*sfSizeMinus,*sfSizePlus,*sfSizeValue,*sfReset,*sfTabButton,*sfTabIcon,*sfPageButton;
 static void *sfHomingButton,*sfRicLabel,*sfRicMinus,*sfRicPlus,*sfRicValue,*sfSplitLabel,*sfSplitMinus,*sfSplitPlus,*sfSplitValue,*sfChainLabel,*sfChainMinus,*sfChainPlus,*sfChainValue,*sfCastLabel,*sfCastMinus,*sfCastPlus,*sfCastValue,*sfDropButton;
@@ -600,8 +605,10 @@ static int skills_logged183(void){
 static BtwBrutalSession225 sfBrutalSession225;
 void BTWCombat_BrutalSync225(BtwBrutalSession225,const void*);
 static BtwBrutalSession225 sfMovementSession228;
+static BtwBrutalSession225 sfBrutal44Session;
 static void sf_brutal_clear225(void){
  sfMovementSession228=(BtwBrutalSession225){0};
+ sfBrutal44Session=(BtwBrutalSession225){0};
  if(!sfBrutalSession225.epoch)return;
  sfBrutalSession225=(BtwBrutalSession225){0};
  BTWCombat_BrutalSync225(sfBrutalSession225,0);
@@ -618,9 +625,12 @@ static void sf_brutal_sync225(int protocol){
     (!btw_brutal_session_equal225(sfBrutalSession225,session)&&equipment_class()<0)){sf_brutal_clear225();return;}
  SfPtr actor={0};if(!sf_world_player_ptr(&actor)){sf_brutal_clear225();return;}
  sfBrutalSession225=session;BTWCombat_BrutalSync225(session,&actor);
- int native=0,movement=0;
- sfMovementSession228=global("btw_sf_nativeepoch227",&native)&&global("btw_sf_moveepoch227",&movement)&&
-    (unsigned)native==session.epoch&&(unsigned)movement==session.epoch?session:(BtwBrutalSession225){0};
+ int native=0,movement=0,brutal44=0;
+ const int nativeGranted=global("btw_sf_nativeepoch227",&native)&&(unsigned)native==session.epoch;
+ sfMovementSession228=nativeGranted&&global("btw_sf_moveepoch227",&movement)&&
+    (unsigned)movement==session.epoch?session:(BtwBrutalSession225){0};
+ sfBrutal44Session=nativeGranted&&global("btw_sf_brutal44epoch",&brutal44)&&
+    (unsigned)brutal44==session.epoch?session:(BtwBrutalSession225){0};
 }
 int BTWSkills_BrutalSession225(BtwBrutalSession225 *out){
  if(!out)return 0;*out=(BtwBrutalSession225){0};
@@ -651,6 +661,16 @@ int BTWSkills_NativeMovementSession228(BtwBrutalSession225 *out){
  const BtwBrutalSession225 session=sfMovementSession228;
  if(!enabled||!BTWCore_IsReady()||GetCurrentThreadId()!=uiThread||
     !btw_brutal_session_valid225(session)||!btw_brutal_session_equal225(sfBrutalSession225,session)||
+    BTWSkills_GetSessionMarker()!=session.marker||BTWSkills_GetSessionChallenge()!=session.challenge||
+    !skills_logged183())return 0;
+ *out=session;return 1;
+}
+int BTWSkills_Brutal44Session(BtwBrutalSession225 *out){
+ if(!out)return 0;
+ *out=(BtwBrutalSession225){0};
+ const BtwBrutalSession225 session=sfBrutal44Session;
+ if(!btw_brutal_session_valid225(session)||!enabled||!BTWCore_IsReady()||
+    GetCurrentThreadId()!=uiThread||!btw_brutal_session_equal225(sfBrutalSession225,session)||
     BTWSkills_GetSessionMarker()!=session.marker||BTWSkills_GetSessionChallenge()!=session.challenge||
     !skills_logged183())return 0;
  *out=session;return 1;
@@ -1145,6 +1165,18 @@ static void sf_magicbolt_hook(void *mgr,const NativeString *spellId,const void *
 static int sf_spawn_arrow_from_point(void *mgr,const SfPtr *caster,const float start[3],const float dirIn[3],const SfArrowMeta *parent,int ric,int split,int chain,void *lastTargetRef){
  if(!mgr||!caster||!caster->mRef||!start||!dirIn||!parent||!parent->projectile.mRef||!parent->bow.mRef||!sfLaunchProjectileOriginal)return 0;float dir[3]={dirIn[0],dirIn[1],dirIn[2]};if(!sf_norm3(dir))return 0;double q[4];sf_quat_from_forward(dir,q);unsigned char *before=sf_last_arrow_state(mgr);int oldId=before?*(int *)(before+0x1c):-1;float launchSpeed=parent->baseSpeed*((float)parent->speed/100.f);sfProjectileDepth++;sf_arrow_native_launch87(mgr,caster,&parent->projectile,start,q,&parent->bow,launchSpeed,parent->attackStrength);sfProjectileDepth--;unsigned char *st=sf_last_arrow_state(mgr);if(!st||!readable(st,0xb0))return 0;int pid=*(int *)(st+0x1c);if(pid==oldId)return 0;int gen=parent->generation+1;SfArrowMeta *cm=sf_arrow_meta_register(pid,parent->homing,ric,split,chain,parent->speed,parent->secondary,gen,lastTargetRef,parent->authority,&parent->projectile,&parent->bow,parent->baseSpeed,parent->attackStrength);if(cm&&parent->authority&&!BTWBoss_Level83(caster))sf_send_arrow_child(start,dir,cm,ric,split,chain);return cm!=0;
 }
+#ifdef BTW_CORE_PRIVATE
+int BTWCombat_ThrowAngle44(const void *,const void *,const double [4],float,float,double [4]);
+static void sf_launch_unmodified_profile44(void *mgr,const SfPtr *actor,const SfPtr *projectile,
+ const float *pos,const double *orient,const SfPtr *bow,float speed,float strength){
+ double adjusted[4];
+ if(projectile->mRef==bow->mRef&&BTWCombat_ThrowAngle44(actor,projectile,orient,speed,strength,adjusted))
+  orient=adjusted;
+ sf_arrow_native_launch87(mgr,actor,projectile,pos,orient,bow,speed,strength);
+}
+#else
+#define sf_launch_unmodified_profile44 sf_arrow_native_launch87
+#endif
 static void sf_launchprojectile_hook(void *mgr,const void *actorV,const void *projectileV,const float *pos,const double *orient,const void *bowV,float speed,float attackStrength){
  if(!sfLaunchProjectileOriginal)return;if(!sf_bind_projectile_manager182(mgr)){sfLaunchProjectileOriginal(mgr,actorV,projectileV,pos,orient,bowV,speed,attackStrength);return;}if(sfProjectileDepth){sf_arrow_native_launch87(mgr,actorV,projectileV,pos,orient,bowV,speed,attackStrength);return;}const SfPtr *actor=(const SfPtr*)actorV,*projectile=(const SfPtr*)projectileV,*bow=(const SfPtr*)bowV;
  /* Native releaseArrow passes the same live WEAP ref as projectile and bow
@@ -1156,10 +1188,10 @@ static void sf_launchprojectile_hook(void *mgr,const void *actorV,const void *pr
   isLocal=1;
   if(type11&&equipment_class()==8){
    if(!sf_thrown_profile205(&count,&pct,&homing,&ric,&split,&chain)){
-    sf_arrow_native_launch87(mgr,actorV,projectileV,pos,orient,bowV,speed,attackStrength);return;
+    sf_launch_unmodified_profile44(mgr,actor,projectile,pos,orient,bow,speed,attackStrength);return;
    }
   }else{
-   if((type11?!sf_thrown_class_local():!sf_archer_class_local())||!sfServerReady||!sfEnabled){sf_arrow_native_launch87(mgr,actorV,projectileV,pos,orient,bowV,speed,attackStrength);return;}
+   if((type11?!sf_thrown_class_local():!sf_archer_class_local())||!sfServerReady||!sfEnabled){sf_launch_unmodified_profile44(mgr,actor,projectile,pos,orient,bow,speed,attackStrength);return;}
    count=sfProjectiles;if(count<1)count=1;if(count>sfMaxProjectiles)count=sfMaxProjectiles;if(count>SF_MAX_BOLTS)count=SF_MAX_BOLTS;spread=sfSpread;if(spread<0)spread=0;if(spread>SF_SPREAD_MAX)spread=SF_SPREAD_MAX;pct=sf_speed_valid((unsigned)sfSpeed)?sfSpeed:100;homing=sfHoming;ric=sfRicochet;split=sfSplit;chain=sfChain;dropTop=sfDropTop;secondary=sfSecondarySpell;
   }
  }else if(BTWBoss_Level83(actorV)){
@@ -1167,7 +1199,13 @@ static void sf_launchprojectile_hook(void *mgr,const void *actorV,const void *pr
  }else{
   if(!sf_archer_cfg_take(actorV,&remoteCfg)){sf_arrow_native_launch87(mgr,actorV,projectileV,pos,orient,bowV,speed,attackStrength);return;}count=remoteCfg.count;spread=remoteCfg.spread;pct=remoteCfg.speed;homing=remoteCfg.homing;ric=remoteCfg.ricochet;split=remoteCfg.split;chain=remoteCfg.chain;dropTop=remoteCfg.dropTop;secondary=remoteCfg.secondary;
  }
- double qx=orient[0],qy=orient[1],qz=orient[2],qw=orient[3];float base[3]={(float)(2.0*(qx*qy-qw*qz)),(float)(1.0-2.0*(qx*qx+qz*qz)),(float)(2.0*(qy*qz+qw*qx))};if(!sf_norm3(base)){sf_arrow_native_launch87(mgr,actorV,projectileV,pos,orient,bowV,speed,attackStrength);return;}const float deg2rad=0.01745329251994329577f;float scaledSpeed=speed*((float)pct/100.f);int made=0;
+ const float scaledSpeed=speed*((float)pct/100.f);
+#ifdef BTW_CORE_PRIVATE
+ double adjusted[4];
+ if(isLocal&&type11&&!dropTop&&BTWCombat_ThrowAngle44(actor,projectile,orient,scaledSpeed,attackStrength,adjusted))
+  orient=adjusted;
+#endif
+ double qx=orient[0],qy=orient[1],qz=orient[2],qw=orient[3];float base[3]={(float)(2.0*(qx*qy-qw*qz)),(float)(1.0-2.0*(qx*qx+qz*qz)),(float)(2.0*(qy*qz+qw*qx))};if(!sf_norm3(base)){sf_arrow_native_launch87(mgr,actorV,projectileV,pos,orient,bowV,speed,attackStrength);return;}const float deg2rad=0.01745329251994329577f;int made=0;
  int chargeThrown=type11&&isLocal&&lp&&localCast==(char*)lp+SF_LOCAL_CAST_OFFSET;
  sfProjectileDepth++;
  for(int i=0;i<count;i++){
@@ -1439,6 +1477,9 @@ static void restore_ability_window(void){
 }
 
 static void invalidate_gui_refs(void){
+#ifdef BTW_CORE_PRIVATE
+ sfAdrenaline44=0;sfAdrenalineValue44=-2;
+#endif
  signPoll136=0;memset(&liveSign136,0,sizeof(liveSign136));signId[0]=signDesc[0]=0;signKind136=0;
  signScannedSpells194=0;
  sf_disable_stealth();
@@ -1760,6 +1801,20 @@ static void sf_poll_state(void){
 }
 
 static void sf_show(void *w,int yes){if(w&&widget_alive(w))widget_visible(w,yes?1:0);}
+#ifdef BTW_CORE_PRIVATE
+static void sf_adrenaline_draw44(void){
+ if(!sfAdrenaline44||!widget_alive(sfAdrenaline44))return;
+ int points=BTWCombat_Adrenaline44();
+ if(points==sfAdrenalineValue44)return;
+ sfAdrenalineValue44=points;
+ widget_visible(sfAdrenaline44,points>=0);
+ if(points>=0){
+  char line[120];
+  _snprintf(line,sizeof(line),"Адреналин %d%%%s",points,points==100?" · Тяжёлый удар готов":"");
+  line[sizeof(line)-1]=0;caption(sfAdrenaline44,line);
+ }
+}
+#endif
 static void create_spellforge_gui(void){
  if(sfGuiCreateState!=0)return;if(!pane||!widget_alive(pane))return;sfGuiCreateState=-1;
  sfPane=make(0,"Widget","MW_Dialog","BTWSpellforgePanel",0,0,286,365);if(!sfPane||!widget_alive(sfPane)){sfPane=0;log_line("ERROR: Spellforge overlay root creation failed; retry suppressed until Skills GUI is rebuilt.");return;}widget_visible(sfPane,0);
@@ -1771,6 +1826,13 @@ static void create_spellforge_gui(void){
  sfSpellLabel=make(sfBasicPage,"TextBox","NormalText","BTWSpellforgeSpellLabel",12,40,250,20);font_height(sfSpellLabel,13);caption(sfSpellLabel,"Основное и второе заклинание");
  sfSpellValue=make(sfBasicPage,"TextBox","NormalText","BTWSpellforgeSpellValue",12,61,250,42);font_height(sfSpellValue,14);text_align(sfSpellValue,10);
  sfLearnedText=make(sfBasicPage,"TextBox","NormalText","BTWSpellforgeLearned",12,106,250,34);font_height(sfLearnedText,12);text_align(sfLearnedText,10);
+#ifdef BTW_CORE_PRIVATE
+ sfAdrenaline44=make(sfBasicPage,"TextBox","NormalText","BTWSpellforgeAdrenaline",12,145,250,20);
+ if(sfAdrenaline44&&widget_alive(sfAdrenaline44)){
+  font_height(sfAdrenaline44,12);widget_visible(sfAdrenaline44,0);sfAdrenalineValue44=-2;
+  sf_adrenaline_draw44();
+ }
+#endif
  sfPrimaryChanceBar=sfSecondaryChanceBar=0;
  sfProjLabel=make(sfBasicPage,"TextBox","NormalText","BTWSpellforgeProjLabel",12,178,92,26);font_height(sfProjLabel,14);caption(sfProjLabel,"Количество");
  sfSpreadLabel=make(sfBasicPage,"TextBox","NormalText","BTWSpellforgeSpreadLabel",12,218,92,26);font_height(sfSpreadLabel,14);caption(sfSpreadLabel,"Разброс");

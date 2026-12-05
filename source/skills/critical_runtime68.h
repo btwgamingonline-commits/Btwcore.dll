@@ -294,7 +294,11 @@ static void critical_on_hit68(CriticalOnHit68 original,void*self,const PtrABI*vi
  if(onThread){previous=applyingWeapon205;applyingWeapon205=hit;++hitDepth205;}
  if(isHealth)damage=critical_guard_health216(victim,damage);
  CRITICAL_SMITH_RECEIPT102(damage,successful);
+#ifdef CRITICAL_COMMIT44
+ CRITICAL_COMMIT44(original,self,victim,damage,isHealth,source,attacker,position,successful);
+#else
  original(self,victim,damage,isHealth,source,attacker,position,successful);
+#endif
  if((fire>0.f||poison>0)&&BTWCombat_ActorAlive(victim)){
   ++weaponElementDepth205;
   CRITICAL_WEAPON_ELEMENTS205(attacker,victim,position,fire,poison);

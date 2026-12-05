@@ -95,6 +95,19 @@ static int move_is_owned228(const PtrABI *actor)
         actor->mRef==gControllerRef&&actor->mCell&&!actor->mContainerStore;
 }
 
+static int move_ground_valid228(const PtrABI *actor)
+{
+    const void *env=*(void **)(gHost+0x98a010u);
+    void *world=readable(env,sizeof(void *))?*(void *const *)env:0;
+    if(!readable(world,sizeof(void *))||*(void **)world!=gHost+0x7b7268u)return 0;
+    void *const *table=*(void *const *const *)world;
+    return ((FinisherWorldFlag231)table[0x430u/8u])(world,actor)&&
+        !((FinisherWorldFlag231)table[0x400u/8u])(world,actor)&&
+        !((FinisherWorldFlag231)table[0x408u/8u])(world,actor)&&
+        ((FinisherWorldFlag231)table[0x330u/8u])(world,actor)&&
+        !((MoveWorldMode228)table[0x5b0u/8u])(world);
+}
+
 static float move_speed228(const void *self,const PtrABI *actor)
 {
     void *const *vtable=*(void *const *const *)self;
@@ -112,20 +125,16 @@ static float move_speed228(const void *self,const PtrABI *actor)
         *(const int *)(cc+CC_UPPER_STATE_OFF)<=3&&!(unsigned char)cc[CC_ATTACKING_OFF]&&
         !gPrimaryAttack&&!gSecondaryAttack&&!gShieldHeld&&!gOffhandHeld&&!gMixedSpellHeld&&
         !parry228.deadline&&combat_gameplay_input();
+#ifdef BRUTAL_SLIDE44
+    const float slide=BRUTAL_SLIDE44(self,actor,input,duration,allowed);
+    if(slide>0.f){
+        (void)move_gesture228(actor,forward,0);
+        return slide;
+    }
+#endif
     if(!move_gesture228(actor,forward,allowed)||!(duration>0.f&&speed>0.f&&speed<1.e6f))return speed;
 
-    const void *env=*(void **)(gHost+0x98a010u);
-    void *world=readable(env,sizeof(void *))?*(void *const *)env:0;
-    if(!readable(world,sizeof(void *))||*(void **)world!=gHost+0x7b7268u){
-        (void)move_gesture228(actor,forward,0);
-        return speed;
-    }
-    void *const *worldTable=*(void *const *const *)world;
-    if(!((FinisherWorldFlag231)worldTable[0x430u/8u])(world,actor)||
-       ((FinisherWorldFlag231)worldTable[0x400u/8u])(world,actor)||
-       ((FinisherWorldFlag231)worldTable[0x408u/8u])(world,actor)||
-       !((FinisherWorldFlag231)worldTable[0x330u/8u])(world,actor)||
-       ((MoveWorldMode228)worldTable[0x5b0u/8u])(world)){
+    if(!move_ground_valid228(actor)){
         (void)move_gesture228(actor,forward,0);
         return speed;
     }

@@ -186,6 +186,9 @@ void BTWSkills_HUDTick71(void){
  if((sfHudWorld71&&sfHudWorld71!=w)||(sfHudManager71&&sfHudManager71!=wm)){sf_hud_hide71();sf_hud_reset();sfHudPollAt=now;}
  sfHudWorld71=w;sfHudManager71=wm;
  poll_state();sf_poll_state();sf_hud_poll(wm);
+#ifdef BTW_CORE_PRIVATE
+ sf_adrenaline_draw44();
+#endif
 }
 void BTWSkills_HUDShutdown71(void){sf_hud_reset();sfHudWorld71=sfHudManager71=0;}
 #endif

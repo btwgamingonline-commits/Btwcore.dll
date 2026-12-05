@@ -26,6 +26,12 @@ static int combat_best_item82(const PtrABI*item){
  * Replace that exact call, never a Settings::getBool hook or a config flag.
  * Hit type is selected BEFORE animation and native LocalPlayerAttack copy. */
 static void combat_player_type82(void*cc){
+#ifdef BTW_CORE_PRIVATE
+ int directional=brutal_direction_type44((const PtrABI*)((char*)cc+CC_PTR_OFF));
+ if(directional>=0){
+  ns_assign((NativeString*)((char*)cc+0x1b0u),directional==2?"thrust":"slash");return;
+ }
+#endif
  if(cc_is_local_player(cc)&&btw_best_unlocked82(BTWSkills_BestAttackLevel82())){
   PtrABI item;const PtrABI*a=(const PtrABI*)((char*)cc+CC_PTR_OFF);
   void*inv=actor_inventory(a);int hand=gInput.active==2?SLOT_LEFT:SLOT_RIGHT;

@@ -24,10 +24,15 @@ local function refresh(native,movement)
     if movement then assert(sent.btw_sf_moveepoch227==sent.btw_sf_nativeepoch227)end
 end
 assert(skills.config.nativeCombat227==false)
+assert(skills.config.nativeBrutal44==false)
 refresh(false)
 session.verifiedAt=1900000000;refresh(false)
 skills.config.nativeCombat227=true;refresh(true)
+assert(sent.btw_sf_brutal44epoch==0)
+skills.config.nativeBrutal44=true;refresh(true)
+assert(sent.btw_sf_brutal44epoch==sent.btw_sf_nativeepoch227)
 session.coreVersion=0x0003066A;refresh(false);assert(sent.btw_sf_brutalepoch225>0)
+assert(sent.btw_sf_brutal44epoch==0)
 session.coreVersion=0x0003066B;refresh(true)
 skills.config.nativeMovement227=true;refresh(true,true)
 skills.config.nativeCombat227=false;refresh(false)
@@ -42,7 +47,8 @@ local function validate(tableOfGlobals)
     for _,fn in ipairs(rules)do local status=fn({},1,tableOfGlobals);if status then return status end end
 end
 for _,id in ipairs({'btw_ob_session','btw_ob_challenge','btw_sf_oblivion','btw_sf_oblivionchallenge',
-    'btw_sf_consumeepoch','btw_sf_brutalepoch225','BTW_SF_NATIVEEPOCH227','btw_sf_moveepoch227','btw_sf_protocol'})do
+    'btw_sf_consumeepoch','btw_sf_brutalepoch225','BTW_SF_NATIVEEPOCH227','btw_sf_moveepoch227',
+    'BTW_SF_BRUTAL44EPOCH','btw_sf_protocol'})do
     local status=assert(validate({[id]={}}));assert(status.btwSecurityBlocked and not status.validDefaultHandler and not status.validCustomHandlers)
 end
 assert(not validate({ordinaryQuestGlobal={}}))

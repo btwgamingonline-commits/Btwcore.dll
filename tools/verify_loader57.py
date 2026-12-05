@@ -39,6 +39,11 @@ for rva,signature in {
     0x3c930a:'488d1593b53f00',
     0x3c931a:'ba0a000000',
     0x7c48a4:'312e302e3000',
+    0x4661ce:'e8cd5dffff',
+    0x727c8:'e8a3d23900',
+    0x72a9d:'f30f118eec000000',
+    0x72ad9:'f30f1186f8000000',
+    0x72b44:'f30f1088ec000000',
 }.items():
     pattern=bytes.fromhex(signature)
     assert exe.get_data(rva,len(pattern))==pattern,hex(rva)
@@ -46,6 +51,8 @@ assert int.from_bytes(exe.get_data(0x7b7268+0x238,8),'little')==exe.OPTIONAL_HEA
 for slot, target in {
     0x7bd2c0+0x80:0x33e6d0,
     0x7bd2c0+0x168:0x33e670,
+    0x7bd2c0+0xf0:0x33c100,
+    0x7bd2c0+0x118:0x33bdd0,
     0x7bd968+0x60:0x447e10,
     0x7b7268+0x3f0:0x26ef90,
     0x7b7268+0x400:0x26bf30,

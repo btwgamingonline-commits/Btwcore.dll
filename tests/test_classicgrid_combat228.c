@@ -25,7 +25,7 @@ typedef struct {short type; void *klass; int condition;} Weapon228;
 typedef struct {
     unsigned char nativeFlags[0x1b4];
     unsigned char attack[0x110];
-    ForgeStat49 fatigue;
+    ForgeStat49 fatigue,health;
     float position[6];
     unsigned local, shield;
     Weapon228 *weapon;
@@ -57,6 +57,23 @@ static void *local_attack(const PtrABI *p){Actor228 *a=p->mRef;return a->local?a
 static int forge_same49(const PtrABI *a,const PtrABI *b){
     return a->mRef==b->mRef&&a->mCell==b->mCell&&a->mContainerStore==b->mContainerStore;
 }
+static int brutal_same225(const PtrABI *a,const PtrABI *b){return a&&b&&forge_same49(a,b);}
+typedef struct {BtwBrutalStrike225 stroke;float strength;} BrutalScope225;
+static BrutalScope225 testStrike;
+static BrutalScope225 *brutal_match225(const PtrABI *a,const PtrABI *w,int armed){
+    return a->mRef==&player&&w&&w->mRef&&armed?&testStrike:0;
+}
+static int BTWCombat_ActorAlive(const PtrABI *a){return ((const Actor228 *)a->mRef)->health.current>0.f;}
+static int combat_npc82(const PtrABI *a){return a->mRef==&npc;}
+static int BTWBoss_Level83(const PtrABI *a){(void)a;return 0;}
+static void *finisher_npc_class231(const PtrABI *a){return a->mRef;}
+static struct {
+    FinisherHealth231 health;
+    FinisherStatsFlag231 dead;
+    void *(*sequence)(void *);
+    unsigned char (*fighting)(const void *,const PtrABI *);
+    FinisherWorldFlag231 essential;
+} finisherNative231;
 static int left_armor_info(void *inventory,const NativeString **id){(void)id;return ((Actor228 *)inventory)->shield;}
 static int slot_ptr(void *inventory,int slot,PtrABI *out){
     Weapon228 *item=((Actor228 *)inventory)->weapon;
@@ -78,17 +95,77 @@ int BTWSkills_NativeCombatSession227(BtwBrutalSession225 *out){
     *out=rights?session:(BtwBrutalSession225){0};return rights;
 }
 int BTWSkills_NativeMovementSession228(BtwBrutalSession225 *out){return BTWSkills_NativeCombatSession227(out);}
+int BTWSkills_Brutal44Session(BtwBrutalSession225 *out){return BTWSkills_NativeCombatSession227(out);}
 static unsigned char *alloc_relay_near(unsigned char *at,void *hook){(void)at;(void)hook;return 0;}
 static int patch_bytes(unsigned char *at,const void *bytes,size_t size){(void)at;(void)bytes;(void)size;return 0;}
 static void VirtualFree(void *p,size_t size,unsigned type){(void)p;(void)size;(void)type;}
 
 #include "../source/skills/parry_runtime228.h"
 #include "../source/skills/movement_runtime228.h"
+#include "../source/skills/combat_brutal44.h"
 
 static void *fake_ref(const PtrABI *p){return p->mRef;}
 static const float *fake_pos(const void *ref){return ((const Actor228 *)ref)->position;}
 static unsigned char clear_flag(const void *s){(void)s;return 0;}
 static void fake_set_block(void *s,unsigned char block){((Actor228 *)s)->nativeFlags[0x1af]=block;}
+static const ForgeStat49 *fake_health(const void *s){return &((const Actor228 *)s)->health;}
+static void *fake_sequence(void *s){return s;}
+static unsigned char fake_hostile(const void *s,const PtrABI *a){return s==&npc&&a->mRef==&player;}
+static unsigned char fake_not_essential(void *c,const PtrABI *a){(void)c;(void)a;return 0;}
+static void fake_hit(void *self,const PtrABI *v,float damage,unsigned char health,const PtrABI *w,
+    const PtrABI *a,const float *p,unsigned char success)
+{
+    (void)self;(void)w;(void)p;
+    if(health&&success)((Actor228 *)v->mRef)->health.current-=brutal_scale44(damage,a,v);
+}
+
+static void test_brutal_native44(const PtrABI *target)
+{
+    (void)&brutal_direction_type44;
+    (void)&brutal_slide44;
+    (void)&adrenaline_frame44;
+    finisherNative231.health=fake_health;finisherNative231.dead=clear_flag;
+    finisherNative231.sequence=fake_sequence;finisherNative231.fighting=fake_hostile;
+    finisherNative231.essential=fake_not_essential;
+    player.health=(ForgeStat49){100,100,100,100};
+    npc.health=(ForgeStat49){200,200,200,200};
+    Weapon228 blade={0,0,80};
+    PtrABI item={&blade,0,&player};
+    testStrike.strength=.92f;testStrike.stroke.serial=1;
+    brutal_commit44(fake_hit,0,target,20.f,1,&item,&livePlayer,0,0);
+    assert(BTWCombat_Adrenaline44()==0&&npc.health.current==200.f);
+    brutal_commit44(fake_hit,0,target,20.f,1,&item,&livePlayer,0,1);
+    float charge=adrenaline44.meter.points;
+    assert(charge>0.f&&npc.health.current==180.f);
+    brutal_commit44(fake_hit,0,target,20.f,1,&item,&livePlayer,0,1);
+    assert(adrenaline44.meter.points==charge);
+    ++testStrike.stroke.serial;
+    npc.local=0;
+    brutal_commit44(fake_hit,0,target,20.f,1,&item,&livePlayer,0,1);
+    assert(adrenaline44.meter.points==charge);
+    npc.local=1;adrenaline44.meter.points=100.f;
+    brutal_commit44(fake_hit,0,target,20.f,1,&item,&livePlayer,0,1);
+    assert(!adrenaline44.meter.points&&npc.health.current==110.f);
+    assert(!brutalContact44);
+
+    const double flat[4]={0.,0.,0.,1.};
+    const float original[4]={0.f,0.f,0.f,1.f};
+    float transmitted[4];
+    double actual[4];
+    Weapon228 knife={11,0,80};
+    PtrABI thrown={&knife,0,&player};
+    player.attack[ATTACK_TYPE]=1;
+    memcpy(player.attack+0xec,original,sizeof(original));
+    rights=0;
+    assert(!BTWCombat_ThrowAngle44(&livePlayer,&thrown,flat,800.f,1.f,actual));
+    rights=1;
+    assert(!BTWCombat_ThrowAngle44(target,&thrown,flat,800.f,1.f,actual));
+    assert(!BTWCombat_ThrowAngle44(&livePlayer,&item,flat,800.f,1.f,actual));
+    assert(BTWCombat_ThrowAngle44(&livePlayer,&thrown,flat,800.f,1.f,actual));
+    memcpy(transmitted,player.attack+0xec,sizeof(transmitted));
+    assert(transmitted[0]>0.f&&transmitted[0]==actual[0]&&transmitted[3]==actual[3]);
+    assert(!BTWCombat_ThrowAngle44(&livePlayer,&thrown,flat,800.f,1.f,actual));
+}
 
 static int press(void)
 {
@@ -160,6 +237,8 @@ int main(void)
     assert(!move_gesture228(&livePlayer,0.f,1));
     clockMs+=330;
     assert(!move_gesture228(&livePlayer,1.f,1));
+    test_brutal_native44(&attacker);
     puts("PASS ClassicGrid parry routing, ownership, replay, wear and sprint gesture");
+    puts("PASS ClassicGrid adrenaline contact and original thrown packet orientation");
     return 0;
 }

@@ -31,6 +31,8 @@ jobs:
           "$RUNNER_TEMP/finish-win"
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/test_classicgrid_combat228.c source/brutalcombat/BTWBrutalCombat.c -lm -o "$RUNNER_TEMP/classicgrid228"
           "$RUNNER_TEMP/classicgrid228"
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/test_brutal44.c -lm -o "$RUNNER_TEMP/brutal44"
+          "$RUNNER_TEMP/brutal44"
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/test_brutal_combat225.c source/brutalcombat/BTWBrutalCombat.c -lm -o "$RUNNER_TEMP/brutal-policy"
           "$RUNNER_TEMP/brutal-policy"
           cc -std=c11 -O2 -fshort-wchar tests/test_brutal_runtime225.c source/brutalcombat/BTWBrutalCombat.c -lm -o "$RUNNER_TEMP/brutal-runtime"
@@ -52,3 +54,5 @@ jobs:
             client/BTWCore.dll
             docs/BUILD_IDENTITY_RC12_107.json
             docs/LOADER_CONTRACT_RC12_107.json
+            docs/BRUTAL_PORT_STATUS_RU.md
+            server_install/scripts/custom/btwSkills.lua

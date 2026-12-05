@@ -16,6 +16,7 @@ void BTWCore_Log(const char *);
 typedef struct {
     PtrABI actor, weapon;
     BtwBrutalStrike225 stroke;
+    float strength;
     unsigned armed;
 } BrutalScope225;
 
@@ -181,6 +182,7 @@ static int brutal_open225(BrutalScope225 *scope, const PtrABI *actor, float stre
             fatigue.base, fatigue.current, weight, strength)) return 0;
     scope->actor = *actor;
     scope->weapon = item;
+    scope->strength = strength;
     scope->armed = armed != 0;
     return 1;
 }
