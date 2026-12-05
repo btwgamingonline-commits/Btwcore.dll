@@ -14,6 +14,7 @@
 #include "../mwmechanics/aiwander.hpp"
 
 #include "../mwmechanics/creaturestats.hpp"
+#include "../mwmechanics/btwcombat227.hpp"
 #include "../mwmechanics/mechanicsmanagerimp.hpp"
 #include "../mwmechanics/movement.hpp"
 
@@ -314,8 +315,22 @@ void DedicatedActor::playAnimation()
 {
     if (!animation.groupname.empty())
     {
-        MWBase::Environment::get().getMechanicsManager()->playAnimationGroup(ptr,
-            animation.groupname, animation.mode, animation.count, animation.persist);
+        const auto cue=MWMechanics::Btw227::pairRole(animation.groupname);
+        const bool one=animation.mode==1&&animation.count==1&&!animation.persist;
+        if(cue!=MWMechanics::Btw227::PairRole::None)
+        {
+            if(one&&!ptr.isEmpty())
+                if(auto* anim=MWBase::Environment::get().getWorld()->getAnimation(ptr))anim->beginBtwPair(cue);
+        }
+        else
+        {
+            const bool played=MWBase::Environment::get().getMechanicsManager()->playAnimationGroup(ptr,
+                animation.groupname, animation.mode, animation.count, animation.persist);
+            // The original native landing event is already transmitted as a
+            // stock knockdown group, including to old clients.
+            if(played&&one&&animation.groupname=="knockdown"&&!ptr.isEmpty())
+                if(auto* anim=MWBase::Environment::get().getWorld()->getAnimation(ptr))anim->beginLivingRagdoll(true);
+        }
 
         animation.groupname.clear();
     }

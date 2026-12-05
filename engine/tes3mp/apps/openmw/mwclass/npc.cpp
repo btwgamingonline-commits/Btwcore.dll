@@ -29,6 +29,7 @@
 */
 
 #include "../mwbase/environment.hpp"
+#include "../mwmechanics/btwcombat227.hpp"
 #include "../mwbase/world.hpp"
 #include "../mwbase/mechanicsmanager.hpp"
 #include "../mwbase/windowmanager.hpp"
@@ -550,6 +551,7 @@ namespace MWClass
 
     void Npc::hit(const MWWorld::Ptr& ptr, float attackStrength, int type) const
     {
+        if(MWMechanics::Btw227::pairLocked(ptr))return;
         /*
             Start of tes3mp addition
 
@@ -745,6 +747,7 @@ namespace MWClass
 
         MWMechanics::diseaseContact(victim, ptr);
 
+        MWMechanics::Btw227::FinisherContact finish(ptr,victim,weapon,healthdmg,damage);
         othercls.onHit(victim, damage, healthdmg, weapon, ptr, hitPosition, true);
     }
 
@@ -963,6 +966,8 @@ namespace MWClass
         {
             if (!attacker.isEmpty() && !godmode)
                 damage = scaleDamage(damage, attacker, ptr);
+
+            damage=MWMechanics::Btw227::finishResolvedDamage(attacker,ptr,object,damage);
 
             if (damage > 0.0f)
             {

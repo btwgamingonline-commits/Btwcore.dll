@@ -361,6 +361,7 @@ end
 -- exercise the disabled state explicitly rather than assuming an old default.
 assert(skills.config.brutalCombat225==true)
 assert(skills.config.nativeCombat227==false and skills.config.nativeMovement227==false and skills.config.nativeCorpse230==false)
+assert(skills.config.nativeLiving231==false and skills.config.nativeClinch231==false and skills.config.nativeFinisher231==false)
 skills.config.brutalCombat225=false
 assert(skills.SetOblivionSession(1,111,222));brutalFlags225(0,0,0)
 local previousOblivion225=package.loaded["custom.oblivion"]
@@ -386,6 +387,21 @@ for class=1,9 do
     assert(#outgoing==recordsBefore and globalPackets==packetsBefore+1)
     assert(skills.SyncSpellforge(1));brutalFlags225(epoch,1000+class,20000+class)
     assert(globals.btw_sk_current==class and owns(p,skills.classes[class].first) and owns(p,"haste"))
+    -- Each new flag is dependent on the existing authenticated native grant,
+    -- and enabling any one does not silently enable the other mechanics.
+    skills.config.nativeCombat227=true
+    skills.config.nativeLiving231=true
+    verified225.coreVersion=0x0003066B
+    assert(skills.SyncSpellforge(1));assert(globals.btw_sf_livingepoch231==epoch and globals.btw_sf_clinchepoch231==0 and globals.btw_sf_finishepoch231==0)
+    skills.config.nativeLiving231=false;skills.config.nativeClinch231=true
+    assert(skills.SyncSpellforge(1));assert(globals.btw_sf_livingepoch231==0 and globals.btw_sf_clinchepoch231==epoch and globals.btw_sf_finishepoch231==0)
+    skills.config.nativeClinch231=false;skills.config.nativeFinisher231=true
+    assert(skills.SyncSpellforge(1));assert(globals.btw_sf_livingepoch231==0 and globals.btw_sf_clinchepoch231==0 and globals.btw_sf_finishepoch231==epoch)
+    skills.config.nativeLiving231=true;skills.config.nativeClinch231=true
+    verified225.rejected=true
+    assert(skills.SyncSpellforge(1));assert(globals.btw_sf_livingepoch231==0 and globals.btw_sf_clinchepoch231==0 and globals.btw_sf_finishepoch231==0)
+    verified225.rejected=nil;skills.config.nativeCombat227=false
+    skills.config.nativeLiving231=false;skills.config.nativeClinch231=false;skills.config.nativeFinisher231=false
     verified225.rejected=true;assert(skills.SyncSpellforge(1));brutalFlags225(0,0,0)
     verified225.rejected=nil
     verified225.challenge=999;assert(skills.SyncSpellforge(1));brutalFlags225(0,0,0)

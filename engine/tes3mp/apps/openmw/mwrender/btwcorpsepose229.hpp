@@ -17,7 +17,7 @@ namespace MWRender::Btw229
     public:
         using Nodes=std::map<std::string,osg::ref_ptr<osg::MatrixTransform>>;
         static std::unique_ptr<CorpsePose> create(const MWWorld::Ptr& actor,
-            osg::Group& root,const Nodes& nodes);
+            osg::Group& root,const Nodes& nodes,bool living=false,bool replicated=false);
         ~CorpsePose();
         bool owns(const osg::Node* node) const;
         bool compatibleControllers() const;

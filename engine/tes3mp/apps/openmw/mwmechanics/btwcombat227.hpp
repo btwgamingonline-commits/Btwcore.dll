@@ -2,6 +2,8 @@
 #ifndef BTW_ENGINE_COMBAT227_HPP
 #define BTW_ENGINE_COMBAT227_HPP
 #include <string>
+#include <cstdint>
+#include "btwstate231.hpp"
 
 namespace MWWorld { class Ptr; }
 namespace MWMechanics::Btw227
@@ -27,6 +29,28 @@ namespace MWMechanics::Btw227
     bool takeParryVisual(const MWWorld::Ptr& actor);
     bool movementPermitted();
     bool corpsePermitted();
+    bool livingPermitted();
+    unsigned presentationGeneration();
+    bool pairPermitted(PairRole role);
+    bool pairLocked(const MWWorld::Ptr& actor);
+    PairRole takePairVisual(const MWWorld::Ptr& actor);
+    PairRole takePairNetwork(const MWWorld::Ptr& actor);
+    // Scope of the existing, successful NPC melee hit. Nested callbacks cannot
+    // consume the outer hit or manufacture a second hit.
+    class FinisherContact
+    {
+        FinisherContact* mPrevious=nullptr;
+        std::uintptr_t mActor=0,mTarget=0,mWeapon=0;
+        bool mEligible=false,mConsumed=false;
+        friend float finishResolvedDamage(const MWWorld::Ptr&,const MWWorld::Ptr&,const MWWorld::Ptr&,float);
+    public:
+        FinisherContact(const MWWorld::Ptr&,const MWWorld::Ptr&,const MWWorld::Ptr&,bool,float);
+        ~FinisherContact();
+        FinisherContact(const FinisherContact&)=delete;
+        FinisherContact& operator=(const FinisherContact&)=delete;
+    };
+    float finishResolvedDamage(const MWWorld::Ptr& attacker,const MWWorld::Ptr& target,
+        const MWWorld::Ptr& weapon,float damage);
     bool sprintGesture(const MWWorld::Ptr& actor,float forward,float dt,bool controlsAllowed);
     bool sprintInput(const MWWorld::Ptr& actor,bool pressed,bool controlsAllowed);
     float sprintSpeed(const MWWorld::Ptr& actor,float ordinarySpeed,float dt,bool eligible,float encumbrance);

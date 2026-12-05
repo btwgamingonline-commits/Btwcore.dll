@@ -99,21 +99,25 @@ namespace MWRender::Btw229
         std::vector<Driven> driven;
         std::vector<unsigned> order;
         std::unique_ptr<Physics> world;
+        bool living=false;
     };
     CorpsePose::CorpsePose(std::unique_ptr<Impl> impl):mImpl(std::move(impl)){}
     CorpsePose::~CorpsePose()=default;
 
-    std::unique_ptr<CorpsePose> CorpsePose::create(const MWWorld::Ptr& actor,osg::Group& root,const Nodes& nodes)
+    std::unique_ptr<CorpsePose> CorpsePose::create(const MWWorld::Ptr& actor,osg::Group& root,const Nodes& nodes,
+        bool living,bool replicated)
     {
         if(!Physics::available()||actor.isEmpty()||!actor.isInCell()||!actor.getClass().isNpc()||
             actor==MWMechanics::getPlayer())return {};
         const auto& stats=actor.getClass().getCreatureStats(actor);
-        if(!stats.isDead()||stats.isDeathAnimationFinished())return {};
+        if(living ? (stats.isDead()||(!replicated&&!stats.getKnockedDown())) :
+                    (!stats.isDead()||stats.isDeathAnimationFinished()))return {};
         auto* world=MWBase::Environment::get().getWorld();
         if(!world->isOnGround(actor)||world->isSwimming(actor)||world->isFlying(actor))return {};
         const auto* physics=dynamic_cast<const MWPhysics::PhysicsSystem*>(world->getRayCasting());
         if(!physics)return {};
         auto impl=std::make_unique<Impl>();
+        impl->living=living;
         impl->root=&root;
         impl->origin=actor.getRefData().getPosition().asVec3();
         for(const auto& entry:nodes)
@@ -196,6 +200,8 @@ namespace MWRender::Btw229
     }
     bool CorpsePose::step(float dt,const osg::Vec3f& actorPosition)
     {
+        if(!std::isfinite(actorPosition.x())||!std::isfinite(actorPosition.y())||!std::isfinite(actorPosition.z()))return false;
+        if(mImpl->living&&(osg::Vec3d(actorPosition)-mImpl->origin).length2()>units*units)return false;
         if(!mImpl->world)return true; // settled: no simulation and no bone iteration
         if((osg::Vec3d(actorPosition)-mImpl->origin).length2()>units*units)
         {

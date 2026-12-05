@@ -1,0 +1,63 @@
+name: BTW Engine 231 - native living falls and paired contacts
+on:
+  push:
+    branches: [btwengine-231-native-pairs-source]
+    paths:
+      - 'engine/**'
+      - 'scripts/**'
+      - 'server/**'
+      - 'server_install/**'
+      - '.github/workflows/engine231-native-pairs.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-client:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 engine/verify_source228.py
+      - name: Check real state policies and preserved wire transport
+        run: |
+          c++ -std=c++17 -O2 -Wall -Wextra -Werror -I engine/tes3mp/apps/openmw/mwmechanics engine/tests/native_pairs231.cpp -o "$RUNNER_TEMP/pairs231"
+          "$RUNNER_TEMP/pairs231"
+          c++ -std=c++17 -O2 -Wall -Wextra -Werror -I engine/tes3mp/apps/openmw/mwmechanics engine/tests/corpse_permission230.cpp -o "$RUNNER_TEMP/corpse230"
+          "$RUNNER_TEMP/corpse230"
+          git diff --exit-code b8294b92d47a4ac9a64dce38b43090b7588f18d5 HEAD -- engine/tes3mp/components/openmw-mp engine/tes3mp/apps/openmw-mp
+          cmp scripts/custom/btwSkills.lua scripts/btwSkills.lua
+          cmp scripts/custom/btwSkills.lua server/btwSkills.lua
+          cmp scripts/custom/btwSkills.lua server_install/scripts/custom/btwSkills.lua
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install lupa==2.8
+      - name: Verify actual Lua grants and old server regressions
+        run: |
+          python tools/test_full225.py
+          python tools/test_server230.py
+      - name: Install native compiler dependencies
+        run: |
+          sudo bash engine/tes3mp/CI/install_debian_deps.sh gcc openmw-deps openmw-deps-dynamic
+          sudo apt-get install -y --no-install-recommends ninja-build libboost-thread-dev libboost-date-time-dev libboost-chrono-dev
+      - name: Build full TES3MP reference and real living/corpse Bullet tests
+        env:
+          BTW228_FULL_BUILD: '1'
+          BTW_CORPSE229_TESTS: 'ON'
+        run: bash engine/build_linux228.sh "$RUNNER_TEMP/btwengine231"
+      - name: Attach installation information and reproducible Lua overlay
+        run: |
+          cp docs/ENGINE231_RU.md "$RUNNER_TEMP/btwengine231/artifact/README_RU.md"
+          cp engine/tes3mp/LICENSE "$RUNNER_TEMP/btwengine231/artifact/LICENSE"
+          mkdir -p "$RUNNER_TEMP/btwengine231/artifact/server_lua/scripts/custom"
+          cp scripts/custom/btwSkills.lua "$RUNNER_TEMP/btwengine231/artifact/server_lua/scripts/custom/"
+          git show b8294b92d47a4ac9a64dce38b43090b7588f18d5:scripts/custom/btwSkills.lua | sha256sum > "$RUNNER_TEMP/btwengine231/artifact/server_lua/BTW230_BASE_SHA256.txt"
+          (cd "$RUNNER_TEMP/btwengine231/artifact" && sha256sum server_lua/scripts/custom/btwSkills.lua >> SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BTW231_TES3MP081_Linux_NativePairs_Reference
+          path: ${{ runner.temp }}/btwengine231/artifact
+          if-no-files-found: error

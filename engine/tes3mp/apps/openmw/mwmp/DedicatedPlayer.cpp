@@ -14,6 +14,8 @@
 #include "../mwinput/inputmanagerimp.hpp"
 
 #include "../mwmechanics/actor.hpp"
+#include "../mwmechanics/btwcombat227.hpp"
+#include "../mwrender/animation.hpp"
 #include "../mwmechanics/aitravel.hpp"
 #include "../mwmechanics/creaturestats.hpp"
 #include "../mwmechanics/movement.hpp"
@@ -447,6 +449,13 @@ void DedicatedPlayer::setCell()
 
 void DedicatedPlayer::playAnimation()
 {
+    const auto cue=MWMechanics::Btw227::pairRole(animation.groupname);
+    if(cue!=MWMechanics::Btw227::PairRole::None)
+    {
+        if(animation.mode==1&&animation.count==1&&!animation.persist&&!getPtr().isEmpty())
+            if(auto* anim=MWBase::Environment::get().getWorld()->getAnimation(getPtr()))anim->beginBtwPair(cue);
+        animation.groupname.clear();return;
+    }
     MWBase::Environment::get().getMechanicsManager()->playAnimationGroup(getPtr(),
         animation.groupname, animation.mode, animation.count, animation.persist);
 }

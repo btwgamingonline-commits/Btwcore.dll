@@ -19,6 +19,8 @@
 #include "../mwmechanics/activespells.hpp"
 #include "../mwmechanics/aitravel.hpp"
 #include "../mwmechanics/creaturestats.hpp"
+#include "../mwmechanics/btwcombat227.hpp"
+#include "../mwrender/animation.hpp"
 #include "../mwmechanics/mechanicsmanagerimp.hpp"
 #include "../mwmechanics/spellcasting.hpp"
 #include "../mwmechanics/spellutil.hpp"
@@ -109,6 +111,19 @@ void LocalPlayer::update()
         updateCell();
         updatePosition();
         updateAnimFlags();
+        // Publish one presentation cue through the original player packet;
+        // leave existing scripted animation state and attack packets intact.
+        if(!isPlayingAnimation)
+        {
+            const auto cue=MWMechanics::Btw227::takePairNetwork(getPlayerPtr());
+            if(cue!=MWMechanics::Btw227::PairRole::None)
+            {
+                const auto prior=animation;
+                animation={MWMechanics::Btw227::pairGroup(cue),1,1,false};
+                auto* packet=Main::get().getNetworking()->getPlayerPacket(ID_PLAYER_ANIM_PLAY);
+                packet->setPlayer(this);packet->Send();animation=prior;
+            }
+        }
         updateAttackOrCast();
         updateEquipment();
         updateStatsDynamic();
@@ -1933,6 +1948,13 @@ void LocalPlayer::storeLastEnchantmentQuantity(unsigned int quantity)
 
 void LocalPlayer::playAnimation()
 {
+    const auto cue=MWMechanics::Btw227::pairRole(animation.groupname);
+    if(cue!=MWMechanics::Btw227::PairRole::None)
+    {
+        if(animation.mode==1&&animation.count==1&&!animation.persist&&!getPlayerPtr().isEmpty())
+            if(auto* anim=MWBase::Environment::get().getWorld()->getAnimation(getPlayerPtr()))anim->beginBtwPair(cue);
+        animation.groupname.clear();return;
+    }
     MWBase::Environment::get().getMechanicsManager()->playAnimationGroup(getPlayerPtr(),
         animation.groupname, animation.mode, animation.count, animation.persist);
 

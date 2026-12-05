@@ -40,6 +40,7 @@ enum Priority {
     Priority_Torch,
     Priority_Storm,
     Priority_Death,
+    Priority_BtwPair,
     Priority_Persistent,
 
     Num_Priorities

@@ -252,6 +252,7 @@ void CharacterController::refreshHitRecoilAnims(CharacterState& idle)
             }
 
             mPtr.getClass().getCreatureStats(mPtr).setKnockedDown(true);
+            if(mHitState==CharState_KnockOut)mAnimation->beginLivingRagdoll();
         }
         else if (knockdown)
         {
@@ -266,6 +267,7 @@ void CharacterController::refreshHitRecoilAnims(CharacterState& idle)
                 mHitState = CharState_KnockDown;
                 mCurrentHit = "knockdown";
                 mAnimation->play(mCurrentHit, Priority_Knockdown, MWRender::Animation::BlendMask_All, true, 1, "start", "stop", 0.0f, 0);
+                mAnimation->beginLivingRagdoll();
             }
             else
             {
@@ -2095,6 +2097,21 @@ void CharacterController::update(float duration)
     const MWWorld::Class &cls = mPtr.getClass();
     if (cls.isActor() && cls.getCreatureStats(mPtr).btwCombat227().needsTick())
         Btw227::tickActor(mPtr, duration, readyToStartAttack());
+    const bool paired=cls.isActor()&&Btw227::pairLocked(mPtr);
+    if(cls.isActor()&&!cls.getCreatureStats(mPtr).isDead()&&!isPersistentAnimPlaying())
+    {
+        const auto cue=Btw227::takePairVisual(mPtr);
+        if(cue!=Btw227::PairRole::None)mAnimation->beginBtwPair(cue);
+    }
+    if(paired)
+    {
+        mAttackingOrSpell=false;mCastingManualSpell=false;
+        if(mUpperBodyState>UpperCharState_WeapEquiped)
+        {
+            mAnimation->disable(mCurrentWeapon);mUpperBodyState=UpperCharState_WeapEquiped;
+            if(mWeaponType>ESM::Weapon::None)mAnimation->showWeapons(true);
+        }
+    }
     osg::Vec3f movement(0.f, 0.f, 0.f);
     float speed = 0.f;
 
@@ -2123,7 +2140,7 @@ void CharacterController::update(float duration)
     else if(!cls.getCreatureStats(mPtr).isDead())
     {
         bool onground = world->isOnGround(mPtr);
-        bool incapacitated = ((!godmode && cls.getCreatureStats(mPtr).isParalyzed()) || cls.getCreatureStats(mPtr).getKnockedDown());
+        bool incapacitated = paired || ((!godmode && cls.getCreatureStats(mPtr).isParalyzed()) || cls.getCreatureStats(mPtr).getKnockedDown());
         bool inwater = world->isSwimming(mPtr);
         bool flying = world->isFlying(mPtr);
         bool solid = world->isActorCollisionEnabled(mPtr);
@@ -2144,6 +2161,11 @@ void CharacterController::update(float duration)
             //Force Move Jump, only jump if they're otherwise moving
             if(stats.getMovementFlag(MWMechanics::CreatureStats::Flag_ForceMoveJump) && isMoving)
                 movementSettings.mPosition[2] = onground ? 1 : 0;
+        }
+        if(paired)
+        {
+            for(int i=0;i<3;++i)movementSettings.mPosition[i]=movementSettings.mRotation[i]=0.f;
+            isMoving=false;isrunning=false;sneak=false;
         }
 
         /*
@@ -2718,6 +2740,7 @@ void CharacterController::update(float duration)
     }
 
     // Update movement
+    if(paired)moved=osg::Vec3f(0.f,0.f,0.f);
     if(mMovementAnimationControlled && mPtr.getClass().isActor())
         world->queueMovement(mPtr, moved);
 
@@ -2940,9 +2963,17 @@ CharacterController::KillResult CharacterController::kill()
 {
     if (mDeathState == CharState_None)
     {
+        if(mAnimation&&!isPersistentAnimPlaying())
+        {
+            const auto cue=Btw227::takePairVisual(mPtr);
+            if(cue==Btw227::PairRole::FinishVictim)
+            {
+                mAnimation->endCorpseRagdoll();mAnimation->beginBtwPair(cue);
+            }
+        }
         // One native death edge, never a new enumeration of living/dead NPCs.
         // Skip persisted corpses whose original death has already completed.
-        if(mAnimation&&mPtr.getClass().isNpc()&&mPtr!=getPlayer()&&
+        if(mAnimation&&!mAnimation->finisherPresentationActive()&&mPtr.getClass().isNpc()&&mPtr!=getPlayer()&&
             !mPtr.getClass().getCreatureStats(mPtr).isDeathAnimationFinished())
             mAnimation->beginCorpseRagdoll();
         playRandomDeath();
@@ -2978,7 +3009,8 @@ CharacterController::KillResult CharacterController::kill()
 
 void CharacterController::resurrect()
 {
-    if(mAnimation)mAnimation->endCorpseRagdoll();
+    if(mAnimation){mAnimation->endCorpseRagdoll();mAnimation->endBtwPair();}
+    if(mPtr.getClass().isActor())mPtr.getClass().getCreatureStats(mPtr).btwCombat227().pair.clear();
     if(mDeathState == CharState_None)
         return;
 
@@ -3166,12 +3198,13 @@ void CharacterController::setAttackTypeRandomly(std::string& attackType)
 
 bool CharacterController::readyToPrepareAttack() const
 {
-    return (mHitState == CharState_None || mHitState == CharState_Block)
+    return !Btw227::pairLocked(mPtr)&&(mHitState == CharState_None || mHitState == CharState_Block)
             && mUpperBodyState <= UpperCharState_WeapEquiped;
 }
 
 bool CharacterController::readyToStartAttack() const
 {
+    if(Btw227::pairLocked(mPtr))return false;
     if (mHitState != CharState_None && mHitState != CharState_Block)
         return false;
 

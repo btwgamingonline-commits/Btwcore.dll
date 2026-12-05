@@ -3,6 +3,7 @@
 #include "../mwbase/environment.hpp"
 
 #include "../mwmechanics/mechanicsmanagerimp.hpp"
+#include "../mwmechanics/btwcombat227.hpp"
 #include "../mwmechanics/movement.hpp"
 
 #include "../mwrender/animation.hpp"
@@ -163,6 +164,17 @@ void LocalActor::updateAnimPlay()
     {
         mwmp::Main::get().getNetworking()->getActorList()->addAnimPlayActor(*this);
         animation.groupname.clear();
+    }
+    else
+    {
+        const auto cue=MWMechanics::Btw227::takePairNetwork(ptr);
+        if(cue!=MWMechanics::Btw227::PairRole::None)
+        {
+            const auto prior=animation;
+            animation={MWMechanics::Btw227::pairGroup(cue),1,1,false};
+            mwmp::Main::get().getNetworking()->getActorList()->addAnimPlayActor(*this);
+            animation=prior;
+        }
     }
 }
 

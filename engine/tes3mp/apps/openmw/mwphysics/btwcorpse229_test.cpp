@@ -1,5 +1,6 @@
 /* Tests the real Bullet simulation, not a mock physics policy. */
 #include "btwcorpse229.hpp"
+#include "../mwmechanics/btwstate231.hpp"
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -73,6 +74,22 @@ int main()
         require(CorpseWorld::available(),"destroyed world did not release its budget");
         active.clear();
         std::cout<<"PASS bounded simultaneous physics and complete body/constraint cleanup\n";
+
+        // The same actual Bullet budget serves the living pose. The existing
+        // native get-up is not delayed by the three-second corpse lifetime.
+        MWMechanics::Btw227::LivingPoseLease lease;
+        lease.begin(false);
+        simulation=CorpseWorld::create(body,floorMesh,btVector3(0,-.28,0));
+        require(bool(simulation),"live rig not created");
+        unsigned livingSteps=0;
+        while(lease.step(1.f/60.f,true,true,true,true))
+        {
+            require(simulation->step(btScalar(1)/60)&&simulation->valid(),"living Bullet step failed");
+            ++livingSteps;
+        }
+        require(livingSteps>40&&livingSteps<60,"living presentation exceeded its lease");
+        simulation.reset();require(CorpseWorld::available(),"living recovery failed to release bodies");
+        std::cout<<"PASS actual Bullet living fall and early release to native recovery\n";
 
         auto broken=body;broken[1].parent=2;
         require(!CorpseWorld::create(broken,floorMesh,btVector3(0,0,0)),"invalid hierarchy accepted");

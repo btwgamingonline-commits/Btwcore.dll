@@ -662,18 +662,25 @@ namespace MWRender
 
     void Animation::updatePtr(const MWWorld::Ptr &ptr)
     {
-        if(mCorpsePose&&(mPtr!=ptr||mPtr.mCell!=ptr.mCell))endCorpseRagdoll();
+        if(mPtr!=ptr||mPtr.mCell!=ptr.mCell)
+        {
+            if(mCorpsePose)endCorpseRagdoll();
+            endBtwPair();
+        }
         mPtr = ptr;
     }
 
     bool Animation::beginCorpseRagdoll()
     {
+        if(mLivingPose.active())endCorpseRagdoll();
         if(mCorpsePose||!mSkeleton||!mObjectRoot||
             !MWMechanics::Btw227::corpsePermitted())return false;
         try
         {
             mCorpsePose=Btw229::CorpsePose::create(mPtr,*mObjectRoot,getNodeMap());
             if(!mCorpsePose)return false;
+            mPoseGeneration=MWMechanics::Btw227::presentationGeneration();
+            endBtwPair();
             resetActiveGroups();
             return bool(mCorpsePose);
         }
@@ -687,10 +694,64 @@ namespace MWRender
 
     void Animation::endCorpseRagdoll()
     {
+        mLivingPose.clear();mPoseGeneration=0;
         if(!mCorpsePose)return;
         mCorpsePose->restoreSkeleton();
         mCorpsePose.reset();
         resetActiveGroups();
+    }
+
+    bool Animation::beginLivingRagdoll(bool replicated)
+    {
+        if(mCorpsePose||!mSkeleton||!mObjectRoot||!MWMechanics::Btw227::livingPermitted())return false;
+        try
+        {
+            mCorpsePose=Btw229::CorpsePose::create(mPtr,*mObjectRoot,getNodeMap(),true,replicated);
+            if(!mCorpsePose)return false;
+            mLivingPose.begin(replicated);mPoseGeneration=MWMechanics::Btw227::presentationGeneration();
+            endBtwPair();resetActiveGroups();
+            return bool(mCorpsePose);
+        }
+        catch(const std::exception& e)
+        {
+            Log(Debug::Warning) << "BTW living physics unavailable: " << e.what();
+            endCorpseRagdoll();return false;
+        }
+    }
+    bool Animation::canBtwPair() const
+    {
+        if(!mSkeleton||!mObjectRoot||mPtr.isEmpty())return false;
+        for(const auto& entry:mStates)
+            if(entry.second.mPlaying&&entry.second.mPriority.contains(int(MWMechanics::Priority_Persistent)))return false;
+        return true;
+    }
+    bool Animation::beginBtwPair(MWMechanics::Btw227::PairRole role)
+    {
+        using namespace MWMechanics::Btw227;
+        if(!pairPermitted(role)||!canBtwPair()||!mPairGroup.empty()||mCorpsePose||
+            !mPtr.getClass().isNpc()||!mPtr.isInCell())return false;
+        const auto& stats=mPtr.getClass().getCreatureStats(mPtr);
+        if(stats.isDead()&&(role!=PairRole::FinishVictim||stats.isDeathAnimationFinished()))return false;
+        std::string group=pairGroup(role);
+        if(!hasAnimation(group))
+        {
+            // A stock recoil is enough for the reacting actor in the absence
+            // of authored pair assets. Other roles retain native parry,
+            // weapon hit and death timelines; never fake another strike.
+            if(role!=PairRole::ClinchReact||!hasAnimation("hit1"))return false;
+            group="hit1";
+        }
+        if(isPlaying(group))return false;
+        mPairGroup=group;mPairRole=role;mPairRemaining=pairDuration(role);mPairGeneration=presentationGeneration();
+        play(group,MWMechanics::Priority_BtwPair,BlendMask_All,true,1.f,"start","stop",0.f,0);
+        if(!isPlaying(group)){endBtwPair();return false;}
+        return true;
+    }
+    void Animation::endBtwPair()
+    {
+        std::string group;group.swap(mPairGroup);
+        mPairRole=MWMechanics::Btw227::PairRole::None;mPairRemaining=0.f;mPairGeneration=0;
+        if(!group.empty())disable(group);
     }
 
     void Animation::setAccumulation(const osg::Vec3f& accum)
@@ -901,7 +962,10 @@ namespace MWRender
                 state.mLoopStopTime = key->first;
         }
 
-        if (mTextKeyListener)
+        // Reserved paired presentation groups must never invoke spell/hit,
+        // equip or other gameplay keys, even if an external KF contains them.
+        if (mTextKeyListener&&groupname!=mPairGroup&&
+            MWMechanics::Btw227::pairRole(groupname)==MWMechanics::Btw227::PairRole::None)
         {
             try
             {
@@ -1293,6 +1357,19 @@ namespace MWRender
 
     osg::Vec3f Animation::runAnimation(float duration)
     {
+        using namespace MWMechanics::Btw227;
+        if(!mPairGroup.empty())
+        {
+            const auto& stats=mPtr.getClass().getCreatureStats(mPtr);
+            if(!pairPermitted(mPairRole)||mPairGeneration!=presentationGeneration()||!canBtwPair()||
+                (stats.isDead()&&mPairRole!=PairRole::FinishVictim)||!std::isfinite(duration)||duration<0.f||duration>.25f||
+                (mPairRemaining-=duration)<=0.f||!isPlaying(mPairGroup))
+            {
+                const bool finish=finisherPresentationActive()&&stats.isDead()&&!stats.isDeathAnimationFinished();
+                endBtwPair();if(finish)beginCorpseRagdoll();
+            }
+        }
+        const bool pairPresentation=!mPairGroup.empty();
         // If we have scripted animations, play only them
         bool hasScriptedAnims = false;
         for (AnimStateMap::iterator stateiter = mStates.begin(); stateiter != mStates.end(); stateiter++)
@@ -1411,13 +1488,22 @@ namespace MWRender
                 mHeadController->setRotate(osg::Quat(mHeadPitchRadians, osg::Vec3f(1,0,0)) * osg::Quat(yaw, osg::Vec3f(0,0,1)));
         }
 
-        if(mCorpsePose&&(!MWMechanics::Btw227::corpsePermitted()||
-            !mPtr.getClass().getCreatureStats(mPtr).isDead()||
-            !mCorpsePose->step(duration,mPtr.getRefData().getPosition().asVec3())))
-            endCorpseRagdoll();
+        if(mCorpsePose)
+        {
+            const auto& stats=mPtr.getClass().getCreatureStats(mPtr);
+            bool active=mPoseGeneration==presentationGeneration();
+            if(mLivingPose.active())
+            {
+                auto* world=MWBase::Environment::get().getWorld();
+                active=active&&mLivingPose.step(duration,livingPermitted(),!stats.isDead(),
+                    world->isOnGround(mPtr)&&!world->isSwimming(mPtr)&&!world->isFlying(mPtr),stats.getKnockedDown());
+            }
+            else active=active&&corpsePermitted()&&stats.isDead();
+            if(!active||!mCorpsePose->step(duration,mPtr.getRefData().getPosition().asVec3()))endCorpseRagdoll();
+        }
 
         // Scripted animations should not cause movement
-        if (hasScriptedAnims)
+        if (hasScriptedAnims||pairPresentation)
             return osg::Vec3f(0, 0, 0);
 
         return movement;
@@ -1528,6 +1614,7 @@ namespace MWRender
 
     void Animation::setObjectRoot(const std::string &model, bool forceskeleton, bool baseonly, bool isCreature)
     {
+        endBtwPair();mLivingPose.clear();mPoseGeneration=0;
         mCorpsePose.reset(); // the old skeleton and its private bodies are being replaced
         osg::ref_ptr<osg::StateSet> previousStateset;
         if (mObjectRoot)

@@ -91,6 +91,9 @@ M.config = {
     nativeCombat227=false,
     nativeMovement227=false, -- Enable only after the deployment's movement limits are approved.
     nativeCorpse230=false, -- Independent experimental corpse presentation, not a movement opt-in.
+    nativeLiving231=false, -- Independent living NPC fall presentation.
+    nativeClinch231=false, -- Same-owner confirmed parry contact only.
+    nativeFinisher231=false, -- Same-owner already-down NPC; native damage path only.
     -- Cost formulas return one scalar. Per-resource multipliers are below.
     -- Point #p (p starts at 0): 10 + 5p + 2p².
     pointScalar=function(p) return 10 + math.floor((5*p + 2*p*p)*0.45+0.5) end,
@@ -1205,6 +1208,9 @@ local function addBrutalGrant226(pid,ss)
     addSf("nativeepoch227",nativeEpoch)
     addSf("moveepoch227",M.config.nativeMovement227==true and nativeEpoch or 0)
     addSf("corpseepoch230",M.config.nativeCorpse230==true and nativeEpoch or 0)
+    addSf("livingepoch231",M.config.nativeLiving231==true and nativeEpoch or 0)
+    addSf("clinchepoch231",M.config.nativeClinch231==true and nativeEpoch or 0)
+    addSf("finishepoch231",M.config.nativeFinisher231==true and nativeEpoch or 0)
     if ss.brutalGranted226~=epoch then
         local previous=ss.brutalGranted226 or 0
         ss.brutalGranted226=epoch
@@ -1758,7 +1764,8 @@ end
 -- data. Keep stock quest globals and every unrelated event unchanged.
 local combatSessionGlobals227={btw_ob_session=true,btw_ob_challenge=true,btw_sf_oblivion=true,
     btw_sf_oblivionchallenge=true,btw_sf_consumeepoch=true,btw_sf_brutalepoch225=true,
-    btw_sf_nativeepoch227=true,btw_sf_moveepoch227=true,btw_sf_corpseepoch230=true,btw_sf_protocol=true}
+    btw_sf_nativeepoch227=true,btw_sf_moveepoch227=true,btw_sf_corpseepoch230=true,
+    btw_sf_livingepoch231=true,btw_sf_clinchepoch231=true,btw_sf_finishepoch231=true,btw_sf_protocol=true}
 customEventHooks.registerValidator("OnClientScriptGlobal",function(_,pid,variables)
     if type(variables)~="table" then return end
     for id in pairs(variables) do

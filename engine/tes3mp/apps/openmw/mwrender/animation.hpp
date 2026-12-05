@@ -2,6 +2,7 @@
 #define GAME_RENDER_ANIMATION_H
 
 #include "../mwworld/ptr.hpp"
+#include "../mwmechanics/btwstate231.hpp"
 
 #include <components/sceneutil/controller.hpp>
 #include <components/sceneutil/textkeymap.hpp>
@@ -236,6 +237,11 @@ protected:
     osg::ref_ptr<osg::Group> mObjectRoot;
     SceneUtil::Skeleton* mSkeleton;
     std::unique_ptr<Btw229::CorpsePose> mCorpsePose;
+    MWMechanics::Btw227::LivingPoseLease mLivingPose;
+    unsigned mPoseGeneration=0,mPairGeneration=0;
+    MWMechanics::Btw227::PairRole mPairRole=MWMechanics::Btw227::PairRole::None;
+    std::string mPairGroup;
+    float mPairRemaining=0.f;
 
     // The node expected to accumulate movement during movement animations.
     osg::ref_ptr<osg::Node> mAccumRoot;
@@ -387,6 +393,11 @@ public:
     // Cosmetic deceased NPC physics; native death animation state is retained.
     bool beginCorpseRagdoll();
     void endCorpseRagdoll();
+    bool beginLivingRagdoll(bool replicated=false);
+    bool canBtwPair() const;
+    bool beginBtwPair(MWMechanics::Btw227::PairRole role);
+    bool finisherPresentationActive() const {return mPairRole==MWMechanics::Btw227::PairRole::FinishVictim&&!mPairGroup.empty();}
+    void endBtwPair();
 
     bool hasAnimation(const std::string &anim) const;
 
