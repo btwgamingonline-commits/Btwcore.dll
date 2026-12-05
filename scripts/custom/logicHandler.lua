@@ -710,24 +710,40 @@ logicHandler.GetRecordStoreByRecordId = function(recordId)
     return RecordStores[recordType]
 end
 
-logicHandler.ExchangeGeneratedRecords = function(pid, otherPidsArray)
+logicHandler.ExchangeGeneratedRecords = function(pid, otherPidsArray, cellDescription)
 
-    for priorityLevel, recordStoreTypes in ipairs(config.recordStoreLoadOrder) do
+    local player = Players[pid]
+    if player == nil or player.data == nil or not player:IsLoggedIn() then
+        return
+    end
+
+    local peers = {}
+    for _, otherPid in pairs(otherPidsArray) do
+        local otherPlayer = Players[otherPid]
+        if otherPid ~= pid and otherPlayer ~= nil and otherPlayer.data ~= nil and otherPlayer:IsLoggedIn()
+            and (cellDescription == nil or (otherPlayer.cellsLoaded ~= nil
+                and tableHelper.containsValue(otherPlayer.cellsLoaded, cellDescription))) then
+            peers[#peers + 1] = otherPid
+        end
+    end
+    if #peers == 0 then
+        return
+    end
+
+    local playerLinks = player.data.recordLinks
+    for _, recordStoreTypes in ipairs(config.recordStoreLoadOrder) do
         for _, storeType in ipairs(recordStoreTypes) do
             local recordStore = RecordStores[storeType]
+            local records = playerLinks and playerLinks[storeType]
 
-            for _, otherPid in pairs(otherPidsArray) do
-                if pid ~= otherPid then
+            for _, otherPid in ipairs(peers) do
+                local otherLinks = Players[otherPid].data.recordLinks
+                if otherLinks ~= nil and otherLinks[storeType] ~= nil then
+                    recordStore:LoadGeneratedRecords(pid, recordStore.data.generatedRecords, otherLinks[storeType])
+                end
 
-                    -- Загрузите сгенерированные записи, связанные с другими игроками.
-                    if Players[otherPid].data.recordLinks[storeType] ~= nil then
-                        recordStore:LoadGeneratedRecords(pid, recordStore.data.generatedRecords, Players[otherPid].data.recordLinks[storeType])
-                    end
-
-                    -- Заставьте других игроков тоже загружать сгенерированные записи, связанные с нами.
-                    if Players[pid].data.recordLinks[storeType] ~= nil then
-                        recordStore:LoadGeneratedRecords(otherPid, recordStore.data.generatedRecords, Players[pid].data.recordLinks[storeType])
-                    end
+                if records ~= nil then
+                    recordStore:LoadGeneratedRecords(otherPid, recordStore.data.generatedRecords, records)
                 end
             end
         end
@@ -880,15 +896,16 @@ logicHandler.GetFirstValidCellVisitor = function(cellDescription, excludedPid)
         return nil
     end
 
-    -- visitors keeps load order, so this selects the earliest still-valid visitor.
-    -- No ping comparison is performed.
-    for _, visitorPid in ipairs(cell.visitors) do
-        if visitorPid ~= excludedPid and logicHandler.IsCellAuthorityValid(cellDescription, visitorPid) then
-            return visitorPid
+    -- RemoveVisitor leaves gaps in the load order.
+    local firstIndex, firstPid
+    for index, visitorPid in pairs(cell.visitors) do
+        if visitorPid ~= excludedPid and (firstIndex == nil or index < firstIndex)
+            and logicHandler.IsCellAuthorityValid(cellDescription, visitorPid) then
+            firstIndex, firstPid = index, visitorPid
         end
     end
 
-    return nil
+    return firstPid
 end
 
 logicHandler.ReassignCellAuthority = function(cellDescription, excludedPid, reason)
@@ -933,6 +950,30 @@ logicHandler.ReleaseCellAuthorityForPlayer = function(pid, reason)
             end
         end
     end
+end
+
+logicHandler.DetachPlayerFromCells = function(pid)
+
+    local player = Players[pid]
+    for _, cell in pairs(LoadedCells) do
+        if tableHelper.containsValue(cell.visitors, pid) then
+            if player ~= nil then
+                cell:RemoveVisitor(pid)
+            else
+                tableHelper.removeValue(cell.visitors, pid)
+                if cell.containerRequestPid == pid then
+                    cell.isRequestingContainerData = false
+                    cell.containerRequestPid = nil
+                end
+                if cell.actorListRequestPid == pid then
+                    cell.isRequestingActorList = false
+                    cell.actorListRequestPid = nil
+                end
+            end
+        end
+    end
+
+    logicHandler.ReleaseCellAuthorityForPlayer(pid, "authority disconnected or logged out")
 end
 
 logicHandler.RestoreCellAuthorityForPlayer = function(pid)

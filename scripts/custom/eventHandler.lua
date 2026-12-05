@@ -578,8 +578,9 @@ eventHandler.OnPlayerDisconnect = function(pid)
     -- ============================================================
     -- 3. Основная логика — только если игрок ещё существует
     -- ============================================================
-    if Players[pid] == nil then
-        -- Pid уже вычищен (например, киком за IP-лимит). Идём в хвост.
+    local player = Players[pid]
+    if player == nil then
+        logicHandler.DetachPlayerFromCells(pid)
         if tableHelper.isEmpty(Players) then
             WorldInstance:SaveToDrive()
             for _, recordStore in pairs(RecordStores) do
@@ -608,18 +609,14 @@ eventHandler.OnPlayerDisconnect = function(pid)
     end
 
     -- ============================================================
-    -- 5. Default handler — только если валидаторы разрешили
+    -- 5. Снимаем привязку слота даже после кика, уже сбросившего флаг входа.
     -- ============================================================
-    if Players[pid]:IsLoggedIn() and eventStatus.validDefaultHandler then
+    local ipAddress = player.ipAddress
+    if ipAddress ~= nil and pidsByIpAddress[ipAddress] ~= nil then
+        tableHelper.removeValue(pidsByIpAddress[ipAddress], pid)
+    end
 
-        -- 5.1. Убираем pid из pidsByIpAddress
-        local ipAddress = Players[pid].ipAddress
-        if ipAddress ~= nil
-           and pidsByIpAddress[ipAddress] ~= nil
-           and tableHelper.containsValue(pidsByIpAddress[ipAddress], pid) then
-            tableHelper.removeValue(pidsByIpAddress[ipAddress], pid)
-        end
-
+    if Players[pid] == player and player:IsLoggedIn() and eventStatus.validDefaultHandler then
         -- 5.2. Таймстемпы сессии
         Players[pid].data.timestamps.lastDisconnect = os.time()
         Players[pid].data.timestamps.lastSessionDuration =
@@ -679,10 +676,7 @@ eventHandler.OnPlayerDisconnect = function(pid)
                 {pid, loadedCellDescription})
         end
 
-        -- 5.9. Финальная чистка authority (на случай, если ячейка не была в cellsLoaded)
-        logicHandler.ReleaseCellAuthorityForPlayer(pid, "authority disconnected or logged out")
-
-        -- 5.10. Выгрузка всех регионов, где игрок мог остаться
+        -- 5.9. Выгрузка всех регионов, где игрок мог остаться
         --      (а не только текущего — иначе тысячи "SendWorldWeather not found")
         if Players[pid].data.location.regionName ~= nil then
             logicHandler.UnloadRegionForPlayer(pid, Players[pid].data.location.regionName)
@@ -693,9 +687,13 @@ eventHandler.OnPlayerDisconnect = function(pid)
                 WorldInstance:RemoveRegionVisitor(pid, regionName)
             end
         end
+    end
 
-        -- 5.11. Уничтожение объекта игрока
-        Players[pid]:Destroy()
+    -- Кик и валидаторы могут пропустить штатную выгрузку ячеек.
+    -- Освобождаем оставшиеся ссылки перед удалением Lua-объекта игрока.
+    logicHandler.DetachPlayerFromCells(pid)
+    if Players[pid] == player then
+        player:Destroy()
         Players[pid] = nil
     end
 
@@ -1149,7 +1147,8 @@ eventHandler.OnPlayerCellChange = function(pid)
 
                 -- Exchange generated records with the other players who have this cell loaded
                 if LoadedCells[currentCellDescription] ~= nil then
-                    logicHandler.ExchangeGeneratedRecords(pid, LoadedCells[currentCellDescription].visitors)
+                    logicHandler.ExchangeGeneratedRecords(pid, LoadedCells[currentCellDescription].visitors,
+                        currentCellDescription)
                 end
 
                 if config.shareMapExploration == true then
