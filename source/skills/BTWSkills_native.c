@@ -628,6 +628,13 @@ int BTWSkills_BrutalSession225(BtwBrutalSession225 *out){
     BTWSkills_GetSessionMarker()!=session.marker||BTWSkills_GetSessionChallenge()!=session.challenge)return 0;
  *out=session;return 1;
 }
+int BTWSkills_NativeFinisherSession231(BtwBrutalSession225 *out){
+ if(!BTWSkills_BrutalSession225(out))return 0;
+ int nativeEpoch=0,finishEpoch=0;
+ if(global("btw_sf_nativeepoch227",&nativeEpoch)&&global("btw_sf_finishepoch231",&finishEpoch)&&
+    (unsigned)nativeEpoch==out->epoch&&(unsigned)finishEpoch==out->epoch)return 1;
+ *out=(BtwBrutalSession225){0};return 0;
+}
 static void *sf_projectile_manager182(void *world){
  if(!world||!readable((char*)world+SF_WORLD_PROJECTILE_MANAGER_OFFSET,sizeof(void*)))return 0;
  void *mgr=*(void**)((char*)world+SF_WORLD_PROJECTILE_MANAGER_OFFSET);

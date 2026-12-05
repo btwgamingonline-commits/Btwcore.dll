@@ -1638,6 +1638,11 @@ static float mage_magic134(short e,const PtrABI*t,const PtrABI*c,const void*s,fl
 static void weapon_elements205(const PtrABI*,const PtrABI*,const float*,float,int);
 #define CRITICAL_WEAPON_ELEMENTS205(a,v,p,f,r) weapon_elements205(a,v,p,f,r)
 #define CRITICAL_BRUTAL_UNARMED225(a,w,d,h,ok) brutal_unarmed225(a,w,d,h,ok)
+#ifdef BTW_CORE_PRIVATE
+#include "finisher_runtime231.h"
+#define CRITICAL_NPC_HIT231(original,...) \
+ finisher_invoke231(critical_on_hit68,original,(uintptr_t)__builtin_return_address(0),__VA_ARGS__)
+#endif
 #include "critical_runtime68.h"
 #define ARROW_SMITH_ACTIVE102() smith_active102()
 #include "arrow_damage87.h"
@@ -2340,6 +2345,9 @@ BTW_MODULE_API int BTWCombat_Initialize(void){
  if(ok&&!combat_right_sheath_install54())ok=0;
  if(ok&&!combat_install_enchant215())log_line("Enchant cost: native signature unavailable.");
  if(ok&&!combat_install_guard_ambient216())log_line("Guardian ambient damage: native signature unavailable.");
+#ifdef BTW_CORE_PRIVATE
+ if(ok&&!finisher_install231())log_line("Finisher231: unsupported native contact boundary.");
+#endif
  if(ok){patch_legacy_text();gInstalled=1;gInitState=2;log_hex_status("READY: Combat 2.2.10 RC12.34 status=",(unsigned long)gStatus);return 1;}
  log_line("PARTIAL/REFUSED: initialization stopped after a failed safety check.");gInitState=-1;return 0;
 }

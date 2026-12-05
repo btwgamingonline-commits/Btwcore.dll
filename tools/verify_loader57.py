@@ -25,10 +25,21 @@ for rva,signature in {
     0x3956f5:'ff9080000000', 0x33fa0b:'e860000d00', 0x33490d:'e85eb10d00',
     0x2728c0:'0fb6442430488b89600b0000', 0x42260:'0fb6442430488b89e0000000',
     0x70ecb:'498b4e10488b01',
+    0x33e217:'ff9080000000',
+    0x33ed4a:'e8d1240600f30f11442440',
 }.items():
     pattern=bytes.fromhex(signature)
     assert exe.get_data(rva,len(pattern))==pattern,hex(rva)
 assert int.from_bytes(exe.get_data(0x7b7268+0x238,8),'little')==exe.OPTIONAL_HEADER.ImageBase+0x269620
+for slot, target in {
+    0x7bd2c0+0x80:0x33e6d0,
+    0x7bd2c0+0x168:0x33e670,
+    0x7b7268+0x3f0:0x26ef90,
+    0x7b7268+0x400:0x26bf30,
+    0x7b7268+0x430:0x26c1a0,
+    0x7b7268+0x550:0x25f980,
+}.items():
+    assert int.from_bytes(exe.get_data(slot,8),'little')==exe.OPTIONAL_HEADER.ImageBase+target,hex(slot)
 allowed={'kernel32.dll','msvcrt.dll','bcrypt.dll','winmm.dll','shell32.dll','winhttp.dll'}
 imports={d.dll.decode().lower():[i.name.decode() if i.name else '#'+str(i.ordinal) for i in d.imports] for d in p.DIRECTORY_ENTRY_IMPORT}
 assert set(imports)<=allowed,imports.keys()

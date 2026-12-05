@@ -306,7 +306,11 @@ static void critical_on_hit68(CriticalOnHit68 original,void*self,const PtrABI*vi
 }
 static void critical_npc_hit68(void*self,const PtrABI*victim,float damage,unsigned char health,
  const PtrABI*source,const PtrABI*attacker,const float*position,unsigned char success){
+#ifdef CRITICAL_NPC_HIT231
+ CRITICAL_NPC_HIT231(criticalNpcOriginal68,self,victim,damage,health,source,attacker,position,success);
+#else
  critical_on_hit68(criticalNpcOriginal68,self,victim,damage,health,source,attacker,position,success);
+#endif
 }
 static void critical_creature_hit68(void*self,const PtrABI*victim,float damage,unsigned char health,
  const PtrABI*source,const PtrABI*attacker,const float*position,unsigned char success){

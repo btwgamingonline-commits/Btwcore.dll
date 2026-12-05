@@ -167,12 +167,26 @@ static void test_perfect_guard_and_refunds(void)
     near(btw_brutal_defense_refund225(10, 0, 2), 0);
 }
 
+static void test_finisher_after_armor(void)
+{
+    near(btw_finisher_damage231(97.5f,150.f,1000.f,200.f,1000.f),150.f);
+    near(btw_finisher_damage231(97.4f,150.f,1000.f,200.f,1000.f),97.4f);
+    near(btw_finisher_damage231(120.f,151.f,1000.f,200.f,1000.f),120.f);
+    near(btw_finisher_damage231(120.f,150.f,1000.f,199.f,1000.f),120.f);
+    near(btw_finisher_damage231(160.f,150.f,1000.f,200.f,1000.f),160.f);
+    near(btw_finisher_damage231(0.f,150.f,1000.f,200.f,1000.f),0.f);
+    near(btw_finisher_damage231(90.f,0.f,1000.f,200.f,1000.f),90.f);
+    near(btw_finisher_damage231(120.f,150.f,NAN,200.f,1000.f),120.f);
+    near(btw_finisher_damage231(120.f,150.f,1000.f,200.f,INFINITY),120.f);
+}
+
 int main(void)
 {
     test_fee_and_guard();
     test_exhaustion();
     test_session_and_inputs();
     test_perfect_guard_and_refunds();
+    test_finisher_after_armor();
     printf("PASS %u BrutalCombat policy checks\n", checks);
     return 0;
 }

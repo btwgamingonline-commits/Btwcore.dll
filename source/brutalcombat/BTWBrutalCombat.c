@@ -221,3 +221,15 @@ float btw_brutal_defense_refund225(float before, float after, float retained)
           retained >= 0.f && retained <= 1.f && after < before)) return 0.f;
     return (before - after) * (1.f - retained);
 }
+
+/* Same contact thresholds as the Engine 231 native path. The Windows
+ * adapter calls this with damage already resolved by armor and difficulty. */
+float btw_finisher_damage231(float damage, float health, float maximum, float fatigue, float fatigueMaximum)
+{
+    if (damage > 0.f && damage < 1.e6f && health > 0.f &&
+        maximum > 0.f && maximum < 1.e9f && health <= maximum * .15f &&
+        damage >= health * .65f && fatigueMaximum > 0.f && fatigueMaximum < 1.e9f &&
+        fatigue >= fatigueMaximum * .20f && fatigue <= fatigueMaximum)
+        return high225(damage, health);
+    return damage;
+}

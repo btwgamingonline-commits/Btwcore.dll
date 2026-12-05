@@ -23,11 +23,30 @@ jobs:
           ref: 9232b107991f2308f475042014caab7682ec998f
           path: classicgrid
           persist-credentials: false
-      - name: Verify exact game host for the Windows build
+      - name: Verify the deployed executable
         run: python3 tools/verify_classicgrid227.py classicgrid/BTWmp-ClassicGrid.exe
+      - name: Test the ClassicGrid combat adapter
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/test_finisher_runtime231.c source/brutalcombat/BTWBrutalCombat.c -o "$RUNNER_TEMP/finish-win"
+          "$RUNNER_TEMP/finish-win"
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/test_brutal_combat225.c source/brutalcombat/BTWBrutalCombat.c -lm -o "$RUNNER_TEMP/brutal-policy"
+          "$RUNNER_TEMP/brutal-policy"
+          cc -std=c11 -O2 -fshort-wchar tests/test_brutal_runtime225.c source/brutalcombat/BTWBrutalCombat.c -lm -o "$RUNNER_TEMP/brutal-runtime"
+          "$RUNNER_TEMP/brutal-runtime"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install ziglang==0.13.0 pefile==2024.8.26
+      - name: Link BTWCore against the deployed Win64 host contract
+        run: |
+          python tools/build_zig.py --reference-exe classicgrid/BTWmp-ClassicGrid.exe
+          git diff --exit-code -- scripts server server_install
       - uses: actions/upload-artifact@v4
         with:
-          name: ClassicGrid_ABI_Input
-          retention-days: 3
+          name: ClassicGrid_Windows_Integration
+          retention-days: 7
           if-no-files-found: error
-          path: classicgrid/BTWmp-ClassicGrid.exe
+          path: |
+            client/BTWCore.dll
+            docs/BUILD_IDENTITY_RC12_107.json
+            docs/LOADER_CONTRACT_RC12_107.json

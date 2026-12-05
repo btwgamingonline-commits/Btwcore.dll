@@ -58,4 +58,6 @@ int btw_brutal_guard_claim225(BtwBrutalState225 *state,
  * returned refund can never exceed that cost or undo a positive restoration. */
 float btw_brutal_defense_refund225(float before, float after, float retained);
 
+float btw_finisher_damage231(float damage, float health, float maximum, float fatigue, float fatigueMaximum);
+
 #endif
