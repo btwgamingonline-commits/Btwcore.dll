@@ -599,7 +599,9 @@ static int skills_logged183(void){
  * NPC updates. A genuine attack rechecks the live session before spending. */
 static BtwBrutalSession225 sfBrutalSession225;
 void BTWCombat_BrutalSync225(BtwBrutalSession225,const void*);
+static BtwBrutalSession225 sfMovementSession228;
 static void sf_brutal_clear225(void){
+ sfMovementSession228=(BtwBrutalSession225){0};
  if(!sfBrutalSession225.epoch)return;
  sfBrutalSession225=(BtwBrutalSession225){0};
  BTWCombat_BrutalSync225(sfBrutalSession225,0);
@@ -616,6 +618,9 @@ static void sf_brutal_sync225(int protocol){
     (!btw_brutal_session_equal225(sfBrutalSession225,session)&&equipment_class()<0)){sf_brutal_clear225();return;}
  SfPtr actor={0};if(!sf_world_player_ptr(&actor)){sf_brutal_clear225();return;}
  sfBrutalSession225=session;BTWCombat_BrutalSync225(session,&actor);
+ int native=0,movement=0;
+ sfMovementSession228=global("btw_sf_nativeepoch227",&native)&&global("btw_sf_moveepoch227",&movement)&&
+    (unsigned)native==session.epoch&&(unsigned)movement==session.epoch?session:(BtwBrutalSession225){0};
 }
 int BTWSkills_BrutalSession225(BtwBrutalSession225 *out){
  if(!out)return 0;*out=(BtwBrutalSession225){0};
@@ -628,12 +633,27 @@ int BTWSkills_BrutalSession225(BtwBrutalSession225 *out){
     BTWSkills_GetSessionMarker()!=session.marker||BTWSkills_GetSessionChallenge()!=session.challenge)return 0;
  *out=session;return 1;
 }
-int BTWSkills_NativeFinisherSession231(BtwBrutalSession225 *out){
+int BTWSkills_NativeCombatSession227(BtwBrutalSession225 *out){
  if(!BTWSkills_BrutalSession225(out))return 0;
- int nativeEpoch=0,finishEpoch=0;
- if(global("btw_sf_nativeepoch227",&nativeEpoch)&&global("btw_sf_finishepoch231",&finishEpoch)&&
-    (unsigned)nativeEpoch==out->epoch&&(unsigned)finishEpoch==out->epoch)return 1;
+ int nativeEpoch=0;
+ if(global("btw_sf_nativeepoch227",&nativeEpoch)&&(unsigned)nativeEpoch==out->epoch)return 1;
  *out=(BtwBrutalSession225){0};return 0;
+}
+int BTWSkills_NativeFinisherSession231(BtwBrutalSession225 *out){
+ if(!BTWSkills_NativeCombatSession227(out))return 0;
+ int finishEpoch=0;
+ if(global("btw_sf_finishepoch231",&finishEpoch)&&(unsigned)finishEpoch==out->epoch)return 1;
+ *out=(BtwBrutalSession225){0};return 0;
+}
+int BTWSkills_NativeMovementSession228(BtwBrutalSession225 *out){
+ if(!out)return 0;
+ *out=(BtwBrutalSession225){0};
+ const BtwBrutalSession225 session=sfMovementSession228;
+ if(!enabled||!BTWCore_IsReady()||GetCurrentThreadId()!=uiThread||
+    !btw_brutal_session_valid225(session)||!btw_brutal_session_equal225(sfBrutalSession225,session)||
+    BTWSkills_GetSessionMarker()!=session.marker||BTWSkills_GetSessionChallenge()!=session.challenge||
+    !skills_logged183())return 0;
+ *out=session;return 1;
 }
 static void *sf_projectile_manager182(void *world){
  if(!world||!readable((char*)world+SF_WORLD_PROJECTILE_MANAGER_OFFSET,sizeof(void*)))return 0;

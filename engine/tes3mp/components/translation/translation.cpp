@@ -1,6 +1,9 @@
 #include "translation.hpp"
 
 #include <boost/filesystem/fstream.hpp>
+#ifdef OPENMW_BTW_CONTAINER
+#include <components/files/btwcontent.hpp>
+#endif
 
 namespace Translation
 {
@@ -32,10 +35,15 @@ namespace Translation
 
         if (dataFileCollections.getCollection (extension).doesExist (fileName))
         {
-            boost::filesystem::ifstream stream (
-                dataFileCollections.getCollection (extension).getPath (fileName));
+#ifdef OPENMW_BTW_CONTAINER
+            const auto source = Files::openBtwOrDisk(dataFileCollections.getCollection(extension)
+                .getPath(fileName).string(), std::ios::in);
+            auto& stream = *source;
+#else
+            boost::filesystem::ifstream stream(dataFileCollections.getCollection(extension).getPath(fileName));
+#endif
 
-            if (!stream.is_open())
+            if (!stream)
                 throw std::runtime_error ("failed to open translation file: " + fileName);
 
             loadDataFromStream(container, stream);

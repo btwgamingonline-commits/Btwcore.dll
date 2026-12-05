@@ -1,8 +1,12 @@
 #include "filesystemarchive.hpp"
 
+#include <algorithm>
 #include <boost/filesystem.hpp>
 
 #include <components/debug/debuglog.hpp>
+#ifdef OPENMW_BTW_CONTAINER
+#include <components/files/btwcontent.hpp>
+#endif
 
 namespace VFS
 {
@@ -18,30 +22,31 @@ namespace VFS
     {
         if (!mBuiltIndex)
         {
-            typedef boost::filesystem::recursive_directory_iterator directory_iterator;
-
-            directory_iterator end;
-
-            size_t prefix = mPath.size ();
-
-            if (mPath.size () > 0 && mPath [prefix - 1] != '\\' && mPath [prefix - 1] != '/')
-                ++prefix;
-
-            for (directory_iterator i (mPath); i != end; ++i)
+            const auto addFile = [&](const std::string& proper, std::string searchable)
             {
-                if(boost::filesystem::is_directory (*i))
-                    continue;
-
-                std::string proper = i->path ().string ();
-
-                FileSystemArchiveFile file(proper);
-
-                std::string searchable;
-
-                std::transform(proper.begin() + prefix, proper.end(), std::back_inserter(searchable), normalize_function);
-
-                if (!mIndex.insert (std::make_pair (searchable, file)).second)
+                std::transform(searchable.begin(), searchable.end(), searchable.begin(), normalize_function);
+                if (!mIndex.emplace(searchable, FileSystemArchiveFile(proper)).second)
                     Log(Debug::Warning) << "Warning: found duplicate file for '" << proper << "', please check your file system for two files with the same name in different cases.";
+            };
+#ifdef OPENMW_BTW_CONTAINER
+            if (Files::isBtwDataDirectory(mPath))
+            {
+                for (const auto& file : Files::btwDataFiles())
+                    addFile(mPath + "/" + file.first, file.first);
+            }
+            else
+#endif
+            {
+                using Iterator = boost::filesystem::recursive_directory_iterator;
+                const std::size_t prefix = mPath.size() +
+                    (!mPath.empty() && mPath.back() != '\\' && mPath.back() != '/');
+                for (Iterator i(mPath), end; i != end; ++i)
+                {
+                    if (boost::filesystem::is_directory(*i))
+                        continue;
+                    const std::string proper = i->path().string();
+                    addFile(proper, proper.substr(prefix));
+                }
             }
 
             mBuiltIndex = true;

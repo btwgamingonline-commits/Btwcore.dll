@@ -3,6 +3,9 @@
 #include <boost/filesystem.hpp>
 
 #include <components/debug/debuglog.hpp>
+#ifdef OPENMW_BTW_CONTAINER
+#include "btwcontent.hpp"
+#endif
 
 namespace Files
 {
@@ -41,9 +44,28 @@ namespace Files
     {
         NameEqual equal (!foldCase);
 
+        const auto addFile = [&](const boost::filesystem::path& path)
+        {
+            if (!equal(extension, path.extension().string()))
+                return;
+            const auto filename = path.filename().string();
+            const auto previous = mFiles.find(filename);
+            if (previous != mFiles.end())
+                mFiles.erase(previous);
+            mFiles.emplace(filename, path);
+        };
+
         for (PathContainer::const_iterator iter = directories.begin();
             iter!=directories.end(); ++iter)
         {
+#ifdef OPENMW_BTW_CONTAINER
+            if (isBtwDataDirectory(iter->string()))
+            {
+                for (const auto& entry : btwTopLevelFiles())
+                    addFile(*iter / entry);
+                continue;
+            }
+#endif
             if (!boost::filesystem::is_directory(*iter))
             {
                 Log(Debug::Info) << "Skipping invalid directory: " << (*iter).string();
@@ -53,29 +75,7 @@ namespace Files
             for (boost::filesystem::directory_iterator dirIter(*iter);
                     dirIter != boost::filesystem::directory_iterator(); ++dirIter)
             {
-                boost::filesystem::path path = *dirIter;
-
-                if (!equal (extension, path.extension().string()))
-                    continue;
-
-                std::string filename = path.filename().string();
-
-                TIter result = mFiles.find (filename);
-
-                if (result==mFiles.end())
-                {
-                    mFiles.insert (std::make_pair (filename, path));
-                }
-                else if (result->first==filename)
-                {
-                    mFiles[filename] = path;
-                }
-                else
-                {
-                    // handle case folding
-                    mFiles.erase (result->first);
-                    mFiles.insert (std::make_pair (filename, path));
-                }
+                addFile(dirIter->path());
             }
         }
     }

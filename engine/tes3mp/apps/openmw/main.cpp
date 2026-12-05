@@ -14,6 +14,9 @@
     Include the header of the multiplayer's Main class
 */
 #include "mwmp/Main.hpp"
+#ifdef OPENMW_BTW_CONTAINER
+#include <components/files/btwcontent.hpp>
+#endif
 /*
     End of tes3mp addition
 */
@@ -77,6 +80,10 @@ bool parseOptions (int argc, char** argv, OMW::Engine& engine, Files::Configurat
         ("data-local", bpo::value<Files::EscapePath>()->default_value(Files::EscapePath(), ""),
             "set local data directory (highest priority)")
 
+#ifdef OPENMW_BTW_CONTAINER
+        ("btw-content-container", bpo::value<std::string>(), "mount a verified BTWPCK03 container read-only")
+        ("btw-content-launcher", bpo::value<std::string>(), "path to the prepared BTW.exe paired with the container")
+#endif
         ("fallback-archive", bpo::value<Files::EscapeStringVector>()->default_value(Files::EscapeStringVector(), "fallback-archive")
             ->multitoken()->composing(), "set fallback BSA archives (later archives have higher priority)")
 
@@ -232,6 +239,18 @@ bool parseOptions (int argc, char** argv, OMW::Engine& engine, Files::Configurat
 
     cfgMgr.processPaths(dataDirs);
 
+#ifdef OPENMW_BTW_CONTAINER
+    const bool container = variables.count("btw-content-container") != 0;
+    const bool launcher = variables.count("btw-content-launcher") != 0;
+    if (container != launcher)
+        throw std::runtime_error("Use --btw-content-container and --btw-content-launcher together");
+    if (container)
+    {
+        Files::mountBtwContent(variables["btw-content-container"].as<std::string>(),
+            variables["btw-content-launcher"].as<std::string>());
+        dataDirs.insert(dataDirs.begin(), Files::BtwDataDirectory);
+    }
+#endif
     engine.setResourceDir(variables["resources"].as<Files::EscapePath>().mPath);
     engine.setDataDirs(dataDirs);
 

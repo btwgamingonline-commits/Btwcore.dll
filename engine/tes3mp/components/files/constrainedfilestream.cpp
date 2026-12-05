@@ -4,6 +4,9 @@
 #include <algorithm>
 
 #include "lowlevelfile.hpp"
+#ifdef OPENMW_BTW_CONTAINER
+#include "btwcontent.hpp"
+#endif
 
 namespace
 {
@@ -112,6 +115,10 @@ namespace Files
     IStreamPtr openConstrainedFileStream(const char *filename,
                                                        size_t start, size_t length)
     {
+#ifdef OPENMW_BTW_CONTAINER
+        if (auto stream = openBtwContent(filename, start, length == 0xFFFFFFFF ? UINT64_MAX : length))
+            return stream;
+#endif
         auto buf = std::unique_ptr<std::streambuf>(new ConstrainedFileStreamBuf(filename, start, length));
         return IStreamPtr(new ConstrainedFileStream(std::move(buf)));
     }

@@ -27,6 +27,15 @@ for rva,signature in {
     0x70ecb:'498b4e10488b01',
     0x33e217:'ff9080000000',
     0x33ed4a:'e8d1240600f30f11442440',
+    0x333da2:'e8c968060084c0740a',
+    0x33e134:'e837c5050084c0740a',
+    0x39b0e2:'c6830601000001',
+    0x368ce0:'8891af010000c3',
+    0x45ccf0:'488bc448895818555657415441554156',
+    0x45dfb5:'ff9008010000440f28e0',
+    0x45e788:'ff9080000000498d5608',
+    0x468c27:'e8c440ffff488b4b10',
+    0x468ddc:'e80f3fffffe8daf9f5ff',
 }.items():
     pattern=bytes.fromhex(signature)
     assert exe.get_data(rva,len(pattern))==pattern,hex(rva)
@@ -34,9 +43,13 @@ assert int.from_bytes(exe.get_data(0x7b7268+0x238,8),'little')==exe.OPTIONAL_HEA
 for slot, target in {
     0x7bd2c0+0x80:0x33e6d0,
     0x7bd2c0+0x168:0x33e670,
+    0x7bd968+0x60:0x447e10,
     0x7b7268+0x3f0:0x26ef90,
     0x7b7268+0x400:0x26bf30,
     0x7b7268+0x430:0x26c1a0,
+    0x7b7268+0x330:0x26bae0,
+    0x7b7268+0x408:0x26c020,
+    0x7b7268+0x5b0:0x269890,
     0x7b7268+0x550:0x25f980,
 }.items():
     assert int.from_bytes(exe.get_data(slot,8),'little')==exe.OPTIONAL_HEADER.ImageBase+target,hex(slot)

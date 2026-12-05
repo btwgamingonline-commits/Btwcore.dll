@@ -32,6 +32,9 @@
 #include <boost/scoped_array.hpp>
 #include <boost/filesystem/path.hpp>
 #include <boost/filesystem/fstream.hpp>
+#ifdef OPENMW_BTW_CONTAINER
+#include <components/files/btwcontent.hpp>
+#endif
 
 #include <boost/iostreams/filtering_streambuf.hpp>
 #include <boost/iostreams/copy.hpp>
@@ -118,8 +121,12 @@ void CompressedBSAFile::readHeader()
 {
     assert(!mIsLoaded);
 
-    namespace bfs = boost::filesystem;
-    bfs::ifstream input(bfs::path(mFilename), std::ios_base::binary);
+#ifdef OPENMW_BTW_CONTAINER
+    const auto source = Files::openBtwOrDisk(mFilename, std::ios::in | std::ios::binary);
+    auto& input = *source;
+#else
+    boost::filesystem::ifstream input(boost::filesystem::path(mFilename), std::ios_base::binary);
+#endif
 
     // Total archive size
     std::streamoff fsize = 0;
@@ -408,8 +415,12 @@ Files::IStreamPtr CompressedBSAFile::getFile(const FileRecord& fileRecord)
 
 BsaVersion CompressedBSAFile::detectVersion(std::string filePath)
 {
-    namespace bfs = boost::filesystem;
-    bfs::ifstream input(bfs::path(filePath), std::ios_base::binary);
+#ifdef OPENMW_BTW_CONTAINER
+    const auto source = Files::openBtwOrDisk(filePath, std::ios::in | std::ios::binary);
+    auto& input = *source;
+#else
+    boost::filesystem::ifstream input(boost::filesystem::path(filePath), std::ios_base::binary);
+#endif
 
     // Total archive size
     std::streamoff fsize = 0;

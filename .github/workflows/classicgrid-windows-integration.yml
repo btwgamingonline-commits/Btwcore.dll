@@ -29,6 +29,8 @@ jobs:
         run: |
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/test_finisher_runtime231.c source/brutalcombat/BTWBrutalCombat.c -o "$RUNNER_TEMP/finish-win"
           "$RUNNER_TEMP/finish-win"
+          cc -std=c11 -O2 -Wall -Wextra -Werror tests/test_classicgrid_combat228.c source/brutalcombat/BTWBrutalCombat.c -lm -o "$RUNNER_TEMP/classicgrid228"
+          "$RUNNER_TEMP/classicgrid228"
           cc -std=c11 -O2 -Wall -Wextra -Werror tests/test_brutal_combat225.c source/brutalcombat/BTWBrutalCombat.c -lm -o "$RUNNER_TEMP/brutal-policy"
           "$RUNNER_TEMP/brutal-policy"
           cc -std=c11 -O2 -fshort-wchar tests/test_brutal_runtime225.c source/brutalcombat/BTWBrutalCombat.c -lm -o "$RUNNER_TEMP/brutal-runtime"

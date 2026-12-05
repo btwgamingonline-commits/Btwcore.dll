@@ -10,6 +10,9 @@
 #include <boost/crc.hpp>
 #include <boost/filesystem/fstream.hpp>
 #include <iomanip>
+#ifdef OPENMW_BTW_CONTAINER
+#include <components/files/btwcontent.hpp>
+#endif
 
 #ifdef _WIN32
 int setenv(const char *name, const char *value, int overwrite)
@@ -159,7 +162,12 @@ long int Utils::getFileLength(const char* file)
 unsigned int ::Utils::crc32Checksum(const std::string &file)
 {
     boost::crc_32_type  crc32;
+#ifdef OPENMW_BTW_CONTAINER
+    const auto source = Files::openBtwOrDisk(file, std::ios::in | std::ios::binary);
+    auto& ifs = *source;
+#else
     boost::filesystem::ifstream  ifs(file, std::ios_base::binary);
+#endif
     if (ifs)
     {
         do

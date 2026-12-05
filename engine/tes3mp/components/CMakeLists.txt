@@ -343,6 +343,25 @@ include_directories(${BULLET_INCLUDE_DIRS} ${CMAKE_CURRENT_BINARY_DIR})
 
 add_library(components STATIC ${COMPONENT_FILES} ${MOC_SRCS} ${ESM_UI_HDR})
 
+if(BUILD_OPENMW AND UNIX AND NOT ANDROID)
+    set(BTW_CONTAINER_SDK_DIR "" CACHE PATH "BTW work/container-sdk checkout for desktop content mounting")
+    set(BTW_PREBUILT_CONTAINER_LIBRARY "" CACHE FILEPATH "Optional matching POSIX BTW SDK reader")
+    if(BTW_CONTAINER_SDK_DIR)
+        include("${OpenMW_SOURCE_DIR}/cmake/BTWContainer.cmake")
+        add_btw_container_reader("${BTW_CONTAINER_SDK_DIR}")
+        target_sources(components PRIVATE files/btwcontent.cpp files/btwcontent.hpp)
+        target_compile_definitions(components PUBLIC OPENMW_BTW_CONTAINER)
+        target_link_libraries(components btw_content_reader)
+        if(BUILD_UNITTESTS AND NOT BTW_PREBUILT_CONTAINER_LIBRARY)
+            add_executable(btw_container_mount_test files/btwcontent_test.cpp)
+            target_include_directories(btw_container_mount_test PRIVATE
+                "${BTW_CONTAINER_SDK_DIR}/vendor/include" "${BTW_CONTAINER_SDK_DIR}/vendor/core"
+                "${BTW_CONTAINER_SDK_DIR}/vendor/third_party")
+            target_link_libraries(btw_container_mount_test components btw_content_reader)
+        endif()
+    endif()
+endif()
+
 # Start of tes3mp change (major)
 #
 # Don't require graphics related libs when building the server

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <string>
 #include <sstream>
+#include <cstdint>
 #include <vector>
 
 #if (defined __WIN32__ || defined _WIN32 || defined WIN32)

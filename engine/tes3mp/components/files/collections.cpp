@@ -1,6 +1,9 @@
 #include "collections.hpp"
 
 #include <components/misc/stringops.hpp>
+#ifdef OPENMW_BTW_CONTAINER
+#include "btwcontent.hpp"
+#endif
 
 namespace Files
 {
@@ -37,6 +40,15 @@ namespace Files
         for (Files::PathContainer::const_iterator iter = mDirectories.begin();
              iter != mDirectories.end(); ++iter)
         {
+#ifdef OPENMW_BTW_CONTAINER
+            if (isBtwDataDirectory(iter->string()))
+            {
+                const auto found = findBtwTopLevelFile(file, mFoldCase);
+                if (!found.empty())
+                    return found;
+                continue;
+            }
+#endif
             for (boost::filesystem::directory_iterator iter2 (*iter);
                 iter2!=boost::filesystem::directory_iterator(); ++iter2)
             {
@@ -60,6 +72,14 @@ namespace Files
         for (Files::PathContainer::const_iterator iter = mDirectories.begin();
              iter != mDirectories.end(); ++iter)
         {
+#ifdef OPENMW_BTW_CONTAINER
+            if (isBtwDataDirectory(iter->string()))
+            {
+                if (!findBtwTopLevelFile(file, mFoldCase).empty())
+                    return true;
+                continue;
+            }
+#endif
             for (boost::filesystem::directory_iterator iter2 (*iter);
                 iter2!=boost::filesystem::directory_iterator(); ++iter2)
             {

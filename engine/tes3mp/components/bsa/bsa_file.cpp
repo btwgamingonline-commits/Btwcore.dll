@@ -27,6 +27,9 @@
 
 #include <boost/filesystem/path.hpp>
 #include <boost/filesystem/fstream.hpp>
+#ifdef OPENMW_BTW_CONTAINER
+#include <components/files/btwcontent.hpp>
+#endif
 #include <boost/filesystem/operations.hpp>
 
 using namespace Bsa;
@@ -98,8 +101,12 @@ void BSAFile::readHeader()
      */
     assert(!mIsLoaded);
 
-    namespace bfs = boost::filesystem;
-    bfs::ifstream input(bfs::path(mFilename), std::ios_base::binary);
+#ifdef OPENMW_BTW_CONTAINER
+    const auto source = Files::openBtwOrDisk(mFilename, std::ios::in | std::ios::binary);
+    auto& input = *source;
+#else
+    boost::filesystem::ifstream input(boost::filesystem::path(mFilename), std::ios_base::binary);
+#endif
 
     // Total archive size
     std::streamoff fsize = 0;
@@ -256,6 +263,13 @@ void BSAFile::open(const std::string &file)
         close();
 
     mFilename = file;
+#ifdef OPENMW_BTW_CONTAINER
+    if (Files::isBtwContentPath(file))
+    {
+        readHeader();
+        return;
+    }
+#endif
     if(boost::filesystem::exists(file))
         readHeader();
     else
@@ -297,6 +311,10 @@ Files::IStreamPtr BSAFile::getFile(const FileStruct *file)
 
 void Bsa::BSAFile::addFile(const std::string& filename, std::istream& file)
 {
+#ifdef OPENMW_BTW_CONTAINER
+    if (Files::isBtwContentPath(mFilename))
+        fail("The BTW container is read-only");
+#endif
     if (!mIsLoaded)
         fail("Unable to add file " + filename + " the archive is not opened");
     namespace bfs = boost::filesystem;

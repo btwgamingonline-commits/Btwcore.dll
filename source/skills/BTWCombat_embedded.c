@@ -1031,9 +1031,18 @@ static void sync_player_attack(void *player){
  if(player)*(unsigned char*)((char*)player+PLAYER_ATTACKING_OFF)=
   (unsigned char)(gAsyncOwned?0:gDualInput?combat_attack_pressed():(gPrimaryAttack||(gSecondaryAttack&&!gMixedSpellHeld)));
 }
+#ifdef BTW_CORE_PRIVATE
+static int parry_edge228(unsigned char down);
+static int parry_aim228(void *player,int edge);
+static void parry_cancel228(void);
+static int parry_contact228(const PtrABI *,const PtrABI *,const PtrABI *,float,uintptr_t);
+#endif
 static void hook_player_set_aim(void *player,unsigned char state){
  if(!player||!readable((char*)player+PLAYER_AIM_OFF,1))return;
  gLocalPlayer=player;
+#ifdef BTW_CORE_PRIVATE
+ const int parryEdge=parry_edge228(state);
+#endif
  if(state&&!combat_gameplay_input())state=0;
  if(!state)brutal_guard_input225(player,0);
  if(combat_necromancer_input(player,2,state))return;
@@ -1061,6 +1070,13 @@ static void hook_player_set_aim(void *player,unsigned char state){
  }
  if(!state&&gOffhandHeld){gOffhandHeld=0;combat_button(&gInput,COMBAT_BUTTON_RMB,0);
   *(unsigned char*)((char*)player+PLAYER_AIM_OFF)=0;sync_player_attack(player);return;}
+#ifdef BTW_CORE_PRIVATE
+ if(state&&parry_aim228(player,parryEdge)){
+  gSecondaryAttack=0;gOffhandHeld=0;gDualInput=0;gShieldHeld=0;
+  combat_button(&gInput,COMBAT_BUTTON_RMB,0);gInput.queued&=~(1u<<(COMBAT_BUTTON_RMB-1));
+  *(unsigned char*)((char*)player+PLAYER_AIM_OFF)=0;sync_player_attack(player);return;
+ }
+#endif
  /* Native Aim binding doubles as attack for ranged/magic/single melee. Shield
     keeps its existing block action. Engine-bound setters retain rebinding/UI gating. */
  if(state&&player_secondary_attack_ready(player)){
@@ -1640,6 +1656,8 @@ static void weapon_elements205(const PtrABI*,const PtrABI*,const float*,float,in
 #define CRITICAL_BRUTAL_UNARMED225(a,w,d,h,ok) brutal_unarmed225(a,w,d,h,ok)
 #ifdef BTW_CORE_PRIVATE
 #include "finisher_runtime231.h"
+#include "parry_runtime228.h"
+#include "movement_runtime228.h"
 #define CRITICAL_NPC_HIT231(original,...) \
  finisher_invoke231(critical_on_hit68,original,(uintptr_t)__builtin_return_address(0),__VA_ARGS__)
 #endif
@@ -1677,6 +1695,9 @@ static void combat_controller_changed(void *cc,void *anim){
  const PtrABI *actor=(const PtrABI*)((char*)cc+CC_PTR_OFF);void *ref=actor->mRef;
  if(gPlayerController==cc&&gControllerRef==ref&&gControllerAnim==anim)return;
  brutal_guard_cancel225();
+#ifdef BTW_CORE_PRIVATE
+ parry_cancel228();
+#endif
  int replaced=gPlayerController!=0;
  int same=gPlayerController==cc&&gControllerRef==ref;
  int keep=same&&gLocalPlayer==ref&&combat_gameplay_input()&&BTWCombat_ActorAlive(actor);
@@ -1747,6 +1768,9 @@ static unsigned char hook_weapon_update(void *cc,void *idle){
  if(!combat_gameplay_input()){
   gPrimaryAttack=0;gSecondaryAttack=0;gMixedSpellHeld=0;gOffhandHeld=0;gShieldHeld=0;
   brutal_guard_cancel225();
+#ifdef BTW_CORE_PRIVATE
+  parry_cancel228();
+#endif
   gInput.held=0;gInput.queued=0;
   finish_hand_cycle(cc,1);
  }
@@ -2347,6 +2371,8 @@ BTW_MODULE_API int BTWCombat_Initialize(void){
  if(ok&&!combat_install_guard_ambient216())log_line("Guardian ambient damage: native signature unavailable.");
 #ifdef BTW_CORE_PRIVATE
  if(ok&&!finisher_install231())log_line("Finisher231: unsupported native contact boundary.");
+ if(ok&&!parry_install228())log_line("Parry228: unsupported native contact boundary.");
+ if(ok&&!movement_install228())log_line("Movement228: unsupported controller boundaries.");
 #endif
  if(ok){patch_legacy_text();gInstalled=1;gInitState=2;log_hex_status("READY: Combat 2.2.10 RC12.34 status=",(unsigned long)gStatus);return 1;}
  log_line("PARTIAL/REFUSED: initialization stopped after a failed safety check.");gInitState=-1;return 0;

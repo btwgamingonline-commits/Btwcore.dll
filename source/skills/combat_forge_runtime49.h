@@ -124,6 +124,9 @@ static void forge_adjust49(float*damage,const PtrABI*weapon,const PtrABI*a){
 #endif
 static unsigned char forge_block49(const PtrABI*a,const PtrABI*b,const PtrABI*weapon,float damage,float strength){
  if(!(forgeStatus49&1u))return forgeBlock49(a,b,weapon,damage,strength);
+#ifdef BTW_CORE_PRIVATE
+ if(parry_contact228(a,b,weapon,damage,(uintptr_t)__builtin_return_address(0)))return 1;
+#endif
  int mode85=FORGE_NPC_PREPARE85(a,b);if(mode85==0)return 0;
  int level=FORGE_NPC_LEVEL85(b);if(!level)level=forge_local49(b)?forge_actor_level83(b,1):0;void*stats=level?forge_stats49(b):0;
  const ForgeStat49*f=stats?forgeFatigue49(stats):0;ForgeStat49 before;
