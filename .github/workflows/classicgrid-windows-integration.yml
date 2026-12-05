@@ -1,0 +1,33 @@
+name: ClassicGrid Windows integration checks
+on:
+  push:
+    branches: [classicgrid-windows-integration]
+    paths:
+      - 'source/**'
+      - 'tests/**'
+      - 'tools/**'
+      - '.github/workflows/classicgrid-windows-integration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  executable-contract:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 9232b107991f2308f475042014caab7682ec998f
+          path: classicgrid
+          persist-credentials: false
+      - name: Verify exact game host for the Windows build
+        run: python3 tools/verify_classicgrid227.py classicgrid/BTWmp-ClassicGrid.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClassicGrid_ABI_Input
+          retention-days: 3
+          if-no-files-found: error
+          path: classicgrid/BTWmp-ClassicGrid.exe
