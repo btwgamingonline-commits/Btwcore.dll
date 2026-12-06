@@ -16,6 +16,8 @@ jobs:
   native-client:
     runs-on: ubuntu-22.04
     timeout-minutes: 45
+    env:
+      BTW_BASE_COMMIT: ${{ github.ref_name == 'btw-brutal44-combat-integration' && 'ff01faa006d9e428752f0c09f2a34bf5222c2174' || 'b8294b92d47a4ac9a64dce38b43090b7588f18d5' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,7 +30,7 @@ jobs:
           "$RUNNER_TEMP/pairs231"
           c++ -std=c++17 -O2 -Wall -Wextra -Werror -I engine/tes3mp/apps/openmw/mwmechanics engine/tests/corpse_permission230.cpp -o "$RUNNER_TEMP/corpse230"
           "$RUNNER_TEMP/corpse230"
-          git diff --exit-code b8294b92d47a4ac9a64dce38b43090b7588f18d5 HEAD -- engine/tes3mp/components/openmw-mp engine/tes3mp/apps/openmw-mp
+          git diff --exit-code "$BTW_BASE_COMMIT" HEAD -- engine/tes3mp/components/openmw-mp engine/tes3mp/apps/openmw-mp
           cmp scripts/custom/btwSkills.lua scripts/btwSkills.lua
           cmp scripts/custom/btwSkills.lua server/btwSkills.lua
           cmp scripts/custom/btwSkills.lua server_install/scripts/custom/btwSkills.lua
@@ -56,7 +58,7 @@ jobs:
           cp engine/tes3mp/LICENSE "$RUNNER_TEMP/btwengine231/artifact/LICENSE"
           mkdir -p "$RUNNER_TEMP/btwengine231/artifact/server_lua/scripts/custom"
           cp scripts/custom/btwSkills.lua "$RUNNER_TEMP/btwengine231/artifact/server_lua/scripts/custom/"
-          git show b8294b92d47a4ac9a64dce38b43090b7588f18d5:scripts/custom/btwSkills.lua | sha256sum > "$RUNNER_TEMP/btwengine231/artifact/server_lua/BTW230_BASE_SHA256.txt"
+          git show "$BTW_BASE_COMMIT:scripts/custom/btwSkills.lua" | sha256sum > "$RUNNER_TEMP/btwengine231/artifact/server_lua/BASE_SHA256.txt"
           (cd "$RUNNER_TEMP/btwengine231/artifact" && sha256sum server_lua/scripts/custom/btwSkills.lua >> SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
