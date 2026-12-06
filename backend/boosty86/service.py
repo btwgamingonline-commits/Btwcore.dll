@@ -232,27 +232,19 @@ class Engine:
     def allocate(self,email):
         # The selected character must still own a verified link to this payer.
         # Reserve the recipient once; subsequent selection affects new payments.
-        self.query("""
-            WITH chosen AS (
-                SELECT target.character
-                FROM targets AS target JOIN links AS link
-                ON link.character=target.character AND link.email=target.email
-                WHERE target.email=:email
-            ), recipient AS (
-                SELECT character FROM chosen
-                UNION ALL
-                SELECT MIN(character) FROM links WHERE email=:email
-                HAVING COUNT(*)=1 AND NOT EXISTS(SELECT 1 FROM chosen)
-            )
-            UPDATE payments
-            SET character=(SELECT character FROM recipient),
-                state=CASE
-                    WHEN EXISTS(SELECT 1 FROM recipient) THEN 'queued'
-                    WHEN EXISTS(SELECT 1 FROM links WHERE email=:email) THEN 'waiting_target'
-                    ELSE 'waiting_link'
-                END
-            WHERE email=:email AND state IN('waiting_link','waiting_target')
-        """,{'email':email})
+        chosen=self.query("""
+            SELECT target.character FROM targets AS target JOIN links AS link
+            ON link.character=target.character AND link.email=target.email
+            WHERE target.email=?
+        """,(email,)).fetchone()
+        if chosen:
+            recipient,state=chosen['character'],'queued'
+        else:
+            links=self.query('SELECT character FROM links WHERE email=? LIMIT 2',(email,)).fetchall()
+            recipient=links[0]['character'] if len(links)==1 else None
+            state='queued' if recipient else ('waiting_target' if links else 'waiting_link')
+        self.query("UPDATE payments SET character=?,state=? WHERE email=? AND state IN('waiting_link','waiting_target')",
+                   (recipient,state,email))
     def status(self,character):
         link=self.query('SELECT * FROM links WHERE character=?',(character,)).fetchone()
         if not link:return {'state':'unlinked','message':'Привяжите почту Boosty через игру.','pricing':self.pricing()}
