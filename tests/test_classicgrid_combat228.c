@@ -101,6 +101,8 @@ static int patch_bytes(unsigned char *at,const void *bytes,size_t size){(void)at
 static void VirtualFree(void *p,size_t size,unsigned type){(void)p;(void)size;(void)type;}
 
 #include "../source/skills/parry_runtime228.h"
+static void brutal_jump44(const void *,const PtrABI *,const float *,float,int);
+#define BRUTAL_JUMP44(s,a,i,d,ok) brutal_jump44(s,a,i,d,ok)
 #include "../source/skills/movement_runtime228.h"
 #include "../source/skills/combat_brutal44.h"
 
@@ -174,6 +176,16 @@ static int press(void)
     return parry_aim228(&player,parry_edge228(1));
 }
 
+static void test_jump_session_revocation(void)
+{
+    const float fatigue=player.fatigue.current;
+    jump44.start.pending=1;
+    rights=0;
+    brutal_jump44(NULL,&livePlayer,NULL,.016f,1);
+    rights=1;
+    assert(!jump44.start.pending&&player.fatigue.current==fatigue);
+}
+
 int main(void)
 {
     (void)&parry_install228;
@@ -238,7 +250,9 @@ int main(void)
     clockMs+=330;
     assert(!move_gesture228(&livePlayer,1.f,1));
     test_brutal_native44(&attacker);
+    test_jump_session_revocation();
     puts("PASS ClassicGrid parry routing, ownership, replay, wear and sprint gesture");
     puts("PASS ClassicGrid adrenaline contact and original thrown packet orientation");
+    puts("PASS ClassicGrid pending jump clears when its session is revoked");
     return 0;
 }

@@ -1,7 +1,7 @@
 name: ClassicGrid Windows integration checks
 on:
   push:
-    branches: [classicgrid-windows-integration, classicgrid-gameplay-fixes-20261206]
+    branches: [classicgrid-windows-integration, classicgrid-gameplay-fixes-20261206, btw-brutal44-combat-integration]
     paths:
       - 'source/**'
       - 'tests/**'

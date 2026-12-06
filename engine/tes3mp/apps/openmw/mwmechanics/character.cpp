@@ -1591,6 +1591,33 @@ bool CharacterController::updateWeaponState(CharacterState& idle)
     float complete;
     bool animPlaying;
     ESM::WeaponType::Class weapclass = getWeaponType(mWeaponType)->mWeaponClass;
+    const bool guardPressed=mPtr==getPlayer()&&Btw227::takeGuardCancel(mPtr);
+    const bool windingUp=mUpperBodyState==UpperCharState_StartToMinAttack||
+        mUpperBodyState==UpperCharState_MinAttackToMaxAttack;
+    const auto* replicaAttack=windingUp?MechanicsHelper::getDedicatedAttack(mPtr):nullptr;
+    const bool replicaCancelled=replicaAttack&&!replicaAttack->pressed&&!replicaAttack->isHit&&
+        replicaAttack->type==mwmp::Attack::MELEE&&replicaAttack->attackAnimation==Btw227::guardCancelAnimation;
+    if(windingUp&&weapclass==ESM::WeaponType::Melee&&!isKnockedOut()&&!isKnockedDown()&&!isRecovery()&&
+        (guardPressed||replicaCancelled))
+    {
+        mAnimation->disable(mCurrentWeapon);
+        mUpperBodyState=UpperCharState_WeapEquiped;
+        mAttackingOrSpell=false;
+        mAttackStrength=0.f;
+        if(guardPressed)
+        {
+            MWBase::Environment::get().getWorld()->getPlayer().setAttackingOrSpell(false);
+            Btw227::guardAfterWindupCancel(mPtr);
+            if(auto* attack=MechanicsHelper::getLocalAttack(mPtr))
+            {
+                *attack=mwmp::Attack{};
+                attack->type=mwmp::Attack::MELEE;
+                attack->attackAnimation=Btw227::guardCancelAnimation;
+                attack->shouldSend=true;
+            }
+        }
+        return true;
+    }
     if(mAttackingOrSpell)
     {
         MWWorld::Ptr player = getPlayer();
@@ -1781,7 +1808,12 @@ bool CharacterController::updateWeaponState(CharacterState& idle)
                 {
                     if(mPtr == getPlayer())
                     {
-                        if (Settings::Manager::getBool("best attack", "Game"))
+                        const auto& movement = mPtr.getClass().getMovementSettings(mPtr);
+                        const char* direction = Btw227::directionalStrike(mPtr,
+                            movement.mPosition[0], movement.mPosition[1]);
+                        if(direction && mAnimation->getTextKeyTime(mCurrentWeapon + ": " + direction + " start") >= 0.f)
+                            mAttackType=direction;
+                        else if (Settings::Manager::getBool("best attack", "Game"))
                         {
                             if (isWeapon)
                             {
@@ -2301,13 +2333,21 @@ void CharacterController::update(float duration)
         // not a persistent Speed attribute or a client clock. Existing Run,
         // position and dynamic stats updates remain the network transport.
         if (isPlayer && Btw227::movementPermitted())
-            speed = Btw227::sprintSpeed(mPtr, speed, duration,
-                isrunning && onground && solid && canMove && !inwater && !flying && !sneak && !incapacitated &&
+        {
+            const float ordinarySpeed = speed;
+            const bool canSprintOrSlide =
+                onground && solid && canMove && !inwater && !flying && !incapacitated &&
                 !godmode && mHitState == CharState_None && mJumpState == JumpState_None &&
                 !MWBase::Environment::get().getMechanicsManager()->isAttackingOrSpell(mPtr) &&
-                movementSettings.mPosition[1] > .5f && std::abs(movementSettings.mPosition[0]) <= .5f &&
-                !movementSettings.mPosition[2] && cls.getEncumbrance(mPtr) <= cls.getCapacity(mPtr),
+                !movementSettings.mPosition[2] && cls.getEncumbrance(mPtr) <= cls.getCapacity(mPtr);
+            const float forward=movementSettings.mPosition[1],side=movementSettings.mPosition[0];
+            speed = Btw227::sprintSpeed(mPtr, ordinarySpeed, duration,
+                canSprintOrSlide && !sneak && isrunning && forward>.5f && std::abs(side)<=.5f,
                 cls.getNormalizedEncumbrance(mPtr));
+            const float slide=Btw227::slideSpeed(mPtr,ordinarySpeed,duration,
+                canSprintOrSlide,!sneak&&isrunning&&speed>ordinarySpeed,sneak,forward,side);
+            if(slide>0.f)speed=slide;
+        }
         vec.x() *= speed;
         vec.y() *= speed;
 
@@ -2412,6 +2452,7 @@ void CharacterController::update(float duration)
             // Started a jump.
             if (z > 0)
             {
+                if(isPlayer&&!godmode)Btw227::jumpFatigue(mPtr);
                 if(vec.x() == 0 && vec.y() == 0)
                     vec = osg::Vec3f(0.0f, 0.0f, z);
                 else

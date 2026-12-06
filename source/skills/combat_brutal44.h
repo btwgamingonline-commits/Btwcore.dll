@@ -42,6 +42,48 @@ static struct {
     unsigned sampled;
 } slide44;
 
+static struct {
+    PtrABI actor;
+    BtwBrutalSession225 session;
+    BtwJumpStart44 start;
+} jump44;
+
+static void brutal_jump44(const void *klass,const PtrABI *actor,const float *input,float dt,int allowed)
+{
+    BtwBrutalSession225 session={0};
+    if(!allowed||!BTWSkills_Brutal44Session(&session)){
+        jump44.start.pending=0;
+        return;
+    }
+    if(!btw_brutal_session_equal225(session,jump44.session)||!forge_same49(actor,&jump44.actor)){
+        memset(&jump44,0,sizeof(jump44));
+        jump44.actor=*actor;
+        jump44.session=session;
+    }
+    const void *stats=forge_stats49(actor);
+    const MoveStance228 stance=(MoveStance228)(gHost+0x367d10u);
+    const float *position=parryNative228.position(parryNative228.refData(actor));
+    if(!readable(stats,0x1b4u)||!readable(position,3*sizeof(float))||
+       parryNative228.dead(stats)||parryNative228.paralyzed(stats)||parryNative228.down(stats)||
+       stance(stats,1)){
+        jump44.start.pending=0;
+        return;
+    }
+    if(!btw_jump_started44(&jump44.start,move_ground_state228(actor),input[2]>.5f,position[2],dt))return;
+    const ForgeStat49 *fatigue=forgeFatigue49(stats);
+    if(!readable(fatigue,sizeof(*fatigue)))return;
+    void *const *table=*(void *const *const *)klass;
+    const float encumbrance=((MoveValue228)table[0x150u/8u])(klass,actor);
+    /* This ClassicGrid adapter has verified encumbrance. The portable engine
+     * also reads the real Acrobatics skill and applies its multiplier. */
+    const float cost=btw_jump_fatigue_cost44(fatigue->current,fatigue->modified,50.f,encumbrance);
+    if(cost>0.f){
+        ForgeStat49 after=*fatigue;
+        after.current-=cost;
+        forgeSetFatigue49((void *)stats,&after);
+    }
+}
+
 static float brutal_slide44(const void *klass,const PtrABI *actor,const float *input,float dt,int allowed)
 {
     BtwBrutalSession225 session={0};

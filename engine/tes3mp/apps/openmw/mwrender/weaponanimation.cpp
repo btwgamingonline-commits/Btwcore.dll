@@ -24,8 +24,11 @@
 #include "../mwworld/esmstore.hpp"
 
 #include "../mwmechanics/creaturestats.hpp"
+#include "../mwmechanics/actorutil.hpp"
+#include "../mwmechanics/btwcombat227.hpp"
 #include "../mwmechanics/combat.hpp"
 #include "../mwmechanics/weapontype.hpp"
+#include "../../../../../source/brutalcombat/BTWBrutal44.h"
 
 #include "animation.hpp"
 #include "rotatecontroller.hpp"
@@ -183,6 +186,9 @@ void WeaponAnimation::releaseArrow(MWWorld::Ptr actor, float attackStrength)
         if (nodepaths.empty())
             return;
         osg::Vec3f launchPos = osg::computeLocalToWorld(nodepaths[0]).getTrans();
+        const float minimum = gmst.find("fThrownWeaponMinSpeed")->mValue.getFloat();
+        const float maximum = gmst.find("fThrownWeaponMaxSpeed")->mValue.getFloat();
+        const float speed = minimum + (maximum - minimum) * attackStrength;
 
         /*
             Start of tes3mp addition
@@ -194,6 +200,14 @@ void WeaponAnimation::releaseArrow(MWWorld::Ptr actor, float attackStrength)
         */
         if (localAttack)
         {
+            if(actor==MWMechanics::getPlayer()&&MWMechanics::Btw227::brutalPermitted())
+            {
+                const double original[4]={orient.x(),orient.y(),orient.z(),orient.w()};
+                double corrected[4];
+                if(btw_throw_orientation44(original,speed,attackStrength,corrected))
+                    orient.set(static_cast<float>(corrected[0]),static_cast<float>(corrected[1]),
+                        static_cast<float>(corrected[2]),static_cast<float>(corrected[3]));
+            }
             localAttack->projectileOrigin.origin[0] = launchPos.x();
             localAttack->projectileOrigin.origin[1] = launchPos.y();
             localAttack->projectileOrigin.origin[2] = launchPos.z();
@@ -216,10 +230,6 @@ void WeaponAnimation::releaseArrow(MWWorld::Ptr actor, float attackStrength)
         /*
             End of tes3mp addition
         */
-
-        float fThrownWeaponMinSpeed = gmst.find("fThrownWeaponMinSpeed")->mValue.getFloat();
-        float fThrownWeaponMaxSpeed = gmst.find("fThrownWeaponMaxSpeed")->mValue.getFloat();
-        float speed = fThrownWeaponMinSpeed + (fThrownWeaponMaxSpeed - fThrownWeaponMinSpeed) * attackStrength;
 
         MWWorld::Ptr weaponPtr = *weapon;
         MWBase::Environment::get().getWorld()->launchProjectile(actor, weaponPtr, launchPos, orient, weaponPtr, speed, attackStrength);

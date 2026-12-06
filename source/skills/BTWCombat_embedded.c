@@ -1663,7 +1663,9 @@ static float brutal_scale44(float,const PtrABI *,const PtrABI *);
 #include "finisher_runtime231.h"
 #include "parry_runtime228.h"
 static float brutal_slide44(const void *,const PtrABI *,const float *,float,int);
+static void brutal_jump44(const void *,const PtrABI *,const float *,float,int);
 #define BRUTAL_SLIDE44(s,a,i,d,ok) brutal_slide44(s,a,i,d,ok)
+#define BRUTAL_JUMP44(s,a,i,d,ok) brutal_jump44(s,a,i,d,ok)
 #include "movement_runtime228.h"
 #include "combat_brutal44.h"
 #define CRITICAL_NPC_HIT231(original,...) \

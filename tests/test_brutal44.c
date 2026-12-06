@@ -71,9 +71,30 @@ static void test_throw(void)
     assert(!btw_throw_orientation44(flat,0.f,1.f,heavy));
 }
 
+static void test_jump(void)
+{
+    BtwJumpStart44 jump={0};
+    assert(!btw_jump_started44(&jump,1,1,10.f,.016f));
+    assert(!btw_jump_started44(&jump,0,0,10.f,.016f));
+    assert(btw_jump_started44(&jump,0,0,13.f,.016f));
+    assert(!btw_jump_started44(&jump,0,1,17.f,.016f));
+    assert(!btw_jump_started44(&jump,1,0,10.f,.016f));
+    assert(!btw_jump_started44(&jump,0,0,15.f,.016f));
+    assert(!btw_jump_started44(&jump,1,1,10.f,.016f));
+    assert(!btw_jump_started44(&jump,0,0,150.f,.016f));
+    assert(!btw_jump_started44(&jump,1,1,10.f,.016f));
+    assert(!btw_jump_started44(&jump,-1,1,14.f,.016f));
+    assert(!btw_jump_started44(&jump,0,0,16.f,.016f));
+    assert(btw_jump_fatigue_cost44(1.f,100.f,50.f,0.f)==1.f);
+    assert(btw_jump_fatigue_cost44(0.f,100.f,50.f,0.f)==0.f);
+    assert(btw_jump_fatigue_cost44(100.f,100.f,100.f,0.f)<
+           btw_jump_fatigue_cost44(100.f,100.f,0.f,1.f));
+    assert(btw_jump_fatigue_cost44(100.f,100.f,NAN,1.f)==0.f);
+}
+
 int main(void)
 {
-    test_direction();test_adrenaline();test_slide();test_throw();
-    puts("PASS Brutal 0.4.4 direction, adrenaline, grounded slide and thrown orientation");
+    test_direction();test_adrenaline();test_slide();test_throw();test_jump();
+    puts("PASS Brutal 0.4.4 direction, adrenaline, slide, throw and one-shot jump fatigue");
     return 0;
 }

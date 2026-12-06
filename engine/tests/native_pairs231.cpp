@@ -23,8 +23,14 @@ int main()
     assert(p.clinchEnabled(true)&&!p.finishEnabled(true));
     p.received("btw_sf_finishepoch231",303);
     assert(p.finishEnabled(true)&&!p.finishEnabled(false));
+    assert(!p.brutalEnabled(true));
+    p.received("btw_sf_brutal44epoch",304);assert(!p.brutalEnabled(true));
+    p.received("btw_sf_brutal44epoch",303);assert(p.brutalEnabled(true)&&!p.brutalEnabled(false));
+    p.received("btw_sf_brutal44epoch",0);assert(!p.brutalEnabled(true)&&p.finishEnabled(true));
+    p.received("btw_sf_brutal44epoch",303);
     p.received("btw_ob_challenge",203);
     assert(!p.enabled(true)&&!p.livingEnabled(true)&&!p.clinchEnabled(true)&&!p.finishEnabled(true));
+    assert(!p.brutalEnabled(true));
     p.reset();assert(!p.enabled(true));
     for(auto role:{PairRole::ClinchHold,PairRole::ClinchReact,PairRole::FinishStrike,PairRole::FinishVictim})
         assert(pairRole(pairGroup(role))==role);
@@ -44,6 +50,12 @@ int main()
     owner.bind(11,21,31);owner.pair.begin(PairRole::ClinchHold);
     owner.bind(11,21,32);assert(!owner.pair.active());
     owner.pair.begin(PairRole::ClinchHold);owner.bind(12,21,32);assert(!owner.pair.active());
+    owner.input(true,false,0);owner.guardCancel=true;
+    owner.input(false,false,0);assert(!owner.guardCancel);
+    assert(clinchEntryCost(0,0,50,100)>11.99f&&clinchEntryCost(0,0,50,100)<=12.f);
+    assert(!clinchEntryCost(1.f,0,100,100)&&!clinchEntryCost(0,1.f,100,100)&&!clinchEntryCost(0,0,14.9f,100));
+    owner.clinchCooldown=.1f;assert(owner.needsTick());
+    owner.advance(.15f,false,0);assert(owner.clinchCooldown==0.f);
     assert(closeContact(64.f*64.f,20.f,.8f,.8f));
     assert(!closeContact(97.f*97.f,20.f,.8f,.8f)&&!closeContact(64.f*64.f,49.f,.8f,.8f));
     assert(!closeContact(64.f*64.f,20.f,.1f,.8f));

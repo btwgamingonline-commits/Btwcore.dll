@@ -64,6 +64,14 @@ namespace MWMechanics::Btw227
             std::isfinite(height)&&std::abs(height)<=48.f&&
             facingA>=.25f&&facingA<=1.0001f&&facingB>=.50f&&facingB<=1.0001f;
     }
+    // Brutal 0.4.4 Risk & Aggression entry rules. The two timers belong to
+    // the same authority that owns the existing melee contact.
+    inline float clinchEntryCost(float initiatingCooldown,float opponentCooldown,float current,float maximum)
+    {
+        if(!(initiatingCooldown<=0.f&&opponentCooldown<=0.f&&maximum>0.f&&maximum<1.e9f&&
+            current>=maximum*.15f&&current<1.e9f))return 0.f;
+        return maximum*.12f;
+    }
     // Invoked only for the originally resolved normal melee attack, after
     // its armour/difficulty calculation. Never an independent hit or a
     // replica-side damage calculation. The bonus is at most 35% of remaining HP.

@@ -95,17 +95,23 @@ static int move_is_owned228(const PtrABI *actor)
         actor->mRef==gControllerRef&&actor->mCell&&!actor->mContainerStore;
 }
 
-static int move_ground_valid228(const PtrABI *actor)
+/* -1 outside ordinary physics, 0 airborne, 1 standing on the ground. */
+static int move_ground_state228(const PtrABI *actor)
 {
     const void *env=*(void **)(gHost+0x98a010u);
     void *world=readable(env,sizeof(void *))?*(void *const *)env:0;
-    if(!readable(world,sizeof(void *))||*(void **)world!=gHost+0x7b7268u)return 0;
+    if(!readable(world,sizeof(void *))||*(void **)world!=gHost+0x7b7268u)return -1;
     void *const *table=*(void *const *const *)world;
-    return ((FinisherWorldFlag231)table[0x430u/8u])(world,actor)&&
-        !((FinisherWorldFlag231)table[0x400u/8u])(world,actor)&&
-        !((FinisherWorldFlag231)table[0x408u/8u])(world,actor)&&
-        ((FinisherWorldFlag231)table[0x330u/8u])(world,actor)&&
-        !((MoveWorldMode228)table[0x5b0u/8u])(world);
+    if(((FinisherWorldFlag231)table[0x400u/8u])(world,actor)||
+       ((FinisherWorldFlag231)table[0x408u/8u])(world,actor)||
+       !((FinisherWorldFlag231)table[0x330u/8u])(world,actor)||
+       ((MoveWorldMode228)table[0x5b0u/8u])(world))return -1;
+    return ((FinisherWorldFlag231)table[0x430u/8u])(world,actor)!=0;
+}
+
+static int move_ground_valid228(const PtrABI *actor)
+{
+    return move_ground_state228(actor)>0;
 }
 
 static float move_speed228(const void *self,const PtrABI *actor)
@@ -120,6 +126,9 @@ static float move_speed228(const void *self,const PtrABI *actor)
     const float forward=hasInput?input[1]:0.f;
     const char *cc=moveFrame228.controller;
     if(parry228.deadline&&GetTickCount64()>=parry228.deadline)parry_cancel228();
+#ifdef BRUTAL_JUMP44
+    BRUTAL_JUMP44(self,actor,input,duration,hasInput&&combat_gameplay_input());
+#endif
     const int allowed=hasInput&&input[2]==0.f&&duration>=0.f&&duration<=.25f&&
         *(const int *)(cc+0xecu)==0&&*(const int *)(cc+0x130u)==0&&
         *(const int *)(cc+CC_UPPER_STATE_OFF)<=3&&!(unsigned char)cc[CC_ATTACKING_OFF]&&

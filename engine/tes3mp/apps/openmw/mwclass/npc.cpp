@@ -747,7 +747,7 @@ namespace MWClass
 
         MWMechanics::diseaseContact(victim, ptr);
 
-        MWMechanics::Btw227::FinisherContact finish(ptr,victim,weapon,healthdmg,damage);
+        MWMechanics::Btw227::FinisherContact finish(ptr,victim,weapon,healthdmg,damage,attackStrength);
         othercls.onHit(victim, damage, healthdmg, weapon, ptr, hitPosition, true);
     }
 
@@ -978,8 +978,11 @@ namespace MWClass
                     MWBase::Environment::get().getWorld()->spawnBloodEffect(ptr, hitPosition);
             }
             MWMechanics::DynamicStat<float> health(getCreatureStats(ptr).getHealth());
-            health.setCurrent(health.getCurrent() - damage);
+            const auto before=health.getCurrent();
+            health.setCurrent(before - damage);
             stats.setHealth(health);
+            MWMechanics::Btw227::recordHealthLoss(attacker,ptr,object,
+                before-std::max(0.f,health.getCurrent()),health.getModified());
         }
         else
         {

@@ -38,6 +38,8 @@ cmake -S "$engine_source" -B "$build_dir" -G Ninja \
   -DOPENMW_USE_SYSTEM_MYGUI=ON -DOPENMW_USE_SYSTEM_OSG=ON \
   -DOPENMW_USE_SYSTEM_RECASTNAVIGATION=OFF -DOPENMW_UNITY_BUILD=OFF \
   -DBTW_CORPSE229_TESTS="${BTW_CORPSE229_TESTS:-OFF}" \
+  -DBTW_TES3MP_PROFILE="${BTW_TES3MP_PROFILE:-ON}" \
+  -DBTW_CONTAINER_SDK_DIR="${BTW_CONTAINER_SDK_DIR:-}" \
   -DRakNet_INCLUDES="$crabnet_prefix/include" \
   -DRakNet_LIBRARY_RELEASE="$crabnet_prefix/lib/libRakNetLibStatic.a" \
   -DRakNet_LIBRARY_DEBUG="$crabnet_prefix/lib/libRakNetLibStatic.a"

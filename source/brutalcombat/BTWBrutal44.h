@@ -2,9 +2,46 @@
 #define BTW_BRUTAL_44_H
 
 /* Behaviour reference: incident201/brutal-morrowind v0.4.4.
- * This policy uses the ClassicGrid attack, fatigue and projectile contracts. */
+ * These rules are shared by the native TES3MP engine and ClassicGrid. */
 #include <stdint.h>
+#ifdef __cplusplus
+#include <cmath>
+#else
 double sqrt(double);
+#endif
+
+static inline float btw_jump_fatigue_cost44(float current,float maximum,float acrobatics,float encumbrance)
+{
+    if(!(current>0.f&&current<1.e9f&&maximum>0.f&&maximum<1.e9f&&
+        acrobatics>=0.f&&acrobatics<=100.f&&encumbrance>=0.f&&encumbrance<=1.f))return 0.f;
+    const float fraction=(.5f/9.f)*(1.25f-.005f*acrobatics)*(1.f+.5f*encumbrance);
+    const float cost=maximum*fraction;
+    return cost<current?cost:current;
+}
+
+/* ClassicGrid observes the verified controller's movement and position. Only
+ * a jump requested on the ground and followed by a physical ascent costs fatigue. */
+typedef struct {float groundZ,remaining;unsigned pending;} BtwJumpStart44;
+static inline int btw_jump_started44(BtwJumpStart44 *jump,int onGround,int requested,
+    float z,float dt)
+{
+    if(!(onGround>=0&&z>=-1.e7f&&z<=1.e7f&&dt>0.f&&dt<=.25f)){
+        jump->pending=0;
+        return 0;
+    }
+    if(onGround){
+        jump->pending=requested!=0;
+        jump->groundZ=z;
+        jump->remaining=.20f;
+        return 0;
+    }
+    if(!jump->pending)return 0;
+    const float ascent=z-jump->groundZ;
+    jump->remaining-=dt;
+    if(ascent<=.5f&&ascent>=-2.f&&jump->remaining>0.f)return 0;
+    jump->pending=0;
+    return ascent>.5f&&ascent<=128.f;
+}
 
 /* Own movement is sampled at wind-up. The result uses the stock attack IDs
  * (chop, slash, thrust) that both old peers and the native damage code read. */
@@ -97,27 +134,30 @@ typedef struct {float speed,cost;} BtwSlideStep44;
 static inline BtwSlideStep44 btw_slide_step44(BtwSlide44 *slide,float dt,int allowed,
     int sprinting,int sneak,float actual,float runningSpeed,float fatigue,float maximum)
 {
+    const BtwSlideStep44 none={0.f,0.f};
     const unsigned edge=sneak&&!slide->sneak;
     slide->sneak=sneak!=0;
     if(!allowed||!(dt>0.f&&dt<=.25f&&runningSpeed>0.f&&runningSpeed<1.e5f)){
-        slide->active=0;slide->runUp=0.f;return (BtwSlideStep44){0};
+        slide->active=0;slide->runUp=0.f;return none;
     }
     if(slide->active){
         slide->age+=dt;
         if(!sneak||slide->age>=.62f||(slide->age>.15f&&!(actual>=slide->entrySpeed*.20f))){
-            slide->active=0;return (BtwSlideStep44){0};
+            slide->active=0;return none;
         }
-        return (BtwSlideStep44){slide->entrySpeed*(1.f-.75f*slide->age/.62f),0.f};
+        const BtwSlideStep44 result={slide->entrySpeed*(1.f-.75f*slide->age/.62f),0.f};
+        return result;
     }
     if(edge&&slide->runUp>=.35f&&actual>=runningSpeed*.80f&&
        maximum>0.f&&maximum<1.e9f&&fatigue<1.e9f&&fatigue>=maximum*(4.f/9.f+.12f)){
         slide->entrySpeed=btw_brutal_min44(actual,runningSpeed*1.30f);
         slide->age=slide->runUp=0.f;slide->active=1;
-        return (BtwSlideStep44){slide->entrySpeed,maximum*(4.f/9.f)};
+        const BtwSlideStep44 result={slide->entrySpeed,maximum*(4.f/9.f)};
+        return result;
     }
     slide->runUp=sprinting&&!sneak&&actual>=runningSpeed*.80f?
         btw_brutal_min44(slide->runUp+dt,.60f):0.f;
-    return (BtwSlideStep44){0};
+    return none;
 }
 
 /* ClassicGrid's physical missiles retain the TES3MP 0.8.1 acceleration

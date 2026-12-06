@@ -62,6 +62,7 @@
 #include "actor.hpp"
 #include "summoning.hpp"
 #include "actorutil.hpp"
+#include "btwcombat227.hpp"
 #include "tickableeffects.hpp"
 
 namespace
@@ -952,7 +953,7 @@ namespace MWMechanics
 
     void Actors::calculateRestoration (const MWWorld::Ptr& ptr, float duration)
     {
-        if (ptr.getClass().getCreatureStats(ptr).isDead())
+        if (ptr.getClass().getCreatureStats(ptr).isDead() || Btw227::sliding(ptr))
             return;
 
         MWMechanics::CreatureStats& stats = ptr.getClass().getCreatureStats (ptr);

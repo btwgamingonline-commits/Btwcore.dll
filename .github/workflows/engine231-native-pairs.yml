@@ -1,12 +1,13 @@
 name: BTW Engine 231 - native living falls and paired contacts
 on:
   push:
-    branches: [btwengine-231-native-pairs-source]
+    branches: [btwengine-231-native-pairs-source, btw-brutal44-combat-integration]
     paths:
       - 'engine/**'
       - 'scripts/**'
       - 'server/**'
       - 'server_install/**'
+      - 'source/brutalcombat/**'
       - '.github/workflows/engine231-native-pairs.yml'
   workflow_dispatch:
 permissions:
@@ -47,6 +48,7 @@ jobs:
         env:
           BTW228_FULL_BUILD: '1'
           BTW_CORPSE229_TESTS: 'ON'
+          BTW_TES3MP_PROFILE: 'ON'
         run: bash engine/build_linux228.sh "$RUNNER_TEMP/btwengine231"
       - name: Attach installation information and reproducible Lua overlay
         run: |

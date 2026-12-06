@@ -32,6 +32,21 @@ ss.challenge=23;refresh(false)
 ss.challenge=22;ss.rejected=true;refresh(false)
 ss.rejected=nil;skills.config.brutalCombat225=false;refresh(false)
 skills.config.brutalCombat225=true;refresh(true)
-skills.ClearOblivionSession99(1);refresh(false)
+ss.coreVersion=0x0003066B
+skills.config.nativeCombat227=true
+skills.config.nativeMovement227=true
+skills.config.nativeCorpse230=true
+skills.config.nativeLiving231=true
+skills.config.nativeClinch231=true
+skills.config.nativeFinisher231=true
+skills.config.nativeBrutal44=true
+refresh(true)
+local grants={"brutalepoch225","nativeepoch227","moveepoch227","corpseepoch230",
+    "livingepoch231","clinchepoch231","finishepoch231","brutal44epoch"}
+for _,name in ipairs(grants) do assert(sent["btw_sf_"..name]==epoch) end
+assert(skills.ClearOblivionSession99(1))
+for _,name in ipairs(grants) do assert(sent["btw_sf_"..name]==0) end
+assert(not skills.ClearOblivionSession99(1))
+refresh(false)
 online=false;assert(not skills.RefreshBrutalPermission225(1))
-print('PASS verified Brutal permission publication, stable epoch, older client and session rejection')
+print('PASS verified Brutal permission publication and immediate native grant revocation')

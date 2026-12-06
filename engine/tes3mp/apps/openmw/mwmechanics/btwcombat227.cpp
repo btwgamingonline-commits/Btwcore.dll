@@ -4,6 +4,7 @@
  * attack. Cross-authority guard arbitration is deliberately not guessed. */
 #include "btwcombat227.hpp"
 #include "btwparrypolicy227.hpp"
+#include "../../../../../source/brutalcombat/BTWBrutal44.h"
 #include "creaturestats.hpp"
 #include "actorutil.hpp"
 #include "combat.hpp"
@@ -19,14 +20,34 @@
 #include "../mwmp/Networking.hpp"
 #include "../mwmp/MechanicsHelper.hpp"
 #include <components/esm/loadarmo.hpp>
+#include <components/esm/loadskil.hpp>
 #include <components/esm/loadweap.hpp>
 #include <components/sceneutil/positionattitudetransform.hpp>
+#include <osg/Vec2>
+#include <chrono>
 
 namespace MWMechanics::Btw227
 {
     namespace
     {
         Permission permission;
+        struct PlayerSlide
+        {
+            BtwSlide44 policy{};
+            unsigned generation=0;
+            std::uintptr_t actor=0,cell=0;
+            osg::Vec2f position;
+            float elapsed=0.f,speed=0.f,runningSpeed=0.f;
+            bool sampled=false;
+        };
+        PlayerSlide playerSlide;
+        struct PlayerAdrenaline
+        {
+            BtwAdrenaline44 meter{};
+            unsigned generation=0;
+            std::uintptr_t actor=0,cell=0;
+        };
+        PlayerAdrenaline adrenaline;
         thread_local FinisherContact* finishContact=nullptr;
         bool validActor(const MWWorld::Ptr& actor)
         {
@@ -95,6 +116,25 @@ namespace MWMechanics::Btw227
         {
             return validActor(a)&&validActor(b)&&a.getCell()==b.getCell();
         }
+        std::uint64_t combatTime()
+        {
+            using namespace std::chrono;
+            return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+        }
+        bool bindAdrenaline(const MWWorld::Ptr& player)
+        {
+            if(!permission.brutalEnabled(true)||!permitted()||!local(player)||
+                player.getClass().getCreatureStats(player).isDead())
+            {
+                adrenaline={};
+                return false;
+            }
+            const auto actor=reinterpret_cast<std::uintptr_t>(player.mRef);
+            const auto cell=cellKey(player);
+            if(adrenaline.generation!=permission.generation||adrenaline.actor!=actor||adrenaline.cell!=cell)
+                adrenaline={{},permission.generation,actor,cell};
+            return true;
+        }
         float facing(const MWWorld::Ptr& attacker,const MWWorld::Ptr& defender)
         {
             auto node=defender.getRefData().getBaseNode();
@@ -134,9 +174,22 @@ namespace MWMechanics::Btw227
             if(!closeContact(delta.x()*delta.x()+delta.y()*delta.y(),delta.z(),
                 facing(defender,attacker),facing(attacker,defender)))return;
             auto& a=state(defender);auto& b=state(attacker);bind(a,defender);bind(b,attacker);
+            auto& stats=defender.getClass().getCreatureStats(defender);
+            auto fatigue=stats.getFatigue();
+            const bool extended=permission.brutalEnabled(true);
+            const float cost=extended?clinchEntryCost(a.clinchCooldown,b.clinchCooldown,
+                fatigue.getCurrent(),fatigue.getModified()):0.f;
+            if(extended&&cost<=0.f)return;
             if(beginPair(a.pair,b.pair,PairRole::ClinchHold,PairRole::ClinchReact))
             {
                 a.input(false,false,0);b.input(false,false,0);
+                if(extended)
+                {
+                    fatigue.setCurrent(fatigue.getCurrent()-cost);
+                    stats.setFatigue(fatigue);
+                    a.clinchCooldown=6.f;
+                    b.clinchCooldown=15.f;
+                }
             }
         }
         bool livePair(const MWWorld::Ptr& actor,const ActorState& s)
@@ -148,7 +201,7 @@ namespace MWMechanics::Btw227
         }
     }
 
-    void resetPermission(){permission.reset();}
+    void resetPermission(){permission.reset();playerSlide={};adrenaline={};}
     void serverGlobal(const std::string& name,int value){permission.received(name,value);}
     bool permitted()
     {
@@ -172,10 +225,29 @@ namespace MWMechanics::Btw227
         if(!pressed&&!s.held&&!s.armed)return false;
         if(!permitted()||!local(actor)){s.cancel(pressed);return false;}
         bind(s,actor);
-        if(!pressed||!controlsAllowed){s.input(pressed,false,0);return false;}
+        if(!pressed||!controlsAllowed){s.guardCancel=false;s.input(pressed,false,0);return false;}
         auto weapon=parryWeapon(actor);
+        const bool pressedNow=!s.held;
         s.input(pressed,eligible(actor,weapon),weaponKey(weapon));
+        if(pressedNow&&!s.armed&&!weapon.isEmpty()&&actor==getPlayer()&&permission.brutalEnabled(true))
+            s.guardCancel=true;
         return s.armed;
+    }
+    bool takeGuardCancel(const MWWorld::Ptr& actor)
+    {
+        if(!brutalPermitted()||!local(actor)||actor!=getPlayer())return false;
+        auto& current=state(actor);
+        if(!current.held||!attached(current,actor))return false;
+        const bool requested=current.guardCancel;
+        current.guardCancel=false;
+        return requested;
+    }
+    void guardAfterWindupCancel(const MWWorld::Ptr& actor)
+    {
+        auto& current=state(actor);
+        auto weapon=parryWeapon(actor);
+        current.held=false;
+        current.input(true,eligible(actor,weapon),weaponKey(weapon));
     }
     bool guardArmed(const MWWorld::Ptr& actor)
     {
@@ -193,6 +265,13 @@ namespace MWMechanics::Btw227
     {
         if(!validActor(actor))return;
         auto& s=state(actor);
+        if(adrenaline.meter.exchanged&&actor==getPlayer()&&bindAdrenaline(actor))
+        {
+            const auto now=combatTime();
+            const auto recent=now-adrenaline.meter.exchangeAt;
+            const bool action=s.armed||MWBase::Environment::get().getMechanicsManager()->isAttackingOrSpell(actor);
+            btw_adrenaline_step44(&adrenaline.meter,now,recent<=5000u||(action&&recent<=20000u),action);
+        }
         if(!s.needsTick())return;
         if(!permitted()){s.cancel(s.held);return;}
         bind(s,actor);
@@ -293,6 +372,13 @@ namespace MWMechanics::Btw227
     }
 
     bool movementPermitted(){return permitted()&&permission.movementEnabled(true);}
+    bool brutalPermitted(){return permitted()&&permission.brutalEnabled(true);}
+    const char* directionalStrike(const MWWorld::Ptr& actor,float side,float forward)
+    {
+        if(!brutalPermitted()||!local(actor)||actor!=getPlayer())return nullptr;
+        const int direction=btw_brutal_direction44(side,forward);
+        return direction==1?"slash":direction==2?"thrust":nullptr;
+    }
     bool corpsePermitted(){return permitted()&&permission.corpseEnabled(true);}
     bool livingPermitted(){return permitted()&&permission.livingEnabled(true);}
     unsigned presentationGeneration(){return permission.generation;}
@@ -323,18 +409,21 @@ namespace MWMechanics::Btw227
         return livePair(actor,s)?s.pair.takeNetwork():PairRole::None;
     }
     FinisherContact::FinisherContact(const MWWorld::Ptr& attacker,const MWWorld::Ptr& target,
-        const MWWorld::Ptr& weapon,bool healthDamage,float damage)
+        const MWWorld::Ptr& weapon,bool healthDamage,float damage,float strength)
         :mPrevious(finishContact)
     {
-        if(healthDamage&&damage>0.f&&pairPermitted(PairRole::FinishStrike)&&melee(weapon)&&
-            canPair(attacker,target,true)&&target!=getPlayer()&&!target.getClass().isEssential(target))
+        if(healthDamage&&damage>0.f&&melee(weapon)&&sameSpace(attacker,target)&&attacker!=target&&
+            target!=getPlayer()&&local(attacker)&&local(target)&&target.getClass().isNpc())
         {
             const auto& victim=target.getClass().getCreatureStats(target);
-            if(victim.getKnockedDown()&&victim.getAiSequence().isInCombat(attacker))
+            if(!victim.isDead()&&victim.getAiSequence().isInCombat(attacker))
             {
                 mActor=reinterpret_cast<std::uintptr_t>(attacker.mRef);
                 mTarget=reinterpret_cast<std::uintptr_t>(target.mRef);mWeapon=weaponKey(weapon);
-                mEligible=true;
+                mEligible=victim.getKnockedDown()&&pairPermitted(PairRole::FinishStrike)&&
+                    canPair(attacker,target,true)&&!target.getClass().isEssential(target);
+                mCanAdrenaline=attacker==getPlayer()&&bindAdrenaline(attacker);
+                mStrength=strength;
             }
         }
         finishContact=this;
@@ -344,18 +433,56 @@ namespace MWMechanics::Btw227
         const MWWorld::Ptr& weapon,float damage)
     {
         auto* contact=finishContact;
-        if(!contact||!contact->mEligible||contact->mConsumed||
+        if(!contact||(!contact->mEligible&&!contact->mCanAdrenaline)||contact->mConsumed||
             contact->mActor!=reinterpret_cast<std::uintptr_t>(attacker.mRef)||
             contact->mTarget!=reinterpret_cast<std::uintptr_t>(target.mRef)||contact->mWeapon!=weaponKey(weapon))return damage;
         contact->mConsumed=true;
-        if(!pairPermitted(PairRole::FinishStrike)||!canPair(attacker,target,true)||
-            !target.getClass().getCreatureStats(target).getKnockedDown())return damage;
         const auto health=target.getClass().getCreatureStats(target).getHealth();
-        const auto fatigue=attacker.getClass().getCreatureStats(attacker).getFatigue();
-        auto& a=state(attacker);auto& b=state(target);bind(a,attacker);bind(b,target);
-        const auto result=finishDamage(damage,health.getCurrent(),health.getModified(),fatigue.getCurrent(),fatigue.getModified());
-        if(!result.executed||!beginPair(a.pair,b.pair,PairRole::FinishStrike,PairRole::FinishVictim))return damage;
-        return result.damage;
+        if(contact->mEligible&&pairPermitted(PairRole::FinishStrike)&&canPair(attacker,target,true)&&
+            target.getClass().getCreatureStats(target).getKnockedDown())
+        {
+            const auto fatigue=attacker.getClass().getCreatureStats(attacker).getFatigue();
+            auto& a=state(attacker);auto& b=state(target);bind(a,attacker);bind(b,target);
+            const auto result=finishDamage(damage,health.getCurrent(),health.getModified(),fatigue.getCurrent(),fatigue.getModified());
+            if(result.executed&&beginPair(a.pair,b.pair,PairRole::FinishStrike,PairRole::FinishVictim))
+                return result.damage;
+        }
+        if(contact->mCanAdrenaline&&contact->mStrength>=.80f&&adrenaline.meter.points>=100.f&&
+            !target.getClass().isEssential(target))
+        {
+            const auto boosted=btw_adrenaline_damage_bonus44(damage,health.getCurrent(),health.getModified());
+            contact->mPowered=boosted>damage;
+            return boosted;
+        }
+        return damage;
+    }
+    void recordHealthLoss(const MWWorld::Ptr& attacker,const MWWorld::Ptr& target,const MWWorld::Ptr& weapon,
+        float loss,float maximum)
+    {
+        if(!(loss>0.f&&loss<1.e7f)||!permission.brutalEnabled(true)||!sameSpace(attacker,target)||attacker==target)return;
+        const auto player=getPlayer();
+        if(target==player)
+        {
+            playerSlide.policy.active=0;
+            if(bindAdrenaline(player))btw_adrenaline_damage44(&adrenaline.meter,combatTime(),loss,maximum);
+            return;
+        }
+        auto* contact=finishContact;
+        if(!contact||!contact->mCanAdrenaline||!contact->mConsumed||contact->mCommitted||
+            contact->mActor!=reinterpret_cast<std::uintptr_t>(attacker.mRef)||
+            contact->mTarget!=reinterpret_cast<std::uintptr_t>(target.mRef)||contact->mWeapon!=weaponKey(weapon)||
+            !bindAdrenaline(player))return;
+        contact->mCommitted=true;
+        playerSlide.policy.active=0;
+        const auto now=combatTime();
+        if(contact->mPowered)
+        {
+            adrenaline.meter.points=0.f;
+            adrenaline.meter.exchangeAt=adrenaline.meter.updateAt=now;
+            return;
+        }
+        const auto& health=player.getClass().getCreatureStats(player).getHealth();
+        btw_adrenaline_hit44(&adrenaline.meter,now,loss,maximum,health.getCurrent(),health.getModified(),contact->mStrength);
     }
     bool sprintGesture(const MWWorld::Ptr& actor,float forward,float dt,bool controlsAllowed)
     {
@@ -394,6 +521,80 @@ namespace MWMechanics::Btw227
         const auto result=sprint(s.sprintState,true,dt,fatigue.getCurrent(),fatigue.getModified(),encumbrance);
         if(result.fatigueCost>0.f){fatigue.setCurrent(fatigue.getCurrent()-result.fatigueCost);stats.setFatigue(fatigue);}
         return ordinarySpeed*result.speedMultiplier;
+    }
+    float slideSpeed(const MWWorld::Ptr& actor,float ordinarySpeed,float dt,bool eligible,bool sprinting,
+        bool sneaking,float forward,float side)
+    {
+        if(!eligible||!permission.brutalEnabled(true)||!movementPermitted()||!local(actor)||actor!=getPlayer()||
+            !(dt>0.f&&dt<=.25f&&forward>=.85f&&forward<=1.01f&&std::abs(side)<=.30f))
+        {
+            playerSlide={};
+            playerSlide.policy.sneak=sneaking;
+            return 0.f;
+        }
+        auto& move=playerSlide;
+        const auto key=reinterpret_cast<std::uintptr_t>(actor.mRef);
+        const auto cell=cellKey(actor);
+        if(move.generation!=permission.generation||move.actor!=key||move.cell!=cell)
+        {
+            move={};
+            move.generation=permission.generation;
+            move.actor=key;
+            move.cell=cell;
+            move.policy.sneak=sneaking;
+        }
+        if(sprinting)move.runningSpeed=ordinarySpeed;
+        const auto pos=actor.getRefData().getPosition().asVec3();
+        const osg::Vec2f now(pos.x(),pos.y());
+        if(!move.sampled)
+        {
+            move.position=now;
+            move.sampled=true;
+        }
+        else if((move.elapsed+=dt)>=.06f)
+        {
+            const auto displacement=now-move.position;
+            if(!(displacement.length2()<300.f*300.f))
+            {
+                move={};
+                move.policy.sneak=sneaking;
+                return 0.f;
+            }
+            move.speed=displacement.length()/move.elapsed;
+            move.position=now;
+            move.elapsed=0.f;
+        }
+        auto& stats=actor.getClass().getCreatureStats(actor);
+        auto fatigue=stats.getFatigue();
+        const auto result=btw_slide_step44(&move.policy,dt,1,sprinting,sneaking,move.speed,
+            move.runningSpeed,fatigue.getCurrent(),fatigue.getModified());
+        if(result.cost>0.f)
+        {
+            fatigue.setCurrent(fatigue.getCurrent()-result.cost);
+            stats.setFatigue(fatigue);
+        }
+        return result.speed;
+    }
+    bool sliding(const MWWorld::Ptr& actor)
+    {
+        return playerSlide.policy.active&&playerSlide.actor==reinterpret_cast<std::uintptr_t>(actor.mRef)&&
+            playerSlide.generation==permission.generation&&validActor(actor)&&playerSlide.cell==cellKey(actor)&&
+            permission.brutalEnabled(true)&&movementPermitted()&&local(actor);
+    }
+    void jumpFatigue(const MWWorld::Ptr& actor)
+    {
+        if(!brutalPermitted()||!movementPermitted()||!local(actor)||actor!=getPlayer())return;
+        const auto& cls=actor.getClass();
+        auto& stats=cls.getCreatureStats(actor);
+        auto fatigue=stats.getFatigue();
+        const auto cost=btw_jump_fatigue_cost44(fatigue.getCurrent(),fatigue.getModified(),
+            std::clamp(cls.getSkill(actor,ESM::Skill::Acrobatics),0.f,100.f),
+            cls.getNormalizedEncumbrance(actor));
+        if(cost>0.f)
+        {
+            fatigue.setCurrent(fatigue.getCurrent()-cost);
+            stats.setFatigue(fatigue);
+        }
     }
     bool replicaLanding(const MWWorld::Ptr& actor)
     {

@@ -1308,7 +1308,10 @@ function M.NotifyConsumption(pid,refId,kind)
 end
 
 function M.ClearOblivionSession99(pid)
+    local hadSession=oblivionSessions[pid]~=nil or oblivionChallenges[pid]~=nil
     oblivionSessions[pid]=nil;oblivionChallenges[pid]=nil
+    if hadSession then return M.RefreshBrutalPermission225(pid) end
+    return false
 end
 
 -- A stable per-login marker for the optional client capability module. It is

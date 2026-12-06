@@ -15,6 +15,9 @@ namespace MWMechanics::Btw227
     bool weaponParryAvailable(const MWWorld::Ptr& actor);
     // Called by the original input/AI/controller paths, never a new NPC loop.
     bool guardInput(const MWWorld::Ptr& actor,bool pressed,bool controlsAllowed=true);
+    inline constexpr const char* guardCancelAnimation="btw_guard_cancel44";
+    bool takeGuardCancel(const MWWorld::Ptr& actor);
+    void guardAfterWindupCancel(const MWWorld::Ptr& actor);
     bool guardArmed(const MWWorld::Ptr& actor);
     bool canGuardTarget(const MWWorld::Ptr& actor,const MWWorld::Ptr& target);
     void tickActor(const MWWorld::Ptr& actor,float dt,bool controllerReady);
@@ -28,6 +31,8 @@ namespace MWMechanics::Btw227
     bool presentConfirmedWeaponBlock(const MWWorld::Ptr& defender,bool block,bool success,float damage);
     bool takeParryVisual(const MWWorld::Ptr& actor);
     bool movementPermitted();
+    bool brutalPermitted();
+    const char* directionalStrike(const MWWorld::Ptr& actor,float side,float forward);
     bool corpsePermitted();
     bool livingPermitted();
     unsigned presentationGeneration();
@@ -41,19 +46,27 @@ namespace MWMechanics::Btw227
     {
         FinisherContact* mPrevious=nullptr;
         std::uintptr_t mActor=0,mTarget=0,mWeapon=0;
-        bool mEligible=false,mConsumed=false;
+        bool mEligible=false,mConsumed=false,mCanAdrenaline=false,mPowered=false,mCommitted=false;
+        float mStrength=0.f;
         friend float finishResolvedDamage(const MWWorld::Ptr&,const MWWorld::Ptr&,const MWWorld::Ptr&,float);
+        friend void recordHealthLoss(const MWWorld::Ptr&,const MWWorld::Ptr&,const MWWorld::Ptr&,float,float);
     public:
-        FinisherContact(const MWWorld::Ptr&,const MWWorld::Ptr&,const MWWorld::Ptr&,bool,float);
+        FinisherContact(const MWWorld::Ptr&,const MWWorld::Ptr&,const MWWorld::Ptr&,bool,float,float);
         ~FinisherContact();
         FinisherContact(const FinisherContact&)=delete;
         FinisherContact& operator=(const FinisherContact&)=delete;
     };
     float finishResolvedDamage(const MWWorld::Ptr& attacker,const MWWorld::Ptr& target,
         const MWWorld::Ptr& weapon,float damage);
+    void recordHealthLoss(const MWWorld::Ptr& attacker,const MWWorld::Ptr& target,const MWWorld::Ptr& weapon,
+        float loss,float maximum);
     bool sprintGesture(const MWWorld::Ptr& actor,float forward,float dt,bool controlsAllowed);
     bool sprintInput(const MWWorld::Ptr& actor,bool pressed,bool controlsAllowed);
     float sprintSpeed(const MWWorld::Ptr& actor,float ordinarySpeed,float dt,bool eligible,float encumbrance);
+    float slideSpeed(const MWWorld::Ptr& actor,float ordinarySpeed,float dt,bool eligible,bool sprinting,
+        bool sneaking,float forward,float side);
+    bool sliding(const MWWorld::Ptr& actor);
+    void jumpFatigue(const MWWorld::Ptr& actor);
     bool replicaLanding(const MWWorld::Ptr& actor);
     bool landingImpact(const MWWorld::Ptr& actor,float appliedDamage);
 }

@@ -16,7 +16,7 @@ namespace MWMechanics::Btw227
     {
         unsigned session=0, challenge=0, spellSession=0, spellChallenge=0;
         unsigned consume=0, grant=0, nativeGrant=0, movementGrant=0, corpseGrant=0;
-        unsigned livingGrant=0,clinchGrant=0,finishGrant=0,protocol=0,generation=1;
+        unsigned livingGrant=0,clinchGrant=0,finishGrant=0,brutalGrant=0,protocol=0,generation=1;
         void invalidate()
         {
             if(++generation==0)++generation;
@@ -53,12 +53,13 @@ namespace MWMechanics::Btw227
             else if(sameName(name,"btw_sf_livingepoch231"))member=&livingGrant;
             else if(sameName(name,"btw_sf_clinchepoch231"))member=&clinchGrant;
             else if(sameName(name,"btw_sf_finishepoch231"))member=&finishGrant;
+            else if(sameName(name,"btw_sf_brutal44epoch"))member=&brutalGrant;
             else if(sameName(name,"btw_sf_protocol"))member=&protocol;
             if(!member||*member==v)return;
             // A changed established login binding cannot keep an old grant.
             if((member==&session||member==&challenge||
                 member==&spellSession||member==&spellChallenge)&&*member)
-                grant=consume=nativeGrant=movementGrant=corpseGrant=livingGrant=clinchGrant=finishGrant=0;
+                grant=consume=nativeGrant=movementGrant=corpseGrant=livingGrant=clinchGrant=finishGrant=brutalGrant=0;
             *member=v;invalidate();
         }
         bool enabled(bool logged) const
@@ -72,6 +73,7 @@ namespace MWMechanics::Btw227
         bool livingEnabled(bool logged) const {return enabled(logged)&&livingGrant==consume;}
         bool clinchEnabled(bool logged) const {return enabled(logged)&&clinchGrant==consume;}
         bool finishEnabled(bool logged) const {return enabled(logged)&&finishGrant==consume;}
+        bool brutalEnabled(bool logged) const {return enabled(logged)&&brutalGrant==consume;}
     };
 
     // Stage two is an independent opt-in. Only the actor owner spends
@@ -140,11 +142,11 @@ namespace MWMechanics::Btw227
     {
         unsigned generation=0;
         std::uintptr_t actor=0,cell=0,weapon=0;
-        bool held=false,armed=false,visual=false;
+        bool held=false,armed=false,visual=false,guardCancel=false;
         SprintState sprintState;
         ForwardSprintGesture forwardGesture;
         PairLease pair;
-        float window=0.f,counterWindow=0.f;
+        float window=0.f,counterWindow=0.f,clinchCooldown=0.f;
         int counterTarget=-1;
         void clear()
         {
@@ -166,7 +168,7 @@ namespace MWMechanics::Btw227
         }
         void input(bool down,bool eligible,std::uintptr_t key)
         {
-            if(!down){held=armed=false;window=0;weapon=0;return;}
+            if(!down){held=armed=guardCancel=false;window=0;weapon=0;return;}
             if(!held){
                 held=true;armed=eligible&&key!=0;
                 weapon=armed?key:0;window=armed?.45f:0.f;
@@ -188,6 +190,7 @@ namespace MWMechanics::Btw227
             if(window==0.f)armed=false;
             counterWindow=std::max(0.f,counterWindow-dt);
             if(counterWindow==0.f)counterTarget=-1;
+            clinchCooldown=std::max(0.f,clinchCooldown-std::min(dt,.25f));
         }
         void scheduleCounter(int attacker)
         {
@@ -204,7 +207,7 @@ namespace MWMechanics::Btw227
             if(!counterReady(attacker))return false;
             counterTarget=-1;counterWindow=0;return true;
         }
-        bool needsTick() const {return held||armed||visual||counterWindow>0.f||pair.active();}
+        bool needsTick() const {return held||armed||visual||counterWindow>0.f||clinchCooldown>0.f||pair.active();}
     };
 
     struct Contact
