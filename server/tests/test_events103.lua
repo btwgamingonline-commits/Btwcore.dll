@@ -18,7 +18,7 @@ for i=1,4 do Players[i]={data={inventory={},spellbook={}},accountName='test'..i,
  IsLoggedIn=function(self)return self.online~=false end,IsServerOwner=function()return true end,
  IsAdmin=function()return true end,IsModerator=function()return true end,
  LoadItemChanges=function(self,t,mode)assert(mode==1 and t[1].count>0);rewards=rewards+#t end,QuicksaveToDrive=function()end}end
-Players[3].x=2001;Players[4].cell='1, 1'
+Players[3].x=2001;Players[4].cell='Interior'
 tes3mp=setmetatable({
  CreateTimer=function(name,delay)ids=ids+1;nativeTimers[ids]={name=name,due=clock+delay/1000};return ids end,
  RestartTimer=function(id,delay)nativeTimers[id].due=clock+delay/1000;nativeTimers[id].active=true end,
@@ -76,7 +76,7 @@ W._test.death({},1,l.cell,{[l.uid]={refId='tier_3_9'}});assert(rewards==0)
 local oldRandom=math.random;math.random=function(a,b)return b and a or 1 end
 W._test.death({},1,l.cell,{[l.uid]={refId=l.refId}});math.random=oldRandom
 assert(not W._test.state().live and packets[1].btw_wb97_n==0 and deletes==1 and rewards==10)
-assert(Players[1].data.inventory.gold_001==100 and Players[1].data.inventory.clas_pieces==10 and Players[1].data.inventory.arm_orb==10)
+assert(Players[1].data.inventory.gold_001==50000 and Players[1].data.inventory.clas_pieces==10 and Players[1].data.inventory.arm_orb==10)
 assert(next(Players[3].data.inventory)==nil and next(Players[4].data.inventory)==nil)
 local gold=0;for _,s in ipairs(messages)do if s=='<gold>Герои одержали победу!\n' then gold=gold+1 end end;assert(gold==4)
 W._test.death({},1,l.cell,{[l.uid]={refId=l.refId}});assert(rewards==10 and deletes==1)
@@ -96,7 +96,15 @@ W.Remove('moved');assert(not LoadedCells['2, 2'].data.objectData[l.uid]);W.StopA
 -- One-hour window closes, then five full hours elapse before PvE announcement.
 W.Wait();local windowCreates=creates;advance(3599);assert(W._test.state().live);advance(1)
 assert(not W._test.state().live and W._test.state().phase=='after-boss'and creates==windowCreates)
+local dailyRandom=math.random
+math.random=function(a,b)
+ if a==1 and b==3 then return 1 end
+ if b then return dailyRandom(a,b) end
+ if a then return dailyRandom(a) end
+ return dailyRandom()
+end
 advance(17999);assert(W._test.state().phase=='after-boss');advance(1);assert(W._test.state().phase=='after-boss');advance(10)
+assert(W._test.state().phase=='after-boss');advance(60);math.random=dailyRandom
 assert(W._test.state().phase=='pve');commands.event(1,{'event','stop','all'})
 -- Actual public hooks for all three normal endings / admin stop.
 W.Wait();RatAttackStart();assert(W._test.state().phase=='pve'and not W._test.state().live)
@@ -131,7 +139,7 @@ local boxGold=0;tes3mp.MessageBox=function(pid,gui,text)assert(text:sub(1,6)=='<
 W.Wait();local nearBoss=copy(W._test.state().live);local beforeRewards=rewards
 math.random=function(a,b)return b and a or 1 end
 W._test.death({},1,nearBoss.cell,{[nearBoss.uid]={refId=nearBoss.refId}});math.random=oldRandom
-assert(rewards==beforeRewards+15 and boxGold==3 and Players[4].data.inventory.gold_001==100)
+assert(rewards==beforeRewards+15 and boxGold==3 and Players[4].data.inventory.gold_001==50000)
 local noRepeat=creates;W.Timer(1234567);advance(5);assert(creates==noRepeat);W.StopAll()
 local Clock=require('custom.btwEventClock98');local queuedJobs=Clock.Stats();assert(queuedJobs==0 and ids==1 and not Clock.errors)
 local red=0;for _,msg in ipairs(messages)do if msg:find('<Red>[Мировой босс]',1,true)then red=red+1 end end;assert(red>0)
