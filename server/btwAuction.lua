@@ -194,8 +194,12 @@ end
 local function sendRecord(pid,ref)
  local r=recordStore(ref);if r then r:LoadGeneratedRecords(pid,r.data.generatedRecords,{ref})end
 end
-local function apply(name,receipt,deltas,craftSequence)
- local pid=pidFor(name);local p=pid and player(pid);if not p or not capable[pid]then return false end
+local function apply(name,receipt,deltas,craftSequence,serviceGrant)
+ local pid=pidFor(name);local p=pid and player(pid);if not p then return false end
+ local native=capable[pid]==true
+ -- Server-authorized Boosty receipts can use stock synchronization even
+ -- before the auction GUI capability arrives. Trades still require v3.
+ if not native and (not serviceGrant or type(p.LoadInventory)~='function' or type(p.LoadEquipment)~='function')then return false end
  if type(p.accountFile)~='string'or p.accountFile:find('[/\\%z]')then return false end
  local custom=p.data.customVariables or{};local receipts=custom.btwAuctionReceipts or{}
  if not craftSequence and receipts[receipt]then return true end
@@ -242,8 +246,15 @@ local function apply(name,receipt,deltas,craftSequence)
  local cv=core.copy(custom)
  if craftSequence then cv.btwCraftReceipt186=craftSequence
  else cv.btwAuctionReceipts=core.copy(receipts);cv.btwAuctionReceipts[receipt]=true end
- local guard=beginSync(p,cv,deltas,inv,false);if not guard then return false end
- local oldInv,oldCv=p.data.inventory,p.data.customVariables;p.data.inventory,p.data.customVariables=inv,cv
+ local guard=native and beginSync(p,cv,deltas,inv,false)
+ if native and not guard then return false end
+ local oldInv,oldCv,oldEq=p.data.inventory,p.data.customVariables,p.data.equipment
+ if not native and oldEq then
+  local drop=package.loaded['custom.btwDropConfirm']or _G.BTWDropConfirm
+  if not drop or type(drop.SanitizeEquipment)~='function'then return false end
+  p.data.equipment=drop.SanitizeEquipment(inv,oldEq)
+ end
+ p.data.inventory,p.data.customVariables=inv,cv
  -- Maintain CoreScripts generated-record ownership and send enchantment
  -- dependencies before inventory changes. Escrow pins protect zero-inventory
  -- records from garbage collection while they are listed.
@@ -254,14 +265,22 @@ local function apply(name,receipt,deltas,craftSequence)
  local path='player/'..p.accountFile
  local ok=saveFile(path,p.data)
  if not ok then
-  p.data.inventory,p.data.customVariables=oldInv,oldCv
+  p.data.inventory,p.data.customVariables,p.data.equipment=oldInv,oldCv,oldEq
   syncLog(pid,'Player write uncertain; inventory delivery suppressed.')
   tes3mp.Kick(pid);return false
  end
  -- Publish the fence only after the authoritative receipt and counts are saved.
- guards[name]=guard
- -- Ordinary CoreScripts inventory synchronization; no optimistic client edits.
- pushSync(pid,true);return true
+ if native then
+  guards[name]=guard
+  pushSync(pid,true)
+ else
+  -- A failed send does not void the saved receipt or make the grant repeat.
+  local sent,err=pcall(function()
+   if p:LoadInventory()==false or p:LoadEquipment()==false then error('stock inventory delivery failed')end
+  end)
+  if not sent then syncLog(pid,'Server grant saved; client will reload inventory on login.');tes3mp.Kick(pid)end
+ end
+ return true
 end
 local function limit(pid)
  local p=player(pid);local best=0;local values={2,3,4,5,6,7,8,8,10,11}
@@ -517,7 +536,7 @@ function A.ApplyBoosty86(pid,receipt,deltas)
  local receipts=p.data.customVariables and p.data.customVariables.btwAuctionReceipts or{}
  if receipts[key]then return true end
  if synchronizing(pid)then return false end
- return apply(name,key,deltas)
+ return apply(name,key,deltas,nil,true)
 end
 
 local function guiGuard(eventStatus,pid,id)

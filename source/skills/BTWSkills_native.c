@@ -453,6 +453,7 @@ BTW_MODULE_API int BTWSkills_GetArcherThrownScale(int *speedOut){
   * ProjectileManager::launchProjectile. The profile is available to Archer
   * and Assassin only after the dedicated node 21 gate. */
  if(!speedOut||!BTWCore_IsReady()||!enabled||!sfServerReady||!sfEnabled||!sf_thrown_class_local())return 0;
+ if(currentClass==7&&!equipment_rank_v(7,21))return 0;
  int v=sf_speed_valid((unsigned)sfSpeed)?sfSpeed:100;if(v<100)v=100;if(v>300)v=300;*speedOut=v;return 1;
 }
 static int sf_thrown_profile205(int *countOut,int *speedOut,int *homingOut,int *ricOut,int *splitOut,int *chainOut){
@@ -1192,6 +1193,9 @@ static void sf_launchprojectile_hook(void *mgr,const void *actorV,const void *pr
    }
   }else{
    if((type11?!sf_thrown_class_local():!sf_archer_class_local())||!sfServerReady||!sfEnabled){sf_launch_unmodified_profile44(mgr,actor,projectile,pos,orient,bow,speed,attackStrength);return;}
+   if(type11&&currentClass==7&&!equipment_rank_v(7,21)){
+    sf_launch_unmodified_profile44(mgr,actor,projectile,pos,orient,bow,speed,attackStrength);return;
+   }
    count=sfProjectiles;if(count<1)count=1;if(count>sfMaxProjectiles)count=sfMaxProjectiles;if(count>SF_MAX_BOLTS)count=SF_MAX_BOLTS;spread=sfSpread;if(spread<0)spread=0;if(spread>SF_SPREAD_MAX)spread=SF_SPREAD_MAX;pct=sf_speed_valid((unsigned)sfSpeed)?sfSpeed:100;homing=sfHoming;ric=sfRicochet;split=sfSplit;chain=sfChain;dropTop=sfDropTop;secondary=sfSecondarySpell;
   }
  }else if(BTWBoss_Level83(actorV)){
@@ -1758,7 +1762,9 @@ static void sf_poll_state(void){
  if(!global("btw_sf_protocol",&protocol)){sf_brutal_clear225();return;}
  sf_brutal_sync225(protocol);
  if(protocol!=9||!global("btw_sf_nonce",&nonceValue)||!global("btw_sf_serial",&serial)||!global("btw_sf_status",&status)||!global("btw_sf_revision",&rev))return;
- if(sfWaiting&&nonceValue!=sfWaiting)return;
+ /* Learning changes the authoritative profile independently of the open
+    spell picker. Apply a newer rank without consuming the picker's reply. */
+ if(sfWaiting&&nonceValue!=sfWaiting&&(!sfServerReady||rev<=sfRevision))return;
  if(!global("btw_sf_enabled",&en)||!global("btw_sf_projectiles",&proj)||!global("btw_sf_maxprojectiles",&maxproj)||!global("btw_sf_spread",&spread)||!global("btw_sf_speed",&speed)||!global("btw_sf_size",&size)||!global("btw_sf_learned",&learnedCount))return;
  if(protocol>=2){if(!global("btw_sf_homing",&homing)||!global("btw_sf_ricochet",&ric)||!global("btw_sf_split",&split)||!global("btw_sf_chain",&chain)||!global("btw_sf_castspeed",&castspeed)||!global("btw_sf_droptop",&droptop)||!global("btw_sf_spellpage",&spellpage)||!global("btw_sf_spellpages",&spellpages)||!global("btw_sf_spellcount",&spellcount))return;}
  if(proj<1||proj>10||maxproj<1||maxproj>10||spread<0||spread>SF_SPREAD_MAX||speed<100||speed>300||((speed-100)%20)||size!=100||learnedCount<0||learnedCount>10||homing<0||homing>1||ric<0||ric>3||split<0||split>3||chain<0||chain>3||castspeed<100||castspeed>180||((castspeed-100)%8)||droptop<0||droptop>1)return;

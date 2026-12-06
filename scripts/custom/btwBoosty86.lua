@@ -186,7 +186,7 @@ end
 local function gui(status,pid,id,data)
  if not M.IsGui(id)then return end
  id=tonumber(id)
- if status and(status.validDefaultHandler==false or status.validCustomHandlers==false or status.btwSecurityBlocked)then return end
+ if status and(status.validCustomHandlers==false or status.btwSecurityBlocked)then return end
  local f=flows[pid];if not stable(pid,f)then close(pid);return end
  if id==GUI.menu and f.stage=='site'then
   if tonumber(data)==1 then

@@ -263,7 +263,9 @@ local function needsNPCRecovery(cell,refId,sourceUid)
  if sourceUid then
   -- Unchanged records from the ESM need not have a row in server storage.
   local original=objects[sourceUid]
-  local unavailable=isUnavailable(original) or (not original and actorListReady)
+  -- The saved "full actor list" can belong to an earlier load/authority.
+  -- An absent Lua row alone does not mean an ESM actor has vanished.
+  local unavailable=isUnavailable(original)
   if not unavailable then
    for _,uid in pairs((data.packets or {}).delete or {})do
     if uid==sourceUid then unavailable=true;break end
@@ -448,8 +450,23 @@ if customEventHooks then
   if not data then return end
   for uid,object in pairs(objects or {})do
    local stored=data[uid]
-   if object.state==true and stored and not isUnavailable(stored)then M.originalRestored(cell,stored.refId)end
+   if not M.live[uid] and object.state==true and stored and not isUnavailable(stored)then M.originalRestored(cell,stored.refId)end
   end
+ end)
+ customEventHooks.registerHandler('OnActorList',function(status,_,cell,actors)
+  if (status and status.validDefaultHandler==false)or not next(recoveringNPCs)then return end
+  local c=LoadedCells and LoadedCells[cell]
+  local data=c and c.data and c.data.objectData
+  if not data then return end
+  local restored={}
+  for uid,actor in pairs(actors or{})do
+   local original=data[uid]
+   if not M.live[uid]and original and not original.summon and not isUnavailable(original)
+      and key(original.refId)==key(actor.refId)and recoveringNPCs[key(actor.refId)]then
+    restored[key(actor.refId)]=true
+   end
+  end
+  for id in pairs(restored)do M.originalRestored(cell,id)end
  end)
  customEventHooks.registerValidator('OnActorDeath',function(status,pid,cell,actors)
   if status and status.validDefaultHandler==false then return end

@@ -79,10 +79,17 @@ function M.Delete(e)
   -- This ledger can never remove an unrelated replacement object with a reused UID.
   local d=o.btwSummon75;if not d or d.token~=e.token or d.owner~=e.owner then live[e.uid]=nil;return false end
   -- Send before clearing ObjectData: CoreScripts DeleteObject needs the refId.
-  local viewers=false;for pid in pairs(Players or {})do if player(pid)then viewers=true;break end end
-  local ok,err=true,nil
-  if viewers then ok,err=pcall(logicHandler.DeleteObjectForEveryone,c.description,e.uid) end
-  if not ok then if tes3mp.LogMessage then tes3mp.LogMessage(3,'[Necro75] delete retry: '..tostring(err))end;return false end
+  local recipient
+  for _,pid in pairs(c.visitors or {})do if player(pid)then recipient=pid;break end end
+  if not recipient and not c.visitors then
+   for pid in pairs(Players or{})do if player(pid)and tes3mp.GetCell(pid)==c.description then recipient=pid;break end end
+  end
+  local ok,result=true,nil
+  if recipient then
+   if logicHandler.DeleteObject then ok,result=pcall(logicHandler.DeleteObject,recipient,c.description,e.uid,true)
+   else ok,result=pcall(logicHandler.DeleteObjectForEveryone,c.description,e.uid)end
+  end
+  if not ok or result==false then if tes3mp.LogMessage then tes3mp.LogMessage(3,'[Necro75] delete retry: '..tostring(result))end;return false end
   if c.data.objectData[e.uid] and c.DeleteObjectData then c:DeleteObjectData(e.uid)end
   save(c)
  elseif LoadedCells[e.cell]==nil then return false end -- retry durable cell on next poll

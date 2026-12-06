@@ -133,6 +133,12 @@ class Engine:
                 if name not in fields:self.query('ALTER TABLE payments ADD COLUMN '+name+' '+kind)
             self.query("INSERT OR IGNORE INTO settings VALUES('activated',?)",(self.now(),))
             self.activated=self.query("SELECT value FROM settings WHERE key='activated'").fetchone()[0]
+            waiting=self.query("""
+                SELECT DISTINCT p.email FROM payments p JOIN links l ON l.email=p.email
+                WHERE p.state IN ('waiting_link','waiting_target')
+            """).fetchall()
+            for row in waiting:
+                self.allocate(row['email'])
     def now(self):return int(self.clock())
     def query(self,sql,args=()):return self.db.execute(sql,args)
     def audit(self,action,payment,detail=''):self.query('INSERT INTO audit(at,action,payment,detail)VALUES(?,?,?,?)',(self.now(),action,payment,detail))
@@ -222,11 +228,16 @@ class Engine:
         # The selected character must still own a verified link to this payer.
         # Reserve the recipient once; subsequent selection affects new payments.
         self.query("""
-            WITH recipient AS (
+            WITH chosen AS (
                 SELECT target.character
                 FROM targets AS target JOIN links AS link
                 ON link.character=target.character AND link.email=target.email
                 WHERE target.email=:email
+            ), recipient AS (
+                SELECT character FROM chosen
+                UNION ALL
+                SELECT MIN(character) FROM links WHERE email=:email
+                HAVING COUNT(*)=1 AND NOT EXISTS(SELECT 1 FROM chosen)
             )
             UPDATE payments
             SET character=(SELECT character FROM recipient),
@@ -241,8 +252,9 @@ class Engine:
         link=self.query('SELECT * FROM links WHERE character=?',(character,)).fetchone()
         if not link:return {'state':'unlinked','message':'Привяжите почту Boosty через игру.','pricing':self.pricing()}
         names=[dict(x)for x in self.query('SELECT character,name FROM links WHERE email=?ORDER BY name',(link['email'],))]
-        target=self.query('SELECT character FROM targets WHERE email=?',(link['email'],)).fetchone()
-        return {'state':'linked','pricing':self.pricing(),'email':link['email'],'characters':names,'target':target[0]if target else'', 'message':'Выберите персонажа для следующих выплат.'}
+        target=self.query('SELECT t.character FROM targets t JOIN links l ON l.character=t.character AND l.email=t.email WHERE t.email=?',(link['email'],)).fetchone()
+        recipient=target[0] if target else names[0]['character'] if len(names)==1 else ''
+        return {'state':'linked','pricing':self.pricing(),'email':link['email'],'characters':names,'target':recipient, 'message':'Выберите персонажа для следующих выплат.'}
     def request(self,r):
         rid=r.get('id');character=r.get('character');name=r.get('name');action=r.get('action')
         if r.get('expires',self.now()+1)<self.now():raise ValueError('Expired request')

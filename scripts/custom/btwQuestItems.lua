@@ -41,12 +41,13 @@ function M.sync(pid)local p=Players and Players[pid];if p and p.LoadInventory th
 function M.publishAdd(pid,changes)
  -- Acquisition has not mutated the client yet. A bounded ADD preserves all
  -- other inventory item-script locals; don't rebuild the whole bag on pickup.
- if not packetBuilder or not packetBuilder.AddPlayerInventoryItemChange or not tes3mp.ClearInventoryChanges then M.sync(pid);return end
+ if not packetBuilder or not packetBuilder.AddPlayerInventoryItemChange or not tes3mp.ClearInventoryChanges then return false end
  tes3mp.ClearInventoryChanges(pid);tes3mp.SetInventoryChangesAction(pid,enumerations.inventory.ADD)
  for _,item in ipairs(changes)do packetBuilder.AddPlayerInventoryItemChange(pid,item)end
  local sent=tes3mp.SendInventoryChanges(pid)
- M.refresh(pid)
- return sent
+ if sent==false then return false end
+ pcall(M.refresh,pid)
+ return true
 end
 function M.notifyPickup(pid,changes)
  local rows={}

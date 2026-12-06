@@ -910,12 +910,14 @@ local function spellforgeDerived(pid,p)
         sf.projectiles=math.min(6,1+math.floor((level[9] or 0)/2));sf.maxProjectiles=sf.projectiles;sf.learned=level[9] or 0
         sf.secondarySpell=spellforgeSelectedSecondary(p,selected)
     elseif currentClass==7 then
-        -- Archer must explicitly learn the type-11 Spellforge node before the
-        -- physical projectile modifiers become active.
-        sf.enabled=(level[21] or 0)>=5
+        -- Bow and crossbow ranks are their own profile. The rank-V mastery
+        -- of paired thrown weapons is only a requirement for type-11 items.
+        local throwingUnlocked=(level[21] or 0)>=5
+        sf.enabled=throwingUnlocked
+        for n=1,9 do if (level[n] or 0)>0 then sf.enabled=true;break end end
         sf.spread=math.min(40,(level[1] or 0)*4)
         sf.ricochet=spellforgeTier3(level[3] or 0);sf.split=spellforgeTier3(level[4] or 0);sf.chain=spellforgeTier3(level[5] or 0)
-        sf.dropTop=(level[6] or 0)>0 and 1 or 0;sf.homing=sf.enabled and (level[7] or 0)>=HOMING_RANK127 and 1 or 0;sf.speed=math.min(300,100+(level[8] or 0)*20)
+        sf.dropTop=(level[6] or 0)>0 and 1 or 0;sf.homing=(level[7] or 0)>=HOMING_RANK127 and 1 or 0;sf.speed=math.min(300,100+(level[8] or 0)*20)
         sf.projectiles=math.min(6,1+math.floor((level[9] or 0)/2));sf.maxProjectiles=sf.projectiles;sf.learned=level[9] or 0
     elseif currentClass==8 then
         local knives=level[7] or 0

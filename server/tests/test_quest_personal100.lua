@@ -1,7 +1,9 @@
 local root=assert(arg[1]);local H,V={},{}
 table.insert(package.loaders,1,function(name)
  local module=name:match('^custom%.([%w_]+)$')
- if module then return loadfile(root..'/server/'..module..'.lua') end
+ if module then
+  return loadfile(root..'/scripts/custom/'..module..'.lua') or loadfile(root..'/server/'..module..'.lua')
+ end
 end)
 customEventHooks={registerHandler=function(n,f)H[n]=H[n]or{};table.insert(H[n],f)end,
  registerValidator=function(n,f)V[n]=V[n]or{};table.insert(V[n],f)end,
@@ -98,8 +100,11 @@ canSave=false;now=now+1000;assert(not t.ensure(1,'I',iid,376620));canSave=true
 print('PASS personal source: exact identity/metadata, reliable targeted packets, owner isolation, no shared persistence, replay bound and mpNum reservation failure')
 local ai,a
 for i,v in ipairs(catalog.actors)do if #v.rules>0 and v.uid then ai=i;a=v;break end end;assert(ai)
-cell=a.cell;x,y,z=unpack(a.pos);LoadedCells[cell]={description=cell,data={objectData={},packets={delete={}}}}
-prepare(1,a.rules[1]);now=now+1000;assert(t.ensure(1,'N',ai,0));s=t.sessions[1];uid=next(s.objects);o=s.objects[uid]
+cell=a.cell;x,y,z=unpack(a.pos);LoadedCells[cell]={description=cell,data={objectData={},packets={delete={}},loadState={hasFullActorList=true}}}
+prepare(1,a.rules[1]);now=now+1000
+assert(not t.ensure(1,'N',ai,0),'stale list is not proof that an ESM actor is missing')
+LoadedCells[cell].data.packets.delete={a.uid}
+now=now+1000;assert(t.ensure(1,'N',ai,0));s=t.sessions[1];uid=next(s.objects);o=s.objects[uid]
 assert(o.id==a.id and o.kind=='N'and not t.itemSource(1,cell,uid,a.id))
 tes3mp.ReadReceivedObjectList=function()end;tes3mp.GetObjectListSize=function()return 1 end
 tes3mp.GetObjectRefNum=function()return 0 end;tes3mp.GetObjectMpNum=function()return tonumber(uid:match('^0%-(%d+)$'))end
@@ -128,6 +133,10 @@ mounted=false;assert(eventHandler.OnGenericObjectEvent(2,cell,'ObjectActivate').
 MOUNT_ORIGINAL100=eventHandler.OnGenericObjectEvent
 t.wrapped=false;eventHandler.OnGenericObjectEvent=function()error('fixture')end;t.wrapEvents()
 assert(not pcall(eventHandler.OnGenericObjectEvent,1,cell,'ObjectActivate')and LoadedCells[cell].data.objectData[uid]==nil)
+LoadedCells[cell].data.objectData[a.uid]={refId=a.id}
+LoadedCells[cell].data.packets.delete={}
+for _,handler in ipairs(H.OnActorList)do handler({},1,cell,{[a.uid]={refId=a.id}})end
+assert(s.size==0 and not next(t.live),'original NPC retires its private replacement')
 Players[1].data.journal={};t.refresh(1);assert(s.size==0 and not next(t.live))
 print('PASS personal NPC: active-stage talk, stock 0.8.1 unknown-mpNum validator, scoped mount, foreign player denial, exception cleanup and quest completion cleanup')
 prepare(1,r);cell=source.cell;x,y,z=0,0,0

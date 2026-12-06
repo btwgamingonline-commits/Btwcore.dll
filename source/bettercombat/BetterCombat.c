@@ -310,9 +310,9 @@ BTW_MODULE_API int BetterCombat_Initialize(void){
  if(!readable(gHost+RVA_ENV_GET_WORLD,sizeof(worldsig))||memcmp(gHost+RVA_ENV_GET_WORLD,worldsig,sizeof(worldsig))){log_line("REFUSED: Environment::getWorld signature mismatch.");return 0;}
  {unsigned char *relay=gHost+RVA_MAIN_RELAY;for(unsigned i=0;i<14;i++)if(relay[i]!=0){log_line("REFUSED: Main-frame relay cave is not empty.");return 0;}}
  gStatus|=BC_STATUS_HOST_OK;
- wchar_t effectsIni[MAX_PATH];
- make_path(effectsIni,MAX_PATH,L"BTWCore.ini");
- gCameraShakeEnabled=GetPrivateProfileIntW(L"BetterCombat",L"CameraShake",0,effectsIni)!=0;
+ /* Ignore legacy INIs that enabled impact shake. Other post effects share
+    the swap hook and retain their existing settings and lifetimes. */
+ gCameraShakeEnabled=0;
  /* The old collapse/fade/reform hooks stay in the source for rollback. */
 #if BDFX_ENABLE_ASH_REMAINS
  if(bd_preflight()&&bd_resources()&&bd_prepare_hooks()){
@@ -340,7 +340,7 @@ BTW_MODULE_API int BetterCombat_Initialize(void){
  if(!patch_abs_jump(gHost+RVA_ENGINE_FRAME,ENGINE_FRAME_STOLEN,(void*)hook_engine_frame)){log_line("ERROR: failed to install local simulation-time hook.");return 0;}
  if(!install_swap_hook())log_line("POSTFX: swap hook unavailable; game remains playable, but shake/filter are disabled.");
  gStatus|=BC_STATUS_HOOKED|BC_STATUS_ACTIVE|BC_STATUS_NET_BYPASS;
- log_line("READY: lethal-only native sparks and local camera shake; no custom attack audio or blood pools.");
+ log_line("READY: lethal-only native sparks; camera shake disabled.");
  log_line("RC12.29: defeated actor inventory remains native; no item scatter or placeObject hook.");
  return 1;
 }

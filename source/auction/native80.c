@@ -133,8 +133,16 @@ static int ba125Apply(void*self,BA80Vector*v,unsigned n,int *enteredMutation){
   }
   if(left)return 0;
  }
- if(adds){*enteredMutation=1;BA80Vector saved=*v;v->begin=ba125Add;v->end=v->capacity=ba125Add+adds;
-  BA80_NATIVE(void(*)(void*),0x3cfb90u)(self);*v=saved;}
+ if(adds){
+  *enteredMutation=1;
+  BA80Vector saved=*v;v->begin=ba125Add;v->end=v->capacity=ba125Add+adds;
+#ifdef _WIN32
+  __try{BA80_NATIVE(void(*)(void*),0x3cfb90u)(self);}
+  __finally{*v=saved;}
+#else
+  BA80_NATIVE(void(*)(void*),0x3cfb90u)(self);*v=saved;
+#endif
+ }
  for(unsigned i=0;i<n;i++){int have,rows;if(!ba125Totals(inv,ba80Shadow+i,&have,&rows)||have!=ba80Shadow[i].count)return 0;}
  /* LocalPlayer::addItems already rebuilds the displayed list. A removal-only
     transaction bypasses that path, so refresh before acknowledging counts. */
@@ -153,8 +161,16 @@ static void ba80SetHook(void*self){
  ba226Login(self);
  enum BA226Decision decision=ba226Begin(&ba226Gate,token);
  if(decision==BA226_APPLY){
-  int enteredMutation=0;
-  ba80Busy=1;int applied=ba125Apply(self,v,n,&enteredMutation);ba80Busy=0;
+  int enteredMutation=0,applied=0;
+  ba80Busy=1;
+#ifdef _WIN32
+  __try{
+   __try{applied=ba125Apply(self,v,n,&enteredMutation);}
+   __finally{ba80Busy=0;}
+  }__except(_exception_code()==0xe06d7363u?1:0){applied=0;}
+#else
+  applied=ba125Apply(self,v,n,&enteredMutation);ba80Busy=0;
+#endif
   decision=ba226Finish(&ba226Gate,applied,enteredMutation);
  }
  if(decision==BA226_ACK)BTWAuction_InventoryApplied(token);

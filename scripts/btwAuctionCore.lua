@@ -94,6 +94,7 @@ function M.new(env,state,blocked,cfg)
  local active,liveLots={},{}
  local orderDirty=true;local orderCache={}
  local function hasEffects(tx)
+  if tx.status=='aborted'then return false end
   if tx.status~='done'then return true end
   if(tx.op=='buy'or tx.op=='settle')and not tx.paid then return true end
   if tx.refundOwner and not tx.refunded then return true end
@@ -160,12 +161,22 @@ function M.new(env,state,blocked,cfg)
  local function run(tx)
   if self.frozen then error('storage frozen')end
   if tx.status=='done'then return true end
+  if tx.status=='aborted'then return false end
   -- Also guard direct replay and expiry calls, not only ordered recovery loops.
   for _,earlier in pairs(active)do
    if earlier.owner==tx.owner and earlier.status~='done'and before(earlier,tx)then return false end
   end
-  if env.pin and not env.pin(tx.item)then return false end
   local lot=tx.listing and s.listings[tostring(tx.listing)]
+  if tx.listing and tx.op~='sell'then
+   -- A terminal lot cannot grant a second copy. Use the persisted intent
+   -- even when client UIs refresh/retry in a different order than the sale.
+   if not lot or lot.status~='processing' or (lot.pendingTx and lot.pendingTx~=tx.id) or
+      not same(lot.item,tx.item) or lot.item.count~=tx.item.count or
+      (tx.op=='cancel'and lot.owner~=tx.owner)then
+    tx.status='aborted';revision();save();track(tx);return false
+   end
+  end
+  if env.pin and not env.pin(tx.item)then return false end
   if tx.op=='sell'then
    if not env.apply(tx.owner,tx.id..':escrow',{{item=tx.item,count=-tx.item.count}})then return false end
    if not lot then
@@ -187,6 +198,7 @@ function M.new(env,state,blocked,cfg)
    if not env.apply(tx.owner,tx.id..':return',{{item=tx.item,count=tx.item.count}})then return false end
    if lot then lot.status=tx.op=='settle'and'sold'or'returned';lot.version=lot.version+1 end
   else error('unknown transaction')end
+  if lot and lot.pendingTx==tx.id then lot.pendingTx=nil end
   if lot and lot.status~='open'and lot.status~='processing'then liveLots[lot.id]=nil end
   tx.status='done';revision();save();track(tx)
   if env.release then env.release(tx.item)end
@@ -220,7 +232,7 @@ function M.new(env,state,blocked,cfg)
   if void and lot.bidder then tx.refundOwner=lot.bidder;tx.refundPrice=lot.price end
   -- Expiry is itself durable even when both accounts are offline. Removing it
   -- from open listings does not depend on a client visit or a winner login.
-  lot.status='processing';lot.version=lot.version+1;s.transactions[key]=tx;track(tx);revision();save()
+  lot.status='processing';lot.pendingTx=key;lot.version=lot.version+1;s.transactions[key]=tx;track(tx);revision();save()
   if run(tx)then effects(tx)end
  end
  function self:tick()
@@ -397,7 +409,11 @@ function M.new(env,state,blocked,cfg)
   local x=session(pid)
   local key=x.owner..':'..x.nonce..':'..tostring(token);local previous=s.transactions[key]
   -- Exact token replay precedes expiry checking, including completed trades.
-  if previous then if run(previous)then effects(previous);return copy(previous)end return nil,'Сделка ожидает восстановления'end
+  if previous then
+   if run(previous)then effects(previous);return copy(previous)end
+   if previous.status=='aborted'then return nil,'Лот уже закрыт; обновите список'end
+   return nil,'Сделка ожидает восстановления'
+  end
   self:recover(x.owner);self:tick()
   if self:busy(x.owner)then return nil,'Предыдущая операция ещё не завершена'end
   if env.canMutate and not env.canMutate(x.owner)then return nil,'Ожидайте синхронизации инвентаря'end
@@ -428,7 +444,7 @@ function M.new(env,state,blocked,cfg)
    tx.listing=inc();tx.endsAt=q.mode==1 and(env.now()+q.duration)or 0
   else
    if q.op=='bid'and lot.bidder and lot.bidder~=x.owner then tx.refundOwner=lot.bidder;tx.refundPrice=lot.price end
-   lot.status='processing';revision()
+   lot.status='processing';lot.pendingTx=key;revision()
   end
   s.transactions[key]=tx;track(tx);save() -- Intent and exclusive lot state BEFORE inventory mutation.
   release(q)

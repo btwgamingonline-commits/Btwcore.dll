@@ -333,8 +333,20 @@ function M.commitInventoryChange(pid,inventory,claims,addedItems,equipment,defer
     if not deferSync then
         if addedItems and #addedItems>0 then
             local ok,sent=pcall(items.publishAdd,pid,addedItems)
-            if not ok or sent==false then pcall(items.sync,pid)end
-            if not delivery then items.notifyPickup(pid,addedItems)end
+            if not ok or sent==false then
+                -- The grant is already on disk. Rebuild only the affected
+                -- identities from authoritative counts if sending ADD failed.
+                local drop=rawget(_G,'BTWDropConfirm')
+                local changed={}
+                for _,item in ipairs(addedItems)do changed[lower(item.refId)]=item.refId end
+                if drop and drop.Resync then
+                    for _,id in pairs(changed)do pcall(drop.Resync,pid,true,{refId=id})end
+                    pcall(items.refresh,pid)
+                else
+                    pcall(items.sync,pid)
+                end
+            end
+            if not delivery and items.notifyPickup then pcall(items.notifyPickup,pid,addedItems)end
         else
             items.sync(pid)
         end
