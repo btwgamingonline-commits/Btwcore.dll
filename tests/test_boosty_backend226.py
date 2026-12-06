@@ -2,11 +2,50 @@
 import json
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 from test_boosty_recovery192 import service
 
 
+def smtp_fixture():
+    credentials={'BTW_SMTP_HOST':'relay.example.invalid','BTW_SMTP_FROM':'game@example.invalid',
+                 'BTW_SMTP_USER':'fixture','BTW_SMTP_PASSWORD':'fixture'}
+    with patch.dict(service.os.environ,dict(credentials,BTW_SMTP_PORT='465'),clear=True):
+        with patch.object(service.smtplib,'SMTP_SSL') as encrypted, patch.object(service.smtplib,'SMTP') as plain:
+            encrypted.return_value.send_message.return_value={}
+            service.smtp_mail('player@example.invalid','000123')
+            assert encrypted.call_args.args==('relay.example.invalid',465)
+            assert encrypted.call_args.kwargs['context'].check_hostname
+            assert plain.call_count==0 and encrypted.return_value.starttls.call_count==0
+            encrypted.return_value.close.assert_called_once()
+    with patch.dict(service.os.environ,credentials,clear=True):
+        with patch.object(service.smtplib,'SMTP') as plain:
+            plain.return_value.send_message.return_value={}
+            service.smtp_mail('player@example.invalid','000123')
+            assert plain.call_args.args==('relay.example.invalid',587)
+            assert plain.return_value.starttls.call_args.kwargs['context'].check_hostname
+    with tempfile.TemporaryDirectory(prefix='btw-smtp-') as tmp:
+        root=Path(tmp);bridge=root/'bridge'
+        begin={'id':'game86:fixture:email','character':'c.json','name':'C','action':'begin','email':'other@example.invalid'}
+        health={}
+        with patch.dict(service.os.environ,credentials,clear=True), patch.object(service.smtplib,'SMTP') as plain:
+            plain.return_value.login.side_effect=service.smtplib.SMTPAuthenticationError(535,b'private SMTP response')
+            engine=service.Engine(root/'private')
+            try:
+                service.atomic(bridge/'requests.json',{'schema':86,'requests':[begin]})
+                reply=service.tick(engine,bridge,health=health)['responses'][0]
+                assert reply['state']=='mail_error' and not reply['ok'] and health['smtpStatus']=='authentication'
+                assert 'private SMTP response' not in json.dumps(reply)
+                assert engine.query('SELECT COUNT(*) FROM challenges').fetchone()[0]==0
+                assert service.tick(engine,bridge,health=health)['responses'][0]==reply
+                assert plain.return_value.login.call_count==1
+            finally:
+                engine.db.close()
+    print('PASS implicit TLS, STARTTLS, rejected login without OTP and sanitized status')
+
+
 def main():
+    smtp_fixture()
     with tempfile.TemporaryDirectory(prefix='btw-boosty-226-') as tmp:
         root=Path(tmp);bridge=root/'bridge';bridge.mkdir()
         now=1900000000

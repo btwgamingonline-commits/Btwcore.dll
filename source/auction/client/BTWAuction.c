@@ -34,6 +34,8 @@ static uint32_t keepMetadata128(BAItem *next,unsigned count,const BAItem *old,un
 static uint32_t nonce, request, nextRequest, hello, maskM, maskI, staging, attempts;
 static unsigned confirmKind135;
 static uint64_t sent, quoteExpires, lastRefresh, syncExpires, stageSyncExpires;
+static uint64_t syncStarted;
+static int refreshRequested, syncLate;
 static uint64_t marketExpires[BA_CELLS], stageMarketExpires[BA_CELLS];
 static char outgoing[320];
 static int remoteOpen113;
@@ -150,6 +152,7 @@ static void requestSend(const char *args) {
 static void page(void) {
  char b[80];
  snprintf(b,sizeof(b),"page %u %u %u",f.marketPage,f.inventoryPage,f.category);
+ refreshRequested=0;
  requestSend(b); lastRefresh=h.milliseconds(h.user);
 }
 static void categoryAdvance90(void){
@@ -191,6 +194,7 @@ int BTWAuction_Initialize(const BAHost *host) {
  memset(stageMarketExpires,0,sizeof(stageMarketExpires));
  nonce=request=nextRequest=hello=staging=0;
  sent=quoteExpires=lastRefresh=syncExpires=stageSyncExpires=0;
+ syncStarted=0;refreshRequested=syncLate=0;
  syncHolding=capabilityAccepted=capabilitySent=0; capabilityLast=0;capabilityAttempts226=0;
  categoryReset90();requestFailed90=0; initialized=1; return 1;
 }
@@ -244,6 +248,7 @@ int BTWAuction_Action(uint32_t action,uint32_t value) {
   if (!h.loggedIn(h.user)) return 0;
   if(!capabilityAccepted&&capabilityAttempts226>=6){capabilityAttempts226=0;capabilitySent=0;}
   categoryReset90();confirmKind135=0;f.category=0; f.visible=1; f.ready=0; f.quoteToken=0; f.selectionSource=0; nonce=0; hello=1;
+  refreshRequested=syncLate=syncHolding=0;syncStarted=syncExpires=0;f.syncSeconds=0;
   h.modal(h.user,1); if(!f.visible)return 0; status("Обновление аукциона…"); requestSend("hello2"); return 1;
  }
  if (action==BA_CLOSE) {
@@ -335,7 +340,7 @@ int BTWAuction_ServerMessage(const char *input,size_t len) {
  }
  if (!f.visible) return 1;
  if (!strcmp(v[3],"R") && sid==nonce && rid==0) {
-  if (!f.pending && !f.quoteToken) page();
+  refreshRequested=1;
   return 1;
  }
  if (rid!=request || (!hello && sid!=nonce)) return 1;
@@ -434,10 +439,13 @@ int BTWAuction_ServerMessage(const char *input,size_t len) {
   }
   metadataM93=keepMetadata128(stage.market,stage.marketCount,f.market,f.marketCount,metadataM93);
   metadataI93=keepMetadata128(stage.inventory,stage.inventoryCount,f.inventory,f.inventoryCount,metadataI93);
+  uint64_t now=h.milliseconds(h.user);
+  if(stage.syncSeconds&&!syncHolding)syncStarted=now;
+  if(!stage.syncSeconds)syncLate=0;
   f=stage; syncExpires=stageSyncExpires; syncHolding=f.syncSeconds!=0;
   memcpy(marketExpires,stageMarketExpires,sizeof(marketExpires));
-  refreshTimes(h.milliseconds(h.user)); staging=0;
-  status(f.syncSeconds?"Синхронизация инвентаря…":"Выберите лот сверху или предмет из инвентаря снизу");
+  refreshTimes(now);staging=0;
+  if(!syncLate)status(f.syncSeconds?"Синхронизация инвентаря…":"Выберите лот сверху или предмет из инвентаря снизу");
   return 1;
  }
  if (!strcmp(v[3],"Q") && (n==16||n==21)) {
@@ -458,13 +466,16 @@ int BTWAuction_ServerMessage(const char *input,size_t len) {
   f.quoteSeconds=seconds; f.pending=0; return 1;
  }
  if (!strcmp(v[3],"D") && n==5) {
+  /* A completed transaction has a following snapshot. No new trade or
+     unrequested page may replace this request before that snapshot ends. */
   if(confirmKind135==2&&v[4][0]){
    /* A successful listing ends selection even when a remainder stays in this slot.
     * A cancelled quote emits an empty D and intentionally keeps the selection. */
    f.selectionSource=0;f.selectionIndex=0;f.amount=1;f.price=1;f.currency=1;
    memset(f.offer116,0,sizeof(f.offer116));f.offer116[0]=1;
   }
-  confirmKind135=0;f.pending=0; f.quoteToken=0; status("Сервер подтвердил операцию"); return 1;
+  if(!v[4][0])f.pending=0;
+  confirmKind135=0;f.quoteToken=0; status("Сервер подтвердил операцию"); return 1;
  }
  return 1;
 }
@@ -493,8 +504,13 @@ void BTWAuction_Tick(void) {
   if (!f.quoteSeconds) { f.quoteToken=0; status("Время подтверждения истекло"); }
  }
  if(f.visible&&f.ready)categoryStep90(now);
+ if(f.visible&&syncHolding&&!syncLate&&now-syncStarted>=35000){
+  syncLate=1;status("Синхронизация задержалась. Можно закрыть и снова открыть аукцион.");
+ }
  if (f.visible && f.ready && !f.pending && !f.quoteToken && !f.categoryPending && !requestFailed90 &&
-     ((syncHolding && now>=syncExpires && now-lastRefresh>=1000) || now-lastRefresh>=5000)){page();passive128=f.pending&&!f.syncSeconds;}
+     ((refreshRequested&&now-lastRefresh>=250) ||
+      (syncHolding&&!syncLate&&now>=syncExpires&&now-lastRefresh>=1000) ||
+      (!syncHolding&&now-lastRefresh>=5000))){page();passive128=f.pending&&!f.syncSeconds;}
  /* RC95 record metadata is read only in the GUI tick, never in chat parsing.
   * At most two previously unresolved rows per frame; cache handles repeats. */
  if(f.visible&&f.ready){unsigned budget=2;

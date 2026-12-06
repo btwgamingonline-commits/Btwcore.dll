@@ -108,6 +108,15 @@ local function onlyLiveRank(rank)
     for i=1,10 do assert((live[rankId(i)]==true)==(i==rank),"wrong live rank "..i)end
 end
 
+local archer=login({skills.classes[7].first,"haste"})
+assert(skills.SyncSpellforge(1) and globals.btw_sf_projectiles==1)
+assert(run("learn",1,7,9) and skills.GetSkillLevel(1,7,9)==1)
+assert(skills.GetSkillLevel(1,7,21)==0 and not skills.GetWeaponUnlockState(1).twoHand)
+assert(globals.btw_sf_enabled==1 and globals.btw_sf_projectiles==2 and globals.btw_sf_maxprojectiles==2)
+login(archer.data.spellbook)
+assert(skills.SyncSpellforge(1) and globals.btw_sf_projectiles==2)
+print("PASS archer volley rank I and relog without any two-hand mastery")
+
 local p=login({skills.classes[4].first,rankId(9),"magicka_ability","haste"})
 assert(defined[rankId(1)]==nil and defined[rankId(9)]==1)
 onlyLiveRank(9)

@@ -12,6 +12,11 @@ PAID={'subscribe','recurrent','donation_target','donation_post','donation_dialog
 BAD={'refund','chargeback','cancelled','canceled','failed','hold','pending'}
 SETTLED={'','paid','success','succeeded','completed','complete','settled','confirmed'}
 
+class MailError(Exception):
+    def __init__(self,status,message):
+        super().__init__(message)
+        self.status=status
+
 def canonical(v): return json.dumps(v,ensure_ascii=False,sort_keys=True,separators=(',',':'))
 def provider_id(value):
     if type(value) is int and value > 0:
@@ -254,7 +259,9 @@ class Engine:
         names=[dict(x)for x in self.query('SELECT character,name FROM links WHERE email=?ORDER BY name',(link['email'],))]
         target=self.query('SELECT t.character FROM targets t JOIN links l ON l.character=t.character AND l.email=t.email WHERE t.email=?',(link['email'],)).fetchone()
         recipient=target[0] if target else names[0]['character'] if len(names)==1 else ''
-        return {'state':'linked','pricing':self.pricing(),'email':link['email'],'characters':names,'target':recipient, 'message':'Выберите персонажа для следующих выплат.'}
+        pending=self.query("SELECT COUNT(*) FROM payments WHERE email=? AND state IN ('waiting_target','queued')",(link['email'],)).fetchone()[0]
+        return {'state':'linked','pricing':self.pricing(),'email':link['email'],'characters':names,'target':recipient,
+                'pendingPayments':pending,'message':'Выберите персонажа для следующих выплат.'}
     def request(self,r):
         rid=r.get('id');character=r.get('character');name=r.get('name');action=r.get('action')
         if r.get('expires',self.now()+1)<self.now():raise ValueError('Expired request')
@@ -303,8 +310,11 @@ class Engine:
                         self.query("UPDATE payments SET state=? WHERE id=?",(state,p['id']))
                         self.audit(state,p['id'],character)
                 else:raise ValueError('Неизвестный запрос')
+            except MailError as e:
+                result.update(ok=False,state='mail_error',mailStatus=e.status,message=str(e))
+                LOG.warning('Boosty verification mail failed (%s)',e.status)
             except ValueError as e:result.update(ok=False,message=str(e))
-            # SMTP/API failures are NOT cached as successes. Caller retries the same ID.
+            # Cache the outcome of this attempt. A deliberate retry uses a new request.
             self.query('INSERT INTO requests VALUES(?,?,?,?)',(rid,digest,canonical(result),self.now()))
             return result
     def snapshot(self,responses,online=None):
@@ -345,15 +355,53 @@ class Engine:
             total=self.query('SELECT COUNT(*)FROM payments').fetchone()[0]
             return {'offset':offset,'total':total,'more':offset+limit<total,'payments':[dict(p)for p in self.query('SELECT id,user_id,email,username,amount,nominal,calc_basis,currency,created,kind,state,character,boxes,reason FROM payments ORDER BY created DESC,id DESC LIMIT ? OFFSET ?',(limit,offset))], 'links':[dict(p)for p in self.query('SELECT * FROM links')], 'notice':'Если персонаж не закреплён, привяжите почту и выберите его через Boosty в игре.'}
 
+def smtp_settings():
+    host=os.environ.get('BTW_SMTP_HOST','').strip()
+    sender=os.environ.get('BTW_SMTP_FROM','').strip()
+    user=os.environ.get('BTW_SMTP_USER','')
+    password=os.environ.get('BTW_SMTP_PASSWORD','')
+    port_value=os.environ.get('BTW_SMTP_PORT','').strip()
+    mode=os.environ.get('BTW_SMTP_SECURITY','').strip().lower()
+    mode=mode or ('ssl' if port_value=='465' else 'starttls')
+    try:
+        port=int(port_value or ('465' if mode=='ssl' else '587'))
+    except ValueError:
+        port=0
+    if not host or not sender or mode not in ('ssl','starttls') or not 1<=port<=65535 or bool(user)!=bool(password):
+        raise MailError('configuration','На игровом сервере требуется настройка отправки писем Boosty.')
+    return host,port,sender,user,password,mode
+
 def smtp_mail(address,code):
-    host=os.environ.get('BTW_SMTP_HOST');sender=os.environ.get('BTW_SMTP_FROM')
-    if not host or not sender:raise ValueError('На сервере ещё не настроена отправка писем Boosty.')
-    msg=email.message.EmailMessage();msg['From']=sender;msg['To']=address;msg['Subject']='Morrowind BTW — подтверждение почты Boosty'
+    host,port,sender,user,password,mode=smtp_settings()
+    msg=email.message.EmailMessage()
+    try:
+        msg['From']=sender
+        msg['To']=address
+        msg['Subject']='Morrowind BTW — подтверждение почты Boosty'
+    except ValueError:
+        raise MailError('configuration','На игровом сервере требуется настройка адреса отправителя.') from None
     msg.set_content('Код привязки почты к персонажу BTW: '+code+'\nДействует 10 минут. Если вы не запрашивали привязку, проигнорируйте письмо.')
-    with smtplib.SMTP(host,int(os.environ.get('BTW_SMTP_PORT','587')),timeout=15)as s:
-        s.starttls(context=ssl.create_default_context())
-        if os.environ.get('BTW_SMTP_USER'):s.login(os.environ['BTW_SMTP_USER'],os.environ.get('BTW_SMTP_PASSWORD',''))
-        s.send_message(msg)
+    context=ssl.create_default_context()
+    try:
+        connection=(smtplib.SMTP_SSL(host,port,timeout=15,context=context) if mode=='ssl'
+                    else smtplib.SMTP(host,port,timeout=15))
+        try:
+            if mode=='starttls':connection.starttls(context=context)
+            if user:connection.login(user,password)
+            if connection.send_message(msg):
+                raise MailError('recipient','Почтовый сервер отклонил адрес. Проверьте его и запросите код снова.')
+        finally:
+            # The DATA reply decides acceptance. A lost QUIT must not undo it.
+            with contextlib.suppress(OSError):
+                connection.close()
+    except smtplib.SMTPAuthenticationError:
+        raise MailError('authentication','Почтовый сервер отклонил вход службы Boosty. Сообщите администратору.') from None
+    except smtplib.SMTPRecipientsRefused:
+        raise MailError('recipient','Почтовый сервер отклонил адрес. Проверьте его и запросите код снова.') from None
+    except (ssl.SSLError,smtplib.SMTPNotSupportedError):
+        raise MailError('tls','Почтовый сервер не подтвердил защищённое соединение. Сообщите администратору.') from None
+    except (OSError,smtplib.SMTPException):
+        raise MailError('transport','Почтовый сервер не подтвердил отправку. Запросите код повторно.') from None
 
 def reconcile_income(engine,api,since):
     # Complete pagination before importing. Spill long histories to private
@@ -390,7 +438,12 @@ def tick(engine,bridge,previous=None,health=None):
         echo=req.get('backendSeen')
         if type(echo) is int and 0<echo<=engine.now():health['gameEcho']=echo
     def process(r):
-        try:responses.append(engine.request(r))
+        try:
+            response=engine.request(r)
+            responses.append(response)
+            if health is not None and response.get('action')=='begin':
+                if response.get('state')=='code_sent':health['smtpStatus']='accepted'
+                elif response.get('state')=='mail_error':health['smtpStatus']=response['mailStatus']
         except Exception as e:
             LOG.error('Game request deferred (%s)',type(e).__name__)
             # Do not cache a success or acknowledge a payment after errors.
@@ -452,7 +505,7 @@ def check_local(private_dir,port):
         if response.status!=200:raise ValueError('Код HTTP '+str(response.status))
         data=json.loads(response.read(8192))
     return {field:data.get(field) for field in
-            ('provider','lastSync','rows','rejected','smtpConfigured','gameEcho','gameRoundTrip','ready')}
+            ('provider','lastSync','rows','rejected','smtpConfigured','smtpStatus','gameEcho','gameRoundTrip','ready')}
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--server-root',type=Path);ap.add_argument('--private-dir',type=Path,required=True);ap.add_argument('--port',type=int,default=8786);ap.add_argument('--configure',action='store_true');ap.add_argument('--import-auth',type=Path);ap.add_argument('--once',action='store_true');ap.add_argument('--check',action='store_true',help='Read daemon health on loopback');args=ap.parse_args()
@@ -487,7 +540,13 @@ def main():
     if not key or len(key)<32:raise SystemExit('Сначала выполните --configure или --import-auth')
     root=args.server_root.resolve();bridge=root/'data/custom/btw_boosty86';bridge.mkdir(parents=True,exist_ok=True);os.chmod(bridge,0o700)
     engine=Engine(args.private_dir);api=Boosty(args.private_dir/'auth.json')
-    server=http.server.ThreadingHTTPServer(('127.0.0.1',args.port),Handler);server.engine=engine;server.key=key;server.health={'provider':'starting','lastSync':None,'gameEcho':None,'rows':0,'rejected':0,'message':'','smtpConfigured':bool(os.environ.get('BTW_SMTP_HOST')and os.environ.get('BTW_SMTP_FROM'))}
+    try:
+        smtp_settings()
+        smtp_configured=True
+    except MailError as error:
+        smtp_configured=False
+        LOG.warning('Boosty verification mail unavailable (%s)',error.status)
+    server=http.server.ThreadingHTTPServer(('127.0.0.1',args.port),Handler);server.engine=engine;server.key=key;server.health={'provider':'starting','lastSync':None,'gameEcho':None,'rows':0,'rejected':0,'message':'','smtpConfigured':smtp_configured,'smtpStatus':'untested' if smtp_configured else 'configuration'}
     threading.Thread(target=server.serve_forever,daemon=True).start()
     stop_event=threading.Event()
     def poll():

@@ -23,6 +23,8 @@ local M={Config=C};local reward,broadcast,announce
 local state={version=1,serial=0,phase='idle'}
 local published={};local timers={};local seq=0;local revision=0;local poll=nil;local installed=false;local blocked=false
 local pendingVictory,commitVictory,missingSince,cleanupSent
+local pendingEvents={}
+local invalidLedger=false
 local PATH='custom/world_boss97.json'
 local function finite(n)n=tonumber(n);return n and n==n and math.abs(n)<=8000000 and n end
 local function refKey(id)
@@ -58,6 +60,11 @@ local function spawnPoints()
  return points,enabled
 end
 local function player(pid)local p=Players and Players[pid];return p and p.IsLoggedIn and p:IsLoggedIn()and p end
+function M.RecipientKey(p)
+ if not p then return end
+ if type(p.accountFile)=='string' and p.accountFile~='' then return 'account:'..p.accountFile end
+ if type(p.accountName)=='string' and p.accountName~='' then return p.accountName end
+end
 local function save()
  local f=jsonInterface.quicksave or jsonInterface.save;local ok,v=pcall(f,PATH,state)
  if not ok or v==false then blocked=true;return false end;return true
@@ -141,8 +148,8 @@ local function sampleActor(l)
   return x,y,z,dead
  end
  local ok,x,y,z,dead=pcall(sample)
- tes3mp.ReadReceivedActorList()
- if ok then return x,y,z,dead end
+ local restored=pcall(tes3mp.ReadReceivedActorList)
+ if ok and restored then return x,y,z,dead end
 end
 local function hash(s)local h=0;for i=1,#s do local b=s:byte(i);if b>=65 and b<=90 then b=b+32 end;h=(h*31+b)%8388607 end;return h+1 end
 local function snapshot()
@@ -215,34 +222,76 @@ local function flushRewards()
  local changed,retry=false,false
  for pid in pairs(Players or {}) do
   local p=player(pid)
-  local key=p and p.accountName
-  local rows=key and awards[key]
-  while rows and rows[1] do
-   local item=rows[1]
-   local ok,items=pcall(reward,pid,item.multiplier,false,item.serial)
-   if not ok or type(items)~='table' then retry=true;break end
-   table.remove(rows,1);changed=true
-   if #items>0 then
-    pcall(tes3mp.MessageBox,pid,-1,(color.Gold or '')..'Вы получаете награду:\n'..table.concat(items,'\n'))
+  if p then
+   local key=M.RecipientKey(p)
+   local keys={key}
+   if type(p.accountName)=='string' and p.accountName~=key then table.insert(keys,1,p.accountName)end
+   for _,owner in ipairs(keys)do
+    local rows=awards[owner]
+    while rows and rows[1] do
+     local item=rows[1]
+     local ok,items=pcall(reward,pid,item.multiplier,false,item.serial)
+     if not ok or type(items)~='table' then retry=true;break end
+     table.remove(rows,1);changed=true
+     if #items>0 then
+      pcall(tes3mp.MessageBox,pid,-1,(color.Gold or '')..'Вы получаете награду:\n'..table.concat(items,'\n'))
+     end
+    end
+    if rows then
+     if #rows==0 then awards[owner]=nil else break end
+    end
    end
   end
-  if rows and #rows==0 then awards[key]=nil end
  end
  if not next(awards) then state.awards=nil end
  if changed and not save() then retry=true end
  if retry and not timers.rewards then schedule('rewards',5) end
 end
+local function appendAwards(awards,recipients,serial,multiplier)
+ local queued={}
+ for name,rows in pairs(awards or {}) do queued[name]=rows end
+ for name in pairs(recipients) do
+  local rows={}
+  for i,item in ipairs(queued[name] or {}) do rows[i]=item end
+  rows[#rows+1]={serial=serial,multiplier=multiplier};queued[name]=rows
+ end
+ return queued
+end
+local function abovePlayerReceipts(serial,recipients)
+ for pid in pairs(Players or {})do
+  local p=player(pid);local key=M.RecipientKey(p)
+  local data=key and recipients[key] and p.data
+  local receipt=data and math.max(tonumber(data.btwWorldBossAwardSerial97)or 0,
+      tonumber(data.customVariables and data.customVariables.btwEventRewardSerial)or 0)
+  if receipt and receipt>=serial and receipt<9007199254740990 and receipt%1==0 then serial=receipt+1 end
+ end
+ return serial
+end
+local function storeEventRewards()
+ if invalidLedger or #pendingEvents==0 then return end
+ if not pendingVictory then
+  local oldAwards,oldSerial=state.awards,state.serial
+  for _,recipients in ipairs(pendingEvents)do
+   state.serial=abovePlayerReceipts(state.serial+1,recipients)
+   state.awards=appendAwards(state.awards,recipients,state.serial,1)
+  end
+  if save()then
+   pendingEvents={};blocked=false;flushRewards();return
+  end
+  state.awards,state.serial=oldAwards,oldSerial
+ end
+ schedule('event-awards',5)
+end
+function M.QueueEventRewards(recipients)
+ if not next(recipients) then return end
+ pendingEvents[#pendingEvents+1]=recipients
+ if not timers['event-awards'] then storeEventRewards()end
+end
 commitVictory=function()
  local v=pendingVictory;if not v then return end
  local previous,resolved,reason,serial=state.pendingDelete,state.resolved,state.reason,state.serial
  local awards=state.awards
- local queued={}
- for name,rows in pairs(awards or {}) do queued[name]=rows end
- for name in pairs(v.recipients) do
-  local rows={}
-  for i,item in ipairs(queued[name] or {}) do rows[i]=item end
-  rows[#rows+1]={serial=v.serial,multiplier=C.rewardMultiplier};queued[name]=rows
- end
+ local queued=appendAwards(awards,v.recipients,v.serial,C.rewardMultiplier)
  state.live=nil;state.resolved=v.lease.token;state.reason='defeated';state.pendingDelete=v.lease;state.awards=queued;state.serial=v.serial
  if not save() then
   state.live=v.lease;state.pendingDelete=previous;state.resolved=resolved;state.reason=reason;state.awards=awards;state.serial=serial
@@ -257,25 +306,21 @@ end
 local function defeat(l,c,x,y,z,source)
  if pendingVictory then return end
  local recipients={}
- local serial,recipientCount=state.serial,0
+ local recipientCount=0
  local outside=c and c.isExterior or exterior(l.cell)
  for pid in pairs(Players or {}) do
   local p=player(pid)
   local cell=p and tes3mp.GetCell(pid)
-  if p and type(p.accountName)=='string' and (cell==l.cell or (outside and exterior(cell) and LoadedCells[cell])) then
+  local key=M.RecipientKey(p)
+  if key and (cell==l.cell or (outside and exterior(cell))) then
    local px,py,pz=finite(tes3mp.GetPosX(pid)),finite(tes3mp.GetPosY(pid)),finite(tes3mp.GetPosZ(pid))
    if px and py and pz and (px-x)^2+(py-y)^2+(pz-z)^2<=C.rewardRadius^2 then
-    if not recipients[p.accountName] then recipientCount=recipientCount+1 end
-    recipients[p.accountName]=true
-    -- A restored world file can be older than the character's last receipt.
-    local receipt=tonumber(p.data and p.data.btwWorldBossAwardSerial97)
-    if receipt and receipt>=serial and receipt<9007199254740990 and receipt%1==0 then
-     serial=receipt+1
-    end
+    if not recipients[key] then recipientCount=recipientCount+1 end
+    recipients[key]=true
    end
   end
  end
- pendingVictory={lease=l,recipients=recipients,serial=serial}
+ pendingVictory={lease=l,recipients=recipients,serial=abovePlayerReceipts(state.serial,recipients)}
  if tes3mp.LogAppend and enumerations.log and enumerations.log.INFO then
   pcall(tes3mp.LogAppend,enumerations.log.INFO,'[BTWWorldBoss] Defeat confirmed for '..l.refId..' '..l.uid..' in '..l.cell..' via '..source..'; recipients='..recipientCount)
  end
@@ -350,6 +395,7 @@ function M.Timer(token)
   save();schedule('pve',C.afterBossBeforePvESeconds or 18000)
  elseif name=='respawn'and state.phase=='cooldown'then M.Wait()
  elseif name=='victory'then commitVictory()
+ elseif name=='event-awards'then storeEventRewards()
  elseif name=='rewards'then
   if blocked and not pendingVictory then
    if not save() then schedule('rewards',5);return end
@@ -406,10 +452,13 @@ end
 
 local function death(status,pid,cell,actors)
  local l=state.live;if state.phase~='waiting'or not l or pendingVictory or(status and(status.validDefaultHandler==false or status.validCustomHandlers==false))then return end
- local a=actors and actors[l.uid];if type(a)~='table' or not sameRef(a.refId,l.refId) then return end
+ local a=actors and actors[l.uid];if type(a)~='table' then return end
  local c=LoadedCells[cell]
  local o=c and c.data and c.data.objectData and c.data.objectData[l.uid]
  if not c or (o and (o.cellChangeTo or not sameRef(o.refId,l.refId))) or (not o and cell~=l.cell) then return end
+ local reported=refKey(a.refId)
+ if reported and not sameRef(reported,l.refId) then return end
+ if not reported and not deathState(a.deathState) then return end
  local authority=c.GetAuthority and c:GetAuthority() or c.authority
  -- The native server already checked the sender; CoreScripts may have
  -- recorded the death before its Lua authority field catches up.
@@ -445,24 +494,24 @@ function M.Install(grant,chat,nextEvent)
  customEventHooks.registerHandler('OnServerPostInit',function()
   trackMoves()
   local ok,old=pcall(jsonInterface.load,PATH)
-  if not ok then blocked=true;return end
+  if not ok then blocked=true;invalidLedger=true;return end
   if old~=nil then
    if type(old)~='table' or old.version~=1 or type(old.serial)~='number'
-    or not (old.serial>=0 and old.serial<9007199254740991 and old.serial%1==0) then blocked=true;return end
+    or not (old.serial>=0 and old.serial<9007199254740991 and old.serial%1==0) then blocked=true;invalidLedger=true;return end
    if old.awards~=nil then
-    if type(old.awards)~='table' then blocked=true;return end
+    if type(old.awards)~='table' then blocked=true;invalidLedger=true;return end
     for name,rows in pairs(old.awards) do
-     if type(name)~='string' or type(rows)~='table' then blocked=true;return end
+     if type(name)~='string' or type(rows)~='table' then blocked=true;invalidLedger=true;return end
      for _,item in ipairs(rows) do
       if type(item)~='table' or type(item.serial)~='number'
        or not (item.serial>=1 and item.serial<=old.serial and item.serial%1==0)
-       or type(item.multiplier)~='number' or not (item.multiplier>=1 and item.multiplier<=100) then blocked=true;return end
+       or type(item.multiplier)~='number' or not (item.multiplier>=1 and item.multiplier<=100) then blocked=true;invalidLedger=true;return end
      end
     end
    end
    for _,l in ipairs({old.live or false,old.pendingDelete or false}) do
     if l and (type(l)~='table' or type(l.uid)~='string' or not l.uid:match('^%d+%-%d+$') or not refKey(l.refId) or type(l.cell)~='string') then
-     blocked=true;return
+     blocked=true;invalidLedger=true;return
     end
    end
    state=old

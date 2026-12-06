@@ -194,15 +194,15 @@ end
 local function sendRecord(pid,ref)
  local r=recordStore(ref);if r then r:LoadGeneratedRecords(pid,r.data.generatedRecords,{ref})end
 end
-local function apply(name,receipt,deltas,craftSequence,serviceGrant)
+local function apply(name,receipt,deltas,craftSequence,serviceGrant,eventSerial)
  local pid=pidFor(name);local p=pid and player(pid);if not p then return false end
  local native=capable[pid]==true
- -- Server-authorized Boosty receipts can use stock synchronization even
+ -- Server-authorized rewards can use stock synchronization even
  -- before the auction GUI capability arrives. Trades still require v3.
  if not native and (not serviceGrant or type(p.LoadInventory)~='function' or type(p.LoadEquipment)~='function')then return false end
  if type(p.accountFile)~='string'or p.accountFile:find('[/\\%z]')then return false end
  local custom=p.data.customVariables or{};local receipts=custom.btwAuctionReceipts or{}
- if not craftSequence and receipts[receipt]then return true end
+ if not craftSequence and not eventSerial and receipts[receipt]then return true end
  if dropPending(pid)or syncSeconds(pid)>0 then return false end
  local bucket=math.floor(milliseconds()/1000);local budget=applyBudget[name]
  if not budget or budget.bucket~=bucket then budget={bucket=bucket,n=0};applyBudget[name]=budget end
@@ -245,6 +245,7 @@ local function apply(name,receipt,deltas,craftSequence,serviceGrant)
  budget.n=budget.n+1
  local cv=core.copy(custom)
  if craftSequence then cv.btwCraftReceipt186=craftSequence
+ elseif eventSerial then cv.btwEventRewardSerial=eventSerial
  else cv.btwAuctionReceipts=core.copy(receipts);cv.btwAuctionReceipts[receipt]=true end
  local guard=native and beginSync(p,cv,deltas,inv,false)
  if native and not guard then return false end
@@ -336,6 +337,8 @@ local function snapshot(pid,req,mp,ip,category)
  for i,l in ipairs(v.market)do local t=l.item;emit(pid,req,'M',i,l.id,l.version,t.count,l.price,l.currency,hex(l.owner),hex(t.refId),t.charge,t.enchantmentCharge,hex(t.soul),l.mine and 1 or 0,l.busy and 1 or 0,l.mode or 0,l.endsIn or 0,l.hasBid and 1 or 0,l.myBid and 1 or 0,(l.mode==1 and l.minBid)or 0,l.bidCount or 0,costs116(l))end
  for i,l in ipairs(v.inventory)do local t=l.item;emit(pid,req,'I',i,l.slot,t.count,hex(t.refId),t.charge,t.enchantmentCharge,hex(t.soul),l.blocked and 1 or 0)end
  emit(pid,req,'Z');emit(pid,req,'F',90);clients[pid]={mp=v.marketPage,ip=v.inventoryPage,category=v.category}
+ local c=cache[pid]
+ if c and c.req==req then c.snapshot=clients[pid] end
 end
 local function reset(pid)
  local before=market and market.state.revision
@@ -381,14 +384,26 @@ function A.command(pid,cmd)
  local existing=market.sessions[pid]
  local signature=table.concat(cmd,' ')
  local c=cache[pid]
- if c and c.req==req and c.signature==signature and(op~='hello2'or existing)then for _,line in ipairs(c.lines)do tes3mp.SendMessage(pid,line..'\n',false)end;return end
+ if c and c.req==req and c.signature==signature and(op~='hello2'or existing)then
+  if c.snapshot then
+   -- A cached confirmation belongs to one transaction. Its old inventory
+   -- view may predate an ACK or a seller payout for another lot.
+   local v=c.snapshot;c.lines={}
+   local ok,e=xpcall(function()
+    if c.done then emit(pid,req,'D',c.done)end
+    snapshot(pid,req,v.mp,v.ip,v.category)
+   end,diag.trace)
+   if not ok then diag.log('ERROR','replay.snapshot',tostring(e));err(pid,req,'Не удалось обновить состояние аукциона.')end
+  else for _,line in ipairs(c.lines)do tes3mp.SendMessage(pid,line..'\n',false)end end
+  return
+ end
  if op=='hello'then tes3mp.SendMessage(pid,'Обновите BTWAuction до версии 0.2: сервер использует протокол торгов по времени.\n',false);return end
  if c and c.req==req and c.signature~=signature then tes3mp.SendMessage(pid,'@BA2|'..(existing and existing.nonce or 0)..'|'..req..'|E|'..hex('Номер запроса уже использован для другого действия')..'\n',false);return end
  if op~='hello2'and(not existing or existing.nonce~=nonce)then return end
  if c and existing and op~='hello2'and req<c.req then return end
  cache[pid]={req=req,signature=signature,lines={}}
  local ok,e=xpcall(function()
-  if op=='hello2'then A.ready(pid,{'btwauctionready','2'});local x,msg=market:open(pid);if not x then error(msg)end;snapshot(pid,req,0,0)
+  if op=='hello2'then A.ready(pid,{'btwauctionready','2'},true);local x,msg=market:open(pid);if not x then error(msg)end;snapshot(pid,req,0,0)
   elseif op=='page'then snapshot(pid,req,tonumber(cmd[5]),tonumber(cmd[6]),tonumber(cmd[7]))
   elseif op=='index'then
    local v,msg=market:categoryIndex(pid,tonumber(cmd[5])or 0);if not v then err(pid,req,msg);return end
@@ -418,7 +433,8 @@ function A.command(pid,cmd)
    if syncSeconds(pid)>0 then err(pid,req,'Синхронизация инвентаря; дождитесь подтверждения клиента');return end
    local tx,msg=market:confirm(pid,tonumber(cmd[5]));if not tx then diag.log('INFO','confirm.denied',diag.context(pid,req,op)..' '..tostring(msg));err(pid,req,msg);return end
    diag.log('INFO','confirm.saved',diag.context(pid,req,op)..' tx='..tostring(tx.id))
-   emit(pid,req,'D',hex(tx.id));local v=clients[pid]or{mp=0,ip=0};snapshot(pid,req,v.mp,v.ip)
+   local receipt=hex(tx.id);cache[pid].done=receipt;emit(pid,req,'D',receipt)
+   local v=clients[pid]or{mp=0,ip=0};snapshot(pid,req,v.mp,v.ip)
    -- Other viewers learn immediately that a lot was sold. Their requests and
    -- selected quote still need server-side validation; a display is not a lock.
    for other in pairs(clients)do if other~=pid then emit(other,0,'R',market.state.revision)end end
@@ -442,11 +458,18 @@ function A.OnPlayerAuthentified(_,pid)
 end
 function A.OnPlayerDisconnect(_,pid)reset(pid);forget(pid)end
 function A.OnPlayerCellChange(_,pid)if not canUse(pid)then reset(pid);tes3mp.SendMessage(pid,'@BA2|0|0|X\n',false)end end
-function A.ready(pid,cmd)
+function A.ready(pid,cmd,guiFallback)
  if not market or type(cmd)~='table'or #cmd~=2 or(cmd[2]~='2'and cmd[2]~='3')or not player(pid)then return end
  remember(pid);local now=milliseconds()
- if not readyLast[pid]or now-readyLast[pid]>=1000 then tes3mp.SendMessage(pid,'@BA2|0|0|V|2\n',false);readyLast[pid]=now end
- if capable[pid]then return end;capable[pid]=true;syncProtocol[pid]=tonumber(cmd[2])
+ if guiFallback~=true and (not readyLast[pid]or now-readyLast[pid]>=1000)then tes3mp.SendMessage(pid,'@BA2|0|0|V|2\n',false);readyLast[pid]=now end
+ local protocol=tonumber(cmd[2])
+ if capable[pid]then
+  -- The GUI can open before the native handshake. Upgrade in place so an
+  -- already issued guard can retry without allocating another token.
+  syncProtocol[pid]=math.max(syncProtocol[pid] or 2,protocol)
+  return
+ end
+ capable[pid]=true;syncProtocol[pid]=protocol
  local p=player(pid);syncSeconds(pid)
  if guards[p.accountFile]then
   -- Renew after reconnect so the former connection's late ACK cannot release
@@ -526,6 +549,21 @@ function A.ApplyCraft186(pid,deltas)
  local sequence=cv.btwCraftReceipt186 or 0
  if not core.integer(sequence,0,2147483646)then return false end
  return apply(remember(pid),nil,deltas,sequence+1)
+end
+function A.ApplyEventReward(pid,serial,changes)
+ local name=remember(pid);local p=name and player(pid)
+ if not p or not core.integer(serial,1,9007199254740990)or type(changes)~='table'or #changes<1 or #changes>16 then return false end
+ local cv=p.data.customVariables or {}
+ if serial<=math.max(tonumber(cv.btwEventRewardSerial)or 0,tonumber(p.data.btwWorldBossAwardSerial97)or 0) then return true,true end
+ if synchronizing(pid) then return false end
+ local deltas={}
+ for _,item in ipairs(changes)do
+  if type(item)~='table'or not core.integer(item.count,1,2147483647)then return false end
+  local identity=core.item(item)
+  if not identity then return false end
+  deltas[#deltas+1]={item=identity,count=item.count}
+ end
+ return apply(name,nil,deltas,nil,true,serial),false
 end
 -- RC86: reuse the existing durable receipt + native inventory SET/ACK fence.
 -- The target is always the authenticated PID, never a supplied character name.

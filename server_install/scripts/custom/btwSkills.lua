@@ -918,7 +918,9 @@ local function spellforgeDerived(pid,p)
         sf.spread=math.min(40,(level[1] or 0)*4)
         sf.ricochet=spellforgeTier3(level[3] or 0);sf.split=spellforgeTier3(level[4] or 0);sf.chain=spellforgeTier3(level[5] or 0)
         sf.dropTop=(level[6] or 0)>0 and 1 or 0;sf.homing=(level[7] or 0)>=HOMING_RANK127 and 1 or 0;sf.speed=math.min(300,100+(level[8] or 0)*20)
-        sf.projectiles=math.min(6,1+math.floor((level[9] or 0)/2));sf.maxProjectiles=sf.projectiles;sf.learned=level[9] or 0
+        local volley=level[9] or 0
+        sf.projectiles=volley==0 and 1 or math.max(2,math.min(6,1+math.floor(volley/2)))
+        sf.maxProjectiles=sf.projectiles;sf.learned=volley
     elseif currentClass==8 then
         local knives=level[7] or 0
         local pair=(level[21] or 0)>=5

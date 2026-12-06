@@ -3096,8 +3096,8 @@ return {
 "Скорость полёта +180%",
 "Скорость полёта +200%"
 }},
-{name="Залп",effect=0,magnitude=0,arg=-1,duration=0,cooldown=0,active=false,mechanicOnly=true,maxLevel=10,levelStep=0,bookCast=false,description="Увеличивает залп. Каждый снаряд расходует боеприпас.",id="btw_skill_7_9",castId="btw_cast_7_9",rankText={
-"Снарядов: 1",
+{name="Залп",effect=0,magnitude=0,arg=-1,duration=0,cooldown=0,active=false,mechanicOnly=true,maxLevel=10,levelStep=0,bookCast=false,description="Увеличивает залп из лука и арбалета с I ранга. Каждый снаряд расходует боеприпас.",id="btw_skill_7_9",castId="btw_cast_7_9",rankText={
+"Снарядов: 2",
 "Снарядов: 2",
 "Снарядов: 2",
 "Снарядов: 3",

@@ -2,7 +2,7 @@
 -- Полная переработка логики:
 --  * все интервалы вынесены в константы;
 --  * каждое событие имеет гарантированное завершение (success / timeout);
---  * награда выдаётся при любом исходе (×N за победу, ×3 за участие при таймауте);
+--  * единая выплата участникам по завершении события;
 --  * nil-safe на всех уровнях;
 --  * эксклюзивность rat / nebula / crystal / pvp.
 local tes3mp=setmetatable({LogMessage=function()end},{__index=tes3mp})
@@ -52,6 +52,7 @@ local nebulaKingBossUID   = nil
 local nebulaKingQuoteTimer= nil
 local pvpLeaderboard      = {}
 local pvpLastDamageTime   = 0
+local waveActors          = {}
 
 -- =====================================================================
 --  ТОЧКИ И КОНСТАНТЫ КАРТ
@@ -164,7 +165,7 @@ end
 function CombinedEvents:BroadcastChat(message)
     for pid, player in pairs(Players) do
         if player and player:IsLoggedIn() then
-            tes3mp.SendMessage(pid, message.."\n", false)
+            pcall(tes3mp.SendMessage,pid,message.."\n",false)
         end
     end
 end
@@ -179,6 +180,22 @@ local function isPlayerInNebulaCell(pid)  return isPlayerInCell(pid, NEBULA_CELL
 local function isPlayerInCrystalCell(pid) return isPlayerInCell(pid, CRYSTAL_CELL) end
 local function isPlayerInPvPCell(pid)     return isPlayerInCell(pid, PVP_CELL) end
 local function isPlayerInColoredRooms(pid) return isPlayerInCell(pid, COLORED_ROOMS_CELL) end
+local function rememberPvP(pid)
+    if not pvpEventActive or not isPlayerInPvPCell(pid) then return end
+    local p=Players[pid]
+    local key=worldBoss97.RecipientKey(p)
+    if not key then return end
+    if not pvpLeaderboard[key] then pvpLeaderboard[key]={name=p.accountName or key,kills=0} end
+    return pvpLeaderboard[key]
+end
+local function queueCellRewards(cell)
+    local recipients={}
+    for pid,p in pairs(Players) do
+        local key=worldBoss97.RecipientKey(p)
+        if key and isPlayerInCell(pid,cell) then recipients[key]=true end
+    end
+    worldBoss97.QueueEventRewards(recipients)
+end
 local function playerInCell(cell)
     for pid, p in pairs(Players) do
         if p and p:IsLoggedIn() and tes3mp.GetCell(pid) == cell then return pid end
@@ -240,7 +257,40 @@ local function saveBossReward(player)
     return player:QuicksaveToDrive()
 end
 
-local function GrantBossReward(pid, multiplier, silent, worldSerial)
+local function applyInventoryReward(pid, player, inventory, changes, worldSerial)
+    local oldInventory = player.data.inventory
+    local oldSerial = player.data.btwWorldBossAwardSerial97
+    player.data.inventory = inventory
+    if worldSerial then player.data.btwWorldBossAwardSerial97 = worldSerial end
+    local saved, saveResult = pcall(saveBossReward, player)
+    if not saved or saveResult == false then
+        player.data.inventory = oldInventory
+        player.data.btwWorldBossAwardSerial97 = oldSerial
+        logBossRewardError(pid, "save", saveResult)
+        return false
+    end
+
+    local sent, sendResult = pcall(player.LoadItemChanges, player, changes, enumerations.inventory.ADD)
+    if not sent or sendResult == false then
+        logBossRewardError(pid, "inventory changes", sendResult)
+        local ok, result = pcall(player.LoadInventory, player)
+        if not ok or result == false then
+            logBossRewardError(pid, "inventory sync", result)
+            return false
+        end
+    end
+    return true
+end
+
+local eventReward = {
+    { refId="gold_001", count=50000, name="Дрейков" },
+    { refId="clas_pieces", count=10, name="Обрывков двемеров" },
+    { refId="w_wave_orb", count=10, name="Золотых сфер" },
+    { refId="arm_orb", count=10, name="Кристаллов магии" },
+    { refId="aaa_nerevar_fallen_39_2", count=10, name="Сфер испытаний" },
+}
+
+local function GrantEventReward(pid, silent, worldSerial)
     local player = Players[pid]
     if not player or not player:IsLoggedIn() then return end
     local oldSerial = player.data.btwWorldBossAwardSerial97
@@ -256,58 +306,98 @@ local function GrantBossReward(pid, multiplier, silent, worldSerial)
         return {}
     end
     local obtained, changes = {}, {}
-    local oldInventory = player.data.inventory
-    local inventory = tableHelper.deepCopy(oldInventory or {})
-    local names = {
-        ["gold_001"]="Дрейков", ["clas_pieces"]="Обрывков двемеров",
-        ["w_wave_orb"]="Золотых сфер", ["arm_orb"]="Кристалл магии",
-        ["aaa_nerevar_fallen_39_2"]="Сфер испытаний",
-    }
-    local drops = {
-        { id="gold_001",                baseMin=10, baseMax=100, chance=100 },
-        { id="clas_pieces",             baseMin=1,  baseMax=2,   chance=100 },
-        { id="w_wave_orb",              baseMin=1,  baseMax=1,   chance=100 },
-        { id="aaa_nerevar_fallen_39_2", baseMin=1,  baseMax=1,   chance=100 },
-        { id="arm_orb",                 baseMin=1,  baseMax=1,   chance=100 },
-    }
-    for _, c in ipairs(drops) do
-        local chance = c.id ~= "gold_001" and math.min(95, 100) or 100
-        if math.random(100) <= chance then
-            local amount = math.random(c.baseMin, c.baseMax) * multiplier
-            local ok, err = pcall(inventoryHelper.addItem, inventory, c.id, amount)
-            if not ok or err == false then
-                logBossRewardError(pid, "inventory update", err)
-                return
-            end
-            changes[#changes + 1] = { refId=c.id, count=amount, charge=-1, enchantmentCharge=-1, soul="" }
-            obtained[#obtained + 1] = amount.." "..(names[c.id] or c.id)
-        end
+    for _,item in ipairs(eventReward) do
+        changes[#changes+1] = { refId=item.refId, count=item.count, charge=-1, enchantmentCharge=-1, soul="" }
+        obtained[#obtained+1] = item.count .. " " .. item.name
     end
-
-    player.data.inventory = inventory
-    if worldSerial then player.data.btwWorldBossAwardSerial97 = worldSerial end
-    local saved, saveResult = pcall(saveBossReward, player)
-    if not saved or saveResult == false then
-        player.data.inventory = oldInventory
-        player.data.btwWorldBossAwardSerial97 = oldSerial
-        logBossRewardError(pid, "save", saveResult)
-        return
+    local auction=package.loaded['custom.btwAuction'] or rawget(_G,'BTWAuction')
+    if worldSerial and type(auction)=='table' and type(auction.ApplyEventReward)=='function' then
+        local saved,already=auction.ApplyEventReward(pid,worldSerial,changes)
+        if not saved then return end
+        if already then return {} end
+        if not silent then pcall(tes3mp.PlaySpeech, pid, "levelup.wav") end
+        return obtained
     end
-
-    local sent, sendResult = pcall(player.LoadItemChanges, player, changes, enumerations.inventory.ADD)
-    if not sent or sendResult == false then
-        logBossRewardError(pid, "inventory changes", sendResult)
-        local ok, result = pcall(player.LoadInventory, player)
-        if not ok or result == false then
-            logBossRewardError(pid, "inventory sync", result)
+    local inventory = tableHelper.deepCopy(player.data.inventory or {})
+    for _, item in ipairs(eventReward) do
+        local ok, err = pcall(inventoryHelper.addItem, inventory, item.refId, item.count, -1, -1, "")
+        if not ok or err == false then
+            logBossRewardError(pid, "inventory update", err)
             return
         end
     end
+
+    if not applyInventoryReward(pid, player, inventory, changes, worldSerial) then return end
     if not silent then pcall(tes3mp.PlaySpeech, pid, "levelup.wav") end
     return obtained
 end
 
-worldBoss97.Install(GrantBossReward,
+local function grantWaveSpheres(pid, player, count)
+    local item = {refId="w_wave_orb", count=count, charge=-1, enchantmentCharge=-1, soul=""}
+    local inventory = tableHelper.deepCopy(player.data.inventory or {})
+    local ok, result = pcall(inventoryHelper.addItem, inventory, item.refId, count, -1, -1, "")
+    if not ok or result == false then
+        logBossRewardError(pid, "wave inventory update", result)
+        return
+    end
+    if applyInventoryReward(pid, player, inventory, {item}) then
+        pcall(tes3mp.MessageBox, pid, -1, "Золотые сферы: +" .. count)
+    end
+end
+
+local function readWaveDeathPositions(cellDescription, deaths)
+    if not tes3mp.ReadCellActorList or not tes3mp.ReadReceivedActorList then return end
+    -- ActorDeath carries no position. Read the authority's cache once per packet.
+    pcall(function()
+        tes3mp.ReadCellActorList(cellDescription)
+        for index = 0, tes3mp.GetActorListSize() - 1 do
+            local uid = tes3mp.GetActorRefNum(index) .. "-" .. tes3mp.GetActorMpNum(index)
+            if deaths[uid] ~= nil and tes3mp.DoesActorHavePosition(index) then
+                deaths[uid] = {
+                    posX=tes3mp.GetActorPosX(index), posY=tes3mp.GetActorPosY(index), posZ=tes3mp.GetActorPosZ(index)
+                }
+            end
+        end
+    end)
+    tes3mp.ReadReceivedActorList()
+end
+
+local function rewardWaveDeaths(cellDescription, actors)
+    local cell = LoadedCells[cellDescription]
+    if not cell or not cell.data or not cell.data.objectData then return end
+    local deaths = {}
+    for uid, actor in pairs(actors) do
+        local object = cell.data.objectData[uid]
+        if waveActors[uid] == cellDescription and object and not object.summon
+            and object.refId:lower() == (actor.refId or ""):lower() then
+            -- A repeated death notification must not award a second sphere.
+            waveActors[uid] = nil
+            deaths[uid] = object.location or false
+        end
+    end
+    if not next(deaths) then return end
+    readWaveDeathPositions(cellDescription, deaths)
+
+    for pid, player in pairs(Players) do
+        if isPlayerInCell(pid, cellDescription) then
+            local x, y, z = tes3mp.GetPosX(pid), tes3mp.GetPosY(pid), tes3mp.GetPosZ(pid)
+            if x and y and z then
+                local count, bonus = 0, getSphereDropBonus(pid)
+                for _, location in pairs(deaths) do
+                    if location and location.posX and location.posY and location.posZ
+                        and (x-location.posX)^2 + (y-location.posY)^2 + (z-location.posZ)^2 <= 2000^2 then
+                        count = count + 1
+                        if bonus > 0 and math.random(100) <= bonus then count = count + 1 end
+                    end
+                end
+                if count > 0 then grantWaveSpheres(pid, player, count) end
+            end
+        end
+    end
+end
+
+-- The existing world-boss queue still passes the legacy multiplier.
+worldBoss97.Install(function(pid, _, silent, serial) return GrantEventReward(pid, silent, serial) end,
     function(text) CombinedEvents:BroadcastChat(text) end,
     function() DailyPvEAnnounce() end)
 
@@ -319,6 +409,15 @@ local function objectAlive(cell, uid)
     if not od then return false end
     local hp = od.stats and od.stats.healthCurrent
     return hp == nil or hp > 0
+end
+
+local function bossDeathRecorded(cellDescription, uid)
+    local cell = uid and LoadedCells[cellDescription]
+    local object = cell and cell.data and cell.data.objectData and cell.data.objectData[uid]
+    if not object then return false end
+    local deathState = object.deathState
+    return (type(deathState) == "number" and deathState >= 0 and deathState <= 4294967295 and
+        deathState == math.floor(deathState)) or not objectAlive(cell, uid)
 end
 
 -- =====================================================================
@@ -339,6 +438,7 @@ local function spawnHarpies(refId, count, healthBonus)
         local ok, uid = pcall(logicHandler.CreateObjectAtLocation, COLORED_ROOMS_CELL, loc,
             { refId=refId, count=1, charge=-1, enchantmentCharge=-1, soul=-1 }, "spawn")
         if ok and uid and cell.data.objectData[uid] then
+            waveActors[uid] = COLORED_ROOMS_CELL
             if healthBonus > 0 then
                 local base = cell.data.objectData[uid].stats and cell.data.objectData[uid].stats.healthBase or 50
                 cell.data.objectData[uid].stats = { healthCurrent=base+healthBonus, healthBase=base+healthBonus }
@@ -394,6 +494,7 @@ end
 local function finishRatEvent(success)
     if not ratEventActive then return end
     ratEventActive = false
+    waveActors = {}
     cancelEventTimers97("rat")
     if meridiaQuoteTimer then meridiaQuoteTimer = nil end
 
@@ -403,26 +504,15 @@ local function finishRatEvent(success)
         meridiaUID = nil
     end
 
+    queueCellRewards(COLORED_ROOMS_CELL)
     if success then
         for pid, p in pairs(Players) do
             if p and p:IsLoggedIn() and isPlayerInColoredRooms(pid) then
                 pcall(tes3mp.PlaySpeech, pid, meridiaDeathQuotes[math.random(#meridiaDeathQuotes)])
-                local r = GrantBossReward(pid, 10)
-                if r and #r > 0 then
-                    pcall(tes3mp.MessageBox, pid, -1, "Вы победили Меридию!\n"..table.concat(r, "\n"))
-                end
             end
         end
         CombinedEvents:BroadcastChat(color.Gold.."[Ивент] Сражение в цветных комнатах завершено!")
     else
-        for pid, p in pairs(Players) do
-            if p and p:IsLoggedIn() and isPlayerInColoredRooms(pid) then
-                local r = GrantBossReward(pid, 3, true)
-                if r and #r > 0 then
-                    pcall(tes3mp.MessageBox, pid, -1, "Время вышло. Награда за участие:\n"..table.concat(r, "\n"))
-                end
-            end
-        end
         CombinedEvents:BroadcastChat(color.Red.."[Ивент] Меридия не была повержена за отведённое время.")
     end
 
@@ -437,7 +527,7 @@ local function finishRatEvent(success)
     worldBoss97.EventEnd("rat")
 end
 
-function RatEventEnd()  finishRatEvent(false)  end  -- по таймауту
+function RatEventEnd() finishRatEvent(bossDeathRecorded(COLORED_ROOMS_CELL, meridiaUID)) end
 
 -- =====================================================================
 --  САД ГРЁЗ (nebula)
@@ -467,8 +557,9 @@ local function startNebulaWave(n)
             posY = NEBULA_WAVE_SPAWN.posY + math.random(-200,200),
             posZ = NEBULA_WAVE_SPAWN.posZ, rotX=0, rotY=0, rotZ=0,
         }
-        pcall(logicHandler.CreateObjectAtLocation, NEBULA_CELL, loc,
+        local ok, uid = pcall(logicHandler.CreateObjectAtLocation, NEBULA_CELL, loc,
             { refId=pool[math.random(#pool)], count=1, charge=-1, enchantmentCharge=-1, soul=-1 }, "spawn")
+        if ok and uid then waveActors[uid] = NEBULA_CELL end
     end
     pcall(cell.QuicksaveToDrive, cell)
     CombinedEvents:BroadcastChat(string.format("[Сад Грёз] Волна %d из %d!", n, NEBULA_WAVE_COUNT))
@@ -551,6 +642,7 @@ end
 local function finishNebulaEvent(success)
     if not nebulaEventActive then return end
     nebulaEventActive = false
+    waveActors = {}
     cancelEventTimers97("nebula")
     if nebulaKingQuoteTimer then nebulaKingQuoteTimer = nil end
 
@@ -564,26 +656,15 @@ local function finishNebulaEvent(success)
     end
     removeObjectByRefId(NEBULA_CELL, NEBULA_KING_STATIC_ID)
 
+    queueCellRewards(NEBULA_CELL)
     if success then
         for pid, p in pairs(Players) do
             if p and p:IsLoggedIn() and isPlayerInNebulaCell(pid) then
                 pcall(tes3mp.PlaySpeech, pid, skeletonDeathQuotes[math.random(#skeletonDeathQuotes)])
-                local r = GrantBossReward(pid, 10, true)
-                if r and #r > 0 then
-                    pcall(tes3mp.MessageBox, pid, -1, "Вы победили Короля Скелетов!\n"..table.concat(r, "\n"))
-                end
             end
         end
         CombinedEvents:BroadcastChat(color.Gold.."[Сад Грёз] Король Скелетов повержен!")
     else
-        for pid, p in pairs(Players) do
-            if p and p:IsLoggedIn() and isPlayerInNebulaCell(pid) then
-                local r = GrantBossReward(pid, 3, true)
-                if r and #r > 0 then
-                    pcall(tes3mp.MessageBox, pid, -1, "Время вышло. Награда за участие:\n"..table.concat(r, "\n"))
-                end
-            end
-        end
         CombinedEvents:BroadcastChat(color.Red.."[Сад Грёз] Король не был повержен за отведённое время.")
     end
 
@@ -597,7 +678,7 @@ local function finishNebulaEvent(success)
     worldBoss97.EventEnd("nebula")
 end
 
-function NebulaEventEnd() finishNebulaEvent(false) end  -- таймаут
+function NebulaEventEnd() finishNebulaEvent(bossDeathRecorded(NEBULA_CELL, nebulaKingBossUID)) end
 
 -- =====================================================================
 --  ЗАЩИТА КРИСТАЛЛА (crystal)
@@ -709,6 +790,7 @@ local function spawnCrystalWave(wave)
         local ok, uid = pcall(logicHandler.CreateObjectAtLocation, CRYSTAL_CELL, loc,
             { refId="instance_Ogre", count=1, charge=-1, enchantmentCharge=-1, soul=-1 }, "spawn")
         if ok and uid then
+            waveActors[uid] = CRYSTAL_CELL
             if cell.data.objectData[uid] then
                 local base = cell.data.objectData[uid].stats and cell.data.objectData[uid].stats.healthBase or 100
                 local bonus = wave * 500
@@ -750,22 +832,18 @@ end
 
 function CrystalEventTimeout()
     if not crystalEventActive then return end
-    -- последний шанс: если босс мёртв, но OnActorDeath не сработал
-    local cell = LoadedCells[CRYSTAL_CELL]
-    if crystalBossUID and cell and cell.data and cell.data.objectData and not objectAlive(cell, crystalBossUID) then
-        finishCrystalEvent(true)
-        return
-    end
-    finishCrystalEvent(false)
+    finishCrystalEvent(bossDeathRecorded(CRYSTAL_CELL, crystalBossUID))
 end
 
 function finishCrystalEvent(success)
     if not crystalEventActive then return end
     cancelEventTimers97("crystal")
     crystalEventActive  = false
+    waveActors = {}
     crystalEventPhase   = 0
     crystalPendingSpawn = false
 
+    queueCellRewards(CRYSTAL_CELL)
     if success then
         local bestPid, bestScore = nil, -1
         for pid, data in pairs(crystalParticipants) do
@@ -780,26 +858,12 @@ function finishCrystalEvent(success)
         end
         for pid, p in pairs(Players) do
             if p and p:IsLoggedIn() and isPlayerInCrystalCell(pid) then
-                GrantBossReward(pid, 3)
-                if pid == bestPid then
-                    pcall(inventoryHelper.addItem, p.data.inventory, "w_wave_orb", 5, -1, -1, "")
-                    pcall(p.LoadItemChanges, p, {{ refId="w_wave_orb", count=5, charge=-1 }}, enumerations.inventory.ADD)
-                    pcall(tes3mp.MessageBox, pid, -1, "Вы лучший защитник! Дополнительная награда: 5 золотых сфер.")
-                end
                 local s = crystalParticipants[pid] and crystalParticipants[pid].score or 0
-                pcall(tes3mp.MessageBox, pid, -1, string.format("Ваш счёт: %d очков.", s))
+                tes3mp.SendMessage(pid,string.format("Ваш счёт: %d очков.\n",s),false)
             end
         end
     else
         CombinedEvents:BroadcastChat(color.Red.."[Ивент] Кристалл разрушен или время вышло.")
-        for pid, p in pairs(Players) do
-            if p and p:IsLoggedIn() and isPlayerInCrystalCell(pid) then
-                local r = GrantBossReward(pid, 1, true)
-                if r and #r > 0 then
-                    pcall(tes3mp.MessageBox, pid, -1, "Награда за участие:\n"..table.concat(r, "\n"))
-                end
-            end
-        end
     end
 
     -- убрать босса, если жив
@@ -815,6 +879,7 @@ end
 local function startCrystalEvent()
     if anyPvEActive() then return false, "active" end
     worldBoss97.EventStart("crystal")
+    waveActors = {}
     crystalEventActive  = true
     crystalEventPhase   = 1
     crystalPendingSpawn = false
@@ -871,6 +936,7 @@ local function startPvPEvent()
     pvpLastDamageTime = os.time()
     CombinedEvents:BroadcastChat("[Арена] PvP-событие началось! Длится 20 минут.")
     for pid, p in pairs(Players) do
+        rememberPvP(pid)
         if p and p:IsLoggedIn() and not isPlayerInPvPCell(pid) then
             pcall(tes3mp.CustomMessageBox, pid, -3, "PvP-Арена начинается! Телепортироваться?", "Да;Нет")
         end
@@ -880,41 +946,24 @@ local function startPvPEvent()
 end
 
 local function finishPvPEvent()
+    for pid in pairs(Players) do rememberPvP(pid) end
     pvpEventActive = false
     CombinedEvents:BroadcastChat("[Арена] Событие завершено! Подведение итогов...")
-
-    local sorted = {}
-    for pid, kills in pairs(pvpLeaderboard) do
-        local p = Players[pid]
-        if p and p:IsLoggedIn() then sorted[#sorted+1] = { pid=pid, kills=kills } end
-    end
-    if #sorted == 0 then CombinedEvents:BroadcastChat("[Арена] Не было участников."); return end
-    table.sort(sorted, function(a, b) return a.kills > b.kills end)
-
-    for i = 1, math.min(3, #sorted) do
-        local name = Players[sorted[i].pid] and Players[sorted[i].pid].accountName or "?"
-        CombinedEvents:BroadcastChat(color.Gold..string.format("[Топ-%d] %s — %d убийств", i, name, sorted[i].kills))
-    end
-    local leaderPid = sorted[1].pid
-
-    for pid, p in pairs(Players) do
-        if p and p:IsLoggedIn() and pvpLeaderboard[pid] then
-            local isLeader = (pid == leaderPid)
-            local items = isLeader
-                and { {refId="w_wave_orb",count=5}, {refId="aaa_nerevar_fallen_39_2",count=5}, {refId="clas_pieces",count=25} }
-                or  { {refId="w_wave_orb",count=1}, {refId="aaa_nerevar_fallen_39_2",count=1}, {refId="clas_pieces",count=5} }
-            for _, it in ipairs(items) do
-                pcall(inventoryHelper.addItem, p.data.inventory, it.refId, it.count, -1, -1, "")
-                pcall(p.LoadItemChanges, p,
-                    {{ refId=it.refId, count=it.count, charge=-1, enchantmentCharge=-1, soul="" }},
-                    enumerations.inventory.ADD)
-            end
-            tes3mp.SendMessage(pid,
-                isLeader and "Вы победили на арене!\n" or "Вы получаете награду за участие в арене.\n",
-                false)
+    local recipients,leader,leaderKey={}
+    for key,entry in pairs(pvpLeaderboard) do
+        recipients[key]=true
+        if not leader or entry.kills>leader.kills or (entry.kills==leader.kills and key<leaderKey) then
+            leader,leaderKey=entry,key
         end
     end
     pvpLeaderboard = {}
+    if not leader then CombinedEvents:BroadcastChat("[Арена] Не было участников.");return end
+    if leader.kills>0 then
+        CombinedEvents:BroadcastChat(color.Gold..string.format("[Арена] Лучший игрок: %s — %d убийств",leader.name,leader.kills))
+    else
+        CombinedEvents:BroadcastChat("[Арена] Раунд завершился без убийств.")
+    end
+    worldBoss97.QueueEventRewards(recipients)
 end
 
 function PvPDisapprovalCheck()
@@ -962,6 +1011,7 @@ function RatAttackStart()
         return
     end
     worldBoss97.EventStart("rat")
+    waveActors = {}
     ratEventActive = true
     meridiaUID = nil
     CombinedEvents:BroadcastChat("[Ивент] Сражение началось!")
@@ -987,6 +1037,7 @@ function NebulaEventAnnounce1()
         return
     end
     worldBoss97.EventStart("nebula")
+    waveActors = {}
     CombinedEvents:BroadcastChat("[Ивент] Сад Грёз начинается! Нажмите 'Участвовать', чтобы телепортироваться.")
     nebulaEventActive = true
     for pid, p in pairs(Players) do
@@ -1002,15 +1053,12 @@ end
 --  СМЕРТЬ АКТОРОВ (единый обработчик)
 -- =====================================================================
 customEventHooks.registerHandler("OnActorDeath", function(eventStatus, pid, cellDescription, actors)
+    if eventStatus and (eventStatus.validDefaultHandler == false or eventStatus.validCustomHandlers == false) then return end
     local ok, err = pcall(function()
-        -- Мировой босс (fallback detection)
-        if worldBoss97.GetLiveBoss then
-            local wb = worldBoss97.GetLiveBoss()
-            if wb then
-                for uid in pairs(actors) do
-                    if uid == wb.uid then worldBoss97.ForceDefeat(); break end
-                end
-            end
+        if (ratEventActive and cellDescription == COLORED_ROOMS_CELL)
+            or (nebulaEventActive and cellDescription == NEBULA_CELL)
+            or (crystalEventActive and cellDescription == CRYSTAL_CELL) then
+            rewardWaveDeaths(cellDescription, actors)
         end
 
         -- Цветные Комнаты
@@ -1020,27 +1068,6 @@ customEventHooks.registerHandler("OnActorDeath", function(eventStatus, pid, cell
                 if uid == meridiaUID then
                     isMeridiaKilled = true
                 elseif (actor.refId or ""):lower():sub(1, 7) == "w_tier_" then
-                    -- дроп сфер убийце-игроку рядом
-                    local cell = LoadedCells[cellDescription]
-                    local od = cell and cell.data and cell.data.objectData and cell.data.objectData[uid]
-                    local dx0 = od and od.location and od.location.posX or 0
-                    local dy0 = od and od.location and od.location.posY or 0
-                    local dz0 = od and od.location and od.location.posZ or 0
-                    local killerPid = actor.killer and actor.killer.pid
-                    if killerPid and isPlayerInColoredRooms(killerPid) then
-                        local px, py, pz = tes3mp.GetPosX(killerPid), tes3mp.GetPosY(killerPid), tes3mp.GetPosZ(killerPid)
-                        if px then
-                            local d2 = (px-dx0)^2 + (py-dy0)^2 + (pz-dz0)^2
-                            if d2 <= 2000^2 and math.random(100) <= 25 + getSphereDropBonus(killerPid) then
-                                local p = Players[killerPid]
-                                if p then
-                                    pcall(inventoryHelper.addItem, p.data.inventory, "w_wave_orb", 1, -1, -1, "")
-                                    pcall(p.LoadItemChanges, p, {{ refId="w_wave_orb", count=1, charge=-1 }}, enumerations.inventory.ADD)
-                                    pcall(tes3mp.MessageBox, killerPid, -1, "Вы получаете золотую сферу!")
-                                end
-                            end
-                        end
-                    end
                     safeDeleteObject(cellDescription, uid)
                 end
             end
@@ -1049,93 +1076,42 @@ customEventHooks.registerHandler("OnActorDeath", function(eventStatus, pid, cell
 
         -- Сад Грёз
         if nebulaEventActive and cellDescription == NEBULA_CELL then
-            for uid, actor in pairs(actors) do
-                if nebulaKingBossUID and uid == nebulaKingBossUID then
-                    safeDeleteObject(cellDescription, uid)
-                    finishNebulaEvent(true)
-                    return
-                end
-                local cell = LoadedCells[cellDescription]
-                local od = cell and cell.data and cell.data.objectData and cell.data.objectData[uid]
-                if not (od and od.summon) then
-                    local killerPid = actor.killer and actor.killer.pid
-                    if killerPid and isPlayerInNebulaCell(killerPid) then
-                        local px, py, pz = tes3mp.GetPosX(killerPid), tes3mp.GetPosY(killerPid), tes3mp.GetPosZ(killerPid)
-                        local dx0 = od and od.location and od.location.posX or 0
-                        local dy0 = od and od.location and od.location.posY or 0
-                        local dz0 = od and od.location and od.location.posZ or 0
-                        if px then
-                            local d2 = (px-dx0)^2 + (py-dy0)^2 + (pz-dz0)^2
-                            if d2 <= 2000^2 and math.random(100) <= 25 + getSphereDropBonus(killerPid) then
-                                local p = Players[killerPid]
-                                if p then
-                                    pcall(inventoryHelper.addItem, p.data.inventory, "w_wave_orb", 1, -1, -1, "")
-                                    pcall(p.LoadItemChanges, p, {{ refId="w_wave_orb", count=1, charge=-1 }}, enumerations.inventory.ADD)
-                                    pcall(tes3mp.MessageBox, killerPid, -1, "Вы получаете золотую сферу!")
-                                end
-                            end
-                        end
-                    end
-                end
-                safeDeleteObject(cellDescription, uid)
+            local bossKilled = nebulaKingBossUID and actors[nebulaKingBossUID]
+            for uid in pairs(actors) do
+                if uid ~= nebulaKingBossUID then safeDeleteObject(cellDescription, uid) end
             end
+            if bossKilled then finishNebulaEvent(true) end
         end
 
         -- Защита кристалла
         if crystalEventActive and cellDescription == CRYSTAL_CELL then
+            local bossKilled = crystalBossUID ~= nil and actors[crystalBossUID] ~= nil
+            local crystalLost = crystalObjectUID ~= nil and actors[crystalObjectUID] ~= nil
             for uid, actor in pairs(actors) do
-                if uid == crystalObjectUID then
-                    safeDeleteObject(cellDescription, uid)
-                    finishCrystalEvent(false)
-                    return
-                end
-                if uid == crystalBossUID then
-                    safeDeleteObject(cellDescription, uid)
-                    finishCrystalEvent(true)
-                    return
-                end
-                local killerPid = actor.killer and actor.killer.pid
-                if not killerPid and actor.killer and actor.killer.uniqueIndex then
-                    local cell = LoadedCells[cellDescription]
-                    local ko = cell and cell.data and cell.data.objectData and cell.data.objectData[actor.killer.uniqueIndex]
-                    if ko and ko.summon and ko.summon.summoner and ko.summon.summoner.playerName then
-                        local op = logicHandler.GetPlayerByName(ko.summon.summoner.playerName)
-                        if op and op.pid then killerPid = op.pid end
-                    end
-                end
-                if killerPid and isPlayerInCrystalCell(killerPid) then
-                    crystalParticipants[killerPid] = crystalParticipants[killerPid] or { score=0, dead=false }
-                    if not crystalParticipants[killerPid].dead then
-                        crystalParticipants[killerPid].score = crystalParticipants[killerPid].score + 1
-                        pcall(tes3mp.MessageBox, killerPid, -1,
-                            string.format("Вы получаете очко! Ваш счёт: %d", crystalParticipants[killerPid].score))
-                    end
-                end
-                safeDeleteObject(cellDescription, uid)
-            end
-        end
-
-        -- PvP арена
-        if pvpEventActive and cellDescription == PVP_CELL then
-            for uid, actor in pairs(actors) do
-                local cell = LoadedCells[cellDescription]
-                local od = cell and cell.data and cell.data.objectData and cell.data.objectData[uid]
-                if not (od and od.summon) and actor.killer and actor.killer.pid and actor.killer.pid ~= uid then
-                    local kp = actor.killer.pid
-                    pvpLeaderboard[kp] = (pvpLeaderboard[kp] or 0) + 1
-                    local kn = Players[kp] and Players[kp].accountName or "?"
-                    local vn = Players[uid] and Players[uid].accountName or "?"
-                    for pid2, p2 in pairs(Players) do
-                        if p2 and p2:IsLoggedIn() and isPlayerInPvPCell(pid2) then
-                            tes3mp.SendMessage(pid2,
-                                color.Yellow..string.format("[Арена] %s убил %s! У %s теперь %d убийств.", kn, vn, kn, pvpLeaderboard[kp]).."\n",
-                                false)
-                            pcall(tes3mp.PlaySpeech, pid2, pvpDeathSounds[math.random(#pvpDeathSounds)])
+                if uid ~= crystalObjectUID and uid ~= crystalBossUID then
+                    local killerPid = actor.killer and actor.killer.pid
+                    if not killerPid and actor.killer and actor.killer.uniqueIndex then
+                        local cell = LoadedCells[cellDescription]
+                        local ko = cell and cell.data and cell.data.objectData and cell.data.objectData[actor.killer.uniqueIndex]
+                        if ko and ko.summon and ko.summon.summoner and ko.summon.summoner.playerName then
+                            local op = logicHandler.GetPlayerByName(ko.summon.summoner.playerName)
+                            if op and op.pid then killerPid = op.pid end
                         end
                     end
+                    if killerPid and isPlayerInCrystalCell(killerPid) then
+                        crystalParticipants[killerPid] = crystalParticipants[killerPid] or { score=0, dead=false }
+                        if not crystalParticipants[killerPid].dead then
+                            crystalParticipants[killerPid].score = crystalParticipants[killerPid].score + 1
+                            pcall(tes3mp.MessageBox, killerPid, -1,
+                                string.format("Вы получаете очко! Ваш счёт: %d", crystalParticipants[killerPid].score))
+                        end
+                    end
+                    safeDeleteObject(cellDescription, uid)
                 end
             end
+            if bossKilled or crystalLost then finishCrystalEvent(bossKilled) end
         end
+
     end)
     if not ok then tes3mp.LogAppend(enumerations.log.ERROR, "[CombinedEvents] OnActorDeath: "..tostring(err)) end
 end)
@@ -1153,14 +1129,28 @@ customEventHooks.registerHandler("OnPlayerDeath", function(_, pid)
     end
     if pvpEventActive and isPlayerInPvPCell(pid) then
         pcall(tes3mp.PlaySpeech, pid, pvpDeathSounds[math.random(#pvpDeathSounds)])
+        local victim=rememberPvP(pid)
         local kp = tes3mp.GetPlayerKillerPid(pid)
-        if kp and kp ~= pid then pvpLeaderboard[kp] = (pvpLeaderboard[kp] or 0) + 1 end
+        local killer=kp and kp~=pid and rememberPvP(kp)
+        if killer and victim then
+            killer.kills=killer.kills+1
+            local text=color.Yellow..string.format("[Арена] %s убил %s! У %s теперь %d убийств.\n",killer.name,victim.name,killer.name,killer.kills)
+            for viewer in pairs(Players) do
+                if isPlayerInPvPCell(viewer) then pcall(tes3mp.SendMessage,viewer,text,false) end
+            end
+        end
         tes3mp.SetCell(pid, PVP_CELL); tes3mp.SendCell(pid)
     end
     if crystalEventActive and isPlayerInCrystalCell(pid) then
         if crystalParticipants[pid] then crystalParticipants[pid].dead = true end
     end
 end)
+
+for _,event in ipairs({"OnPlayerCellChange","OnPlayerFinishLogin","OnPlayerEndCharGen"}) do
+    customEventHooks.registerHandler(event,function(status,pid)
+        if not status or status.validDefaultHandler~=false then rememberPvP(pid) end
+    end)
+end
 
 -- =====================================================================
 --  ДНЕВНОЕ PvE
@@ -1260,7 +1250,7 @@ customEventHooks.registerHandler("OnGUIAction", function(_, pid, idGui, data)
         tes3mp.SetPos(pid, pvpSpawnPoint.posX, pvpSpawnPoint.posY, pvpSpawnPoint.posZ)
         tes3mp.SetRot(pid, pvpSpawnPoint.rotX, pvpSpawnPoint.rotZ)
         tes3mp.SendPos(pid)
-        pvpLeaderboard[pid] = pvpLeaderboard[pid] or 0
+        rememberPvP(pid)
     elseif idGui == -4 then
         if not crystalEventActive or not canJoin("crystal") then
             return customEventHooks.makeEventStatus(false, false)

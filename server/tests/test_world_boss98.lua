@@ -85,7 +85,7 @@ W._test.death({},1,l.cell,{[l.uid]={refId='tier_3_9'}});assert(rewards==0)
 local oldRandom=math.random;math.random=function(a,b)return b and a or 1 end
 W._test.death({},1,l.cell,{[l.uid]={refId=l.refId}});math.random=oldRandom
 assert(not W._test.state().live and packets[1].btw_wb97_n==0 and deletes==1 and rewards==10)
-assert(Players[1].data.inventory.gold_001==100 and Players[1].data.inventory.clas_pieces==10 and Players[1].data.inventory.arm_orb==10)
+assert(Players[1].data.inventory.gold_001==50000 and Players[1].data.inventory.clas_pieces==10 and Players[1].data.inventory.arm_orb==10)
 assert(next(Players[3].data.inventory)==nil and next(Players[4].data.inventory)==nil)
 local gold=0;for _,s in ipairs(messages)do if s=='<gold>Герои одержали победу!\n' then gold=gold+1 end end;assert(gold==4)
 W._test.death({},1,l.cell,{[l.uid]={refId=l.refId}});assert(rewards==10 and deletes==1)
@@ -105,7 +105,15 @@ W.Remove('moved');assert(not LoadedCells['2, 2'].data.objectData[l.uid]);W.StopA
 -- One-hour window closes, then five full hours elapse before PvE announcement.
 W.Wait();local windowCreates=creates;advance(3599);assert(W._test.state().live);advance(1)
 assert(not W._test.state().live and W._test.state().phase=='after-boss'and creates==windowCreates)
+local dailyRandom=math.random
+math.random=function(a,b)
+ if a==1 and b==3 then return 1 end
+ if b then return dailyRandom(a,b) end
+ if a then return dailyRandom(a) end
+ return dailyRandom()
+end
 advance(17999);assert(W._test.state().phase=='after-boss');advance(1);assert(W._test.state().phase=='after-boss');advance(10)
+assert(W._test.state().phase=='after-boss');advance(60);math.random=dailyRandom
 assert(W._test.state().phase=='pve');commands.event(1,{'event','stop','all'})
 -- Actual public hooks for all three normal endings / admin stop.
 W.Wait();RatAttackStart();assert(W._test.state().phase=='pve'and not W._test.state().live)
@@ -134,14 +142,15 @@ local idle=writes;for _=1,1000 do W.Publish(1)end;assert(writes==idle)
 fireEvent('OnPlayerDisconnect',1);assert(ledger and ledger.version==1)
 -- Players across a neighbouring exterior-cell edge are still nearby.
 C.spawnPoints[1].posX=8190;Players[1].x=8190;Players[2].x=8190;Players[3].x=12000
-Players[4].cell='1, 0';Players[4].x=8193;logicHandler.LoadCell('1, 0')
-LoadedCells['0, 0'].isExterior=true;LoadedCells['1, 0'].isExterior=true
+Players[4].cell='1, 0';Players[4].x=8193
+LoadedCells['0, 0'].isExterior=true
 local boxGold=0;tes3mp.MessageBox=function(pid,gui,text)assert(text:sub(1,6)=='<gold>');boxGold=boxGold+1 end
 W.Wait();local nearBoss=copy(W._test.state().live);local beforeRewards=rewards
 math.random=function(a,b)return b and a or 1 end
-W._test.death({},1,nearBoss.cell,{[nearBoss.uid]={refId=nearBoss.refId}});math.random=oldRandom
-assert(rewards==beforeRewards+15 and boxGold==3 and Players[4].data.inventory.gold_001==100)
+W._test.death({},1,nearBoss.cell,{[nearBoss.uid]={deathState=0}});math.random=oldRandom
+assert(rewards==beforeRewards+15 and boxGold==3 and Players[4].data.inventory.gold_001==50000)
 local noRepeat=creates;W.Timer(1234567);advance(5);assert(creates==noRepeat);W.StopAll()
+logicHandler.LoadCell('1, 0');LoadedCells['1, 0'].isExterior=true
 
 -- Manual command, same actor moved and killed before the next map poll.
 commands.event(1,{'event','boss',C.variants[1]:upper()})
@@ -253,3 +262,22 @@ print('PASS WorldBoss98: schedule, actual events and manual variants, 1000 cycle
 print('PASS moved boss, missing coordinates, adjacent players, failed writes retry, 0 HP without ActorDeath, no duplicate reward')
 print('PASS Lua-only lethal damage, deathState 0, native identity without Lua row, cleanup retry, one gold announcement')
 print(string.format('PASS after 1000 additional spawn/remove cycles Lua heap delta %.2f KiB',collectgarbage("count")-memoryBefore))
+
+for pid,p in pairs(Players) do
+ p.accountFile='arena'..pid..'.json';p.data.inventory={};p.cell=pid<=2 and 'Vivec, Arena Pit' or '0, 0'
+end
+tes3mp.GetPlayerKillerPid=function()return 1 end
+PvPEventStart()
+fireEvent('OnPlayerDeath',2)
+Players[2].online=false
+failLedger=true;PvPEventEnd();PvPEventEnd()
+assert(next(Players[1].data.inventory)==nil)
+failLedger=false;advance(5)
+assert(Players[1].data.inventory.gold_001==50000 and next(Players[3].data.inventory)==nil)
+Players[2].accountName='returned name';Players[2].online=true
+fireEvent('OnPlayerFinishLogin',2);fireEvent('OnPlayerFinishLogin',2)
+for id,amount in pairs(Players[1].data.inventory) do assert(Players[2].data.inventory[id]==amount) end
+local named=0
+for _,line in ipairs(messages)do if line:find('Лучший игрок: test1',1,true)then named=named+1 end end
+assert(named==3 and Players[2].data.inventory.w_wave_orb==10)
+print('PASS arena equal rewards, temporary ledger failure, zero-kill offline participant and one winner announcement')

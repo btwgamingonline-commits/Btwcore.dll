@@ -120,6 +120,9 @@ local function show(pid,r,selected,notice)
   end
   local label=selected and 'Получатель сохранён: ' or 'Получатель новых платежей: '
   text=text..label..chosen..'\n'
+  if type(r.pendingPayments)=='number'and r.pendingPayments>0 then
+   text=text..'Покупок ожидает выдачи: '..r.pendingPayments..'\n'
+  end
  else text=text..'Привяжите почту Boosty и подтвердите код из письма.\n'end
  local pricing=type(r.pricing)=='table'and r.pricing or{};local unit=tonumber(pricing.unitRub)or 500
  text=text..'Коробок Gift: '..countBox(pid)..'\n'..tostring(pricing.label or'249/499 руб. - 1, 990 руб. - 2, 1990 руб. - 4, 3990 руб. - 8')..'. Округление номинала до ближайших '..unit..' руб.\nВ каждой коробке по 10 единиц каждого ресурса + случайная надбавка до 35%.'
@@ -210,11 +213,11 @@ local function gui(status,pid,id,data)
   else close(pid)end
  elseif id==GUI.email and f.stage=='email'then
   if not data or data==''or data=='-1'then close(pid);return end
-  local email=tostring(data)
+  local email=tostring(data):match('^%s*(.-)%s*$')
   if #email>254 or not email:match('^[^%s%c@]+@[^%s%c@]+%.[^%s%c@]+$')then
    tes3mp.InputDialog(pid,GUI.email,'Почта Boosty','Проверьте адрес и введите его повторно.');return
   end
-  waitFor(pid,f,'begin',{email=email})
+  if waitFor(pid,f,'begin',{email=email})then message(pid,'Запрашиваем код подтверждения почты…')end
  elseif id==GUI.code and f.stage=='code'then
   if not data or data==''or data=='-1'then close(pid);return end
   local code=tostring(data)
@@ -259,8 +262,11 @@ local function reply(pid,f,r)
  if not r.ok then
   local reason=tostring(r.message or'Ошибка Boosty.')
   if r.action=='verify'then f.stage='code';tes3mp.InputDialog(pid,GUI.code,'Подтверждение почты',cleanText(reason)..' Введите шестизначный код из письма.');f.request=nil
+  elseif r.action=='begin'then
+   f.request=nil;f.stage='email'
+   tes3mp.InputDialog(pid,GUI.email,'Почта Boosty',cleanText(reason)..' Введите адрес, чтобы повторить запрос.')
   else f.request=nil;show(pid,f.reply or{},false,reason)end
- elseif r.state=='code_sent'then f.stage='code';f.request=nil;tes3mp.InputDialog(pid,GUI.code,'Подтверждение почты','Введите шестизначный код из письма (10 минут).')
+ elseif r.state=='code_sent'then f.stage='code';f.request=nil;tes3mp.InputDialog(pid,GUI.code,'Подтверждение почты','Почтовый сервер принял письмо. Введите шестизначный код (10 минут). Если письма нет во входящих, проверьте «Спам».')
  else show(pid,r,r.action=='select')end
 end
 function M.Tick()
@@ -304,6 +310,9 @@ function M.Tick()
    local action=f.waitAction
    if f.token and action=='status'then
     requests[f.request]=nil;queueDirty=true;f.request=nil;offlineMenu(pid,f)
+   elseif action=='begin'then
+    requests[f.request]=nil;queueDirty=true;f.request=nil;f.stage='email'
+    tes3mp.InputDialog(pid,GUI.email,'Почта Boosty','Сервис не подтвердил отправку вовремя. Введите адрес, чтобы повторить запрос.')
    else
     -- A timed-out selection is resolved by a new status request. It is not
     -- assumed to have succeeded, nor are rewards fabricated by the game.
