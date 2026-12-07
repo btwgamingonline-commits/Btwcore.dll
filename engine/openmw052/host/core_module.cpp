@@ -9,6 +9,7 @@
 #include <nameguard/nameguard_host154.h>
 #include <oblivion/oblivion_host152.h>
 
+#include <array>
 #include <stdexcept>
 #endif
 
@@ -55,7 +56,7 @@ namespace BTW::Online::Core
 
     const ClockView& clock() { return clockView; }
 
-    void attach(const std::filesystem::path& directory, Session& session)
+    void initialize(const std::filesystem::path& directory)
     {
         detach();
         if (!module)
@@ -70,7 +71,6 @@ namespace BTW::Online::Core
         if (!dispatch)
             throw std::runtime_error("BTWCore.dll does not export BTWSkills_Load");
 
-        online = &session;
         names.size = sizeof(names);
         names.abi = BTW_NAMEGUARD154_ABI;
         dispatch(BTW_NAMEGUARD154_ATTACH, &names);
@@ -99,6 +99,35 @@ namespace BTW::Online::Core
             throw std::runtime_error("BTWCore.dll did not provide the native NameGuard, Oblivion and skills interfaces");
         }
         Log(Debug::Info) << "BTWCore native interfaces attached to OpenMW 0.52";
+    }
+
+    void connect(Session& session) { online = &session; }
+
+    NameCheck checkName(std::string& name)
+    {
+        if (!names.check)
+            return NameCheck::Unavailable;
+        std::array<char, BTW_NAMEGUARD154_NAME_CAPACITY> canonical{};
+        switch (names.check(name.c_str(), canonical.data(), canonical.size()))
+        {
+            case 0:
+                return NameCheck::Pending;
+            case 1:
+                return NameCheck::Accepted;
+            case 2:
+                if (canonical.front() && !canonical.back())
+                {
+                    name = canonical.data();
+                    return NameCheck::Accepted;
+                }
+                return NameCheck::Unavailable;
+            case 3:
+                return NameCheck::Invalid;
+            case 4:
+                return NameCheck::Conflict;
+            default:
+                return NameCheck::Unavailable;
+        }
     }
 
     void detach()
@@ -138,8 +167,10 @@ namespace BTW::Online::Core
     }
 #else
     const ClockView& clock() { static const ClockView view; return view; }
-    void attach(const std::filesystem::path&, Session&) {}
+    void initialize(const std::filesystem::path&) {}
+    void connect(Session&) {}
     void detach() {}
+    NameCheck checkName(std::string&) { return NameCheck::Unavailable; }
     void frame() {}
     bool skillsAvailable() { return false; }
     bool skillSnapshot(Btw142State&) { return false; }

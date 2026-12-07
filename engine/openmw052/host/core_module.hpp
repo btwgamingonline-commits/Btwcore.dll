@@ -21,9 +21,13 @@ namespace BTW::Online
             bool visible = false;
         };
 
+    enum class NameCheck { Unavailable, Pending, Accepted, Invalid, Conflict };
+
         const ClockView& clock();
-        void attach(const std::filesystem::path& directory, Session& session);
+    void initialize(const std::filesystem::path& directory);
+    void connect(Session& session);
         void detach();
+    NameCheck checkName(std::string& name);
         void frame();
         bool skillsAvailable();
     bool skillSnapshot(Btw142State& snapshot);

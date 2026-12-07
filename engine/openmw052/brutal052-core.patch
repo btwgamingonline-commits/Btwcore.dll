@@ -460,6 +460,16 @@
              = 0;
          // TODO: notify LuaManager about other events
          // virtual void objectOnHit(const MWWorld::Ptr &ptr, float damage, bool ishealth, const MWWorld::Ptr &object,
+--- a/apps/openmw/mwbase/windowmanager.hpp
++++ b/apps/openmw/mwbase/windowmanager.hpp
+@@ -196,6 +196,7 @@
+         virtual void getMousePosition(int& x, int& y) = 0;
+         virtual void getMousePosition(float& x, float& y) = 0;
+         virtual void setDragDrop(bool dragDrop) = 0;
++        virtual void finishDragDrop() = 0;
+         virtual bool getWorldMouseOver() = 0;
+ 
+         virtual float getScalingFactor() const = 0;
 --- a/apps/openmw/mwbase/world.hpp
 +++ b/apps/openmw/mwbase/world.hpp
 @@ -389,13 +389,7 @@
@@ -780,6 +790,31 @@
      };
  
      // Windows shown in inventory mode
+--- a/apps/openmw/mwgui/windowmanagerimp.cpp
++++ b/apps/openmw/mwgui/windowmanagerimp.cpp
+@@ -1251,6 +1251,12 @@
+         MWBase::Environment::get().getInputManager()->setDragDrop(dragDrop);
+     }
+ 
++    void WindowManager::finishDragDrop()
++    {
++        if (mDragAndDrop && mDragAndDrop->mIsOnDragAndDrop)
++            mDragAndDrop->finish();
++    }
++
+     void WindowManager::setCursorVisible(bool visible)
+     {
+         mCursorVisible = visible;
+--- a/apps/openmw/mwgui/windowmanagerimp.hpp
++++ b/apps/openmw/mwgui/windowmanagerimp.hpp
+@@ -216,6 +216,7 @@
+         void getMousePosition(int& x, int& y) override;
+         void getMousePosition(float& x, float& y) override;
+         void setDragDrop(bool dragDrop) override;
++        void finishDragDrop() override;
+         bool getWorldMouseOver() override;
+ 
+         float getScalingFactor() const override;
 --- a/apps/openmw/mwinput/bindingsmanager.cpp
 +++ b/apps/openmw/mwinput/bindingsmanager.cpp
 @@ -635,12 +635,12 @@

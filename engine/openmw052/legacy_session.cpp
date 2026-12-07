@@ -8,7 +8,9 @@
 #include <components/openmw-mp/Packets/Player/PacketGUIBoxes.hpp>
 #include <components/openmw-mp/Packets/Player/PacketLoaded.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerBaseInfo.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerCellChange.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerMiscellaneous.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerPosition.hpp>
 #include <components/openmw-mp/Packets/System/PacketSystemHandshake.hpp>
 #include <components/openmw-mp/Version.hpp>
 #include <extern/PicoSHA2/picosha2.h>
@@ -19,6 +21,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <map>
 #include <optional>
 #include <stdexcept>
@@ -296,6 +299,54 @@ namespace BTW::Online
                 events.emplace_back(std::move(record));
         }
 
+        void readPosition(RakNet::BitStream& stream, std::vector<ServerEvent>& events)
+        {
+            PlayerPose pose;
+            pose.request = stream.GetNumberOfUnreadBits() == 0;
+            if (!pose.request)
+            {
+                ESM::Position position{};
+                ESM::Position direction{};
+                if (!stream.ReadCompressed(position) || !stream.ReadCompressed(direction))
+                    return;
+                for (std::size_t axis = 0; axis < pose.position.size(); ++axis)
+                {
+                    if (!std::isfinite(position.pos[axis]) || !std::isfinite(position.rot[axis])
+                        || !std::isfinite(direction.pos[axis]) || !std::isfinite(direction.rot[axis]))
+                        return;
+                    pose.position[axis] = position.pos[axis];
+                    pose.rotation[axis] = position.rot[axis];
+                    pose.movement[axis] = direction.pos[axis];
+                    pose.turn[axis] = direction.rot[axis];
+                }
+            }
+            events.emplace_back(pose);
+        }
+
+        void readCell(RakNet::BitStream& stream, std::vector<ServerEvent>& events)
+        {
+            PlayerCell cell;
+            cell.request = stream.GetNumberOfUnreadBits() == 0;
+            if (!cell.request)
+            {
+                ESM::Cell::DATAstruct data{};
+                ESM::Position previous{};
+                if (!stream.ReadCompressed(data) || !readString(stream, cell.name, true)
+                    || !stream.ReadCompressed(previous.pos) || !stream.Read(cell.regionChanged)
+                    || (cell.regionChanged && !readString(stream, cell.region, true)))
+                    return;
+                if (!std::all_of(std::begin(previous.pos), std::end(previous.pos), [](float value) {
+                        return std::isfinite(value);
+                    }))
+                    return;
+                cell.flags = data.mFlags;
+                cell.x = data.mX;
+                cell.y = data.mY;
+                std::copy(std::begin(previous.pos), std::end(previous.pos), cell.previousPosition.begin());
+            }
+            events.emplace_back(std::move(cell));
+        }
+
         void receive(RakNet::Packet& packet, std::vector<ServerEvent>& events)
         {
             if (packet.length == 0)
@@ -380,6 +431,14 @@ namespace BTW::Online
                     break;
                 case ID_RECORD_DYNAMIC:
                     readSpellDefinitions(stream, events);
+                    break;
+                case ID_PLAYER_POSITION:
+                    if (subject == peer->GetMyGUID())
+                        readPosition(stream, events);
+                    break;
+                case ID_PLAYER_CELL_CHANGE:
+                    if (subject == peer->GetMyGUID())
+                        readCell(stream, events);
                     break;
                 case ID_CLIENT_SCRIPT_GLOBAL:
                     readGlobals(stream);
@@ -483,6 +542,37 @@ namespace BTW::Online
         player.miscellaneousChangeType = mwmp::MISCELLANEOUS_CHANGE_TYPE::SELECTED_SPELL;
         player.selectedSpellId = id;
         mwmp::PacketPlayerMiscellaneous packet(mImpl->peer.get());
+        packet.setPlayer(&player);
+        return mImpl->send(packet);
+    }
+
+    bool Session::sendPosition(const PlayerPose& pose)
+    {
+        if (state() != State::Connected)
+            return false;
+        mwmp::BasePlayer player(mImpl->peer->GetMyGUID());
+        std::copy(pose.position.begin(), pose.position.end(), player.position.pos);
+        std::copy(pose.rotation.begin(), pose.rotation.end(), player.position.rot);
+        std::copy(pose.movement.begin(), pose.movement.end(), player.direction.pos);
+        std::copy(pose.turn.begin(), pose.turn.end(), player.direction.rot);
+        mwmp::PacketPlayerPosition packet(mImpl->peer.get());
+        packet.setPlayer(&player);
+        return mImpl->send(packet);
+    }
+
+    bool Session::sendCell(const PlayerCell& cell)
+    {
+        if (state() != State::Connected)
+            return false;
+        mwmp::BasePlayer player(mImpl->peer->GetMyGUID());
+        player.cell.mData.mFlags = cell.flags;
+        player.cell.mData.mX = cell.x;
+        player.cell.mData.mY = cell.y;
+        player.cell.mName = cell.name;
+        player.cell.mRegion = cell.region;
+        player.isChangingRegion = cell.regionChanged;
+        std::copy(cell.previousPosition.begin(), cell.previousPosition.end(), player.previousCellPosition.pos);
+        mwmp::PacketPlayerCellChange packet(mImpl->peer.get());
         packet.setPlayer(&player);
         return mImpl->send(packet);
     }

@@ -5,7 +5,9 @@
 #include <components/openmw-mp/Packets/Player/PacketChatMessage.hpp>
 #include <components/openmw-mp/Packets/Player/PacketGUIBoxes.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerBaseInfo.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerCellChange.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerMiscellaneous.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerPosition.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerSpellbook.hpp>
 #include <components/openmw-mp/Packets/System/PacketSystemHandshake.hpp>
 #include <components/openmw-mp/Packets/Worldstate/PacketClientScriptGlobal.hpp>
@@ -94,6 +96,8 @@ namespace
         bool spellbookReceived = false;
         bool spellSelected = false;
         bool spellDefinitionReceived = false;
+        bool positionChanged = false;
+        bool cellChanged = false;
         const bool compatible = expectedChecksum == 0x7d8f6112;
         client.worldLoaded({ "Fixture", "", "Dark Elf", "b_n_dark elf_m_hair_01", "b_n_dark elf_m_head_01",
             "The Mage", 0 });
@@ -127,6 +131,23 @@ namespace
                         && spell->baseId == "example_base" && spell->overrideName && spell->overrideEffects
                         && !spell->overrideType && spell->effects.size() == 1 && spell->effects[0].skill == -1
                         && spell->effects[0].minimum == 15 && spell->effects[0].maximum == 20;
+                else if (const auto* position = std::get_if<BTW::Online::PlayerPose>(&event))
+                {
+                    if (position->request)
+                        check(client.sendPosition({ { 128, -550, 20 }, { 0, 0, 1 }, { 1, 0, 0 } }),
+                            "Could not answer the position request");
+                    else
+                        positionChanged = position->position[2] == 80 && position->rotation[2] == 2;
+                }
+                else if (const auto* cell = std::get_if<BTW::Online::PlayerCell>(&event))
+                {
+                    if (cell->request)
+                        check(client.sendCell({ "Fixture Room", "Fixture Region", { 128, -550, 20 }, 1, 0, 0, true }),
+                            "Could not answer the cell request");
+                    else
+                        cellChanged = cell->flags == 0 && cell->x == 2 && cell->y == -3
+                            && cell->region == "Exterior Region" && cell->previousPosition[1] == -550;
+                }
             }
             if (client.state() == BTW::Online::Session::State::Failed)
             {
@@ -216,6 +237,12 @@ namespace
                     mwmp::PacketPlayerBaseInfo profile(server.get());
                     profile.SetSendStream(&requestStream);
                     check(profile.RequestData(packet->guid) != 0, "Could not request the client character record");
+                    mwmp::PacketPlayerPosition position(server.get());
+                    position.SetSendStream(&requestStream);
+                    check(position.RequestData(packet->guid) != 0, "Could not request the client position");
+                    mwmp::PacketPlayerCellChange cell(server.get());
+                    cell.SetSendStream(&requestStream);
+                    check(cell.RequestData(packet->guid) != 0, "Could not request the client cell");
                     mwmp::BasePlayer player(subject);
                     player.guiMessageBox = { 730, mwmp::BasePlayer::GUIMessageBox::PasswordDialog,
                         "Enter password", "Account", "", "" };
@@ -261,11 +288,39 @@ namespace
                     spellSelected = player.miscellaneousChangeType == mwmp::MISCELLANEOUS_CHANGE_TYPE::SELECTED_SPELL
                         && player.selectedSpellId == "btw_fixture_spell";
                 }
+                else if (id == ID_PLAYER_POSITION)
+                {
+                    mwmp::BasePlayer player(subject);
+                    mwmp::PacketPlayerPosition position(server.get());
+                    position.setPlayer(&player);
+                    position.Packet(&stream, false);
+                    check(player.position.pos[1] == -550 && player.position.rot[2] == 1 && player.direction.pos[0] == 1,
+                        "Position or movement mismatched the original TES3MP reader");
+                    player.position.pos[2] = 80;
+                    player.position.rot[2] = 2;
+                    send(position, packet->systemAddress);
+                }
+                else if (id == ID_PLAYER_CELL_CHANGE)
+                {
+                    mwmp::BasePlayer player(subject);
+                    mwmp::PacketPlayerCellChange cell(server.get());
+                    cell.setPlayer(&player);
+                    cell.Packet(&stream, false);
+                    check(player.cell.mName == "Fixture Room" && player.cell.mRegion == "Fixture Region"
+                            && player.cell.mData.mFlags == 1 && player.previousCellPosition.pos[1] == -550,
+                        "Cell mismatched the original TES3MP reader");
+                    player.cell.mName.clear();
+                    player.cell.mRegion = "Exterior Region";
+                    player.cell.mData.mFlags = 0;
+                    player.cell.mData.mX = 2;
+                    player.cell.mData.mY = -3;
+                    send(cell, packet->systemAddress);
+                }
             }
 
             int protocol = -1;
             if (replied && commandReceived && chatReceived && profileRequested && profileUpdated && spellSelected
-                && spellDefinitionReceived
+                && spellDefinitionReceived && positionChanged && cellChanged
                 && client.global("btw_sk_protocol", protocol))
             {
                 check(compatible && protocol == 6, "Legacy script global was not received");
@@ -285,7 +340,7 @@ try
     runSession(0xffffffff);
     TimedLog::Delete();
         std::cout << "Legacy TES3MP peer checked plugin CRCs, received the character before OnPlayerConnect, "
-                     "and exchanged the login dialog, character profile, spellbook, and BTW skill command.\n";
+                     "and exchanged the login dialog, character profile, spellbook, movement, and BTW skill command.\n";
     return 0;
 }
 catch (const std::exception& error)

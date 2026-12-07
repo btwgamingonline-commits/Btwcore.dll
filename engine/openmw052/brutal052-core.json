@@ -1,5 +1,5 @@
 {
-  "patchSha256": "7a73539804a1d131e4121f46cdda3f73b5e50495b75e9a059a437fbb70d7229c",
+  "patchSha256": "c7e21ddf8bebb6710416cdcdd8e667358ec365d92133ba6d613d5b4c99771aaf",
   "files": {
     "CMakeLists.txt": {
       "before": "90e1a8673a10da8f1ed5cd3d40b00a9f2d5e2372dc07ef956ea6f673fa8a23cc",
@@ -24,6 +24,10 @@
     "apps/openmw/mwbase/luamanager.hpp": {
       "before": "a4766bee62c309bc7a2779759dc5c367ee2fccc762f7e24496be87603aeeeba3",
       "after": "9a3a2ac54b444216c9c19ad6e431b0142fdce9880ba69b77224950777db36072"
+    },
+    "apps/openmw/mwbase/windowmanager.hpp": {
+      "before": "e53331a1496d1bc1152474e8af87ddc8b0faa0d8eef9eadc4f5e8f6f09fcb2ec",
+      "after": "6d110d1105641a270b91d0d76331220c490a77bed751f1e833dc4a31f7a6d557"
     },
     "apps/openmw/mwbase/world.hpp": {
       "before": "30efcbc5af7cac957cc7de7d396a99140e0836ece0af50d309a2d9fea64d7790",
@@ -52,6 +56,14 @@
     "apps/openmw/mwgui/mode.hpp": {
       "before": "efce4c98a0f6bac690b1d85a1e685f6c506b78266572315e1c1bcf324df440d9",
       "after": "18c99e7b5876a1c8a06d29d5885f36572043fa8cce14ea9a131c73fa75738177"
+    },
+    "apps/openmw/mwgui/windowmanagerimp.cpp": {
+      "before": "1d03a16471550e475cd1384c48ab0c1223c3757054245093616331d2f73804ae",
+      "after": "c58de82fb63afac1e04ccdbf2738a4ea47cd30e48bf8c54084427f8ebd7ac848"
+    },
+    "apps/openmw/mwgui/windowmanagerimp.hpp": {
+      "before": "f005cc680f4030ad253505c1f412a9b2b190e1ca582495a72aa4d3387b09d084",
+      "after": "1b7be42e595426cea1bffca8173824685934e1c4f67f467fb1b00df967c1fd65"
     },
     "apps/openmw/mwinput/bindingsmanager.cpp": {
       "before": "3d76a964e779ceb7d47986230751b5236657ac82cea0a4b4f573f5dd0e924479",

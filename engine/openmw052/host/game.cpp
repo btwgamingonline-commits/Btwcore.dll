@@ -1,6 +1,7 @@
 #include "game.hpp"
 #include "core_module.hpp"
 #include "legacy_session.hpp"
+#include "player_sync.hpp"
 #include "skills_menu.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -56,7 +57,9 @@ namespace BTW::Online::Game
         };
 
         std::optional<Config> config;
+        std::optional<std::string> pendingName;
         std::unique_ptr<Session> session;
+        std::unique_ptr<PlayerSync> playerSync;
         std::deque<Dialog> dialogs;
         std::optional<Dialog> currentDialog;
         bool failureReported = false;
@@ -138,9 +141,43 @@ namespace BTW::Online::Game
             auto& settings = config->settings;
             settings.characterName = std::move(name);
             session = std::make_unique<Session>(std::move(settings));
-            Core::attach(config->gameDirectory, *session);
+            playerSync = std::make_unique<PlayerSync>(*session);
+            Core::connect(*session);
             SkillMenu::initialize(*session, config->gameDirectory);
             session->worldLoaded(std::move(character));
+        }
+
+        void showNameDialog(std::string_view label)
+        {
+            textDialog = std::make_unique<TextDialog>(label, false);
+            textDialog->setVisible(true);
+        }
+
+        void prepareName()
+        {
+            if (textDialog && !textDialog->pending())
+            {
+                pendingName = textDialog->value();
+                textDialog.reset();
+            }
+            if (!pendingName)
+                return;
+            if (pendingName->empty() || pendingName->size() > 256)
+            {
+                pendingName.reset();
+                showNameDialog("Проверьте длину имени персонажа");
+                return;
+            }
+            const auto checked = Core::checkName(*pendingName);
+            if (checked == Core::NameCheck::Pending)
+                return;
+            auto name = std::exchange(pendingName, std::nullopt);
+            if (checked == Core::NameCheck::Invalid)
+                showNameDialog("Недопустимое имя персонажа. Введите другое имя");
+            else if (checked == Core::NameCheck::Conflict)
+                showNameDialog("Это имя уже используется. Введите другое имя");
+            else
+                connect(std::move(*name));
         }
 
         void updateCharacter(const Character& character)
@@ -171,6 +208,7 @@ namespace BTW::Online::Game
                 world.reattachPlayerCamera();
             }
             windowManager().getInventoryWindow()->rebuildAvatar();
+            playerSync->loadedCharacter();
         }
 
         void updateSpellbook(const Spellbook& update)
@@ -441,25 +479,18 @@ namespace BTW::Online::Game
 
     void worldLoaded()
     {
+        Core::initialize(config->gameDirectory);
         if (!config->settings.characterName.empty())
-            connect(config->settings.characterName);
+            pendingName = config->settings.characterName;
         else
-        {
-            textDialog = std::make_unique<TextDialog>("Имя персонажа", false);
-            textDialog->setVisible(true);
-        }
+            showNameDialog("Имя персонажа");
     }
 
     void frame()
     {
         if (!session)
         {
-            if (textDialog && !textDialog->pending())
-            {
-                auto name = textDialog->value();
-                textDialog.reset();
-                connect(std::move(name));
-            }
+            prepareName();
             return;
         }
         for (auto& event : session->poll())
@@ -474,6 +505,10 @@ namespace BTW::Online::Game
                 updateSpellbook(*spellbook);
             else if (const auto* spell = std::get_if<SpellDefinition>(&event))
                 updateSpellDefinition(*spell);
+            else if (const auto* position = std::get_if<PlayerPose>(&event))
+                playerSync->receive(*position);
+            else if (const auto* cell = std::get_if<PlayerCell>(&event))
+                playerSync->receive(*cell);
         }
         SkillMenu::frame();
         if (session->state() == Session::State::Failed)
@@ -491,6 +526,7 @@ namespace BTW::Online::Game
             return;
         }
         Core::frame();
+        playerSync->frame();
         drawClock();
         submit();
         showDialog();
@@ -523,8 +559,10 @@ namespace BTW::Online::Game
             MyGUI::Gui::getInstance().destroyWidget(std::exchange(clockWidget, nullptr));
         SkillMenu::shutdown();
         Core::detach();
+        playerSync.reset();
         session.reset();
         pendingSpells.clear();
+        pendingName.reset();
         failureReported = false;
     }
 }

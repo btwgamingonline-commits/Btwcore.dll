@@ -29,7 +29,9 @@ add_library(btw052_legacy_packets STATIC
     "${legacy_packets}/Player/PacketPlayerBaseInfo.cpp"
     "${legacy_packets}/Player/PacketPlayerAttack.cpp"
     "${legacy_packets}/Player/PacketPlayerCast.cpp"
+    "${legacy_packets}/Player/PacketPlayerCellChange.cpp"
     "${legacy_packets}/Player/PacketPlayerMiscellaneous.cpp"
+    "${legacy_packets}/Player/PacketPlayerPosition.cpp"
     "${legacy_packets}/System/SystemPacket.cpp"
     "${legacy_packets}/System/PacketSystemHandshake.cpp"
 )

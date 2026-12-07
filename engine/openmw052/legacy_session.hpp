@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -77,6 +78,29 @@ namespace BTW::Online
         bool overrideEffects = true;
     };
 
+    struct PlayerPose
+    {
+        std::array<float, 3> position{};
+        std::array<float, 3> rotation{};
+        std::array<float, 3> movement{};
+        std::array<float, 3> turn{};
+        bool request = false;
+
+        friend bool operator==(const PlayerPose&, const PlayerPose&) = default;
+    };
+
+    struct PlayerCell
+    {
+        std::string name;
+        std::string region;
+        std::array<float, 3> previousPosition{};
+        int flags = 0;
+        int x = 0;
+        int y = 0;
+        bool regionChanged = false;
+        bool request = false;
+    };
+
     struct Dialog
     {
         enum class Type
@@ -96,7 +120,7 @@ namespace BTW::Online
         std::string note;
     };
 
-    using ServerEvent = std::variant<ChatMessage, Dialog, Character, Spellbook, SpellDefinition>;
+    using ServerEvent = std::variant<ChatMessage, Dialog, Character, Spellbook, SpellDefinition, PlayerPose, PlayerCell>;
 
     class Session
     {
@@ -125,6 +149,8 @@ namespace BTW::Online
         bool sendChat(std::string_view text);
         bool answer(const Dialog& dialog, std::string_view value);
         bool selectSpell(std::string_view id);
+        bool sendPosition(const PlayerPose& pose);
+        bool sendCell(const PlayerCell& cell);
         bool global(std::string_view name, int& value) const;
 
     private:
