@@ -7,7 +7,7 @@
 namespace Files
 {
     class Collections;
-    class ConfigurationManager;
+    struct ConfigurationManager;
 }
 
 namespace BTW::Online::Game
