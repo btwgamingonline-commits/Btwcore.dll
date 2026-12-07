@@ -1,0 +1,195 @@
+#include "remote_players.hpp"
+
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/mechanicsmanager.hpp>
+#include <apps/openmw/mwbase/world.hpp>
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
+#include <apps/openmw/mwmechanics/movement.hpp>
+#include <apps/openmw/mwworld/cell.hpp>
+#include <apps/openmw/mwworld/cellstore.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/esmstore.hpp>
+#include <apps/openmw/mwworld/manualref.hpp>
+#include <apps/openmw/mwworld/worldmodel.hpp>
+#include <components/esm3/loadbody.hpp>
+#include <components/esm3/loadcell.hpp>
+#include <components/esm3/loadland.hpp>
+#include <components/esm3/loadnpc.hpp>
+#include <components/esm3/loadrace.hpp>
+
+#include <algorithm>
+#include <cmath>
+
+namespace BTW::Online
+{
+    namespace
+    {
+        MWBase::World& world() { return *MWBase::Environment::get().getWorld(); }
+
+        MWWorld::Ptr avatar(const std::optional<ESM::RefNum>& reference, ESM::RefId record)
+        {
+            if (!reference)
+                return {};
+            auto ptr = MWBase::Environment::get().getWorldModel()->getPtr(*reference);
+            if (!ptr.isEmpty() && ptr.getCellRef().getRefId() == record)
+                return ptr;
+            return {};
+        }
+
+    }
+
+    void RemotePlayers::removeAvatar(Player& player)
+    {
+        const auto actor = avatar(player.reference, player.record);
+        if (!actor.isEmpty())
+            world().deleteObject(actor);
+        player.reference.reset();
+    }
+
+    void RemotePlayers::receive(const RemotePlayer& event)
+    {
+        if (const auto* profile = std::get_if<Character>(&event.update))
+        {
+            auto& player = mPlayers[event.guid];
+            if (player.profile != *profile)
+            {
+                player.profile = *profile;
+                player.profileChanged = true;
+            }
+            return;
+        }
+        const auto found = mPlayers.find(event.guid);
+        if (found == mPlayers.end())
+            return;
+        auto& player = found->second;
+        if (const auto* pose = std::get_if<PlayerPose>(&event.update))
+            player.pose = *pose;
+        else if (const auto* cell = std::get_if<PlayerCell>(&event.update))
+            player.cell = *cell;
+        else if (const auto* stats = std::get_if<PlayerStats>(&event.update))
+        {
+            for (std::size_t i = 0; i < stats->values.size(); ++i)
+                if (stats->values[i])
+                    player.stats.values[i] = stats->values[i];
+            player.statsChanged = true;
+        }
+        else
+        {
+            removeAvatar(player);
+            mPlayers.erase(found);
+        }
+    }
+
+    void RemotePlayers::frame()
+    {
+        if (mPlayers.empty())
+            return;
+
+        auto& gameWorld = world();
+        const auto& activeCells = gameWorld.getActiveCells();
+        for (auto& [guid, player] : mPlayers)
+        {
+            if (!player.pose || !player.cell)
+                continue;
+
+            const auto& cell = *player.cell;
+            const bool interior = (cell.flags & ESM::Cell::Interior) != 0;
+            const auto cellId = interior ? ESM::RefId::stringRefId(cell.name)
+                                         : ESM::RefId::esm3ExteriorCell(cell.x, cell.y);
+            const auto destination = std::ranges::find_if(activeCells, [&](const auto* active) {
+                return active->getCell()->getId() == cellId;
+            });
+            if (destination == activeCells.end())
+            {
+                removeAvatar(player);
+                continue;
+            }
+
+            const auto& pose = *player.pose;
+            // TES3MP reports the position and cell in separate packets.
+            // Wait for matching exterior coordinates before placing the avatar.
+            if (!interior && (std::floor(static_cast<double>(pose.position[0]) / ESM::Land::REAL_SIZE) != cell.x
+                || std::floor(static_cast<double>(pose.position[1]) / ESM::Land::REAL_SIZE) != cell.y))
+                continue;
+
+            ESM::Position position{};
+            std::ranges::copy(pose.position, position.pos);
+            std::ranges::copy(pose.rotation, position.rot);
+            auto actor = avatar(player.reference, player.record);
+            if (actor.isEmpty() || player.profileChanged)
+            {
+                if (!actor.isEmpty())
+                    removeAvatar(player);
+                auto& store = gameWorld.getStore();
+                ESM::NPC record = *gameWorld.getPlayerPtr().get<ESM::NPC>()->mBase;
+                const auto& profile = player.profile;
+                record.mName = profile.name;
+                record.mModel = profile.model;
+                const auto race = ESM::RefId::stringRefId(profile.race);
+                if (store.get<ESM::Race>().search(race))
+                    record.mRace = race;
+                const auto head = ESM::RefId::stringRefId(profile.head);
+                if (store.get<ESM::BodyPart>().search(head))
+                    record.mHead = head;
+                const auto hair = ESM::RefId::stringRefId(profile.hair);
+                if (store.get<ESM::BodyPart>().search(hair))
+                    record.mHair = hair;
+                record.mFlags &= ~(ESM::NPC::Female | ESM::NPC::Essential | ESM::NPC::Respawn);
+                record.mFlags |= profile.flags & ESM::NPC::Female;
+                record.mAiData.blank();
+                record.mAiPackage.mList.clear();
+                record.mInventory.mList.clear();
+                record.mSpells.mList.clear();
+                record.mTransport.mList.clear();
+                record.mScript = {};
+                record.mFaction = {};
+                record.mNpdt.mGold = 0;
+                record.mId = player.record;
+                player.record = (record.mId.empty() ? store.insert(record) : store.overrideRecord(record))->mId;
+                const MWWorld::ManualRef reference(store, player.record);
+                actor = gameWorld.placeObject(reference.getPtr(), *destination, position);
+                player.reference = actor.getCellRef().getRefNum();
+                gameWorld.setActorCollisionMode(actor, false, false);
+                player.profileChanged = false;
+                player.statsChanged = true;
+            }
+            else
+            {
+                const auto old = actor.getRefData().getPosition();
+                if (actor.getCell() != *destination || old.asVec3() != position.asVec3())
+                    actor = gameWorld.moveObject(actor, *destination, position.asVec3());
+                if (!std::ranges::equal(old.rot, position.rot))
+                    gameWorld.rotateObject(actor, { position.rot[0], position.rot[1], position.rot[2] });
+            }
+
+            auto& movement = actor.getClass().getMovementSettings(actor);
+            std::ranges::copy(pose.movement, movement.mPosition);
+            std::ranges::copy(pose.turn, movement.mRotation);
+            if (player.statsChanged)
+            {
+                auto& creature = actor.getClass().getCreatureStats(actor);
+                for (std::size_t i = 0; i < player.stats.values.size(); ++i)
+                {
+                    const auto& value = player.stats.values[i];
+                    if (!value)
+                        continue;
+                    auto stat = creature.getDynamic(static_cast<int>(i));
+                    stat.setBase(value->base);
+                    stat.setModifier(value->modified - value->base);
+                    stat.setCurrent(value->current);
+                    creature.setDynamic(static_cast<int>(i), stat);
+                }
+                if (const auto& health = player.stats.values[0]; health && health->current > 0 && creature.isDead())
+                    MWBase::Environment::get().getMechanicsManager()->resurrect(actor);
+                player.statsChanged = false;
+            }
+        }
+    }
+
+    void RemotePlayers::clear()
+    {
+        for (auto& [guid, player] : mPlayers)
+            removeAvatar(player);
+        mPlayers.clear();
+    }
+}

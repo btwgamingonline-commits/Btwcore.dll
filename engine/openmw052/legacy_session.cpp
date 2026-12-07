@@ -25,6 +25,7 @@
 #include <cmath>
 #include <map>
 #include <optional>
+#include <set>
 #include <stdexcept>
 #include <utility>
 
@@ -229,11 +230,13 @@ namespace BTW::Online
             events.emplace_back(std::move(dialog));
         }
 
-        void readCharacter(RakNet::BitStream& stream, std::vector<ServerEvent>& events)
+        void readCharacter(RakNet::BitStream& stream, RakNet::RakNetGUID subject, std::vector<ServerEvent>& events)
         {
+            const bool local = subject == peer->GetMyGUID();
             if (stream.GetNumberOfUnreadBits() == 0)
             {
-                sendCharacter(CHANNEL_PLAYER);
+                if (local)
+                    sendCharacter(CHANNEL_PLAYER);
                 return;
             }
             Character update;
@@ -242,8 +245,25 @@ namespace BTW::Online
                 || !readString(stream, update.head, true) || !stream.Read(update.flags)
                 || !readString(stream, update.birthsign, true) || !stream.Read(update.resetStats))
                 return;
-            *character = update;
-            events.emplace_back(std::move(update));
+            if (local)
+            {
+                *character = update;
+                events.emplace_back(std::move(update));
+            }
+            else if (subject != RakNet::UNASSIGNED_CRABNET_GUID)
+            {
+                remotePlayers.insert(subject.g);
+                events.emplace_back(RemotePlayer{ subject.g, std::move(update) });
+            }
+        }
+
+        template <class Event>
+        void addPlayerEvent(Event event, RakNet::RakNetGUID subject, std::vector<ServerEvent>& events)
+        {
+            if (subject == peer->GetMyGUID())
+                events.emplace_back(std::move(event));
+            else if (!event.request && remotePlayers.contains(subject.g))
+                events.emplace_back(RemotePlayer{ subject.g, std::move(event) });
         }
 
         void readSpellbook(RakNet::BitStream& stream, std::vector<ServerEvent>& events)
@@ -322,7 +342,7 @@ namespace BTW::Online
                 events.emplace_back(std::move(record));
         }
 
-        void readPosition(RakNet::BitStream& stream, std::vector<ServerEvent>& events)
+        void readPosition(RakNet::BitStream& stream, RakNet::RakNetGUID subject, std::vector<ServerEvent>& events)
         {
             PlayerPose pose;
             pose.request = stream.GetNumberOfUnreadBits() == 0;
@@ -343,10 +363,10 @@ namespace BTW::Online
                     pose.turn[axis] = direction.rot[axis];
                 }
             }
-            events.emplace_back(pose);
+            addPlayerEvent(pose, subject, events);
         }
 
-        void readCell(RakNet::BitStream& stream, std::vector<ServerEvent>& events)
+        void readCell(RakNet::BitStream& stream, RakNet::RakNetGUID subject, std::vector<ServerEvent>& events)
         {
             PlayerCell cell;
             cell.request = stream.GetNumberOfUnreadBits() == 0;
@@ -367,10 +387,10 @@ namespace BTW::Online
                 cell.y = data.mY;
                 std::copy(std::begin(previous.pos), std::end(previous.pos), cell.previousPosition.begin());
             }
-            events.emplace_back(std::move(cell));
+            addPlayerEvent(std::move(cell), subject, events);
         }
 
-        void readStats(RakNet::BitStream& stream, std::vector<ServerEvent>& events)
+        void readStats(RakNet::BitStream& stream, RakNet::RakNetGUID subject, std::vector<ServerEvent>& events)
         {
             PlayerStats stats;
             stats.request = stream.GetNumberOfUnreadBits() == 0;
@@ -380,7 +400,7 @@ namespace BTW::Online
                 std::uint32_t count = 3;
                 if (!stream.Read(full) || (!full && (!stream.Read(count) || count > 3)))
                     return;
-                ESM::StatState<float> fullValues[3];
+                ESM::StatState<float> fullValues[3]{};
                 if (full && !stream.Read(fullValues))
                     return;
                 for (std::uint8_t row = 0; row != count; ++row)
@@ -390,12 +410,12 @@ namespace BTW::Online
                     if ((!full && (!stream.Read(index) || !stream.Read(stat)))
                         || index >= stats.values.size() || stats.values[index]
                         || !std::isfinite(stat.mBase) || !std::isfinite(stat.mMod)
-                        || !std::isfinite(stat.mCurrent))
+                        || !std::isfinite(stat.mCurrent) || !std::isfinite(stat.mMod - stat.mBase))
                         return;
                     stats.values[index] = PlayerStats::Stat{ stat.mBase, stat.mMod, stat.mCurrent };
                 }
             }
-            events.emplace_back(std::move(stats));
+            addPlayerEvent(std::move(stats), subject, events);
         }
 
         void receive(RakNet::Packet& packet, std::vector<ServerEvent>& events)
@@ -473,8 +493,11 @@ namespace BTW::Online
                         readDialog(stream, events);
                     break;
                 case ID_PLAYER_BASEINFO:
-                    if (subject == peer->GetMyGUID())
-                        readCharacter(stream, events);
+                    readCharacter(stream, subject, events);
+                    break;
+                case ID_USER_DISCONNECTED:
+                    if (remotePlayers.erase(subject.g))
+                        events.emplace_back(RemotePlayer{ subject.g, RemotePlayer::Left{} });
                     break;
                 case ID_PLAYER_SPELLBOOK:
                     if (subject == peer->GetMyGUID())
@@ -488,16 +511,13 @@ namespace BTW::Online
                     readSpellDefinitions(stream, events);
                     break;
                 case ID_PLAYER_POSITION:
-                    if (subject == peer->GetMyGUID())
-                        readPosition(stream, events);
+                    readPosition(stream, subject, events);
                     break;
                 case ID_PLAYER_CELL_CHANGE:
-                    if (subject == peer->GetMyGUID())
-                        readCell(stream, events);
+                    readCell(stream, subject, events);
                     break;
                 case ID_PLAYER_STATS_DYNAMIC:
-                    if (subject == peer->GetMyGUID())
-                        readStats(stream, events);
+                    readStats(stream, subject, events);
                     break;
                 case ID_CLIENT_SCRIPT_GLOBAL:
                     readGlobals(stream);
@@ -510,6 +530,7 @@ namespace BTW::Online
         RakNet::SystemAddress server = RakNet::UNASSIGNED_SYSTEM_ADDRESS;
         mwmp::PacketPreInit::PluginContainer checksums;
         std::map<std::string, int, std::less<>> globals;
+        std::set<std::uint64_t> remotePlayers;
         State state = State::Connecting;
         std::string error;
         Clock::time_point deadline = Clock::now() + handshakeTimeout;

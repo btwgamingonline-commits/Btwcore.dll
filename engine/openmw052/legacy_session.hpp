@@ -42,6 +42,8 @@ namespace BTW::Online
         std::string birthsign;
         std::uint8_t flags = 0;
         bool resetStats = false;
+
+        friend bool operator==(const Character&, const Character&) = default;
     };
 
     struct Spellbook
@@ -151,8 +153,16 @@ namespace BTW::Online
         std::string note;
     };
 
+    struct RemotePlayer
+    {
+        struct Left {};
+
+        std::uint64_t guid;
+        std::variant<Character, PlayerPose, PlayerCell, PlayerStats, Left> update;
+    };
+
     using ServerEvent = std::variant<ChatMessage, Dialog, Character, Spellbook, SpellDefinition, PlayerPose, PlayerCell,
-        InventoryUpdate, PlayerStats>;
+        InventoryUpdate, PlayerStats, RemotePlayer>;
 
     class Session
     {

@@ -144,7 +144,8 @@ namespace BTW::Online
             const auto& stat = creature.getDynamic(index);
             const auto& old = mLastStats.values[index];
             const float current = stat.getCurrent();
-            if (force || !old || (current != old->current
+            if (force || !old || stat.getBase() != old->base || stat.getModified() != old->modified
+                || (current != old->current
                     && (current == 0 || old->current == 0 || std::abs(current - old->current) >= thresholds[index])))
                 update.values[index] = PlayerStats::Stat{ stat.getBase(), stat.getModified(), current };
         }
@@ -172,11 +173,16 @@ namespace BTW::Online
                 continue;
             auto stat = creature.getDynamic(index);
             stat.setBase(value->base);
+            stat.setModifier(value->modified - value->base);
             stat.setCurrent(value->current);
             creature.setDynamic(index, stat);
             mLastStats.values[index] = PlayerStats::Stat{ stat.getBase(), stat.getModified(), stat.getCurrent() };
         }
     }
+
+    void PlayerSync::receive(const RemotePlayer& player) { mRemotePlayers.receive(player); }
+
+    void PlayerSync::clearRemote() { mRemotePlayers.clear(); }
 
     void PlayerSync::frame()
     {
@@ -188,5 +194,6 @@ namespace BTW::Online
         mNextUpdate = now + std::chrono::milliseconds(50);
         sendState(false, false);
         sendStats(false);
+        mRemotePlayers.frame();
     }
 }

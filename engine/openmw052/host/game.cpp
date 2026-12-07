@@ -7,6 +7,7 @@
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
+#include <apps/openmw/mwbase/statemanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwbase/world.hpp>
 #include <apps/openmw/mwgui/inventorywindow.hpp>
@@ -563,6 +564,11 @@ namespace BTW::Online::Game
             prepareName();
             return;
         }
+        if (MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_NoGame)
+        {
+            shutdown();
+            return;
+        }
         for (auto& event : session->poll())
         {
             if (const auto* chat = std::get_if<ChatMessage>(&event))
@@ -583,6 +589,8 @@ namespace BTW::Online::Game
                 applyInventory(*inventory);
             else if (const auto* stats = std::get_if<PlayerStats>(&event))
                 playerSync->receive(*stats);
+            else if (const auto* remote = std::get_if<RemotePlayer>(&event))
+                playerSync->receive(*remote);
         }
         SkillMenu::frame();
         if (session->state() == Session::State::Failed)
@@ -597,6 +605,7 @@ namespace BTW::Online::Game
                 listDialog.reset();
                 currentDialog.reset();
                 dialogs.clear();
+                playerSync->clearRemote();
                 windowManager().messageBox(session->error());
                 failureReported = true;
             }
@@ -639,6 +648,8 @@ namespace BTW::Online::Game
             MyGUI::Gui::getInstance().destroyWidget(std::exchange(clockWidget, nullptr));
         SkillMenu::shutdown();
         Core::detach();
+        if (playerSync)
+            playerSync->clearRemote();
         playerSync.reset();
         session.reset();
         pendingSpells.clear();

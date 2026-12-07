@@ -1,0 +1,64 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$Build,
+    [Parameter(Mandatory)][string]$Source,
+    [Parameter(Mandatory)][string]$Sdk,
+    [Parameter(Mandatory)][string]$Core,
+    [Parameter(Mandatory)][string]$Output
+)
+
+$ErrorActionPreference = 'Stop'
+$build = (Resolve-Path -LiteralPath $Build).Path
+$source = (Resolve-Path -LiteralPath $Source).Path
+$sdk = (Resolve-Path -LiteralPath $Sdk).Path
+$core = (Resolve-Path -LiteralPath $Core).Path
+if (Test-Path -LiteralPath $Output) {
+    throw "Expected a new staging directory: $Output"
+}
+$output = (New-Item -ItemType Directory -Path $Output).FullName
+$update = Join-Path $output 'update'
+
+# The locked source merge leaves these packaging inputs unmerged for review.
+# Use the documentation from the pinned Brutal release in this package.
+git -C $source restore --source=brutal-044 --worktree -- README.md CHANGELOG.md
+if ($LASTEXITCODE) { throw 'Could not stage the pinned Brutal release documentation' }
+
+# CMake resolves the actual runtime dependency closure and OSG plugins.
+# In the pinned SDK MyGUI's release binary has its own bin directory.
+Copy-Item -Path "$sdk/bin/*.dll" -Destination $build
+Copy-Item -LiteralPath "$sdk/bin/Release/MyGUIEngine.dll" -Destination $build
+foreach ($directory in 'iconengines', 'imageformats', 'platforms', 'styles') {
+    # The engine-only build has no Qt executables, but OpenMW's install list
+    # still names these optional plugin directories.
+    New-Item -ItemType Directory -Force -Path (Join-Path $build $directory) | Out-Null
+}
+cmake --install $build --config Release --prefix $update
+if ($LASTEXITCODE) { throw 'Could not install the Win64 engine and runtime dependencies' }
+
+# The installed client supplies its own config and signed game data.
+$config = Join-Path $update 'openmw.cfg'
+Copy-Item -LiteralPath $config -Destination (Join-Path $output 'openmw.cfg.example')
+Remove-Item -LiteralPath $config
+Copy-Item -LiteralPath $core -Destination (Join-Path $update 'BTWCore.dll')
+
+$exe = Join-Path $update 'BTWmp-ClassicGrid.exe'
+foreach ($name in 'BTWmp-ClassicGrid.exe', 'BTWCore.dll', 'defaults.bin', 'resources/version') {
+    if (!(Test-Path -LiteralPath (Join-Path $update $name) -PathType Leaf)) {
+        throw "Missing required Windows update file: $name"
+    }
+}
+
+$stdout = Join-Path $output 'engine-version.txt'
+$stderr = Join-Path $output 'engine-version-error.txt'
+$process = Start-Process $exe --version -WorkingDirectory $update -NoNewWindow -PassThru -Wait `
+    -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+Get-Content $stdout, $stderr
+if ($process.ExitCode -ne 0 -or -not (Select-String -LiteralPath $stdout -Quiet -SimpleMatch 'Brutal Morrowind 0.4.4 (OpenMW 0.52.0)')) {
+    throw 'The staged OpenMW 0.52 executable did not pass its version check'
+}
+
+Get-ChildItem -LiteralPath $update -File -Recurse | Sort-Object FullName | ForEach-Object {
+    $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+    $relative = [System.IO.Path]::GetRelativePath($update, $_.FullName).Replace('\', '/')
+    "$hash  $relative"
+} | Set-Content -LiteralPath (Join-Path $output 'SHA256SUMS.txt') -Encoding utf8NoBOM

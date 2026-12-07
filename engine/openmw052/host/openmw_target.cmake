@@ -20,6 +20,7 @@ target_sources(openmw-lib PRIVATE
     "${BTW052_ONLINE_ROOT}/host/core_module.cpp"
     "${BTW052_ONLINE_ROOT}/host/inventory_sync.cpp"
     "${BTW052_ONLINE_ROOT}/host/player_sync.cpp"
+    "${BTW052_ONLINE_ROOT}/host/remote_players.cpp"
     "${BTW052_ONLINE_ROOT}/host/skills_menu.cpp")
 target_link_libraries(openmw-lib btw052_combat_wire)
 if(WIN32)

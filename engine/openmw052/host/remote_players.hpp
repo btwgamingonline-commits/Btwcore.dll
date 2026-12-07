@@ -1,0 +1,35 @@
+#pragma once
+
+#include "legacy_session.hpp"
+
+#include <components/esm/refid.hpp>
+#include <components/esm3/refnum.hpp>
+
+#include <map>
+
+namespace BTW::Online
+{
+    class RemotePlayers
+    {
+    public:
+        void receive(const RemotePlayer& event);
+        void frame();
+        void clear();
+
+    private:
+        struct Player
+        {
+            Character profile;
+            std::optional<PlayerPose> pose;
+            std::optional<PlayerCell> cell;
+            PlayerStats stats;
+            ESM::RefId record;
+            std::optional<ESM::RefNum> reference;
+            bool profileChanged = true;
+            bool statsChanged = true;
+        };
+
+        static void removeAvatar(Player& player);
+        std::map<std::uint64_t, Player> mPlayers;
+    };
+}

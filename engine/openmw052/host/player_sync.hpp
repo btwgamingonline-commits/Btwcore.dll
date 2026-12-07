@@ -1,6 +1,7 @@
 #pragma once
 
 #include "legacy_session.hpp"
+#include "remote_players.hpp"
 
 #include <chrono>
 #include <optional>
@@ -16,6 +17,8 @@ namespace BTW::Online
         void receive(const PlayerPose& pose);
         void receive(const PlayerCell& cell);
         void receive(const PlayerStats& stats);
+        void receive(const RemotePlayer& player);
+        void clearRemote();
         void frame();
 
     private:
@@ -23,6 +26,7 @@ namespace BTW::Online
         void sendStats(bool force);
 
         Session& mSession;
+        RemotePlayers mRemotePlayers;
         std::optional<PlayerPose> mLastPose;
         std::optional<PlayerCell> mLastCell;
         PlayerStats mLastStats;

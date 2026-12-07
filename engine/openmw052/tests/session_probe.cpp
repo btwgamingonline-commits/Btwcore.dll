@@ -3,6 +3,7 @@
 #include <components/openmw-mp/Base/BaseSystem.hpp>
 #include <components/openmw-mp/Packets/PacketPreInit.hpp>
 #include <components/openmw-mp/Packets/Player/PacketChatMessage.hpp>
+#include <components/openmw-mp/Packets/Player/PacketDisconnect.hpp>
 #include <components/openmw-mp/Packets/Player/PacketGUIBoxes.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerBaseInfo.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerCellChange.hpp>
@@ -102,6 +103,16 @@ namespace
         bool cellChanged = false;
         bool inventoryChanged = false;
         bool statsChanged = false;
+        const RakNet::RakNetGUID otherGuid(0x12345678);
+        RakNet::SystemAddress clientAddress;
+        bool otherJoined = false;
+        bool otherMoved = false;
+        bool otherCell = false;
+        bool otherStats = false;
+        bool otherLeft = false;
+        bool disconnectSent = false;
+        bool latePacketSent = false;
+        bool latePacketBarrier = false;
         const bool compatible = expectedChecksum == 0x7d8f6112;
         client.worldLoaded({ "Fixture", "", "Dark Elf", "b_n_dark elf_m_hair_01", "b_n_dark elf_m_head_01",
             "The Mage", 0 });
@@ -119,7 +130,10 @@ namespace
                     check(client.sendChat("/btwskills sync 1 0 0"), "Could not send the existing skill command");
                 }
                 else if (const auto* chat = std::get_if<BTW::Online::ChatMessage>(&event))
-                    chatReceived = chat->text == "Fixture chat";
+                {
+                    chatReceived |= chat->text == "Fixture chat";
+                    latePacketBarrier |= chat->text == "Remote disconnect barrier";
+                }
                 else if (const auto* character = std::get_if<BTW::Online::Character>(&event))
                     profileUpdated = character->name == "Fixture" && character->race == "Breton"
                         && character->birthsign == "The Lady" && character->flags == 1;
@@ -172,6 +186,20 @@ namespace
                     else
                         statsChanged = stats->values[0] && stats->values[0]->current == 90 && stats->values[1]
                             && stats->values[1]->base == 60 && stats->values[2] && stats->values[2]->current == 40;
+                }
+                else if (const auto* remote = std::get_if<BTW::Online::RemotePlayer>(&event))
+                {
+                    check(remote->guid == otherGuid.g && !otherLeft, "Unexpected or stale remote player update");
+                    if (const auto* profile = std::get_if<BTW::Online::Character>(&remote->update))
+                        otherJoined = profile->name == "Second Player" && profile->race == "Nord";
+                    else if (const auto* pose = std::get_if<BTW::Online::PlayerPose>(&remote->update))
+                        otherMoved = pose->position[0] == 256 && !pose->request;
+                    else if (const auto* cell = std::get_if<BTW::Online::PlayerCell>(&remote->update))
+                        otherCell = cell->name == "Remote Room" && !cell->request;
+                    else if (const auto* stats = std::get_if<BTW::Online::PlayerStats>(&remote->update))
+                        otherStats = stats->values[0] && stats->values[0]->current == 29 && !stats->request;
+                    else
+                        otherLeft = true;
                 }
             }
             if (client.state() == BTW::Online::Session::State::Failed)
@@ -265,6 +293,7 @@ namespace
                 {
                     check(handshake && profileReceived && !loaded, "The client loaded before the server had its name");
                     loaded = true;
+                    clientAddress = packet->systemAddress;
                     RakNet::BitStream requestStream;
                     mwmp::PacketPlayerBaseInfo profile(server.get());
                     profile.SetSendStream(&requestStream);
@@ -284,6 +313,27 @@ namespace
                     mwmp::PacketGUIBoxes dialog(server.get());
                     dialog.setPlayer(&player);
                     send(dialog, packet->systemAddress);
+
+                    mwmp::BasePlayer other(otherGuid);
+                    other.npc.mName = "Second Player";
+                    other.npc.mRace = "Nord";
+                    profile.setPlayer(&other);
+                    send(profile, clientAddress);
+
+                    other.position.pos[0] = 256;
+                    position.setPlayer(&other);
+                    send(position, clientAddress);
+
+                    other.cell.mName = "Remote Room";
+                    other.cell.mData.mFlags = 1;
+                    cell.setPlayer(&other);
+                    send(cell, clientAddress);
+
+                    other.exchangeFullInfo = false;
+                    other.statsDynamicIndexChanges.push_back(0);
+                    other.creatureStats.mDynamic[0].mCurrent = 29;
+                    stats.setPlayer(&other);
+                    send(stats, clientAddress);
 
                     mwmp::BaseWorldstate state;
                     state.guid = subject;
@@ -368,9 +418,35 @@ namespace
                 }
             }
 
+            if (otherJoined && otherMoved && otherCell && otherStats && !disconnectSent)
+            {
+                mwmp::BasePlayer other(otherGuid);
+                mwmp::PacketDisconnect packet(server.get());
+                packet.setPlayer(&other);
+                send(packet, clientAddress);
+                disconnectSent = true;
+            }
+            if (otherLeft && !latePacketSent)
+            {
+                mwmp::BasePlayer other(otherGuid);
+                mwmp::PacketPlayerPosition position(server.get());
+                position.setPlayer(&other);
+                send(position, clientAddress);
+                other.chatMessage = "Remote disconnect barrier";
+                // Put the barrier on the same channel as the position packet.
+                mwmp::PacketChatMessage chat(server.get());
+                chat.setPlayer(&other);
+                RakNet::BitStream stream;
+                chat.Packet(&stream, true);
+                check(server->Send(&stream, HIGH_PRIORITY, RELIABLE_ORDERED, CHANNEL_PLAYER, clientAddress, false)
+                        != 0, "Could not send remote disconnect barrier");
+                latePacketSent = true;
+            }
+
             int protocol = -1;
             if (replied && commandReceived && chatReceived && profileRequested && profileUpdated && spellSelected
                 && spellDefinitionReceived && positionChanged && cellChanged && inventoryChanged && statsChanged
+                && otherLeft && latePacketBarrier
                 && client.global("btw_sk_protocol", protocol))
             {
                 check(compatible && protocol == 6, "Legacy script global was not received");
