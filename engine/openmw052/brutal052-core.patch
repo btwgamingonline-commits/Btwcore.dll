@@ -1,0 +1,3303 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -274,38 +274,8 @@
+     set(OPENMW_RESOURCE_FILES "../Resources/resources")
+ elseif(UNIX)
+     # Paths
+-<<<<<<< HEAD
+     SET(ICONDIR "${CMAKE_INSTALL_DATAROOTDIR}/pixmaps" CACHE PATH "Set icon dir")
+     SET(LICDIR "${CMAKE_INSTALL_DATAROOTDIR}/licenses/openmw" CACHE PATH "Sets the openmw license directory to a non-default location.")
+-||||||| f4bec41
+-    SET(BINDIR "${CMAKE_INSTALL_PREFIX}/bin" CACHE PATH "Where to install binaries")
+-    SET(LIBDIR "${CMAKE_INSTALL_PREFIX}/lib${LIB_SUFFIX}" CACHE PATH "Where to install libraries")
+-    SET(DATAROOTDIR "${CMAKE_INSTALL_DATAROOTDIR}" CACHE PATH "Sets the root of data directories to a non-default location")
+-    SET(GLOBAL_DATA_PATH "${CMAKE_INSTALL_PREFIX}/share/games/" CACHE PATH "Set data path prefix")
+-    SET(DATADIR "${GLOBAL_DATA_PATH}/openmw" CACHE PATH "Sets the openmw data directories to a non-default location")
+-    SET(ICONDIR "${DATAROOTDIR}/pixmaps" CACHE PATH "Set icon dir")
+-    SET(LICDIR "${DATAROOTDIR}/licenses/openmw" CACHE PATH "Sets the openmw license directory to a non-default location.")
+-    IF("${CMAKE_INSTALL_PREFIX}" STREQUAL "/usr")
+-        SET(GLOBAL_CONFIG_PATH "/etc/" CACHE PATH "Set config dir prefix")
+-    ELSE()
+-        SET(GLOBAL_CONFIG_PATH "${CMAKE_INSTALL_PREFIX}/etc/" CACHE PATH "Set config dir prefix")
+-    ENDIF()
+-    SET(SYSCONFDIR "${GLOBAL_CONFIG_PATH}/openmw" CACHE PATH "Set config dir")
+-=======
+-    SET(BINDIR "${CMAKE_INSTALL_PREFIX}/bin" CACHE PATH "Where to install binaries")
+-    SET(LIBDIR "${CMAKE_INSTALL_PREFIX}/lib${LIB_SUFFIX}" CACHE PATH "Where to install libraries")
+-    SET(DATAROOTDIR "${CMAKE_INSTALL_DATAROOTDIR}" CACHE PATH "Sets the root of data directories to a non-default location")
+-    SET(GLOBAL_DATA_PATH "${CMAKE_INSTALL_PREFIX}/share/games/" CACHE PATH "Set data path prefix")
+-    SET(DATADIR "${GLOBAL_DATA_PATH}/brutalmorrowind" CACHE PATH "Sets the openmw data directories to a non-default location")
+-    SET(ICONDIR "${DATAROOTDIR}/pixmaps" CACHE PATH "Set icon dir")
+-    SET(LICDIR "${DATAROOTDIR}/licenses/brutalmorrowind" CACHE PATH "Sets the openmw license directory to a non-default location.")
+-    IF("${CMAKE_INSTALL_PREFIX}" STREQUAL "/usr")
+-        SET(GLOBAL_CONFIG_PATH "/etc/" CACHE PATH "Set config dir prefix")
+-    ELSE()
+-        SET(GLOBAL_CONFIG_PATH "${CMAKE_INSTALL_PREFIX}/etc/" CACHE PATH "Set config dir prefix")
+-    ENDIF()
+-    SET(SYSCONFDIR "${GLOBAL_CONFIG_PATH}/brutalmorrowind" CACHE PATH "Set config dir")
+->>>>>>> merge-input-brutal
+ 
+     if (NOT OPENMW_LOCAL_INSTALL)
+         set(GLOBAL_DATA_PATH "${CMAKE_INSTALL_FULL_DATADIR}" CACHE PATH "Set absolute data path prefix for Global installs. This is baked into the binaries, so MUST be set to the final install path at build time.")
+@@ -1076,7 +1046,6 @@
+ 
+ elseif(NOT APPLE)
+     if(WIN32)
+-<<<<<<< HEAD
+         # this just deals with Qt plugins now as if we get windeployqt.exe to do it, it adds things we don't need like ANGLE
+         INSTALL(DIRECTORY
+                 "${RUNTIME_OUTPUT_DIRECTORY}/iconengines"
+@@ -1103,107 +1072,6 @@
+                                                                                                                             PATTERN "Testing" EXCLUDE
+                                                                                                                             PATTERN "tests_output" EXCLUDE
+                                                                                                                             PATTERN "try-compile" EXCLUDE)
+-||||||| f4bec41
+-        INSTALL(DIRECTORY "${INSTALL_SOURCE}/" DESTINATION "." FILES_MATCHING PATTERN "*.dll"
+-                                                                              PATTERN ".cmake" EXCLUDE
+-                                                                              PATTERN ".qt" EXCLUDE
+-                                                                              PATTERN "_CPack_Packages" EXCLUDE
+-                                                                              PATTERN "_deps" EXCLUDE
+-                                                                              PATTERN "apps" EXCLUDE
+-                                                                              PATTERN "bin" EXCLUDE
+-                                                                              PATTERN "CMakeFiles" EXCLUDE
+-                                                                              PATTERN "components" EXCLUDE
+-                                                                              PATTERN "deps" EXCLUDE
+-                                                                              PATTERN "docs" EXCLUDE
+-                                                                              PATTERN "extern" EXCLUDE
+-                                                                              PATTERN "files" EXCLUDE
+-                                                                              PATTERN "lib" EXCLUDE
+-                                                                              PATTERN "SymStore" EXCLUDE
+-                                                                              PATTERN "symstore-venv" EXCLUDE
+-                                                                              PATTERN "Testing" EXCLUDE
+-                                                                              PATTERN "tests_output" EXCLUDE
+-                                                                              PATTERN "try-compile")
+-        INSTALL(DIRECTORY "${INSTALL_SOURCE}/" DESTINATION "." CONFIGURATIONS Debug;RelWithDebInfo FILES_MATCHING PATTERN "*.pdb"
+-                                                                                                                  PATTERN ".cmake" EXCLUDE
+-                                                                                                                  PATTERN ".qt" EXCLUDE
+-                                                                                                                  PATTERN "_CPack_Packages" EXCLUDE
+-                                                                                                                  PATTERN "_deps" EXCLUDE
+-                                                                                                                  PATTERN "apps" EXCLUDE
+-                                                                                                                  PATTERN "bin" EXCLUDE
+-                                                                                                                  PATTERN "CMakeFiles" EXCLUDE
+-                                                                                                                  PATTERN "components" EXCLUDE
+-                                                                                                                  PATTERN "deps" EXCLUDE
+-                                                                                                                  PATTERN "docs" EXCLUDE
+-                                                                                                                  PATTERN "extern" EXCLUDE
+-                                                                                                                  PATTERN "files" EXCLUDE
+-                                                                                                                  PATTERN "lib" EXCLUDE
+-                                                                                                                  PATTERN "SymStore" EXCLUDE
+-                                                                                                                  PATTERN "symstore-venv" EXCLUDE
+-                                                                                                                  PATTERN "Testing" EXCLUDE
+-                                                                                                                  PATTERN "tests_output" EXCLUDE
+-                                                                                                                  PATTERN "try-compile")
+-        INSTALL(FILES "${INSTALL_SOURCE}/openmw.cfg.install" DESTINATION "." RENAME "openmw.cfg")
+-        INSTALL(FILES "${OpenMW_SOURCE_DIR}/CHANGELOG.md" DESTINATION "." RENAME "CHANGELOG.txt")
+-        INSTALL(FILES "${OpenMW_SOURCE_DIR}/README.md" DESTINATION "." RENAME "README.txt")
+-        INSTALL(FILES "${OpenMW_SOURCE_DIR}/LICENSE" DESTINATION "." RENAME "LICENSE.txt")
+-        INSTALL(FILES "${OpenMW_SOURCE_DIR}/AUTHORS.md" DESTINATION "." RENAME "AUTHORS.txt")
+-        INSTALL(FILES "${INSTALL_SOURCE}/defaults.bin" DESTINATION ".")
+-        INSTALL(FILES "${INSTALL_SOURCE}/gamecontrollerdb.txt" DESTINATION ".")
+-
+-        INSTALL(DIRECTORY "${INSTALL_SOURCE}/resources" DESTINATION ".")
+-=======
+-        INSTALL(DIRECTORY "${INSTALL_SOURCE}/" DESTINATION "." FILES_MATCHING PATTERN "*.dll"
+-                                                                              PATTERN ".cmake" EXCLUDE
+-                                                                              PATTERN ".qt" EXCLUDE
+-                                                                              PATTERN "_CPack_Packages" EXCLUDE
+-                                                                              PATTERN "_deps" EXCLUDE
+-                                                                              PATTERN "apps" EXCLUDE
+-                                                                              PATTERN "bin" EXCLUDE
+-                                                                              PATTERN "CMakeFiles" EXCLUDE
+-                                                                              PATTERN "components" EXCLUDE
+-                                                                              PATTERN "deps" EXCLUDE
+-                                                                              PATTERN "docs" EXCLUDE
+-                                                                              PATTERN "extern" EXCLUDE
+-                                                                              PATTERN "files" EXCLUDE
+-                                                                              PATTERN "lib" EXCLUDE
+-                                                                              PATTERN "SymStore" EXCLUDE
+-                                                                              PATTERN "symstore-venv" EXCLUDE
+-                                                                              PATTERN "Testing" EXCLUDE
+-                                                                              PATTERN "tests_output" EXCLUDE
+-                                                                              PATTERN "tools" EXCLUDE
+-                                                                              PATTERN "dm-import" EXCLUDE
+-                                                                              PATTERN "try-compile")
+-        INSTALL(DIRECTORY "${INSTALL_SOURCE}/" DESTINATION "." CONFIGURATIONS Debug;RelWithDebInfo FILES_MATCHING PATTERN "*.pdb"
+-                                                                                                                  PATTERN ".cmake" EXCLUDE
+-                                                                                                                  PATTERN ".qt" EXCLUDE
+-                                                                                                                  PATTERN "_CPack_Packages" EXCLUDE
+-                                                                                                                  PATTERN "_deps" EXCLUDE
+-                                                                                                                  PATTERN "apps" EXCLUDE
+-                                                                                                                  PATTERN "bin" EXCLUDE
+-                                                                                                                  PATTERN "CMakeFiles" EXCLUDE
+-                                                                                                                  PATTERN "components" EXCLUDE
+-                                                                                                                  PATTERN "deps" EXCLUDE
+-                                                                                                                  PATTERN "docs" EXCLUDE
+-                                                                                                                  PATTERN "extern" EXCLUDE
+-                                                                                                                  PATTERN "files" EXCLUDE
+-                                                                                                                  PATTERN "lib" EXCLUDE
+-                                                                                                                  PATTERN "SymStore" EXCLUDE
+-                                                                                                                  PATTERN "symstore-venv" EXCLUDE
+-                                                                                                                  PATTERN "Testing" EXCLUDE
+-                                                                                                                  PATTERN "tests_output" EXCLUDE
+-                                                                                                                  PATTERN "tools" EXCLUDE
+-                                                                                                                  PATTERN "dm-import" EXCLUDE
+-                                                                                                                  PATTERN "try-compile")
+-        INSTALL(FILES "${INSTALL_SOURCE}/openmw.cfg.install" DESTINATION "." RENAME "openmw.cfg")
+-        INSTALL(FILES "${OpenMW_SOURCE_DIR}/CHANGELOG.md" DESTINATION "." RENAME "CHANGELOG.txt")
+-        INSTALL(FILES "${OpenMW_SOURCE_DIR}/README.md" DESTINATION "." RENAME "README.txt")
+-        INSTALL(FILES "${OpenMW_SOURCE_DIR}/LICENSE" DESTINATION "." RENAME "LICENSE.txt")
+-        INSTALL(FILES "${OpenMW_SOURCE_DIR}/AUTHORS.md" DESTINATION "." RENAME "AUTHORS.txt")
+-        INSTALL(FILES "${INSTALL_SOURCE}/defaults.bin" DESTINATION ".")
+-        INSTALL(FILES "${INSTALL_SOURCE}/gamecontrollerdb.txt" DESTINATION ".")
+-
+-        INSTALL(DIRECTORY "${INSTALL_SOURCE}/resources" DESTINATION ".")
+->>>>>>> merge-input-brutal
+ 
+         SET(CPACK_GENERATOR "NSIS")
+         SET(CPACK_PACKAGE_EXECUTABLES "brutalmorrowind;Brutal Morrowind")
+@@ -1255,94 +1123,10 @@
+     else(WIN32)
+         # Linux installation
+ 
+-<<<<<<< HEAD
+-||||||| f4bec41
+-        # Install binaries
+-        IF(BUILD_OPENMW)
+-            INSTALL(PROGRAMS "$<TARGET_FILE:openmw>" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_OPENMW)
+-        IF(BUILD_LAUNCHER)
+-            INSTALL(PROGRAMS "${INSTALL_SOURCE}/openmw-launcher" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_LAUNCHER)
+-        IF(BUILD_BSATOOL)
+-            INSTALL(PROGRAMS "${INSTALL_SOURCE}/bsatool" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_BSATOOL)
+-        IF(BUILD_ESMTOOL)
+-            INSTALL(PROGRAMS "${INSTALL_SOURCE}/esmtool" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_ESMTOOL)
+-        IF(BUILD_NIFTEST)
+-            INSTALL(PROGRAMS "${INSTALL_SOURCE}/niftest" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_NIFTEST)
+-        IF(BUILD_MWINIIMPORTER)
+-            INSTALL(PROGRAMS "${INSTALL_SOURCE}/openmw-iniimporter" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_MWINIIMPORTER)
+-        IF(BUILD_ESSIMPORTER)
+-            INSTALL(PROGRAMS "${INSTALL_SOURCE}/openmw-essimporter" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_ESSIMPORTER)
+-        IF(BUILD_OPENCS)
+-            INSTALL(PROGRAMS "${INSTALL_SOURCE}/openmw-cs" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_OPENCS)
+-        IF(BUILD_WIZARD)
+-            INSTALL(PROGRAMS "${INSTALL_SOURCE}/openmw-wizard" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_WIZARD)
+-        if(BUILD_NAVMESHTOOL)
+-            install(PROGRAMS "${INSTALL_SOURCE}/openmw-navmeshtool" DESTINATION "${BINDIR}" )
+-        endif()
+-        IF(BUILD_BULLETOBJECTTOOL)
+-            INSTALL(PROGRAMS "${INSTALL_SOURCE}/openmw-bulletobjecttool" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_BULLETOBJECTTOOL)
+-
+-=======
+-        # Install binaries
+-        IF(BUILD_OPENMW)
+-            INSTALL(PROGRAMS "$<TARGET_FILE:openmw>" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_OPENMW)
+-        IF(BUILD_LAUNCHER)
+-            INSTALL(PROGRAMS "$<TARGET_FILE:openmw-launcher>" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_LAUNCHER)
+-        IF(BUILD_BSATOOL)
+-            INSTALL(PROGRAMS "${INSTALL_SOURCE}/bsatool" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_BSATOOL)
+-        IF(BUILD_ESMTOOL)
+-            INSTALL(PROGRAMS "${INSTALL_SOURCE}/esmtool" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_ESMTOOL)
+-        IF(BUILD_NIFTEST)
+-            INSTALL(PROGRAMS "${INSTALL_SOURCE}/niftest" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_NIFTEST)
+-        IF(BUILD_MWINIIMPORTER)
+-            INSTALL(PROGRAMS "$<TARGET_FILE:openmw-iniimporter>" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_MWINIIMPORTER)
+-        IF(BUILD_ESSIMPORTER)
+-            INSTALL(PROGRAMS "${INSTALL_SOURCE}/openmw-essimporter" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_ESSIMPORTER)
+-        IF(BUILD_OPENCS)
+-            INSTALL(PROGRAMS "${INSTALL_SOURCE}/openmw-cs" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_OPENCS)
+-        IF(BUILD_WIZARD)
+-            INSTALL(PROGRAMS "$<TARGET_FILE:openmw-wizard>" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_WIZARD)
+-        if(BUILD_NAVMESHTOOL)
+-            install(PROGRAMS "$<TARGET_FILE:openmw-navmeshtool>" DESTINATION "${BINDIR}" )
+-        endif()
+-        IF(BUILD_BULLETOBJECTTOOL)
+-            INSTALL(PROGRAMS "${INSTALL_SOURCE}/openmw-bulletobjecttool" DESTINATION "${BINDIR}" )
+-        ENDIF(BUILD_BULLETOBJECTTOOL)
+-
+->>>>>>> merge-input-brutal
+         # Install icon and desktop file
+-<<<<<<< HEAD
+-        INSTALL(FILES "${OpenMW_BINARY_DIR}/org.openmw.launcher.desktop" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications" COMPONENT "openmw")
+-        INSTALL(FILES "${OpenMW_SOURCE_DIR}/files/launcher/images/openmw.png" DESTINATION "${ICONDIR}" COMPONENT "openmw")
+-        INSTALL(FILES "${OpenMW_BINARY_DIR}/openmw.appdata.xml" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/metainfo" COMPONENT "openmw")
+-||||||| f4bec41
+-        INSTALL(FILES "${OpenMW_BINARY_DIR}/org.openmw.launcher.desktop" DESTINATION "${DATAROOTDIR}/applications" COMPONENT "openmw")
+-        INSTALL(FILES "${OpenMW_SOURCE_DIR}/files/launcher/images/openmw.png" DESTINATION "${ICONDIR}" COMPONENT "openmw")
+-        INSTALL(FILES "${OpenMW_BINARY_DIR}/openmw.appdata.xml" DESTINATION "${DATAROOTDIR}/metainfo" COMPONENT "openmw")
+-=======
+-        INSTALL(FILES "${OpenMW_BINARY_DIR}/brutalmorrowind.desktop" DESTINATION "${DATAROOTDIR}/applications" COMPONENT "openmw")
++        INSTALL(FILES "${OpenMW_BINARY_DIR}/brutalmorrowind.desktop" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications" COMPONENT "openmw")
+         INSTALL(FILES "${OpenMW_SOURCE_DIR}/files/launcher/images/openmw.png" DESTINATION "${ICONDIR}" RENAME "brutalmorrowind.png" COMPONENT "openmw")
+-        INSTALL(FILES "${OpenMW_BINARY_DIR}/brutalmorrowind.metainfo.xml" DESTINATION "${DATAROOTDIR}/metainfo" COMPONENT "openmw")
+->>>>>>> merge-input-brutal
++        INSTALL(FILES "${OpenMW_BINARY_DIR}/brutalmorrowind.metainfo.xml" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/metainfo" COMPONENT "openmw")
+         IF(BUILD_OPENCS)
+             INSTALL(FILES "${OpenMW_BINARY_DIR}/org.openmw.cs.desktop" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications" COMPONENT "opencs")
+             INSTALL(FILES "${OpenMW_SOURCE_DIR}/files/opencs/openmw-cs.png" DESTINATION "${ICONDIR}" COMPONENT "opencs")
+--- a/apps/openmw/engine.cpp
++++ b/apps/openmw/engine.cpp
+@@ -1,13 +1,8 @@
+ #include <components/sdlutil/windowcoordinates.hpp>
+ #include "engine.hpp"
+ 
+-<<<<<<< HEAD
+ #include <algorithm>
+ #include <atomic>
+-||||||| f4bec41
+-=======
+-#include <algorithm>
+->>>>>>> merge-input-brutal
+ #include <cerrno>
+ #include <chrono>
+ #include <fstream>
+@@ -501,17 +496,9 @@
+ 
+         // update input
+         {
+-<<<<<<< HEAD
+             ScopedProfile<UserStatsType::Input> profile(statsEpoch, frameNumber, frameStats);
+-            mInputManager->update(frametime, false);
+-||||||| f4bec41
+-            ScopedProfile<UserStatsType::Input> profile(frameStart, frameNumber, *timer, *stats);
+-            mInputManager->update(frametime, false);
+-=======
+-            ScopedProfile<UserStatsType::Input> profile(frameStart, frameNumber, *timer, *stats);
+             const bool deathInProgress = mPlayerDeathElapsed && mStateManager->getState() == MWBase::StateManager::State_Running;
+             mInputManager->update(frametime, deathInProgress, deathInProgress);
+->>>>>>> merge-input-brutal
+         }
+ 
+         // When the window is minimized, pause the game. Currently this *has* to be here to work around a MyGUI bug.
+--- a/apps/openmw/engine.hpp
++++ b/apps/openmw/engine.hpp
+@@ -2,12 +2,8 @@
+ #define ENGINE_H
+ 
+ #include <filesystem>
+-<<<<<<< HEAD
+ #include <memory>
+-||||||| f4bec41
+-=======
+ #include <optional>
+->>>>>>> merge-input-brutal
+ 
+ #include <components/compiler/extensions.hpp>
+ #include <components/debug/debuglog.hpp>
+--- a/apps/openmw/mwbase/luamanager.hpp
++++ b/apps/openmw/mwbase/luamanager.hpp
+@@ -98,14 +98,7 @@
+         virtual void skillLevelUp(const MWWorld::Ptr& actor, ESM::RefId skillId, std::string_view source) = 0;
+         virtual void skillUse(const MWWorld::Ptr& actor, ESM::RefId skillId, int useType, float scale) = 0;
+         virtual void onHit(const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim, const MWWorld::Ptr& weapon,
+-<<<<<<< HEAD
+-            const MWWorld::Ptr& ammo, int attackType, float attackStrength, float attackWindUp, float damage,
+-            bool isHealth, const osg::Vec3f& hitPos, bool successful, MWMechanics::DamageSourceType)
+-||||||| f4bec41
+-            const MWWorld::Ptr& ammo, int attackType, float attackStrength, float damage, bool isHealth,
+-            const osg::Vec3f& hitPos, bool successful, MWMechanics::DamageSourceType)
+-=======
+-            const MWWorld::Ptr& ammo, int attackType, float attackStrength, float damage, bool isHealth,
++            const MWWorld::Ptr& ammo, int attackType, float attackStrength, float attackWindUp, float damage, bool isHealth,
+             const osg::Vec3f& hitPos, bool successful, MWMechanics::DamageSourceType, uint64_t brutalAttackId = 0,
+             bool brutalPowered = false, bool brutalBlocked = false, int contactPart = -1,
+             bool brutalGroundFinisher = false, const osg::Vec3f* contactNormal = nullptr, bool brutalCharged = false,
+@@ -123,7 +116,6 @@
+         virtual void npcKickRagdoll(const MWWorld::Ptr& attacker, const MWWorld::Ptr& target) = 0;
+         virtual void missileLanded(const MWWorld::Ptr& caster, const MWWorld::Ptr& target, const MWWorld::Ptr& item,
+             const ESM::RefId& missile, std::string_view outcome, std::string_view material, const osg::Vec3f& position)
+->>>>>>> merge-input-brutal
+             = 0;
+         virtual void projectileFinisher(const MWWorld::Ptr& player, const MWWorld::Ptr& target, std::uint64_t attackId,
+             std::string_view phase, std::string_view token = {}) = 0;
+--- a/apps/openmw/mwbase/world.hpp
++++ b/apps/openmw/mwbase/world.hpp
+@@ -389,13 +389,7 @@
+         virtual const MWPhysics::RayCastingInterface* getRayCasting() const = 0;
+ 
+         virtual bool castRenderingRay(MWPhysics::RayCastingResult& res, const osg::Vec3f& from, const osg::Vec3f& to,
+-<<<<<<< HEAD
+-            bool ignorePlayer, bool ignoreActors, bool ignoreTerrain, std::span<const MWWorld::Ptr> ignoreList = {})
+-||||||| f4bec41
+-            bool ignorePlayer, bool ignoreActors, std::span<const MWWorld::Ptr> ignoreList = {})
+-=======
+-            bool ignorePlayer, bool ignoreActors, std::span<const MWWorld::Ptr> ignoreList = {}, bool melee = false)
+->>>>>>> merge-input-brutal
++            bool ignorePlayer, bool ignoreActors, bool ignoreTerrain, std::span<const MWWorld::Ptr> ignoreList = {}, bool melee = false)
+             = 0;
+ 
+         virtual std::vector<float> findRenderingSegmentCandidates(
+--- a/apps/openmw/mwclass/creature.cpp
++++ b/apps/openmw/mwclass/creature.cpp
+@@ -261,16 +261,8 @@
+         return Settings::game().mMeleeContactAlwaysHits || rolledSuccess;
+     }
+ 
+-<<<<<<< HEAD
+-    void Creature::hit(const MWWorld::Ptr& ptr, float attackStrength, float attackWindUp, int type,
+-        const MWWorld::Ptr& victim, const osg::Vec3f& hitPosition, bool success) const
+-||||||| f4bec41
+-    void Creature::hit(const MWWorld::Ptr& ptr, float attackStrength, int type, const MWWorld::Ptr& victim,
+-        const osg::Vec3f& hitPosition, bool success) const
+-=======
+-    void Creature::hit(const MWWorld::Ptr& ptr, float attackStrength, int type, const MWWorld::Ptr& victim,
++    void Creature::hit(const MWWorld::Ptr& ptr, float attackStrength, float attackWindUp, int type, const MWWorld::Ptr& victim,
+         const osg::Vec3f& hitPosition, bool success, int contactPart, bool, const MWWorld::Ptr*) const
+->>>>>>> merge-input-brutal
+     {
+         MWMechanics::CreatureStats& stats = getCreatureStats(ptr);
+ 
+@@ -310,13 +302,7 @@
+         if (!success)
+         {
+             MWBase::Environment::get().getLuaManager()->onHit(ptr, victim, weapon, MWWorld::Ptr(), type, attackStrength,
+-<<<<<<< HEAD
+-                attackWindUp, 0.0f, false, hitPosition, false, MWMechanics::DamageSourceType::Melee);
+-||||||| f4bec41
+-                0.0f, false, hitPosition, false, MWMechanics::DamageSourceType::Melee);
+-=======
+-                0.0f, false, hitPosition, false, MWMechanics::DamageSourceType::Melee, 0, false, false, contactPart);
+->>>>>>> merge-input-brutal
++                attackWindUp, 0.0f, false, hitPosition, false, MWMechanics::DamageSourceType::Melee, 0, false, false, contactPart);
+             MWMechanics::reduceWeaponCondition(0.f, false, weapon, ptr);
+             return;
+         }
+@@ -370,7 +356,7 @@
+             const bool blocked = MWMechanics::blockMeleeAttack(
+                 ptr, victim, weapon, damage, attackStrength, hitPosition, contactPart);
+             MWBase::Environment::get().getLuaManager()->onHit(ptr, victim, weapon, MWWorld::Ptr(), type,
+-                attackStrength, 0.f, healthdmg, hitPosition, true, MWMechanics::DamageSourceType::Melee,
++                attackStrength, attackWindUp, 0.f, healthdmg, hitPosition, true, MWMechanics::DamageSourceType::Melee,
+                 0, false, blocked, contactPart);
+             return;
+         }
+@@ -389,14 +375,8 @@
+         MWMechanics::diseaseContact(victim, ptr);
+ 
+         MWBase::Environment::get().getLuaManager()->onHit(ptr, victim, weapon, MWWorld::Ptr(), type, attackStrength,
+-<<<<<<< HEAD
+-            attackWindUp, damage, healthdmg, hitPosition, true, MWMechanics::DamageSourceType::Melee);
+-||||||| f4bec41
+-            damage, healthdmg, hitPosition, true, MWMechanics::DamageSourceType::Melee);
+-=======
+-            damage, healthdmg, hitPosition, true, MWMechanics::DamageSourceType::Melee, 0, false, brutalBlocked, contactPart,
++            attackWindUp, damage, healthdmg, hitPosition, true, MWMechanics::DamageSourceType::Melee, 0, false, brutalBlocked, contactPart,
+             false, nullptr, false, appliedOnStrikeMagic);
+->>>>>>> merge-input-brutal
+     }
+ 
+     void Creature::onHit(const MWWorld::Ptr& ptr, const std::map<std::string, float>& damages, ESM::RefId object,
+@@ -455,6 +435,8 @@
+         if (!object.empty())
+             stats.setLastHitObject(object);
+ 
++        bool hasDamage = false;
++        float healthDamage = 0.f;
+         for (auto& [stat, damage] : damages)
+         {
+             if (damage < 0.001f)
+@@ -462,6 +444,8 @@
+ 
+             if (stat == "health")
+             {
++                hasDamage = true;
++                healthDamage = damage;
+                 MWMechanics::DynamicStat<float> health(getCreatureStats(ptr).getHealth());
+                 health.setCurrent(health.getCurrent() - damage);
+                 stats.setHealth(health);
+@@ -470,21 +454,21 @@
+             {
+                 if (weak)
+                     continue;
++                hasDamage = true;
+                 MWMechanics::DynamicStat<float> fatigue(getCreatureStats(ptr).getFatigue());
+                 fatigue.setCurrent(fatigue.getCurrent() - damage, true);
+                 stats.setFatigue(fatigue);
+             }
+             else if (stat == "magicka")
+             {
++                hasDamage = true;
+                 MWMechanics::DynamicStat<float> magicka(getCreatureStats(ptr).getMagicka());
+                 magicka.setCurrent(magicka.getCurrent() - damage);
+                 stats.setMagicka(magicka);
+             }
+         }
+-<<<<<<< HEAD
+-||||||| f4bec41
+-
+-        if (hasDamage)
++
++        if (hasDamage && !weak)
+         {
+             if (!attacker.isEmpty())
+             {
+@@ -495,32 +479,12 @@
+                         * getGmst().iKnockDownOddsMult->mValue.getInteger() * 0.01f
+                     + getGmst().iKnockDownOddsBase->mValue.getInteger();
+                 auto& prng = MWBase::Environment::get().getWorld()->getPrng();
+-                if (hasHealthDamage && agilityTerm <= healthDamage && knockdownTerm <= Misc::Rng::roll0to99(prng))
++                if (healthDamage > 0.f && agilityTerm <= healthDamage && knockdownTerm <= Misc::Rng::roll0to99(prng))
+                     stats.setKnockedDown(true);
+                 else
+                     stats.setHitRecovery(true); // Is this supposed to always occur?
+             }
+         }
+-=======
+-
+-        if (hasDamage && !weak)
+-        {
+-            if (!attacker.isEmpty())
+-            {
+-                // Check for knockdown
+-                float agilityTerm = stats.getAttribute(ESM::Attribute::Agility).getModified()
+-                    * getGmst().fKnockDownMult->mValue.getFloat();
+-                float knockdownTerm = stats.getAttribute(ESM::Attribute::Agility).getModified()
+-                        * getGmst().iKnockDownOddsMult->mValue.getInteger() * 0.01f
+-                    + getGmst().iKnockDownOddsBase->mValue.getInteger();
+-                auto& prng = MWBase::Environment::get().getWorld()->getPrng();
+-                if (hasHealthDamage && agilityTerm <= healthDamage && knockdownTerm <= Misc::Rng::roll0to99(prng))
+-                    stats.setKnockedDown(true);
+-                else
+-                    stats.setHitRecovery(true); // Is this supposed to always occur?
+-            }
+-        }
+->>>>>>> merge-input-brutal
+     }
+ 
+     std::unique_ptr<MWWorld::Action> Creature::activate(const MWWorld::Ptr& ptr, const MWWorld::Ptr& actor) const
+--- a/apps/openmw/mwclass/creature.hpp
++++ b/apps/openmw/mwclass/creature.hpp
+@@ -64,17 +64,9 @@
+         bool evaluateHit(const MWWorld::Ptr& ptr, MWWorld::Ptr& victim, osg::Vec3f& hitPosition, int* contactPart,
+             std::string_view swing, std::vector<MWMechanics::MeleeFollowThrough>*) const override;
+ 
+-<<<<<<< HEAD
+-        void hit(const MWWorld::Ptr& ptr, float attackStrength, float attackWindUp, int type,
+-            const MWWorld::Ptr& victim, const osg::Vec3f& hitPosition, bool success) const override;
+-||||||| f4bec41
+-        void hit(const MWWorld::Ptr& ptr, float attackStrength, int type, const MWWorld::Ptr& victim,
+-            const osg::Vec3f& hitPosition, bool success) const override;
+-=======
+-        void hit(const MWWorld::Ptr& ptr, float attackStrength, int type, const MWWorld::Ptr& victim,
++        void hit(const MWWorld::Ptr& ptr, float attackStrength, float attackWindUp, int type, const MWWorld::Ptr& victim,
+             const osg::Vec3f& hitPosition, bool success, int contactPart, bool groundFinisher,
+             const MWWorld::Ptr*) const override;
+->>>>>>> merge-input-brutal
+ 
+         void onHit(const MWWorld::Ptr& ptr, const std::map<std::string, float>& damages, ESM::RefId object,
+             const MWWorld::Ptr& attacker, bool successful,
+--- a/apps/openmw/mwclass/npc.cpp
++++ b/apps/openmw/mwclass/npc.cpp
+@@ -588,17 +588,9 @@
+         return successful;
+     }
+ 
+-<<<<<<< HEAD
+-    void Npc::hit(const MWWorld::Ptr& ptr, float attackStrength, float attackWindUp, int type,
+-        const MWWorld::Ptr& victim, const osg::Vec3f& hitPosition, bool success) const
+-||||||| f4bec41
+-    void Npc::hit(const MWWorld::Ptr& ptr, float attackStrength, int type, const MWWorld::Ptr& victim,
+-        const osg::Vec3f& hitPosition, bool success) const
+-=======
+-    void Npc::hit(const MWWorld::Ptr& ptr, float attackStrength, int type, const MWWorld::Ptr& victim,
++    void Npc::hit(const MWWorld::Ptr& ptr, float attackStrength, float attackWindUp, int type, const MWWorld::Ptr& victim,
+         const osg::Vec3f& hitPosition, bool success, int contactPart, bool groundFinisher,
+         const MWWorld::Ptr* followThroughWeapon) const
+->>>>>>> merge-input-brutal
+     {
+         if (!followThroughWeapon)
+             MWMechanics::BrutalStamina::beginStrike(getCreatureStats(ptr).mBrutalStamina,
+@@ -683,18 +675,10 @@
+         if (!success)
+         {
+             MWBase::Environment::get().getLuaManager()->onHit(ptr, victim, weapon, MWWorld::Ptr(), type, attackStrength,
+-<<<<<<< HEAD
+-                attackWindUp, damage, false, hitPosition, false, MWMechanics::DamageSourceType::Melee);
+-            MWMechanics::reduceWeaponCondition(damage, false, weapon, ptr);
+-||||||| f4bec41
+-                damage, false, hitPosition, false, MWMechanics::DamageSourceType::Melee);
+-            MWMechanics::reduceWeaponCondition(damage, false, weapon, ptr);
+-=======
+-                damage, false, hitPosition, false, MWMechanics::DamageSourceType::Melee,
++                attackWindUp, damage, false, hitPosition, false, MWMechanics::DamageSourceType::Melee,
+                 brutalAttackId, brutalPowered, false, contactPart);
+             if (!followThroughWeapon)
+                 MWMechanics::reduceWeaponCondition(damage, false, weapon, ptr);
+->>>>>>> merge-input-brutal
+             MWMechanics::resistNormalWeapon(victim, ptr, weapon, damage);
+             return;
+         }
+@@ -743,7 +727,7 @@
+             damage = 0.f;
+             brutalSuccessful = true;
+             MWBase::Environment::get().getLuaManager()->onHit(ptr, victim, weapon, MWWorld::Ptr(), type,
+-                attackStrength, damage, healthdmg, hitPosition, true, MWMechanics::DamageSourceType::Melee,
++                attackStrength, attackWindUp, damage, healthdmg, hitPosition, true, MWMechanics::DamageSourceType::Melee,
+                 brutalAttackId, brutalPowered, brutalBlocked, contactPart);
+             return;
+         }
+@@ -798,15 +782,9 @@
+ 
+         brutalSuccessful = true;
+         MWBase::Environment::get().getLuaManager()->onHit(ptr, victim, weapon, MWWorld::Ptr(), type, attackStrength,
+-<<<<<<< HEAD
+-            attackWindUp, damage, healthdmg, hitPosition, true, MWMechanics::DamageSourceType::Melee);
+-||||||| f4bec41
+-            damage, healthdmg, hitPosition, true, MWMechanics::DamageSourceType::Melee);
+-=======
+-            damage, healthdmg, hitPosition, true, MWMechanics::DamageSourceType::Melee, brutalAttackId, brutalPowered,
++            attackWindUp, damage, healthdmg, hitPosition, true, MWMechanics::DamageSourceType::Melee, brutalAttackId, brutalPowered,
+             brutalBlocked, contactPart, groundFinisher, nullptr, MWMechanics::isBrutalChargedAttack(ptr, attackStrength),
+             appliedOnStrikeMagic);
+->>>>>>> merge-input-brutal
+     }
+ 
+     void Npc::onHit(const MWWorld::Ptr& ptr, const std::map<std::string, float>& damages, ESM::RefId object,
+@@ -927,22 +905,9 @@
+             auto& prng = MWBase::Environment::get().getWorld()->getPrng();
+             if (!silentBackstabHit && Misc::Rng::roll0to99(prng) < chance)
+                 MWBase::Environment::get().getDialogueManager()->say(ptr, ESM::RefId::stringRefId("hit"));
+-<<<<<<< HEAD
+-||||||| f4bec41
+ 
+             // Check for knockdown
+-            float agilityTerm
+-                = stats.getAttribute(ESM::Attribute::Agility).getModified() * gmst.fKnockDownMult->mValue.getFloat();
+-            float knockdownTerm = stats.getAttribute(ESM::Attribute::Agility).getModified()
+-                    * gmst.iKnockDownOddsMult->mValue.getInteger() * 0.01f
+-                + gmst.iKnockDownOddsBase->mValue.getInteger();
+-            if (hasHealthDamage && agilityTerm <= healthDamage && knockdownTerm <= Misc::Rng::roll0to99(prng))
+-                stats.setKnockedDown(true);
+-            else
+-                stats.setHitRecovery(true); // Is this supposed to always occur?
+-=======
+-
+-            // Check for knockdown
++            const auto& gmst = getGmst();
+             float agilityTerm
+                 = stats.getAttribute(ESM::Attribute::Agility).getModified() * gmst.fKnockDownMult->mValue.getFloat();
+             float knockdownTerm = stats.getAttribute(ESM::Attribute::Agility).getModified()
+@@ -986,7 +951,6 @@
+             if (allowReaction && light && (stats.getHitRecovery() || stats.getKnockedDown()
+                     || stats.mBrutalWoundedFall.length2() > 0.f))
+                 stats.mBrutalHitReaction.mLightReaction = true;
+->>>>>>> merge-input-brutal
+         }
+ 
+         if (hasHealthDamage && healthDamage > 0.0f)
+--- a/apps/openmw/mwclass/npc.hpp
++++ b/apps/openmw/mwclass/npc.hpp
+@@ -79,17 +79,9 @@
+         bool evaluateHit(const MWWorld::Ptr& ptr, MWWorld::Ptr& victim, osg::Vec3f& hitPosition, int* contactPart,
+             std::string_view swing, std::vector<MWMechanics::MeleeFollowThrough>* followThrough) const override;
+ 
+-<<<<<<< HEAD
+-        void hit(const MWWorld::Ptr& ptr, float attackStrength, float attackWindUp, int type,
+-            const MWWorld::Ptr& victim, const osg::Vec3f& hitPosition, bool success) const override;
+-||||||| f4bec41
+-        void hit(const MWWorld::Ptr& ptr, float attackStrength, int type, const MWWorld::Ptr& victim,
+-            const osg::Vec3f& hitPosition, bool success) const override;
+-=======
+-        void hit(const MWWorld::Ptr& ptr, float attackStrength, int type, const MWWorld::Ptr& victim,
++        void hit(const MWWorld::Ptr& ptr, float attackStrength, float attackWindUp, int type, const MWWorld::Ptr& victim,
+             const osg::Vec3f& hitPosition, bool success, int contactPart, bool groundFinisher,
+             const MWWorld::Ptr* followThroughWeapon) const override;
+->>>>>>> merge-input-brutal
+ 
+         void onHit(const MWWorld::Ptr& ptr, const std::map<std::string, float>& damages, ESM::RefId object,
+             const MWWorld::Ptr& attacker, bool successful,
+--- a/apps/openmw/mwlua/luamanagerimp.cpp
++++ b/apps/openmw/mwlua/luamanagerimp.cpp
+@@ -5,14 +5,10 @@
+ #include <cassert>
+ #include <chrono>
+ #include <filesystem>
+-<<<<<<< HEAD
+-#include <functional>
+-||||||| f4bec41
+-=======
+ #include <algorithm>
+ #include <cmath>
++#include <functional>
+ #include <optional>
+->>>>>>> merge-input-brutal
+ 
+ #include <MyGUI_InputManager.h>
+ 
+@@ -120,7 +116,6 @@
+                 Log(Debug::Warning) << "Found local Lua script that outlived its object";
+             return scripts;
+         }
+-<<<<<<< HEAD
+ 
+         // std::less rather than <: comparing pointers into unrelated objects with < is
+         // unspecified, and lower_bound needs an order it can rely on.
+@@ -149,8 +144,6 @@
+                 f(asLocal(scripts[i]));
+             assert(scripts.size() == before && "active local scripts changed while iterating");
+         }
+-||||||| f4bec41
+-=======
+ 
+         struct MeleeHeadContact
+         {
+@@ -278,7 +271,6 @@
+             return result;
+         }
+ 
+->>>>>>> merge-input-brutal
+     }
+ 
+     static LuaUtil::LuaStateSettings createLuaStateSettings()
+@@ -891,18 +883,10 @@
+     }
+ 
+     void LuaManager::onHit(const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim, const MWWorld::Ptr& weapon,
+-<<<<<<< HEAD
+         const MWWorld::Ptr& ammo, int attackType, float attackStrength, float attackWindUp, float damage, bool isHealth,
+-        const osg::Vec3f& hitPos, bool successful, MWMechanics::DamageSourceType sourceType)
+-||||||| f4bec41
+-        const MWWorld::Ptr& ammo, int attackType, float attackStrength, float damage, bool isHealth,
+-        const osg::Vec3f& hitPos, bool successful, MWMechanics::DamageSourceType sourceType)
+-=======
+-        const MWWorld::Ptr& ammo, int attackType, float attackStrength, float damage, bool isHealth,
+         const osg::Vec3f& hitPos, bool successful, MWMechanics::DamageSourceType sourceType, uint64_t brutalAttackId,
+         bool brutalPowered, bool brutalBlocked, int contactPart, bool brutalGroundFinisher,
+         const osg::Vec3f* contactNormal, bool brutalCharged, bool brutalOnStrikeMagic, bool brutalNativeImpactSound)
+->>>>>>> merge-input-brutal
+     {
+         const bool rangedContact
+             = sourceType == MWMechanics::DamageSourceType::Ranged && contactNormal && victim.getClass().isNpc();
+@@ -1043,7 +1027,7 @@
+                 && attacker == MWMechanics::getPlayer() && !weapon.isEmpty()
+                 && weapon.getType() == ESM::REC_WEAP && attackType == ESM::Weapon::AT_Slash)
+             {
+-                const int type = weapon.get<ESM::Weapon>()->mBase->mData.mType;
++                const ESM::RefId type = weapon.get<ESM::Weapon>()->mBase->mData.mType;
+                 if (MWMechanics::getWeaponType(type)->mWeaponClass == ESM::WeaponType::Melee)
+                 {
+                     // The imported slash is DM bigslash_*_L. Its authored impactdir
+@@ -1054,7 +1038,7 @@
+                     // fixed right-to-left arc. Fast/rush strikes and the adapted
+                     // spear sections already snapshot their authored hit side.
+                     const auto& stats = attacker.getClass().getCreatureStats(attacker);
+-                    const bool staffHeavy = type == ESM::Weapon::BluntTwoWide && MWMechanics::brutalDmFirstPerson()
++                    const bool staffHeavy = type == ESM::WeaponType::BluntTwoWide && MWMechanics::brutalDmFirstPerson()
+                         && !stats.mBrutalFastStrike && !stats.mBrutalRushStrike;
+                     const bool leftward = stats.mBrutalSlashRight || staffHeavy;
+                     const float sign = leftward ? -1.f : 1.f;
+--- a/apps/openmw/mwlua/luamanagerimp.hpp
++++ b/apps/openmw/mwlua/luamanagerimp.hpp
+@@ -113,15 +113,7 @@
+         void skillLevelUp(const MWWorld::Ptr& actor, ESM::RefId skillId, std::string_view source) override;
+         void jailTimeServed(const MWWorld::Ptr& actor, int days) override;
+         void onHit(const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim, const MWWorld::Ptr& weapon,
+-<<<<<<< HEAD
+-            const MWWorld::Ptr& ammo, int attackType, float attackStrength, float attackWindUp, float damage,
+-            bool isHealth, const osg::Vec3f& hitPos, bool successful,
+-            MWMechanics::DamageSourceType sourceType) override;
+-||||||| f4bec41
+-            const MWWorld::Ptr& ammo, int attackType, float attackStrength, float damage, bool isHealth,
+-            const osg::Vec3f& hitPos, bool successful, MWMechanics::DamageSourceType sourceType) override;
+-=======
+-            const MWWorld::Ptr& ammo, int attackType, float attackStrength, float damage, bool isHealth,
++            const MWWorld::Ptr& ammo, int attackType, float attackStrength, float attackWindUp, float damage, bool isHealth,
+             const osg::Vec3f& hitPos, bool successful, MWMechanics::DamageSourceType sourceType,
+             uint64_t brutalAttackId = 0, bool brutalPowered = false, bool brutalBlocked = false, int contactPart = -1,
+             bool brutalGroundFinisher = false, const osg::Vec3f* contactNormal = nullptr, bool brutalCharged = false,
+@@ -147,7 +139,6 @@
+             std::string_view reaction, float damage) override;
+         void dynamicObjectImpact(const MWWorld::Ptr& player, const MWWorld::Ptr& item,
+             const osg::Vec3f& position, const osg::Vec3f& normal, float speed) override;
+->>>>>>> merge-input-brutal
+         void exteriorCreated(MWWorld::CellStore& cell) override
+         {
+             mEngineEvents.addToQueue(EngineEvents::OnNewExterior{ cell });
+--- a/apps/openmw/mwmechanics/aicombat.cpp
++++ b/apps/openmw/mwmechanics/aicombat.cpp
+@@ -129,9 +129,9 @@
+             if (!target.getClass().hasInventoryStore(target)
+                 || target.getClass().getCreatureStats(target).getDrawState() != DrawState::Weapon)
+                 return false;
+-            int type = ESM::Weapon::None;
++            ESM::RefId type;
+             getActiveWeapon(target, &type);
+-            return type != ESM::Weapon::PickProbe && getWeaponType(type)->mWeaponClass == ESM::WeaponType::Melee;
++            return type != ESM::WeaponType::PickProbe && getWeaponType(type)->mWeaponClass == ESM::WeaponType::Melee;
+         }
+ 
+         bool targetAttackActive(const MWWorld::Ptr& target)
+@@ -243,7 +243,7 @@
+         {
+             if (isBrutalWoundedNpc(actor))
+                 return false;
+-            int activeType = ESM::Weapon::None;
++            ESM::RefId activeType;
+             getActiveWeapon(actor, &activeType);
+             const auto* activeWt = getWeaponType(activeType);
+             const bool oneHanded = hasMeleeDrawn(actor) && (activeWt->mFlags & ESM::WeaponType::TwoHanded) == 0;
+@@ -532,16 +532,12 @@
+         // Get or create temporary storage
+         AiCombatStorage& storage = state.get<AiCombatStorage>();
+ 
+-<<<<<<< HEAD
+         const MWWorld::Class& actorClass = actor.getClass();
+         if (!actorClass.isActor())
+             return true;
+ 
+         MWMechanics::CreatureStats& actorStats = actorClass.getCreatureStats(actor);
+ 
+-||||||| f4bec41
+-=======
+-        auto& actorStats = actor.getClass().getCreatureStats(actor);
+         const auto clearDefence = [&] {
+             actorStats.mBrutalNpcGuardRequested = false;
+             actorStats.mBrutalGuardBreakingAttack = false;
+@@ -552,17 +548,10 @@
+             storage.mDmMissileGuard = storage.mDmMissileAimed = false;
+             storage.publishCounterState(actor);
+         };
+->>>>>>> merge-input-brutal
+         // No combat for dead creatures
+-<<<<<<< HEAD
+         if (actorStats.isDead())
+-||||||| f4bec41
+-        if (actor.getClass().getCreatureStats(actor).isDead())
+-=======
+-        if (actorStats.isDead())
+         {
+             clearDefence();
+->>>>>>> merge-input-brutal
+             return true;
+         }
+ 
+@@ -586,12 +575,9 @@
+             return false;
+         }
+ 
+-<<<<<<< HEAD
+         if (actorStats.isParalyzed() || actorStats.getKnockedDown())
+             return false;
+ 
+-||||||| f4bec41
+-=======
+         if (characterController.isBrutalBowKicking()
+             || (!storage.isFleeing() && characterController.startBrutalBowKick(target)))
+         {
+@@ -639,16 +625,11 @@
+             return false;
+         }
+ 
+->>>>>>> merge-input-brutal
+         if (!storage.isFleeing())
+         {
+-<<<<<<< HEAD
+             bool isRangedCombat = false;
+ 
+-||||||| f4bec41
+-=======
+             bool brutalMelee = false;
+->>>>>>> merge-input-brutal
+             if (storage.mCurrentAction.get()) // need to wait to init action with its attack range
+             {
+                 // Update every frame. UpdateLOS uses a timer, so the LOS check does not happen every frame.
+@@ -722,8 +703,7 @@
+             }
+             updateBrutalSpread(actor, target, storage, duration);
+             storage.mRotateMove = false;
+-<<<<<<< HEAD
+-            if (storage.mReadyToAttack)
++            if ((storage.mReadyToAttack && !storage.mDmPursuing) || tacticalMove)
+             {
+                 MWBase::World* world = MWBase::Environment::get().getWorld();
+                 const osg::Vec3f actorPos(actor.getRefData().getPosition().asVec3());
+@@ -732,11 +712,6 @@
+                 storage.mMovement.mRotation[0] = getXAngleToDir(targetRelativePos);
+                 // using targetRelativePos results in spastic movements since the head is animated
+                 storage.mMovement.mRotation[2] = getZAngleToDir(targetPos - actorPos);
+-||||||| f4bec41
+-            if (storage.mReadyToAttack)
+-=======
+-            if ((storage.mReadyToAttack && !storage.mDmPursuing) || tacticalMove)
+->>>>>>> merge-input-brutal
+                 updateActorsMovement(actor, duration, storage);
+                 if (storage.mRotateMove)
+                     return false;
+@@ -1228,23 +1203,6 @@
+         {
+             storage.startCombatMove(isRangedCombat, distToTarget, rangeAttack, actor, target, characterController);
+             // start new attack
+-<<<<<<< HEAD
+-            storage.startAttackIfReady(actor, characterController, weapon, isRangedCombat);
+-        }
+-        else
+-        {
+-            storage.mShouldApproach = true;
+-||||||| f4bec41
+-            bool canShout = true;
+-            ESM::RefId spellId = storage.mCurrentAction->getSpell();
+-            if (!spellId.empty())
+-            {
+-                const ESM::Spell* spell = MWBase::Environment::get().getESMStore()->get<ESM::Spell>().find(spellId);
+-                if (spell->mEffects.mList.empty() || spell->mEffects.mList[0].mData.mRange != ESM::RT_Target)
+-                    canShout = false;
+-            }
+-            storage.startAttackIfReady(actor, characterController, weapon, isRangedCombat, canShout);
+-=======
+             bool canShout = true;
+             bool canStart = true;
+             ESM::RefId spellId = storage.mCurrentAction->getSpell();
+@@ -1258,7 +1216,10 @@
+             }
+             if (canStart)
+                 storage.startAttackIfReady(actor, target, characterController, weapon, isRangedCombat, canShout);
+->>>>>>> merge-input-brutal
++        }
++        else
++        {
++            storage.mShouldApproach = true;
+         }
+ 
+         // If actor uses custom destination it has to try to rebuild path because environment can change
+@@ -2148,16 +2109,8 @@
+         mCombatMove = false;
+     }
+ 
+-<<<<<<< HEAD
+-    void AiCombatStorage::startAttackIfReady(const MWWorld::Ptr& actor, CharacterController& characterController,
+-        const ESM::Weapon* weapon, bool distantCombat)
+-||||||| f4bec41
+-    void AiCombatStorage::startAttackIfReady(const MWWorld::Ptr& actor, CharacterController& characterController,
+-        const ESM::Weapon* weapon, bool distantCombat, bool canShout)
+-=======
+     void AiCombatStorage::startAttackIfReady(const MWWorld::Ptr& actor, const MWWorld::Ptr& target,
+         CharacterController& characterController, const ESM::Weapon* weapon, bool distantCombat, bool canShout)
+->>>>>>> merge-input-brutal
+     {
+         // Action selection can change after the per-frame defence update.
+         // Never carry a reserved melee cooldown bypass into a spell or shot.
+@@ -2477,141 +2430,4 @@
+         return MWMechanics::CharacterController::getRandomAttackType();
+     }
+ 
+-<<<<<<< HEAD
+-||||||| f4bec41
+-    osg::Vec3f AimDirToMovingTarget(const MWWorld::Ptr& actor, const MWWorld::Ptr& target,
+-        const osg::Vec3f& vLastTargetPos, float duration, int weapType, float strength)
+-    {
+-        float projSpeed;
+-        const MWWorld::Store<ESM::GameSetting>& gmst
+-            = MWBase::Environment::get().getESMStore()->get<ESM::GameSetting>();
+-
+-        // get projectile speed (depending on weapon type)
+-        if (MWMechanics::getWeaponType(weapType)->mWeaponClass == ESM::WeaponType::Thrown)
+-        {
+-            static float fThrownWeaponMinSpeed = gmst.find("fThrownWeaponMinSpeed")->mValue.getFloat();
+-            static float fThrownWeaponMaxSpeed = gmst.find("fThrownWeaponMaxSpeed")->mValue.getFloat();
+-
+-            projSpeed = fThrownWeaponMinSpeed + (fThrownWeaponMaxSpeed - fThrownWeaponMinSpeed) * strength;
+-        }
+-        else if (weapType != 0)
+-        {
+-            static float fProjectileMinSpeed = gmst.find("fProjectileMinSpeed")->mValue.getFloat();
+-            static float fProjectileMaxSpeed = gmst.find("fProjectileMaxSpeed")->mValue.getFloat();
+-
+-            projSpeed = fProjectileMinSpeed + (fProjectileMaxSpeed - fProjectileMinSpeed) * strength;
+-        }
+-        else // weapType is 0 ==> it's a target spell projectile
+-        {
+-            projSpeed = gmst.find("fTargetSpellMaxSpeed")->mValue.getFloat();
+-        }
+-
+-        // idea: perpendicular to dir to target speed components of target move vector and projectile vector should be
+-        // the same
+-
+-        osg::Vec3f vTargetPos = target.getRefData().getPosition().asVec3();
+-        osg::Vec3f vDirToTarget = MWBase::Environment::get().getWorld()->aimToTarget(actor, target, true);
+-        float distToTarget = vDirToTarget.length();
+-
+-        osg::Vec3f vTargetMoveDir = vTargetPos - vLastTargetPos;
+-        vTargetMoveDir /= duration; // |vTargetMoveDir| is target real speed in units/sec now
+-
+-        osg::Vec3f vPerpToDir = vDirToTarget ^ osg::Vec3f(0, 0, 1); // cross product
+-
+-        vPerpToDir.normalize();
+-        osg::Vec3f vDirToTargetNormalized = vDirToTarget;
+-        vDirToTargetNormalized.normalize();
+-
+-        // dot product
+-        float velPerp = vTargetMoveDir * vPerpToDir;
+-        float velDir = vTargetMoveDir * vDirToTargetNormalized;
+-
+-        // time to collision between target and projectile
+-        float tCollision;
+-
+-        float projVelDirSquared = projSpeed * projSpeed - velPerp * velPerp;
+-        if (projVelDirSquared > 0)
+-        {
+-            osg::Vec3f vTargetMoveDirNormalized = vTargetMoveDir;
+-            vTargetMoveDirNormalized.normalize();
+-
+-            float projDistDiff = vDirToTarget * vTargetMoveDirNormalized; // dot product
+-            projDistDiff = std::sqrt(distToTarget * distToTarget - projDistDiff * projDistDiff);
+-
+-            tCollision = projDistDiff / (std::sqrt(projVelDirSquared) - velDir);
+-        }
+-        else
+-            tCollision = 0; // speed of projectile is not enough to reach moving target
+-
+-        return vDirToTarget + vTargetMoveDir * tCollision;
+-    }
+-
+-=======
+-    osg::Vec3f AimDirToMovingTarget(const MWWorld::Ptr& actor, const MWWorld::Ptr& target,
+-        const osg::Vec3f& vLastTargetPos, float duration, int weapType, float strength)
+-    {
+-        float projSpeed;
+-        const MWWorld::Store<ESM::GameSetting>& gmst
+-            = MWBase::Environment::get().getESMStore()->get<ESM::GameSetting>();
+-
+-        // get projectile speed (depending on weapon type)
+-        const bool missile = weapType != 0;
+-        if (MWMechanics::getWeaponType(weapType)->mWeaponClass == ESM::WeaponType::Thrown)
+-            projSpeed = MWMechanics::getProjectileLaunchSpeed(true, strength);
+-        else if (weapType != 0)
+-            projSpeed = MWMechanics::getProjectileLaunchSpeed(false, strength);
+-        else // weapType is 0 ==> it's a target spell projectile
+-        {
+-            projSpeed = gmst.find("fTargetSpellMaxSpeed")->mValue.getFloat();
+-        }
+-
+-        // idea: perpendicular to dir to target speed components of target move vector and projectile vector should be
+-        // the same
+-
+-        osg::Vec3f vTargetPos = target.getRefData().getPosition().asVec3();
+-        osg::Vec3f vDirToTarget = MWBase::Environment::get().getWorld()->aimToTarget(actor, target, true);
+-        float distToTarget = vDirToTarget.length();
+-
+-        osg::Vec3f vTargetMoveDir = vTargetPos - vLastTargetPos;
+-        vTargetMoveDir /= duration; // |vTargetMoveDir| is target real speed in units/sec now
+-
+-        osg::Vec3f vPerpToDir = vDirToTarget ^ osg::Vec3f(0, 0, 1); // cross product
+-
+-        vPerpToDir.normalize();
+-        osg::Vec3f vDirToTargetNormalized = vDirToTarget;
+-        vDirToTargetNormalized.normalize();
+-
+-        // dot product
+-        float velPerp = vTargetMoveDir * vPerpToDir;
+-        float velDir = vTargetMoveDir * vDirToTargetNormalized;
+-
+-        // time to collision between target and projectile
+-        float tCollision;
+-
+-        float projVelDirSquared = projSpeed * projSpeed - velPerp * velPerp;
+-        if (projVelDirSquared > 0)
+-        {
+-            osg::Vec3f vTargetMoveDirNormalized = vTargetMoveDir;
+-            vTargetMoveDirNormalized.normalize();
+-
+-            float projDistDiff = vDirToTarget * vTargetMoveDirNormalized; // dot product
+-            projDistDiff = std::sqrt(distToTarget * distToTarget - projDistDiff * projDistDiff);
+-
+-            tCollision = projDistDiff / (std::sqrt(projVelDirSquared) - velDir);
+-        }
+-        else
+-            tCollision = 0; // speed of projectile is not enough to reach moving target
+-
+-        osg::Vec3f aim = vDirToTarget + vTargetMoveDir * tCollision;
+-        if (missile && MWMechanics::physicalProjectiles() && projSpeed > 0.f)
+-        {
+-            // Aim above the target by the drop over the flight. The flight time is taken along the aim line,
+-            // which is close enough at the angles a bow is used at.
+-            const float flight = aim.length() / projSpeed;
+-            aim.z() += 0.5f * MWMechanics::getProjectileGravity() * flight * flight;
+-        }
+-        return aim;
+-    }
+-
+->>>>>>> merge-input-brutal
+ }
+--- a/apps/openmw/mwmechanics/aicombat.hpp
++++ b/apps/openmw/mwmechanics/aicombat.hpp
+@@ -135,16 +135,8 @@
+             const MWWorld::Ptr& target, const CharacterController& characterController);
+         void updateCombatMove(float duration);
+         void stopCombatMove();
+-<<<<<<< HEAD
+-        void startAttackIfReady(const MWWorld::Ptr& actor, CharacterController& characterController,
+-            const ESM::Weapon* weapon, bool distantCombat);
+-||||||| f4bec41
+-        void startAttackIfReady(const MWWorld::Ptr& actor, CharacterController& characterController,
+-            const ESM::Weapon* weapon, bool distantCombat, bool canShout);
+-=======
+         void startAttackIfReady(const MWWorld::Ptr& actor, const MWWorld::Ptr& target,
+             CharacterController& characterController, const ESM::Weapon* weapon, bool distantCombat, bool canShout);
+->>>>>>> merge-input-brutal
+         void updateAttack(const MWWorld::Ptr& actor, CharacterController& characterController);
+         void stopAttack();
+ 
+--- a/apps/openmw/mwmechanics/brutaloptions.hpp
++++ b/apps/openmw/mwmechanics/brutaloptions.hpp
+@@ -37,15 +37,15 @@
+         return Settings::game().mBrutalEnabled && sBrutalDualWield;
+     }
+ 
+-    inline bool brutalStaffWeapon(int type)
++    inline bool brutalStaffWeapon(ESM::RefId type)
+     {
+-        return type == ESM::Weapon::BluntTwoWide || type == ESM::Weapon::SpearTwoWide;
++        return type == ESM::WeaponType::BluntTwoWide || type == ESM::WeaponType::SpearTwoWide;
+     }
+ 
+-    inline bool brutalPairedWeapon(int type)
++    inline bool brutalPairedWeapon(ESM::RefId type)
+     {
+-        return type == ESM::Weapon::LongBladeTwoHand || type == ESM::Weapon::AxeTwoHand
+-            || type == ESM::Weapon::BluntTwoClose;
++        return type == ESM::WeaponType::LongBladeTwoHand || type == ESM::WeaponType::AxeTwoHand
++            || type == ESM::WeaponType::BluntTwoClose;
+     }
+ }
+ 
+--- a/apps/openmw/mwmechanics/character.cpp
++++ b/apps/openmw/mwmechanics/character.cpp
+@@ -26,13 +26,8 @@
+ #include "../mwphysics/playerkinetics.hpp"
+ 
+ #include <array>
+-<<<<<<< HEAD
+-||||||| f4bec41
+-#include <unordered_set>
+-=======
+ #include <unordered_set>
+ #include <utility>
+->>>>>>> merge-input-brutal
+ 
+ #include <components/debug/debuglog.hpp>
+ #include <components/esm3/loadarmo.hpp>
+@@ -274,12 +269,12 @@
+                 blade = player->getWeaponBladeForBlood();
+             if (blade)
+             {
+-                if (world->castRenderingRay(hit, blade->first, blade->second, true, false, {}, true)
++                if (world->castRenderingRay(hit, blade->first, blade->second, true, false, false, {}, true)
+                     && hit.mHitObject == victim)
+                 {
+                     MWPhysics::RayCastingResult viewHit;
+                     const bool covered = world->castRenderingRay(viewHit,
+-                        osg::Vec3f(world->getCamera()->getPosition()), blade->second, true, false, {}, true)
++                        osg::Vec3f(world->getCamera()->getPosition()), blade->second, true, false, false, {}, true)
+                         && viewHit.mHitObject == victim;
+                     Log(Debug::Verbose) << "Brutal backstab blade contact " << step << " on "
+                         << victim.getCellRef().getRefId() << ", tip covered=" << covered
+@@ -297,7 +292,7 @@
+             destination = step == 1 ? (spine->getTrans() + neck->getTrans()) * .5f : neck->getTrans();
+         // The animation key is processed before the scene graph traverses the
+         // new blade pose. Find the live body surface when the last sample misses.
+-        if (world->castRenderingRay(hit, destination + outward * 30.f, destination, true, false, {}, true)
++        if (world->castRenderingRay(hit, destination + outward * 30.f, destination, true, false, false, {}, true)
+             && hit.mHitObject == victim)
+         {
+             outward = hit.mHitNormal;
+@@ -566,10 +561,10 @@
+     namespace
+     {
+         // Dark Messiah's sword combos, parry and kicks use one-handed melee weapons.
+-        bool isBrutalOneHanded(int weaponType)
+-        {
+-            return weaponType == ESM::Weapon::ShortBladeOneHand || weaponType == ESM::Weapon::LongBladeOneHand
+-                || weaponType == ESM::Weapon::BluntOneHand || weaponType == ESM::Weapon::AxeOneHand
++        bool isBrutalOneHanded(ESM::RefId weaponType)
++        {
++            return weaponType == ESM::WeaponType::ShortBladeOneHand || weaponType == ESM::WeaponType::LongBladeOneHand
++                || weaponType == ESM::WeaponType::BluntOneHand || weaponType == ESM::WeaponType::AxeOneHand
+                 || (brutalStaffWeapon(weaponType) && brutalDmFirstPerson());
+         }
+ 
+@@ -899,22 +894,16 @@
+         }
+     }
+ 
+-<<<<<<< HEAD
+-    std::string_view CharacterController::getWeaponAnimation(ESM::RefId weaponType) const
+-||||||| f4bec41
+-    std::string_view CharacterController::getWeaponAnimation(int weaponType) const
+-=======
+-    int CharacterController::brutalAnimationWeaponType(int weaponType) const
++    ESM::RefId CharacterController::brutalAnimationWeaponType(ESM::RefId weaponType) const
+     {
+         // The staff viewmodel set replaces the one-handed group names, like the
+         // shield set: every combo, kick and body group keeps its established name.
+         if (brutalStaffWeapon(weaponType) && mPtr == getPlayer() && mAnimation && mAnimation->useBrutalStaffSet())
+-            return ESM::Weapon::LongBladeOneHand;
++            return ESM::WeaponType::LongBladeOneHand;
+         return weaponType;
+     }
+ 
+-    std::string_view CharacterController::getWeaponAnimation(int weaponType) const
+->>>>>>> merge-input-brutal
++    std::string_view CharacterController::getWeaponAnimation(ESM::RefId weaponType) const
+     {
+         weaponType = brutalAnimationWeaponType(weaponType);
+         std::string_view weaponGroup = getWeaponType(weaponType)->mLongGroup;
+@@ -988,8 +977,8 @@
+         const auto& cls = mPtr.getClass();
+         return mPtr != getPlayer() && cls.isNpc() && Settings::game().mBrutalEnabled
+             && Settings::game().mDarkMessiahNpcCombat && cls.getCreatureStats(mPtr).getAiSequence().isInCombat()
+-            && isRealWeapon(mWeaponType)
+-            && getWeaponType(mWeaponType)->mWeaponClass == ESM::WeaponType::Melee;
++            && isWeaponType(mWeaponTypeId)
++            && getWeaponType(mWeaponTypeId)->mWeaponClass == ESM::WeaponType::Melee;
+     }
+ 
+     void CharacterController::refreshMovementAnims(CharacterState movement, bool force)
+@@ -1066,7 +1055,7 @@
+             sprint += weapShortGroup;
+             // Short blades share the imported one-handed set. Ordinary gait
+             // groups already use that fallback; the sprint must use it too.
+-            if (!mAnimation->hasAnimation(sprint) && mWeaponType == ESM::Weapon::ShortBladeOneHand)
++            if (!mAnimation->hasAnimation(sprint) && mWeaponTypeId == ESM::WeaponType::ShortBladeOneHand)
+                 sprint = "brutal_sprint1h";
+             if (mAnimation->hasAnimation(sprint))
+             {
+@@ -1194,13 +1183,13 @@
+         // Imported first-person melee sets distinguish bare and armed crouch.
+         // The common bare clip must not replace stock bows, spells, fists or probes.
+         // Imported DM swimming idle is likewise bare-handed only.
+-        const std::string_view shortGroup = getWeaponShortGroup(mWeaponType);
++        const std::string_view shortGroup = getWeaponShortGroup(mWeaponTypeId);
+         const bool brutalFp = mPtr == getPlayer() && brutalDmFirstPerson()
+             && MWBase::Environment::get().getWorld()->isFirstPerson();
+         const bool importedWeaponSneak = mIdleState == CharState_IdleSneak && brutalFp && !shortGroup.empty();
+         const bool importedWeaponSwim = mIdleState == CharState_IdleSwim && brutalFp && !shortGroup.empty();
+         bool importedCrouch = false;
+-        if (importedWeaponSneak && isRealWeapon(mWeaponType) && mWeaponType != ESM::Weapon::PickProbe)
++        if (importedWeaponSneak && isWeaponType(mWeaponTypeId) && mWeaponTypeId != ESM::WeaponType::PickProbe)
+         {
+             const std::string_view suffix = shortGroup == "1h" || shortGroup == "1s" ? "1h"
+                 : usesBrutalPairedWeapon()                                           ? shortGroup
+@@ -1265,7 +1254,7 @@
+         bool thrownShield = false;
+         if (mPtr == getPlayer() && brutalDmFirstPerson()
+             && MWBase::Environment::get().getWorld()->isFirstPerson()
+-            && getWeaponType(mWeaponType)->mWeaponClass == ESM::WeaponType::Thrown)
++            && getWeaponType(mWeaponTypeId)->mWeaponClass == ESM::WeaponType::Thrown)
+         {
+             const auto& inventory = mPtr.getClass().getInventoryStore(mPtr);
+             const auto left = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
+@@ -1637,7 +1626,7 @@
+                 const auto& inv = mPtr.getClass().getInventoryStore(mPtr);
+                 const auto shield = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
+                 const bool hasShield = shield != inv.end() && shield->getType() == ESM::Armor::sRecordId
+-                    && updateCarriedLeftVisible(mWeaponType);
++                    && updateCarriedLeftVisible(mWeaponTypeId);
+                 brutalComboHit(hasShield ? 1.f : 2.f / 1.5f, brutalComboPush(hasShield ? 15.f : 2.f), true);
+             }
+             return;
+@@ -1691,16 +1680,9 @@
+             // and processing multiple hit keys for a single attack
+             if (mReadyToHit)
+             {
+-<<<<<<< HEAD
+-                charClass.hit(
+-                    mPtr, mAttackStrength, mAttackWindUp, attackType, mAttackVictim, mAttackHitPos, mAttackSuccess);
+-||||||| f4bec41
+-                charClass.hit(mPtr, mAttackStrength, attackType, mAttackVictim, mAttackHitPos, mAttackSuccess);
+-=======
+                 ++mBrutalAcceptedStrikes;
+                 applyMeleeImpact(attackType);
+                 mBrutalWallBodyHit = !mAttackVictim.isEmpty();
+->>>>>>> merge-input-brutal
+                 mReadyToHit = false;
+                 mBrutalOffhandType = hasBrutalOffhandDagger() || brutalStaffSecondStrike() ? attackType : -1;
+                 mBrutalOffhandStrength = mAttackStrength;
+@@ -1762,39 +1744,15 @@
+                 resolveMeleeHit();
+ 
+                 if (groupname == "attack1" || groupname == "swimattack1")
+-<<<<<<< HEAD
+-                    charClass.hit(mPtr, mAttackStrength, mAttackWindUp, ESM::Weapon::AT_Chop, mAttackVictim,
+-                        mAttackHitPos, mAttackSuccess);
+-||||||| f4bec41
+                     charClass.hit(
+-                        mPtr, mAttackStrength, ESM::Weapon::AT_Chop, mAttackVictim, mAttackHitPos, mAttackSuccess);
+-=======
++                        mPtr, mAttackStrength, mAttackWindUp, ESM::Weapon::AT_Chop, mAttackVictim, mAttackHitPos, mAttackSuccess, mAttackContactPart);
++                else if (groupname == "attack2" || groupname == "swimattack2")
+                     charClass.hit(
+-                        mPtr, mAttackStrength, ESM::Weapon::AT_Chop, mAttackVictim, mAttackHitPos, mAttackSuccess,mAttackContactPart);
+->>>>>>> merge-input-brutal
+-                else if (groupname == "attack2" || groupname == "swimattack2")
+-<<<<<<< HEAD
+-                    charClass.hit(mPtr, mAttackStrength, mAttackWindUp, ESM::Weapon::AT_Slash, mAttackVictim,
+-                        mAttackHitPos, mAttackSuccess);
+-||||||| f4bec41
++                        mPtr, mAttackStrength, mAttackWindUp, ESM::Weapon::AT_Slash, mAttackVictim, mAttackHitPos, mAttackSuccess, mAttackContactPart);
++                else if (groupname == "attack3" || groupname == "swimattack3")
+                     charClass.hit(
+-                        mPtr, mAttackStrength, ESM::Weapon::AT_Slash, mAttackVictim, mAttackHitPos, mAttackSuccess);
+-=======
+-                    charClass.hit(
+-                        mPtr, mAttackStrength, ESM::Weapon::AT_Slash, mAttackVictim, mAttackHitPos, mAttackSuccess,mAttackContactPart);
+->>>>>>> merge-input-brutal
+-                else if (groupname == "attack3" || groupname == "swimattack3")
+-<<<<<<< HEAD
+-                    charClass.hit(mPtr, mAttackStrength, mAttackWindUp, ESM::Weapon::AT_Thrust, mAttackVictim,
+-                        mAttackHitPos, mAttackSuccess);
+-||||||| f4bec41
+-                    charClass.hit(
+-                        mPtr, mAttackStrength, ESM::Weapon::AT_Thrust, mAttackVictim, mAttackHitPos, mAttackSuccess);
+-=======
+-                    charClass.hit(
+-                        mPtr, mAttackStrength, ESM::Weapon::AT_Thrust, mAttackVictim, mAttackHitPos, mAttackSuccess,mAttackContactPart);
++                        mPtr, mAttackStrength, mAttackWindUp, ESM::Weapon::AT_Thrust, mAttackVictim, mAttackHitPos, mAttackSuccess, mAttackContactPart);
+                 mReadyToHit=false;
+->>>>>>> merge-input-brutal
+             }
+         }
+         else if (action == "shoot attach" || action == "shoot fast attach")
+@@ -1804,13 +1762,8 @@
+             // See notes for melee release above
+             if (mReadyToHit)
+             {
+-<<<<<<< HEAD
+-                mAnimation->releaseArrow(mAttackStrength, mAttackWindUp);
+-||||||| f4bec41
+-                mAnimation->releaseArrow(mAttackStrength);
+-=======
+                 MWWorld::ConstPtr ammo;
+-                if (mPtr == getPlayer() && mWeaponType == ESM::Weapon::MarksmanBow && brutalDmFirstPerson())
++                if (mPtr == getPlayer() && mWeaponTypeId == ESM::WeaponType::MarksmanBow && brutalDmFirstPerson())
+                 {
+                     const auto& inv = charClass.getInventoryStore(mPtr);
+                     const auto slot = inv.getSlot(MWWorld::InventoryStore::Slot_Ammunition);
+@@ -1818,10 +1771,9 @@
+                         ammo = *slot;
+                 }
+                 const int count = ammo.isEmpty() ? 0 : ammo.getCellRef().getCount();
+-                mAnimation->releaseArrow(mAttackStrength);
++                mAnimation->releaseArrow(mAttackStrength, mAttackWindUp);
+                 if (count > 0 && ammo.getCellRef().getCount() < count)
+                     mBrutalBowRepeatUntil = brutalSimulationTime() + 1.15;
+->>>>>>> merge-input-brutal
+                 mReadyToHit = false;
+             }
+         }
+@@ -1888,12 +1840,12 @@
+         }
+     }
+ 
+-    bool CharacterController::updateCarriedLeftVisible(ESM::RefId weaptype) const
++    bool CharacterController::updateCarriedLeftVisible(ESM::RefId weaponTypeId) const
+     {
+         // Shields/torches shouldn't be visible during any operation involving two hands
+         // There seems to be no text keys for this purpose, except maybe for "[un]equip start/stop",
+         // but they are also present in weapon drawing animation.
+-        return mAnimation->updateCarriedLeftVisible(weaptype);
++        return mAnimation->updateCarriedLeftVisible(weaponTypeId);
+     }
+ 
+     std::string CharacterController::getAttackAnimationType() const
+@@ -1962,11 +1914,6 @@
+         mAttackWindUp = mAttackStrength;
+         if (mAttackStrength == -1.f)
+             mAttackStrength = std::min(1.f, 0.1f + Misc::Rng::rollClosedProbability(prng));
+-<<<<<<< HEAD
+-        ESM::WeaponType::Class weapclass = getWeaponType(mWeaponTypeId)->mWeaponClass;
+-||||||| f4bec41
+-        ESM::WeaponType::Class weapclass = getWeaponType(mWeaponType)->mWeaponClass;
+-=======
+         // A ready adrenaline slide finisher needs one click, rather than a
+         // charged hold inside the short glide. Keep the authored windup/release
+         // and actual hit key; the existing native token still authenticates and
+@@ -1975,8 +1922,7 @@
+         if (mPtr == getPlayer() && stats.mBrutalSlideAttack && !stats.mPowerStrike.token.empty()
+             && stats.mPowerStrike.weapon.ptrOrEmpty() == mWeapon)
+             mAttackStrength = 1.f;
+-        ESM::WeaponType::Class weapclass = getWeaponType(mWeaponType)->mWeaponClass;
+->>>>>>> merge-input-brutal
++        ESM::WeaponType::Class weapclass = getWeaponType(mWeaponTypeId)->mWeaponClass;
+         if (weapclass != ESM::WeaponType::Ranged)
+         {
+             if (!Settings::game().mBrutalMeleeGeometry && weapclass != ESM::WeaponType::Thrown)
+@@ -2023,32 +1969,32 @@
+         bool sweep = false;
+         if (mPtr == getPlayer() && !mWeapon.isEmpty() && brutalDmFirstPerson() && Settings::game().mBrutalMeleeGeometry)
+         {
+-            const bool sidewaysSpear = mWeaponType == ESM::Weapon::SpearTwoWide && mAttackType == "slash"
++            const bool sidewaysSpear = mWeaponTypeId == ESM::WeaponType::SpearTwoWide && mAttackType == "slash"
+                 && (mBrutalFast == BrutalFast::Attack ? mBrutalFastClip.starts_with("faststrafe")
+                                                      : brutalActiveKey("brutal spear grip"));
+-            sweep = mWeaponType == ESM::Weapon::BluntTwoWide || sidewaysSpear;
++            sweep = mWeaponTypeId == ESM::WeaponType::BluntTwoWide || sidewaysSpear;
+         }
+         const MWWorld::Ptr weapon = mWeapon;
+         const float strength = mAttackStrength;
+         std::vector<MeleeFollowThrough> contacts;
+         resolveMeleeHit(sweep ? &contacts : nullptr);
+         const auto& cls = mPtr.getClass();
+-        cls.hit(mPtr, mAttackStrength, attackType, mAttackVictim, mAttackHitPos, mAttackSuccess, mAttackContactPart);
++        cls.hit(mPtr, mAttackStrength, mAttackWindUp, attackType, mAttackVictim, mAttackHitPos, mAttackSuccess, mAttackContactPart);
+         for (const auto& contact : contacts)
+-            cls.hit(mPtr, strength, attackType, contact.mTarget, contact.mPosition, contact.mSuccessful,
++            cls.hit(mPtr, strength, mAttackWindUp, attackType, contact.mTarget, contact.mPosition, contact.mSuccessful,
+                 contact.mPart, false, &weapon);
+     }
+ 
+     bool CharacterController::brutalStaffSecondStrike() const
+     {
+-        return mPtr == getPlayer() && mAnimation && mAnimation->useBrutalStaffSet() && brutalStaffWeapon(mWeaponType);
++        return mPtr == getPlayer() && mAnimation && mAnimation->useBrutalStaffSet() && brutalStaffWeapon(mWeaponTypeId);
+     }
+ 
+     bool CharacterController::canPlayGroundFinisher() const
+     {
+         const auto& settings = Settings::game();
+         if (mPtr != getPlayer() || !settings.mBrutalGroundFinisher || !brutalDmFirstPerson()
+-            || mWeapon.isEmpty() || getWeaponType(mWeaponType)->mWeaponClass != ESM::WeaponType::Melee
++            || mWeapon.isEmpty() || getWeaponType(mWeaponTypeId)->mWeaponClass != ESM::WeaponType::Melee
+             || mWeapon.getType() != ESM::Weapon::sRecordId || !mAnimation)
+             return false;
+         const auto world = MWBase::Environment::get().getWorld();
+@@ -2108,9 +2054,9 @@
+         if (world->getRayCasting()->castRay(origin, torso, { mPtr, target }, {}, mask).mHit)
+             return std::nullopt;
+         MWPhysics::RayCastingResult surface;
+-        if (world->castRenderingRay(surface, origin, torso, true, false, {}, true) && surface.mHitObject != target)
++        if (world->castRenderingRay(surface, origin, torso, true, false, false, {}, true) && surface.mHitObject != target)
+             return std::nullopt;
+-        if (world->castRenderingRay(surface, torso + osg::Vec3f(0, 0, 44.f), torso, true, false, {}, true))
++        if (world->castRenderingRay(surface, torso + osg::Vec3f(0, 0, 44.f), torso, true, false, false, {}, true))
+         {
+             if (surface.mHitObject != target)
+                 return std::nullopt;
+@@ -2151,7 +2097,7 @@
+ 
+         const float yaw = playerPose.rot[2];
+         const float pitch = playerPose.rot[0];
+-        const float strikePitch = brutalStaffWeapon(mWeaponType) ? .57f : .20f;
++        const float strikePitch = brutalStaffWeapon(mWeaponTypeId) ? .57f : .20f;
+         const float eyeHeight = getMeleeAim(mPtr).first.z() - origin.z();
+         mGroundFinisher.emplace(GroundFinisher{ MWWorld::SafePtr(victim), MWWorld::SafePtr(victim),
+             MWWorld::SafePtr(mWeapon), entry, entry - getMeleeTorsoPosition(victim), std::nullopt,
+@@ -2220,7 +2166,7 @@
+                 finisher.mFocusYaw = std::lerp(finisher.mFocusYaw, finisher.mInitialYaw + yawOffset, blend);
+             }
+             // The head layer supplies the rest of the downward look during the drive.
+-            const float framing = brutalStaffWeapon(mWeaponType) ? .26f : .41f;
++            const float framing = brutalStaffWeapon(mWeaponTypeId) ? .26f : .41f;
+             const float pitch = std::clamp(
+                 std::atan2(finisher.mEyeHeight - finisher.mLowering - facing.z(), reach) - framing, .18f, 1.1f);
+             finisher.mFocusPitch = std::lerp(finisher.mFocusPitch, pitch, blend);
+@@ -2302,7 +2248,7 @@
+             const auto& skill = mWeapon.getClass().getEquipmentSkill(mWeapon);
+             const int attack = skill == ESM::Skill::ShortBlade || skill == ESM::Skill::LongBlade || skill == ESM::Skill::Spear
+                 ? ESM::Weapon::AT_Thrust : ESM::Weapon::AT_Chop;
+-            mPtr.getClass().hit(mPtr, 1.f, attack, victim, *contact, true, -1, true);
++            mPtr.getClass().hit(mPtr, 1.f, mAttackWindUp, attack, victim, *contact, true, -1, true);
+         }
+         else
+         {
+@@ -2316,7 +2262,7 @@
+ 
+     void CharacterController::onGroundFinisherPullOut()
+     {
+-        if (!mGroundFinisher || brutalStaffWeapon(mWeaponType))
++        if (!mGroundFinisher || brutalStaffWeapon(mWeaponTypeId))
+             return;
+         const auto& victim = mGroundFinisher->mHeldVictim.ptrOrEmpty();
+         if (victim.isEmpty() || !victim.isInCell() || !victim.getClass().getCreatureStats(victim).isDead())
+@@ -2330,7 +2276,7 @@
+         const auto& settings = Settings::game();
+         if (mPtr != getPlayer() || !settings.mBrutalBackstab || !brutalDmFirstPerson() || !mAnimation
+             || mWeapon.isEmpty() || mWeapon.getType() != ESM::Weapon::sRecordId
+-            || mWeaponType != ESM::Weapon::ShortBladeOneHand || !hasBrutalOffhandDagger())
++            || mWeaponTypeId != ESM::WeaponType::ShortBladeOneHand || !hasBrutalOffhandDagger())
+             return false;
+         if (!mAnimation->hasAnimation(sBackstabIn) || !mAnimation->hasAnimation(sBackstabIdle)
+             || !mAnimation->hasAnimation(sBackstabCancel) || !mAnimation->hasAnimation(sBackstabOut))
+@@ -2913,7 +2859,7 @@
+         const auto& inv = mPtr.getClass().getInventoryStore(mPtr);
+         const auto left = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
+         return left != inv.end() && left->getType() == ESM::Weapon::sRecordId
+-            && left->get<ESM::Weapon>()->mBase->mData.mType == ESM::Weapon::ShortBladeOneHand;
++            && left->get<ESM::Weapon>()->mBase->mData.mType == ESM::WeaponType::ShortBladeOneHand;
+     }
+ 
+     void CharacterController::normalizeBrutalDualDaggers()
+@@ -2925,7 +2871,7 @@
+         auto& inv = mPtr.getClass().getInventoryStore(mPtr);
+         const auto isShortBlade = [](const MWWorld::ConstPtr& item) {
+             return item.getType() == ESM::Weapon::sRecordId
+-                && item.get<ESM::Weapon>()->mBase->mData.mType == ESM::Weapon::ShortBladeOneHand;
++                && item.get<ESM::Weapon>()->mBase->mData.mType == ESM::WeaponType::ShortBladeOneHand;
+         };
+         const auto left = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
+         if (left == inv.end() || left->getType() != ESM::Weapon::sRecordId)
+@@ -2942,7 +2888,7 @@
+ 
+     ESM::RefNum CharacterController::getWeaponWipeItem() const
+     {
+-        if (mWeaponType != ESM::Weapon::LongBladeOneHand || mUpperBodyState != UpperBodyState::WeaponEquipped
++        if (mWeaponTypeId != ESM::WeaponType::LongBladeOneHand || mUpperBodyState != UpperBodyState::WeaponEquipped
+             || !brutalDmFirstPerson() || !Settings::game().mBrutalWeaponBlood || mWeapon.isEmpty()
+             || mInJump || isKnockedDown() || isKnockedOut() || isRecovery() || isScriptedAnimPlaying()
+             || mBrutalBlock != BrutalBlock::None || mBrutalCombo != BrutalCombo::None
+@@ -3026,7 +2972,7 @@
+                 mBrutalAttackCancelled = false;
+             const bool freshBlock = inputStats.mBrutalBlockRequested && !mBrutalCancelBlockHeld;
+             mBrutalCancelBlockHeld = inputStats.mBrutalBlockRequested;
+-            if (freshBlock && brutalDmFirstPerson() && mWeaponType == ESM::Weapon::MarksmanBow
++            if (freshBlock && brutalDmFirstPerson() && mWeaponTypeId == ESM::WeaponType::MarksmanBow
+                 && inputStats.getDrawState() == DrawState::Weapon && !inputStats.isDead() && !inputStats.isParalyzed()
+                 && mUpperBodyState >= UpperBodyState::WeaponEquipped
+                 && mUpperBodyState <= UpperBodyState::AttackEnd && !mCastingScriptedSpell
+@@ -3070,7 +3016,7 @@
+             && mPtr.getClass().getCreatureStats(mPtr).mBrutalSlidePhase != 0;
+         if (sliding && mPtr.getClass().hasInventoryStore(mPtr))
+         {
+-            int currentType = ESM::Weapon::None;
++            ESM::RefId currentType = ESM::RefId{};
+             auto& inventory = mPtr.getClass().getInventoryStore(mPtr);
+             auto current = getActiveWeapon(mPtr, &currentType);
+             if (inputStats.getDrawState() == DrawState::Spell)
+@@ -3079,14 +3025,14 @@
+             // A hotkey can change the equipped item before the controller's
+             // weapon cache. End the old slide before Lua can assign its foot
+             // contact to a new blade whose animation has not been installed.
+-            if (currentType != mWeaponType || currentWeapon != mWeapon)
++            if (currentType != mWeaponTypeId || currentWeapon != mWeapon)
+             {
+                 cancelAttackForKick();
+                 cancelBrutalSlide();
+                 sliding = false;
+             }
+         }
+-        if (sliding && !isBrutalOneHanded(mWeaponType))
++        if (sliding && !isBrutalOneHanded(mWeaponTypeId))
+             return false;
+         // If the current animation is scripted, we can't do anything here.
+         if (isScriptedAnimPlaying())
+@@ -3162,13 +3108,7 @@
+ 
+             MWWorld::ConstContainerStoreIterator torch = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
+             if (torch != inv.end() && torch->getType() == ESM::Light::sRecordId
+-<<<<<<< HEAD
+-                && updateCarriedLeftVisible(mWeaponTypeId))
+-||||||| f4bec41
+-                && updateCarriedLeftVisible(mWeaponType))
+-=======
+-                && updateCarriedLeftVisible(weaptype))
+->>>>>>> merge-input-brutal
++                && updateCarriedLeftVisible(weaponTypeId))
+             {
+                 if (mAnimation->isPlaying("shield"))
+                     mAnimation->disable("shield");
+@@ -3224,7 +3164,7 @@
+ 
+         if (!isKnockedOut() && !isKnockedDown() && !isRecovery())
+         {
+-            if (mPtr == getPlayer() && stats.mBrutalCarryingObject && weaptype == ESM::Weapon::None && weaptype != mWeaponType)
++            if (mPtr == getPlayer() && stats.mBrutalCarryingObject && weaponTypeId == ESM::RefId{} && weaponTypeId != mWeaponTypeId)
+             {
+                 if (!mCurrentWeapon.empty())
+                     mAnimation->disable(mCurrentWeapon);
+@@ -3239,7 +3179,7 @@
+                 stats.mBrutalSlideAttack = false;
+                 mBrutalBlock = BrutalBlock::None;
+                 stats.mBrutalBlockRequested = stats.mBrutalBlockRaised = stats.mBrutalParry = false;
+-                mWeaponType = weaptype;
++                mWeaponTypeId = weaponTypeId;
+                 mCurrentWeapon.clear();
+             }
+             std::string weapgroup;
+@@ -3373,33 +3313,6 @@
+             }
+         }
+ 
+-<<<<<<< HEAD
+-||||||| f4bec41
+-        if (isWerewolf)
+-        {
+-            const ESM::RefId wolfRun = ESM::RefId::stringRefId("WolfRun");
+-            if (isRunning() && !world->isSwimming(mPtr) && mWeaponType == ESM::Weapon::None)
+-            {
+-                if (!sndMgr->getSoundPlaying(mPtr, wolfRun))
+-                    sndMgr->playSound3D(mPtr, wolfRun, 1.0f, 1.0f, MWSound::Type::Sfx, MWSound::PlayMode::Loop);
+-            }
+-            else
+-                sndMgr->stopSound3D(mPtr, wolfRun);
+-        }
+-
+-=======
+-        if (isWerewolf)
+-        {
+-            const ESM::RefId wolfRun = ESM::RefId::stringRefId("WolfRun");
+-            if (isRunning() && !world->isSwimming(mPtr) && mWeaponType == ESM::Weapon::None)
+-            {
+-                if (!sndMgr->getSoundPlaying(mPtr, wolfRun))
+-                    sndMgr->playSound3D(mPtr, wolfRun, 1.0f, 1.0f, MWSound::Type::Sfx, MWSound::PlayMode::Loop);
+-            }
+-            else
+-                sndMgr->stopSound3D(mPtr, wolfRun);
+-        }
+-
+         brutalBounce();
+         // The visible parry recovery can continue after Source accepts the
+         // next attack. Dagger left-idle has its own later readiness marker.
+@@ -3424,19 +3337,11 @@
+             stats.mBrutalBlockLoweredAt = brutalSimulationTime();
+         }
+ 
+->>>>>>> merge-input-brutal
+         float complete = 0.f;
+         bool animPlaying = false;
+-<<<<<<< HEAD
+         ESM::WeaponType::Class weapclass = getWeaponType(mWeaponTypeId)->mWeaponClass;
+-        if (getAttackingOrSpell())
+-||||||| f4bec41
+-        ESM::WeaponType::Class weapclass = getWeaponType(mWeaponType)->mWeaponClass;
+-        if (getAttackingOrSpell())
+-=======
+-        ESM::WeaponType::Class weapclass = getWeaponType(mWeaponType)->mWeaponClass;
+-        const bool canRepeatBow = mPtr == getPlayer() && mWeaponType == ESM::Weapon::MarksmanBow
+-            && weaptype == mWeaponType && ammunition && brutalDmFirstPerson();
++        const bool canRepeatBow = mPtr == getPlayer() && mWeaponTypeId == ESM::WeaponType::MarksmanBow
++            && weaponTypeId == mWeaponTypeId && ammunition && brutalDmFirstPerson();
+         const double bowTime = canRepeatBow ? brutalSimulationTime() : 0.;
+         if (!canRepeatBow || weaponChanged || (mBrutalBowRepeatUntil >= 0. && bowTime > mBrutalBowRepeatUntil))
+         {
+@@ -3449,7 +3354,6 @@
+             mBrutalBowRepeatQueued = true;
+         const bool bufferedBow = repeatBow && mBrutalBowRepeatQueued;
+         if (getAttackingOrSpell() || bufferedBow)
+->>>>>>> merge-input-brutal
+         {
+             mResetIdleOnAttackEnd = true;
+             if (mUpperBodyState == UpperBodyState::WeaponEquipped && !mBrutalGuardPress
+@@ -3678,7 +3582,7 @@
+                             && mAnimation->getTextKeyTime(mCurrentWeapon + ": slashright max attack") >= 0.f
+                             && mAnimation->getTextKeyTime(mCurrentWeapon + ": slashright hit") >= 0.f;
+                         mBrutalNeutralAttack = false;
+-                        const bool spear = mPtr == getPlayer() && mWeaponType == ESM::Weapon::SpearTwoWide
++                        const bool spear = mPtr == getPlayer() && mWeaponTypeId == ESM::WeaponType::SpearTwoWide
+                             && brutalDmFirstPerson()
+                             && brutalActiveKey("brutal spear grip");
+                         if (brutalChargedAvailable() || spear)
+@@ -3767,11 +3671,6 @@
+             const bool brutalClick = windupEnd >= 0.f && mAnimation->getCurrentTime(mCurrentWeapon) < windupEnd - 1e-3f;
+             mUpperBodyState = UpperBodyState::AttackRelease;
+             world->breakInvisibility(mPtr);
+-<<<<<<< HEAD
+-            if (mWeaponTypeId == ESM::WeaponType::PickProbe)
+-||||||| f4bec41
+-            if (mWeaponType == ESM::Weapon::PickProbe)
+-=======
+             if (brutalClick)
+             {
+                 mBrutalFastIndex = mBrutalFastWindupIndex;
+@@ -3781,8 +3680,7 @@
+                 mUpperBodyState = UpperBodyState::AttackEnd;
+                 startBrutalFastNext();
+             }
+-            else if (mWeaponType == ESM::Weapon::PickProbe)
+->>>>>>> merge-input-brutal
++            else if (mWeaponTypeId == ESM::WeaponType::PickProbe)
+             {
+                 // TODO: this will only work for the player, and needs to be fixed if NPCs should ever use
+                 // lockpicks/probes.
+@@ -3849,38 +3747,18 @@
+                 if (!continuousRelease && minAttackTime != -1.f && minAttackTime < maxAttackTime)
+                 {
+                     startPoint = 1.f - mAttackStrength;
+-<<<<<<< HEAD
+-                    float minHitTime = mAnimation->getTextKeyTime(mCurrentWeapon + ": " + mAttackType + " min hit");
+-                    float stopTime = mAnimation->getTextKeyTime(mCurrentWeapon + ": " + mAttackType + ' ' + stopKey);
++                    float minHitTime = mAnimation->getTextKeyTime(mCurrentWeapon + ": " + attackAnimation + " min hit");
++                    float stopTime = mAnimation->getTextKeyTime(mCurrentWeapon + ": " + attackAnimation + ' ' + stopKey);
+                     if (maxAttackTime <= minHitTime && minHitTime < stopTime)
+                         startPoint *= (minHitTime - maxAttackTime) / (stopTime - maxAttackTime);
+-||||||| f4bec41
+-                    float minHitTime = mAnimation->getTextKeyTime(mCurrentWeapon + ": " + mAttackType + " min hit");
+-                    float hitTime = mAnimation->getTextKeyTime(mCurrentWeapon + ": " + mAttackType + ' ' + hit);
+-                    if (maxAttackTime <= minHitTime && minHitTime < hitTime)
+-                        startPoint *= (minHitTime - maxAttackTime) / (hitTime - maxAttackTime);
+-=======
+-                    float minHitTime = mAnimation->getTextKeyTime(mCurrentWeapon + ": " + attackAnimation + " min hit");
+-                    float hitTime = mAnimation->getTextKeyTime(mCurrentWeapon + ": " + attackAnimation + ' ' + hit);
+-                    if (maxAttackTime <= minHitTime && minHitTime < hitTime)
+-                        startPoint *= (minHitTime - maxAttackTime) / (hitTime - maxAttackTime);
+->>>>>>> merge-input-brutal
+                 }
+ 
+                 mAnimation->disable(mCurrentWeapon);
+-<<<<<<< HEAD
+-                playBlendedAnimation(mCurrentWeapon, priorityWeapon, MWRender::BlendMask_All, false, weapSpeed,
+-                    mAttackType + " max attack", mAttackType + ' ' + stopKey, startPoint, 0);
++                playBlendedAnimation(mCurrentWeapon, priorityWeapon, attackMask, false, weapSpeed,
++                    attackAnimation + " max attack", attackAnimation + ' ' + stopKey, startPoint, 0);
+ 
+                 if (mAttackType == "shoot")
+                     mUpperBodyState = UpperBodyState::AttackEnd;
+-||||||| f4bec41
+-                playBlendedAnimation(mCurrentWeapon, priorityWeapon, MWRender::BlendMask_All, false, weapSpeed,
+-                    mAttackType + " max attack", mAttackType + ' ' + hit, startPoint, 0);
+-=======
+-                playBlendedAnimation(mCurrentWeapon, priorityWeapon, attackMask, false, weapSpeed,
+-                    attackAnimation + " max attack", attackAnimation + ' ' + hit, startPoint, 0);
+->>>>>>> merge-input-brutal
+             }
+ 
+             animPlaying = mAnimation->getInfo(mCurrentWeapon, &complete);
+@@ -3944,18 +3822,12 @@
+                 // See the weapon->weapon mid-attack skip logic above
+                 if (mUpperBodyState == UpperBodyState::AttackEnd)
+                 {
+-<<<<<<< HEAD
+-                    if (weapclass == ESM::WeaponType::Thrown && weaponTypeId == ESM::WeaponType::HandToHand)
+-||||||| f4bec41
+-                    if (weapclass == ESM::WeaponType::Thrown && weaptype == ESM::Weapon::HandToHand)
+-=======
+                     mBrutalBowFastDraw = false;
+                     if (!repeatBow)
+                         mBrutalBowRepeatQueued = false;
+                     stats.mBrutalSlashRight = false;
+                     stats.mBrutalSlideAttack = false;
+-                    if (weapclass == ESM::WeaponType::Thrown && weaptype == ESM::Weapon::HandToHand)
+->>>>>>> merge-input-brutal
++                    if (weapclass == ESM::WeaponType::Thrown && weaponTypeId == ESM::WeaponType::HandToHand)
+                     {
+                         forcestateupdate = true;
+                         mWeaponTypeId = weaponTypeId;
+@@ -3963,20 +3835,20 @@
+                         mAnimation->showWeapons(false);
+                     }
+                 }
+-                if (mUpperBodyState == UpperBodyState::Equipping && isRealWeapon(mWeaponType)
++                if (mUpperBodyState == UpperBodyState::Equipping && isWeaponType(mWeaponTypeId)
+                     && !mAnimation->getWeaponsShown())
+                 {
+                     mAnimation->showWeapons(true);
+                     if (mAnimation->useShieldAnimations())
+                     {
+                         mAnimation->disable("shield");
+-                        mAnimation->showCarriedLeft(updateCarriedLeftVisible(mWeaponType));
++                        mAnimation->showCarriedLeft(updateCarriedLeftVisible(mWeaponTypeId));
+                     }
+                 }
+ 
+                 // We should not break swim, sneak, or first-person crossbow idle loops on reload completion.
+                 if (mResetIdleOnAttackEnd && mIdleState != CharState_IdleSneak && mIdleState != CharState_IdleSwim
+-                    && !(mPtr == getPlayer() && mWeaponType == ESM::Weapon::MarksmanCrossbow && brutalDmFirstPerson()
++                    && !(mPtr == getPlayer() && mWeaponTypeId == ESM::WeaponType::MarksmanCrossbow && brutalDmFirstPerson()
+                         && mUpperBodyState == UpperBodyState::AttackEnd))
+                 {
+                     resetCurrentIdleState();
+@@ -3995,11 +3867,11 @@
+             }
+         }
+ 
+-        if (mUpperBodyState == UpperBodyState::WeaponEquipped && isRealWeapon(mWeaponType) && weaptype == mWeaponType
++        if (mUpperBodyState == UpperBodyState::WeaponEquipped && isWeaponType(mWeaponTypeId) && weaponTypeId == mWeaponTypeId
+             && !stats.mBrutalCarryingObject && !mAnimation->getWeaponsShown())
+         {
+             mAnimation->showWeapons(true);
+-            mAnimation->showCarriedLeft(updateCarriedLeftVisible(mWeaponType));
++            mAnimation->showCarriedLeft(updateCarriedLeftVisible(mWeaponTypeId));
+         }
+ 
+         mAnimation->setPitchFactor(0.f);
+@@ -4807,7 +4679,7 @@
+ 
+         // Sample the weapon clock across this frame. A seek or an interrupted
+         // attack must never move the player through a skipped section.
+-        const bool spearStep = mPtr == getPlayer() && mWeaponType == ESM::Weapon::SpearTwoWide
++        const bool spearStep = mPtr == getPlayer() && mWeaponTypeId == ESM::WeaponType::SpearTwoWide
+             && !mSkipAnim && duration > 0.f && world->isFirstPerson() && brutalDmFirstPerson()
+             && (mBrutalFast == BrutalFast::Attack || mUpperBodyState == UpperBodyState::AttackRelease)
+             && world->isOnGround(mPtr) && !world->isSwimming(mPtr) && !world->isFlying(mPtr)
+@@ -4976,7 +4848,7 @@
+         if (isPlayer && cls.isActor())
+         {
+             auto& st = cls.getCreatureStats(mPtr);
+-            const bool weaponStrike = mWeaponType != ESM::Weapon::Spell
++            const bool weaponStrike = mWeaponTypeId != ESM::WeaponType::Spell
+                 && (mUpperBodyState == UpperBodyState::AttackWindUp
+                     || mUpperBodyState == UpperBodyState::AttackRelease
+                     || mUpperBodyState == UpperBodyState::AttackEnd);
+@@ -5439,14 +5311,14 @@
+             if (mAnimation->useShieldAnimations())
+             {
+                 mAnimation->disable("shield");
+-                mAnimation->showCarriedLeft(updateCarriedLeftVisible(mWeaponType));
++                mAnimation->showCarriedLeft(updateCarriedLeftVisible(mWeaponTypeId));
+             }
+         }
+         if (mUpperBodyState == UpperBodyState::Unequipping)
+         {
+             mAnimation->showWeapons(false);
+             mUpperBodyState = UpperBodyState::None;
+-            mWeaponType = ESM::Weapon::None;
++            mWeaponTypeId = ESM::RefId{};
+         }
+         else if (mUpperBodyState != UpperBodyState::None)
+             mUpperBodyState = UpperBodyState::WeaponEquipped;
+@@ -5574,7 +5446,7 @@
+             || !mAnimation || !mAnimation->hasAnimation(sBowKick) || mHitState != CharState_None
+             || mUpperBodyState < UpperBodyState::WeaponEquipped || brutalSimulationTime() < mBrutalBowKickReadyAt)
+             return false;
+-        const auto weaponClass = getWeaponType(mWeaponType)->mWeaponClass;
++        const auto weaponClass = getWeaponType(mWeaponTypeId)->mWeaponClass;
+         if ((weaponClass != ESM::WeaponType::Ranged && weaponClass != ESM::WeaponType::Thrown)
+             || mWeapon.isEmpty())
+             return false;
+@@ -5591,7 +5463,7 @@
+         const float minimumFatigue = std::max(cost, fatigue.getModified() * .30f);
+         if (fatigue.getCurrent() < minimumFatigue || !bowKickDirection(mPtr, target, 28.f) || !stagger(sBowKick))
+             return false;
+-        if (mWeaponType == ESM::Weapon::MarksmanBow)
++        if (mWeaponTypeId == ESM::WeaponType::MarksmanBow)
+             mAnimation->detachArrow();
+         fatigue.setCurrent(fatigue.getCurrent() - cost);
+         stats.setFatigue(fatigue);
+@@ -5624,7 +5496,7 @@
+         env.getWorld()->addActorExternalVelocity(target, *away * 250.f);
+         if (Settings::game().mBrutalCombatSounds)
+             env.getSoundManager()->playSound3D(target, ESM::RefId::stringRefId("Brutal Kick Hit"), 1.f, 1.f);
+-        env.getLuaManager()->onHit(mPtr, target, {}, {}, -1, 1.f, 5.f, true,
++        env.getLuaManager()->onHit(mPtr, target, {}, {}, -1, 1.f, -1.f, 5.f, true,
+             getMeleeTorsoPosition(target), true, DamageSourceType::Melee,
+             0, false, false, -1, false, nullptr, false, false, Settings::game().mBrutalCombatSounds);
+     }
+@@ -5687,7 +5559,7 @@
+ 
+     bool CharacterController::isBrutalPlayerChargingAttack() const
+     {
+-        if (mWeaponType == ESM::Weapon::PickProbe || getWeaponType(mWeaponType)->mWeaponClass != ESM::WeaponType::Melee)
++        if (mWeaponTypeId == ESM::WeaponType::PickProbe || getWeaponType(mWeaponTypeId)->mWeaponClass != ESM::WeaponType::Melee)
+             return false;
+         if (mUpperBodyState != UpperBodyState::AttackWindUp)
+             return false;
+@@ -5746,10 +5618,10 @@
+         if (!world->isOnGround(mPtr) || world->isSwimming(mPtr) || world->isFlying(mPtr))
+             return false;
+ 
+-        const auto* wt = getWeaponType(mWeaponType);
++        const auto* wt = getWeaponType(mWeaponTypeId);
+         if (wt->mWeaponClass != ESM::WeaponType::Melee || mWeapon.isEmpty())
+             return false;
+-        const bool oneHanded = (wt->mFlags & ESM::WeaponType::TwoHanded) == 0 && mWeaponType != ESM::Weapon::HandToHand;
++        const bool oneHanded = (wt->mFlags & ESM::WeaponType::TwoHanded) == 0 && mWeaponTypeId != ESM::WeaponType::HandToHand;
+         const bool needsOneHanded = (action != BrutalNpcAction::DodgeLeft && action != BrutalNpcAction::DodgeRight
+             && action != BrutalNpcAction::DodgeBackSmall && action != BrutalNpcAction::DodgeBackMedium);
+         if (needsOneHanded && !oneHanded)
+@@ -5763,7 +5635,7 @@
+         ESM::RefNum shieldRef;
+         const auto left = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
+         const bool hasShield = left != inv.end() && left->getType() == ESM::Armor::sRecordId
+-            && updateCarriedLeftVisible(mWeaponType);
++            && updateCarriedLeftVisible(mWeaponTypeId);
+         if (hasShield)
+             shieldRef = left->getCellRef().getRefNum();
+         if ((action == BrutalNpcAction::ShieldBash || action == BrutalNpcAction::BlockAttack) && !hasShield)
+@@ -6057,22 +5929,22 @@
+             // Straight into the hand: adopt the weapon as drawn, with no unequip/equip clips
+             // after the crouch, as the weapon->weapon path does for a changed type.
+             stats.setDrawState(DrawState::Weapon);
+-            int weaptype = ESM::Weapon::None;
+-            const auto active = getActiveWeapon(mPtr, &weaptype);
++            ESM::RefId weaponTypeId = ESM::RefId{};
++            const auto active = getActiveWeapon(mPtr, &weaponTypeId);
+             if (!mCurrentWeapon.empty())
+                 mAnimation->disable(mCurrentWeapon);
+             mWeapon = active != inventory.end() ? *active : MWWorld::Ptr();
+-            mWeaponType = weaptype;
+-            mCurrentWeapon = getWeaponAnimation(weaptype);
++            mWeaponTypeId = weaponTypeId;
++            mCurrentWeapon = getWeaponAnimation(weaponTypeId);
+             mAnimation->setWeaponGroup(
+-                mCurrentWeapon, getWeaponType(weaptype)->mWeaponClass == ESM::WeaponType::Ranged);
++                mCurrentWeapon, getWeaponType(weaponTypeId)->mWeaponClass == ESM::WeaponType::Ranged);
+             mUpperBodyState = UpperBodyState::WeaponEquipped;
+             mReadyToHit = false;
+             setAttackingOrSpell(false);
+             resetBrutalFastContinuation();
+             mAnimation->showWeapons(true);
+         }
+-        mAnimation->showCarriedLeft(updateCarriedLeftVisible(mWeaponType));
++        mAnimation->showCarriedLeft(updateCarriedLeftVisible(mWeaponTypeId));
+         const ESM::RefId& sound = held.getClass().getUpSoundId(held);
+         if (!sound.empty())
+             MWBase::Environment::get().getSoundManager()->playSound3D(mPtr, sound, 1.f, 1.f);
+@@ -6108,12 +5980,12 @@
+         // attach/detach key yet; that key will not come, so finish the change here.
+         if (mUpperBodyState == UpperBodyState::Equipping)
+         {
+-            if (isRealWeapon(mWeaponType))
++            if (isWeaponType(mWeaponTypeId))
+                 mAnimation->showWeapons(true);
+             if (mAnimation->useShieldAnimations())
+             {
+                 mAnimation->disable("shield");
+-                mAnimation->showCarriedLeft(updateCarriedLeftVisible(mWeaponType));
++                mAnimation->showCarriedLeft(updateCarriedLeftVisible(mWeaponTypeId));
+             }
+             mUpperBodyState = UpperBodyState::WeaponEquipped;
+         }
+@@ -6121,7 +5993,7 @@
+         {
+             mAnimation->showWeapons(false);
+             mUpperBodyState = UpperBodyState::None;
+-            mWeaponType = ESM::Weapon::None;
++            mWeaponTypeId = ESM::RefId{};
+         }
+         else if (mUpperBodyState != UpperBodyState::None)
+             mUpperBodyState = UpperBodyState::WeaponEquipped;
+@@ -6248,7 +6120,7 @@
+                 && (mUpperBodyState == UpperBodyState::AttackWindUp
+                     || mUpperBodyState == UpperBodyState::AttackRelease);
+             const bool handContactWindow = mBrutalSlideAge < .95f && !stats.mPowerStrike.token.empty()
+-                && stats.mPowerStrike.weapon.ptrOrEmpty() == mWeapon && isBrutalOneHanded(mWeaponType);
++                && stats.mPowerStrike.weapon.ptrOrEmpty() == mWeapon && isBrutalOneHanded(mWeaponTypeId);
+             const bool impactStop = std::exchange(stats.mBrutalSlideImpactStop, false);
+             // A front target can stop travel before the held blade lands. Keep
+             // that collision in the low pose through the strike. Only supported
+@@ -6300,7 +6172,7 @@
+     {
+         const auto world = MWBase::Environment::get().getWorld();
+         if (mPtr != getPlayer() || !Settings::game().mDarkMessiahComboAttacks || !brutalDmFirstPerson()
+-            || !mAnimation || mBrutalCombo != BrutalCombo::None || !isBrutalOneHanded(mWeaponType)
++            || !mAnimation || mBrutalCombo != BrutalCombo::None || !isBrutalOneHanded(mWeaponTypeId)
+             || !mBrutalSprinting || mInJump || !world->isOnGround(mPtr) || world->isSwimming(mPtr)
+             || world->isFlying(mPtr) || !mAnimation->hasAnimation("brutal_rush"))
+             return false;
+@@ -6313,7 +6185,7 @@
+         mBrutalRushPushes = 0;
+         // Spears keep their authored start/drive impulses, but must carry the
+         // incoming run velocity through the same rush friction channel too.
+-        if (mWeaponType == ESM::Weapon::SpearTwoWide)
++        if (mWeaponTypeId == ESM::WeaponType::SpearTwoWide)
+             mPtr.getClass().getCreatureStats(mPtr).mBrutalRushing = true;
+         world->breakInvisibility(mPtr);
+         return true;
+@@ -6321,12 +6193,12 @@
+ 
+     void CharacterController::updateBrutalRushMotion(float from, float to)
+     {
+-        if (mBrutalCombo != BrutalCombo::Rush || to <= from || mWeaponType == ESM::Weapon::SpearTwoWide)
++        if (mBrutalCombo != BrutalCombo::Rush || to <= from || mWeaponTypeId == ESM::WeaponType::SpearTwoWide)
+             return; // The adapted spear rush has its own start/drive impulses.
+         const auto& inventory = mPtr.getClass().getInventoryStore(mPtr);
+         const auto left = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
+         const bool shield = left != inventory.end() && left->getType() == ESM::Armor::sRecordId
+-            && updateCarriedLeftVisible(mWeaponType);
++            && updateCarriedLeftVisible(mWeaponTypeId);
+         const bool daggers = isBrutalDaggerSet(), staff = isBrutalChainStaff();
+         // Source event 2136 is separate from swing (2107) and contact (2102/2139).
+         // Recipe 38 already preserves the latter clocks. Recover the missing
+@@ -6370,7 +6242,7 @@
+             mBrutalComboRelease = false;
+         const bool onGround = world->isOnGround(mPtr);
+         const bool swimming = world->isSwimming(mPtr);
+-        const bool oneHanded = isBrutalOneHanded(mWeaponType);
++        const bool oneHanded = isBrutalOneHanded(mWeaponTypeId);
+         const bool paired = usesBrutalPairedWeapon();
+         const auto& inventory = mPtr.getClass().getInventoryStore(mPtr);
+         const auto equipped = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
+@@ -6533,7 +6405,7 @@
+         mBrutalNeutralAttack = false;
+         const auto world = MWBase::Environment::get().getWorld();
+         const bool sprintRushReady = Settings::game().mDarkMessiahComboAttacks && mBrutalSprinting
+-            && isBrutalOneHanded(mWeaponType) && !mInJump && world->isOnGround(mPtr)
++            && isBrutalOneHanded(mWeaponTypeId) && !mInJump && world->isOnGround(mPtr)
+             && !world->isSwimming(mPtr) && !world->isFlying(mPtr) && mAnimation->hasAnimation("brutal_rush");
+         if (sprintRushReady && !brutalActiveKey("brutal spear grip"))
+         {
+@@ -6583,13 +6455,13 @@
+ 
+     bool CharacterController::usesBrutalPairedWeapon() const
+     {
+-        return mAnimation && mPtr == getPlayer() && brutalDmFirstPerson() && brutalPairedWeapon(mWeaponType)
++        return mAnimation && mPtr == getPlayer() && brutalDmFirstPerson() && brutalPairedWeapon(mWeaponTypeId)
+             && brutalActiveKey("brutal paired grip");
+     }
+ 
+     bool CharacterController::isBrutalWallWeapon() const
+     {
+-        return mWeaponType == ESM::Weapon::LongBladeOneHand || mWeaponType == ESM::Weapon::ShortBladeOneHand
++        return mWeaponTypeId == ESM::WeaponType::LongBladeOneHand || mWeaponTypeId == ESM::WeaponType::ShortBladeOneHand
+             || usesBrutalPairedWeapon() || isBrutalChainStaff();
+     }
+ 
+@@ -6630,7 +6502,7 @@
+ 
+     int CharacterController::getBrutalSpearStrafe() const
+     {
+-        if (mWeaponType != ESM::Weapon::SpearTwoWide)
++        if (mWeaponTypeId != ESM::WeaponType::SpearTwoWide)
+             return 0;
+         const auto* move = mPtr.getClass().getMovementSettings(mPtr).mPosition;
+         if (std::abs(move[0]) <= std::abs(move[1]) + .2f)
+@@ -6647,7 +6519,7 @@
+         const bool dagger = isBrutalDaggerSet();
+         const std::string side = mBrutalSpearStrafe < 0 ? "faststrafeleft" : "faststraferight";
+         const bool spearSweep = mBrutalSpearStrafe != 0 && brutalActiveKey(side + " start");
+-        const bool spear = mWeaponType == ESM::Weapon::SpearTwoWide && brutalActiveKey("fastloopa start");
++        const bool spear = mWeaponTypeId == ESM::WeaponType::SpearTwoWide && brutalActiveKey("fastloopa start");
+         const int previous = spear && !spearSweep && mBrutalFastIndex == 0 ? mBrutalLastSpearJab : mBrutalFastIndex;
+         int next = previous + 1;
+         if (next > last)
+@@ -7097,7 +6969,7 @@
+         const auto& inv = cls.getInventoryStore(mPtr);
+         const auto shield = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
+         stats.mBrutalShieldRush = !falling && shield != inv.end() && shield->getType() == ESM::Armor::sRecordId
+-            && updateCarriedLeftVisible(mWeaponType);
++            && updateCarriedLeftVisible(mWeaponTypeId);
+         applyMeleeImpact(falling ? ESM::Weapon::AT_Chop : ESM::Weapon::AT_Slash);
+         stats.mBrutalShieldRush = false;
+         stats.mBrutalRushStrike = false;
+@@ -7287,9 +7159,9 @@
+             const auto& inv = mPtr.getClass().getInventoryStore(mPtr);
+             const auto shield = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
+             hasShield = shield != inv.end() && shield->getType() == ESM::Armor::sRecordId
+-                && updateCarriedLeftVisible(mWeaponType);
+-        }
+-        const auto* guardWeapon = getWeaponType(mWeaponType);
++                && updateCarriedLeftVisible(mWeaponTypeId);
++        }
++        const auto* guardWeapon = getWeaponType(mWeaponTypeId);
+         const bool twoHandedGuard = guardWeapon->mWeaponClass == ESM::WeaponType::Melee
+             && (guardWeapon->mFlags & ESM::WeaponType::TwoHanded);
+         const std::string group = hasShield ? "shield" : twoHandedGuard
+@@ -7306,8 +7178,8 @@
+             && !stats.mBrutalClinchActive && !mAnimation->isRagdollPose()
+             && (!stats.getHitRecovery() || minorRecovery)
+             && stats.getAiSequence().isInCombat() && stats.getDrawState() == DrawState::Weapon
+-            && mWeaponType != ESM::Weapon::HandToHand
+-            && mWeaponType != ESM::Weapon::Spell && mWeaponType != ESM::Weapon::None
++            && mWeaponTypeId != ESM::WeaponType::HandToHand
++            && mWeaponTypeId != ESM::WeaponType::Spell && mWeaponTypeId != ESM::RefId{}
+             // A guard must not replace the draw/holster before its attach key.
+             // Equipping and Unequipping sort below WeaponEquipped in this enum.
+             && mUpperBodyState >= UpperBodyState::WeaponEquipped
+@@ -7414,10 +7286,10 @@
+             // Two-handed weapons retain the shield's inventory slot, but cannot
+             // use it. A staff raises its own parry even when that slot is occupied.
+             hasShield = shield != inv.end() && shield->getType() == ESM::Armor::sRecordId
+-                && updateCarriedLeftVisible(mWeaponType);
++                && updateCarriedLeftVisible(mWeaponTypeId);
+         }
+         const bool parry = !hasShield && Settings::game().mDarkMessiahSwordParry
+-            && (isBrutalOneHanded(mWeaponType) || usesBrutalPairedWeapon());
++            && (isBrutalOneHanded(mWeaponTypeId) || usesBrutalPairedWeapon());
+         static const std::string parryBreak = "brutal_parrybreak";
+         const bool able = (hasShield || parry) && !mAnimation->isPlaying(parryBreak) && !isBrutalComboActive()
+             && brutalSimulationTime() >= stats.mBrutalGuardBrokenUntil
+@@ -7425,7 +7297,7 @@
+                 || stats.getFatigue().getCurrent() > 0.f)
+             && stats.mBrutalSlidePhase == 0 && !stats.mBrutalSlideAttack
+             && !isDead() && !stats.isDead() && !stats.isParalyzed()
+-            && stats.getDrawState() == DrawState::Weapon && mWeaponType != ESM::Weapon::Spell && isReadyToBlock()
++            && stats.getDrawState() == DrawState::Weapon && mWeaponTypeId != ESM::WeaponType::Spell && isReadyToBlock()
+             && (mHitState == CharState_None || mHitState == CharState_Block) && !isScriptedAnimPlaying()
+             && !MWBase::Environment::get().getWorld()->isSwimming(mPtr);
+         const bool wanted = able && stats.mBrutalBlockRequested
+@@ -7575,7 +7447,7 @@
+         if (mBrutalFallPreview)
+             cancelBrutalCombo();
+         mAnimation->disable(mCurrentWeapon);
+-        if (mWeaponType == ESM::Weapon::MarksmanBow)
++        if (mWeaponTypeId == ESM::WeaponType::MarksmanBow)
+             mAnimation->detachArrow();
+         const auto* controls = MWBase::Environment::get().getLuaManager()->getActorControls(mPtr);
+         // A release may already have preceded the block. In that case the next
+@@ -7675,7 +7547,7 @@
+         if (mUpperBodyState > UpperBodyState::WeaponEquipped && !mCurrentWeapon.empty())
+         {
+             mAnimation->disable(mCurrentWeapon);
+-            if (mWeaponType == ESM::Weapon::MarksmanBow)
++            if (mWeaponTypeId == ESM::WeaponType::MarksmanBow)
+                 mAnimation->detachArrow();
+         }
+         mCanCast = false;
+@@ -7710,18 +7582,18 @@
+         if (mUpperBodyState == UpperBodyState::Equipping
+             && (mCurrentWeapon.empty() || !mAnimation->getInfo(mCurrentWeapon)))
+         {
+-            if (isRealWeapon(mWeaponType))
++            if (isWeaponType(mWeaponTypeId))
+                 mAnimation->showWeapons(true);
+-            mAnimation->showCarriedLeft(updateCarriedLeftVisible(mWeaponType));
++            mAnimation->showCarriedLeft(updateCarriedLeftVisible(mWeaponTypeId));
+             mUpperBodyState = UpperBodyState::WeaponEquipped;
+         }
+         else if (mUpperBodyState == UpperBodyState::Unequipping
+             && (mCurrentWeapon.empty() || !mAnimation->getInfo(mCurrentWeapon)))
+         {
+             mAnimation->showWeapons(false);
+-            mAnimation->showCarriedLeft(updateCarriedLeftVisible(ESM::Weapon::None));
++            mAnimation->showCarriedLeft(updateCarriedLeftVisible(ESM::RefId{}));
+             mUpperBodyState = UpperBodyState::None;
+-            mWeaponType = ESM::Weapon::None;
++            mWeaponTypeId = ESM::RefId{};
+         }
+ 
+         if (mDeathState != CharState_None)
+@@ -7829,16 +7701,10 @@
+             mAnimation->endRagdollPose();
+         cancelBrutalNpcAction();
+         resetCurrentDeathState();
+-<<<<<<< HEAD
+-        mWeaponTypeId = {};
+-||||||| f4bec41
+-        mWeaponType = ESM::Weapon::None;
+-=======
+-        mWeaponType = ESM::Weapon::None;
++        mWeaponTypeId = ESM::RefId{};
+         if (mPtr == getPlayer())
+             if (auto* animation = dynamic_cast<MWRender::NpcAnimation*>(mAnimation))
+                 animation->restorePlayerDeathView();
+->>>>>>> merge-input-brutal
+     }
+ 
+     void CharacterController::updateContinuousVfx() const
+@@ -7954,17 +7820,11 @@
+ 
+     bool CharacterController::isReadyToBlock() const
+     {
+-<<<<<<< HEAD
+-        return mAnimation && updateCarriedLeftVisible(mWeaponTypeId);
+-||||||| f4bec41
+-        return mAnimation && updateCarriedLeftVisible(mWeaponType);
+-=======
+         if (usesBrutalPairedWeapon())
+             return true;
+-        if (mAnimation && mAnimation->useBrutalStaffSet() && brutalStaffWeapon(mWeaponType))
++        if (mAnimation && mAnimation->useBrutalStaffSet() && brutalStaffWeapon(mWeaponTypeId))
+             return true; // The staff guard is a two-handed parry, not a shield stance.
+-        return mAnimation && updateCarriedLeftVisible(mWeaponType);
+->>>>>>> merge-input-brutal
++        return mAnimation && updateCarriedLeftVisible(mWeaponTypeId);
+     }
+ 
+     bool CharacterController::isKnockedDown() const
+@@ -8001,7 +7861,7 @@
+ 
+     bool CharacterController::isMissileAttackActive() const
+     {
+-        const auto weaponClass = getWeaponType(mWeaponType)->mWeaponClass;
++        const auto weaponClass = getWeaponType(mWeaponTypeId)->mWeaponClass;
+         return (weaponClass == ESM::WeaponType::Ranged || weaponClass == ESM::WeaponType::Thrown)
+             && (mUpperBodyState == UpperBodyState::AttackWindUp || mUpperBodyState == UpperBodyState::AttackRelease
+                 || mUpperBodyState == UpperBodyState::AttackEnd);
+@@ -8069,8 +7929,8 @@
+ 
+     bool CharacterController::isBrutalMeleeAttackActive() const
+     {
+-        return mWeaponType != ESM::Weapon::PickProbe
+-            && getWeaponType(mWeaponType)->mWeaponClass == ESM::WeaponType::Melee
++        return mWeaponTypeId != ESM::WeaponType::PickProbe
++            && getWeaponType(mWeaponTypeId)->mWeaponClass == ESM::WeaponType::Melee
+             && ((mUpperBodyState >= UpperBodyState::AttackWindUp && mUpperBodyState <= UpperBodyState::AttackEnd)
+                 || mBrutalFast != BrutalFast::None || mBrutalCombo != BrutalCombo::None
+                 || isBrutalNpcActionOffensive()
+--- a/apps/openmw/mwmechanics/character.hpp
++++ b/apps/openmw/mwmechanics/character.hpp
+@@ -403,19 +403,13 @@
+         /// @param num if non-nullptr, the chosen animation number will be written here
+         std::string chooseRandomGroup(const std::string& prefix, int* num = nullptr) const;
+ 
+-<<<<<<< HEAD
+-        bool updateCarriedLeftVisible(ESM::RefId weaptype) const;
+-||||||| f4bec41
+-        bool updateCarriedLeftVisible(int weaptype) const;
+-=======
+-        bool updateCarriedLeftVisible(int weaptype) const;
+-        int brutalAnimationWeaponType(int weaponType) const;
++        bool updateCarriedLeftVisible(ESM::RefId weaponTypeId) const;
++        ESM::RefId brutalAnimationWeaponType(ESM::RefId weaponType) const;
+         void normalizeBrutalDualDaggers();
+         bool hasBrutalOffhandDagger() const;
+         bool brutalStaffSecondStrike() const;
+         int mBrutalOffhandType = -1; // Attack type awaiting the left dagger's strike.
+         float mBrutalOffhandStrength = 0.f;
+->>>>>>> merge-input-brutal
+ 
+         std::string fallbackShortWeaponGroup(
+             const std::string& baseGroupName, MWRender::Animation::BlendMask* blendMask = nullptr) const;
+--- a/apps/openmw/mwmechanics/combat.cpp
++++ b/apps/openmw/mwmechanics/combat.cpp
+@@ -1159,7 +1159,7 @@
+                 // material, so match the metal families also used for sparks.
+                 const auto* armor = shield->get<ESM::Armor>()->mBase;
+                 const std::string name
+-                    = Misc::StringUtils::lowerCase(armor->mId.getRefIdString() + " " + armor->mModel);
++                    = Misc::StringUtils::lowerCase(armor->mId.getRefIdString() + " " + armor->mModel.getOriginal());
+                 bool metal = false;
+                 for (std::string_view family : { "iron", "steel", "silver", "ebony", "dwemer", "dwarven", "daedric",
+                          "adamantium", "orcish" })
+@@ -1328,7 +1328,7 @@
+             if (!godmode)
+             {
+                 world->addActorExternalVelocity(target, pushDirection * fullPushSpeed);
+-                env.getLuaManager()->onHit(attacker, target, {}, {}, -1, 1.f, isBash ? 7.f : 6.f, true,
++                env.getLuaManager()->onHit(attacker, target, {}, {}, -1, 1.f, -1.f, isBash ? 7.f : 6.f, true,
+                     getMeleeTorsoPosition(target), true, DamageSourceType::Melee, 0, false, false, -1, false,
+                     nullptr, false, false, Settings::game().mBrutalCombatSounds);
+             }
+@@ -1350,7 +1350,7 @@
+             return;
+         spendTargetFatigue(20.f);
+         world->addActorExternalVelocity(target, pushDirection * fullPushSpeed);
+-        env.getLuaManager()->onHit(attacker, target, {}, {}, -1, 1.f, isBash ? 7.f : 6.f, true,
++        env.getLuaManager()->onHit(attacker, target, {}, {}, -1, 1.f, -1.f, isBash ? 7.f : 6.f, true,
+             getMeleeTorsoPosition(target), true, DamageSourceType::Melee, 0, false, false, -1, false,
+                     nullptr, false, false, Settings::game().mBrutalCombatSounds);
+     }
+@@ -1399,15 +1399,7 @@
+         }
+     }
+ 
+-<<<<<<< HEAD
+-    void projectileHit(const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim, MWWorld::Ptr weapon,
+-        const MWWorld::Ptr& projectile, const osg::Vec3f& hitPosition, float attackStrength, float attackWindUp)
+-||||||| f4bec41
+-    void projectileHit(const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim, MWWorld::Ptr weapon,
+-        const MWWorld::Ptr& projectile, const osg::Vec3f& hitPosition, float attackStrength)
+-=======
+     namespace
+->>>>>>> merge-input-brutal
+     {
+         // A held Dark Messiah guard (the player's, or an adaptive NPC's raised guard)
+         // also meets projectiles from its frontal arc. A shield stops arrows, bolts and
+@@ -1419,7 +1411,7 @@
+ 
+         bool isMetalShield(const ESM::Armor& armor)
+         {
+-            const std::string name = Misc::StringUtils::lowerCase(armor.mId.getRefIdString() + " " + armor.mModel);
++            const std::string name = Misc::StringUtils::lowerCase(armor.mId.getRefIdString() + " " + armor.mModel.getOriginal());
+             for (std::string_view family : { "iron", "steel", "silver", "ebony", "dwemer", "dwarven", "daedric",
+                      "adamantium", "orcish", "imperial", "templar", "dragonscale", "indoril", "her_hand", "glass" })
+                 if (name.find(family) != std::string::npos)
+@@ -1569,9 +1561,9 @@
+         sLastCombatAttackId = std::max(sLastCombatAttackId, id);
+     }
+ 
+-    bool supportsRangedFinisher(int weaponType)
+-    {
+-        return weaponType == ESM::Weapon::MarksmanBow || weaponType == ESM::Weapon::MarksmanCrossbow
++    bool supportsRangedFinisher(ESM::RefId weaponType)
++    {
++        return weaponType == ESM::WeaponType::MarksmanBow || weaponType == ESM::WeaponType::MarksmanCrossbow
+             || getWeaponType(weaponType)->mWeaponClass == ESM::WeaponType::Thrown;
+     }
+ 
+@@ -1608,12 +1600,12 @@
+ 
+     float getProjectileGravity()
+     {
+-        const float g = Constants::GravityConst * Constants::UnitsPerMeter;
++        const float g = Constants::GravityMetric * Constants::UnitsPerMeter;
+         return g * (physicalProjectiles() ? Settings::game().mBrutalProjectileGravity.get() : 0.1f);
+     }
+ 
+     ProjectileOutcome projectileHit(const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim, MWWorld::Ptr weapon,
+-        const MWWorld::Ptr& projectile, const osg::Vec3f& hitPosition, float attackStrength,
++        const MWWorld::Ptr& projectile, const osg::Vec3f& hitPosition, float attackStrength, float attackWindUp,
+         const std::pair<osg::Vec3f, osg::Vec3f>* flight, std::uint64_t attackId, bool finisherHit,
+         const MWRender::ProjectileContact* contact, bool shieldHit)
+     {
+@@ -1646,7 +1638,7 @@
+             }
+ 
+             const bool playerBow = physicalProjectiles() && attacker == getPlayer()
+-                && projectile.get<ESM::Weapon>()->mBase->mData.mType == ESM::Weapon::Arrow;
++                && projectile.get<ESM::Weapon>()->mBase->mData.mType == ESM::WeaponType::Arrow;
+             const float strength = playerBow ? 1.f : attackStrength;
+             {
+                 const auto& attack = weapon.get<ESM::Weapon>()->mBase->mData.mChop;
+@@ -1668,7 +1660,7 @@
+             {
+                 reduceWeaponCondition(damage, true, weapon, attacker);
+                 MWBase::Environment::get().getLuaManager()->onHit(attacker, victim, weapon, projectile, 0,
+-                    attackStrength, 0.f, true, hitPosition, true, MWMechanics::DamageSourceType::Ranged, 0, false,
++                    attackStrength, attackWindUp, 0.f, true, hitPosition, true, MWMechanics::DamageSourceType::Ranged, 0, false,
+                     true);
+                 return blocked;
+             }
+@@ -1681,7 +1673,7 @@
+             {
+                 reduceWeaponCondition(damage, false, weapon, attacker);
+                 MWBase::Environment::get().getLuaManager()->onHit(attacker, victim, weapon, projectile, 0,
+-                    attackStrength, 0.f, true, hitPosition, false, MWMechanics::DamageSourceType::Ranged);
++                    attackStrength, attackWindUp, 0.f, true, hitPosition, false, MWMechanics::DamageSourceType::Ranged);
+                 return ProjectileOutcome::Missed;
+             }
+         }
+@@ -1718,18 +1710,10 @@
+ 
+         if (validVictim)
+         {
+-<<<<<<< HEAD
+             applyElementalShields(attacker, victim);
+-            // Non-enchanted arrows shot at enemies have a chance to turn up in their inventory
+-            if (victim != getPlayer() && !appliedEnchantment)
+-||||||| f4bec41
+-            // Non-enchanted arrows shot at enemies have a chance to turn up in their inventory
+-            if (victim != getPlayer() && !appliedEnchantment)
+-=======
+             // Non-enchanted arrows shot at enemies have a chance to turn up in their inventory.
+             // Physical missiles are kept by the projectile manager, which shows them stuck in the body.
+             if (victim != getPlayer() && !appliedEnchantment && !physicalProjectiles())
+->>>>>>> merge-input-brutal
+             {
+                 static const float fProjectileThrownStoreChance
+                     = gmst.find("fProjectileThrownStoreChance")->mValue.getFloat();
+@@ -1743,15 +1727,9 @@
+ 
+             const int part = contact && contact->mPart >= 0 ? contact->mPart : finisherHit ? ESM::PRT_Head : -1;
+             MWBase::Environment::get().getLuaManager()->onHit(attacker, victim, weapon, projectile, 0, attackStrength,
+-<<<<<<< HEAD
+-                attackWindUp, damage, true, hitPosition, true, MWMechanics::DamageSourceType::Ranged);
+-||||||| f4bec41
+-                damage, true, hitPosition, true, MWMechanics::DamageSourceType::Ranged);
+-=======
+-                damage, true, impactPosition, true, MWMechanics::DamageSourceType::Ranged, attackId, finisherHit,
++                attackWindUp, damage, true, impactPosition, true, MWMechanics::DamageSourceType::Ranged, attackId, finisherHit,
+                 false, part, false, contact ? &contact->mNormal : nullptr, false, appliedEnchantment);
+             return ProjectileOutcome::Body;
+->>>>>>> merge-input-brutal
+         }
+         return ProjectileOutcome::NoActor;
+     }
+@@ -2191,7 +2169,7 @@
+         const std::array<MWWorld::Ptr, 1> ignore{ actor };
+         MWPhysics::RayCastingResult surface;
+         if (!world->castRenderingRay(surface, origin, origin + direction * length,
+-                actor == getPlayer(), false, ignore, true)
++                actor == getPlayer(), false, false, ignore, true)
+             || surface.mHitObject != target || surface.mHitPart != contactPart)
+             return false;
+         const auto* animation = dynamic_cast<const MWRender::NpcAnimation*>(world->getAnimation(target));
+@@ -2230,7 +2208,7 @@
+         const std::array<MWWorld::Ptr, 1> ignore{ actor };
+         MWPhysics::RayCastingResult surface;
+         if (!world->castRenderingRay(surface, origin, origin + direction * length,
+-                actor == getPlayer(), false, ignore, true))
++                actor == getPlayer(), false, false, ignore, true))
+             return;
+         if (surface.mHitObject == victim && isAdaptiveGuardSurface(victim, surface.mHitPart))
+         {
+@@ -2563,7 +2541,7 @@
+                 const osg::Vec3f direction = aimDirection * (std::cos(pitch) * std::cos(yaw))
+                     + right * (std::cos(pitch) * std::sin(yaw)) + up * std::sin(pitch);
+                 MWPhysics::RayCastingResult contact;
+-                if (world->castRenderingRay(contact,aimOrigin,aimOrigin+direction*length,true,false,{},true)
++                if (world->castRenderingRay(contact,aimOrigin,aimOrigin+direction*length,true,false,false,{},true)
+                     && !contact.mHitObject.isEmpty() && contact.mHitObject.getClass().isActor()
+                     && !contact.mHitObject.getClass().getCreatureStats(contact.mHitObject).isDead()
+                     && (isInMeleeReach(actor,contact.mHitObject,reach)
+@@ -2640,7 +2618,7 @@
+             if (!best.isEmpty())
+             {
+                 MWPhysics::RayCastingResult barrier;
+-                if (world->castRenderingRay(barrier, aimOrigin, bestPoint, true, false, {}, true)
++                if (world->castRenderingRay(barrier, aimOrigin, bestPoint, true, false, false, {}, true)
+                     && isAdaptiveGuardSurface(barrier.mHitObject, barrier.mHitPart)
+                     && clearContact(barrier.mHitPos, barrier.mHitObject))
+                 {
+@@ -2737,7 +2715,7 @@
+             const osg::Vec3f end=target+direction*(world->getHalfExtents(result).y()+16.f);
+             const std::array<MWWorld::Ptr,1> ignore{actor};
+             MWPhysics::RayCastingResult contact;
+-            const bool rendered=world->castRenderingRay(contact,aimOrigin,end,false,false,ignore,true);
++            const bool rendered=world->castRenderingRay(contact,aimOrigin,end,false,false,false,ignore,true);
+             if(rendered && contact.mHitObject==result && clearContact(contact.mHitPos,result))
+             {
+                 if(contactPart)*contactPart=contact.mHitPart;
+--- a/apps/openmw/mwmechanics/combat.hpp
++++ b/apps/openmw/mwmechanics/combat.hpp
+@@ -41,7 +41,7 @@
+     std::uint64_t nextCombatAttackId();
+     std::uint64_t getLastCombatAttackId();
+     void restoreCombatAttackId(std::uint64_t id);
+-    bool supportsRangedFinisher(int weaponType);
++    bool supportsRangedFinisher(ESM::RefId weaponType);
+ 
+     bool isBrutalClinchProtected(const MWWorld::Ptr& actor);
+     bool isBrutalMeleeExhausted(const MWWorld::Ptr& actor);
+@@ -78,13 +78,6 @@
+ 
+     /// @note for a thrown weapon, \a weapon == \a projectile, for bows/crossbows, \a projectile is the arrow/bolt
+     /// @note \a victim may be empty (e.g. for a hit on terrain), a non-actor (environment objects) or an actor
+-<<<<<<< HEAD
+-    void projectileHit(const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim, MWWorld::Ptr weapon,
+-        const MWWorld::Ptr& projectile, const osg::Vec3f& hitPosition, float attackStrength, float attackWindUp);
+-||||||| f4bec41
+-    void projectileHit(const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim, MWWorld::Ptr weapon,
+-        const MWWorld::Ptr& projectile, const osg::Vec3f& hitPosition, float attackStrength);
+-=======
+     /// What became of an arrow, bolt or thrown weapon that reached an actor.
+     enum class ProjectileOutcome
+     {
+@@ -99,7 +92,7 @@
+     /// With \a flight (the missile's path through the victim, from and to), a raised shield stops it only
+     /// when that path actually crosses the shield.
+     ProjectileOutcome projectileHit(const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim, MWWorld::Ptr weapon,
+-        const MWWorld::Ptr& projectile, const osg::Vec3f& hitPosition, float attackStrength,
++        const MWWorld::Ptr& projectile, const osg::Vec3f& hitPosition, float attackStrength, float attackWindUp,
+         const std::pair<osg::Vec3f, osg::Vec3f>* flight = nullptr, std::uint64_t attackId = 0, bool finisherHit = false,
+         const MWRender::ProjectileContact* contact = nullptr, bool shieldHit = false);
+     bool canInterceptProjectileWithShield(const MWWorld::Ptr& blocker);
+@@ -111,7 +104,6 @@
+     float getProjectileLaunchSpeed(bool thrown, float attackStrength, bool playerBow = false);
+     /// Downward acceleration of arrows, bolts and thrown weapons, in units per second squared.
+     float getProjectileGravity();
+->>>>>>> merge-input-brutal
+ 
+     /// Get the chance (in percent) for \a attacker to successfully hit \a victim with a given weapon skill value
+     float getHitChance(const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim, int skillValue);
+--- a/apps/openmw/mwmechanics/spellcasting.hpp
++++ b/apps/openmw/mwmechanics/spellcasting.hpp
+@@ -43,13 +43,9 @@
+         ESM::RefId mId; // ID of spell, potion, item etc
+         std::string mSourceName; // Display name for spell, potion, etc
+         osg::Vec3f mHitPosition{ 0, 0, 0 }; // Used for spawning area orb
+-<<<<<<< HEAD
+         std::optional<MovingTarget> mMovingTarget; // If set, magic bolts are aimed ahead of this target
+-||||||| f4bec41
+-=======
+         osg::Vec3f mImpactDirection{ 0, 0, 0 }; // Optional normalized flight direction for target magic bolts
+         bool mDeferLethalToWeaponHit{ false }; // True when weapon HitAction owns primary target lethal ragdoll
+->>>>>>> merge-input-brutal
+         bool mAlwaysSucceed{
+             false
+         }; // Always succeed spells casted by NPCs/creatures regardless of their chance (default: false)
+--- a/apps/openmw/mwmechanics/swordclinch.cpp
++++ b/apps/openmw/mwmechanics/swordclinch.cpp
+@@ -39,12 +39,12 @@
+             const auto right = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
+             if (right == inventory.end() || right->getType() != ESM::Weapon::sRecordId)
+                 return {};
+-            const int type = right->get<ESM::Weapon>()->mBase->mData.mType;
++            const ESM::RefId type = right->get<ESM::Weapon>()->mBase->mData.mType;
+             // The player can use the imported two-handed contest. The NPC still
+             // needs a sword suitable for its side of the paired animation.
+             const bool playerSet = player && (brutalStaffWeapon(type) || brutalPairedWeapon(type));
+-            if (!playerSet && type != ESM::Weapon::ShortBladeOneHand && type != ESM::Weapon::LongBladeOneHand
+-                && (player || type != ESM::Weapon::LongBladeTwoHand))
++            if (!playerSet && type != ESM::WeaponType::ShortBladeOneHand && type != ESM::WeaponType::LongBladeOneHand
++                && (player || type != ESM::WeaponType::LongBladeTwoHand))
+                 return {};
+             if (player && !playerSet)
+             {
+--- a/apps/openmw/mwphysics/movementsolver.cpp
++++ b/apps/openmw/mwphysics/movementsolver.cpp
+@@ -245,7 +245,7 @@
+             }
+             if (slideSupportNormal.z() > 0.f)
+             {
+-                const float gravityStep = Constants::GravityConst * Constants::UnitsPerMeter * time;
++                const float gravityStep = Constants::GravityUnits * time;
+                 // Horizontal component of gravity rejected from the support normal.
+                 moving.x() += gravityStep * slideSupportNormal.z() * slideSupportNormal.x();
+                 moving.y() += gravityStep * slideSupportNormal.z() * slideSupportNormal.y();
+@@ -618,17 +618,11 @@
+             actor.mInertia = osg::Vec3f(0.f, 0.f, 0.f);
+         else
+         {
+-<<<<<<< HEAD
+-            actor.mInertia.z() -= time * Constants::GravityUnits;
+-||||||| f4bec41
+-            actor.mInertia.z() -= time * Constants::GravityConst * Constants::UnitsPerMeter;
+-=======
+             // Preserve downhill departure momentum when the supporting ramp ends.
+             // Subsequent airborne steps are owned entirely by ordinary gravity.
+             if (slideSupportNormal.z() > 0.f)
+                 actor.mInertia.z() = std::min(actor.mInertia.z(), origVelocity.z());
+-            actor.mInertia.z() -= time * Constants::GravityConst * Constants::UnitsPerMeter;
+->>>>>>> merge-input-brutal
++            actor.mInertia.z() -= time * Constants::GravityUnits;
+             if (actor.mInertia.z() < 0)
+                 actor.mInertia.z() *= actor.mSlowFall;
+             actor.mInertia.z() = std::max(actor.mInertia.z(), Constants::MaxFallSpeed);
+@@ -638,10 +632,6 @@
+                 actor.mInertia.y() *= actor.mSlowFall;
+             }
+         }
+-<<<<<<< HEAD
+-
+-||||||| f4bec41
+-=======
+         if (actor.mFlying || newPosition.z() < swimlevel)
+             actor.mExternalVelocity *= std::exp(-3.f * time);
+         else if (isOnGround)
+@@ -656,7 +646,6 @@
+                 actor.mExternalVelocity *= std::max(0.f, 1.f - drop / speed);
+             }
+         }
+->>>>>>> merge-input-brutal
+         actor.mIsOnGround = isOnGround;
+         actor.mIsOnSlope = isOnSlope;
+ 
+--- a/apps/openmw/mwphysics/mtphysics.hpp
++++ b/apps/openmw/mwphysics/mtphysics.hpp
+@@ -18,12 +18,8 @@
+ #include <BulletCollision/CollisionDispatch/btCollisionWorld.h>
+ 
+ #include "components/misc/budgetmeasurement.hpp"
+-<<<<<<< HEAD
+ #include "components/misc/framestats.hpp"
+-||||||| f4bec41
+-=======
+ #include "components/esm3/refnum.hpp"
+->>>>>>> merge-input-brutal
+ #include "physicssystem.hpp"
+ #include "ptrholder.hpp"
+ #include "dynamictransform.hpp"
+--- a/apps/openmw/mwphysics/physicssystem.cpp
++++ b/apps/openmw/mwphysics/physicssystem.cpp
+@@ -7,13 +7,6 @@
+ #include <memory>
+ #include <vector>
+ 
+-<<<<<<< HEAD
+-||||||| f4bec41
+-#include <osg/Group>
+-#include <osg/Stats>
+-#include <osg/Timer>
+-
+-=======
+ #include <osg/ComputeBoundsVisitor>
+ #include <osg/Geode>
+ #include <osg/Geometry>
+@@ -22,7 +15,6 @@
+ #include <osg/Timer>
+ #include <osg/Transform>
+ 
+->>>>>>> merge-input-brutal
+ #include <BulletCollision/BroadphaseCollision/btDbvtBroadphase.h>
+ #include <BulletCollision/CollisionDispatch/btCollisionObject.h>
+ #include <BulletCollision/CollisionDispatch/btCollisionWorld.h>
+@@ -33,13 +25,9 @@
+ #include <BulletCollision/CollisionShapes/btSphereShape.h>
+ #include <BulletCollision/CollisionShapes/btStaticPlaneShape.h>
+ 
+-<<<<<<< HEAD
+-#include <LinearMath/btIDebugDraw.h>
+-||||||| f4bec41
+-=======
+ #include <BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h>
+ #include <BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h>
+->>>>>>> merge-input-brutal
++#include <LinearMath/btIDebugDraw.h>
+ #include <LinearMath/btQuickprof.h>
+ #include <LinearMath/btVector3.h>
+ 
+@@ -82,15 +70,7 @@
+ #include "../mwworld/inventorystore.hpp"
+ #include "../mwworld/player.hpp"
+ 
+-<<<<<<< HEAD
+-||||||| f4bec41
+-#include "../mwrender/bulletdebugdraw.hpp"
+-
+-=======
+-#include "../mwrender/bulletdebugdraw.hpp"
+ #include "../mwrender/npcanimation.hpp"
+-
+->>>>>>> merge-input-brutal
+ #include "../mwworld/class.hpp"
+ 
+ #include "actor.hpp"
+@@ -961,7 +941,7 @@
+                     hull->addPoint(Misc::Convert::toBullet(bb.corner(c)), false);
+                 hull->setMargin(.05f);
+                 hull->recalcLocalAabb();
+-                auto shape = osg::ref_ptr<Resource::BulletShape>(new Resource::BulletShape);
++                auto shape = std::make_shared<Resource::BulletShape>();
+                 shape->mCollisionShape.reset(hull.release());
+                 shape->mVisualCollisionType = Resource::VisualCollisionType::Default;
+                 auto instance = Resource::makeInstance(shape);
+@@ -996,7 +976,7 @@
+         }
+         hull->setMargin(.05f);
+         hull->recalcLocalAabb();
+-        auto shape = osg::ref_ptr<Resource::BulletShape>(new Resource::BulletShape);
++        auto shape = std::make_shared<Resource::BulletShape>();
+         shape->mCollisionShape.reset(hull.release());
+         // Like ordinary loose inventory models, this visual-derived dynamic
+         // hull is never a static navigation obstacle. The existing scene and
+@@ -3068,7 +3048,7 @@
+             object = found->second;
+         else
+         {
+-            auto shape = osg::ref_ptr<Resource::BulletShape>(new Resource::BulletShape);
++            auto shape = std::make_shared<Resource::BulletShape>();
+             shape->mCollisionShape.reset(new btBoxShape(btVector3(1.f, 1.f, 1.f)));
+             shape->mVisualCollisionType = Resource::VisualCollisionType::Default;
+             auto instance = Resource::makeInstance(shape);
+@@ -3187,7 +3167,7 @@
+             if (grip.shaft && ptr.getType() == ESM::REC_WEAP)
+             {
+                 const auto type = ptr.get<ESM::Weapon>()->mBase->mData.mType;
+-                grip.uprightShaft = type == ESM::Weapon::BluntTwoClose || type == ESM::Weapon::BluntTwoWide;
++                grip.uprightShaft = type == ESM::WeaponType::BluntTwoClose || type == ESM::WeaponType::BluntTwoWide;
+             }
+         }
+         else
+--- a/apps/openmw/mwphysics/physicssystem.hpp
++++ b/apps/openmw/mwphysics/physicssystem.hpp
+@@ -25,35 +25,11 @@
+ #include "collisiontype.hpp"
+ #include "raycasting.hpp"
+ 
+-<<<<<<< HEAD
+-||||||| f4bec41
+-namespace osg
+-{
+-    class Group;
+-    class Object;
+-    class Stats;
+-}
+-
+-namespace MWRender
+-{
+-    class DebugDrawer;
+-}
+-
+-=======
+-namespace osg
+-{
+-    class Group;
+-    class Object;
+-    class Stats;
+-}
+-
+ namespace MWRender
+ {
+     class Animation;
+-    class DebugDrawer;
+ }
+ 
+->>>>>>> merge-input-brutal
+ namespace Resource
+ {
+     class BulletShapeManager;
+@@ -61,12 +37,8 @@
+ }
+ 
+ class btCollisionWorld;
+-<<<<<<< HEAD
+ class btIDebugDraw;
+-||||||| f4bec41
+-=======
+ class btSequentialImpulseConstraintSolver;
+->>>>>>> merge-input-brutal
+ class btBroadphaseInterface;
+ class btDefaultCollisionConfiguration;
+ class btCollisionDispatcher;
+--- a/apps/openmw/mwrender/animation.hpp
++++ b/apps/openmw/mwrender/animation.hpp
+@@ -386,14 +386,7 @@
+          * @param baseModel The filename of the mObjectRoot, only used for error messages.
+          */
+         void addAnimSource(std::string_view model, const std::string& baseModel);
+-<<<<<<< HEAD
+-        std::shared_ptr<AnimSource> addSingleAnimSource(VFS::Path::NormalizedView kfname, const std::string& baseModel);
+-||||||| f4bec41
+-        std::shared_ptr<AnimSource> addSingleAnimSource(const std::string& model, const std::string& baseModel);
+-=======
+-        std::shared_ptr<AnimSource> addSingleAnimSource(
+-            const std::string& model, const std::string& baseModel, bool bodySyncOnly = false);
+->>>>>>> merge-input-brutal
++        std::shared_ptr<AnimSource> addSingleAnimSource(VFS::Path::NormalizedView kfname, const std::string& baseModel, bool bodySyncOnly = false);
+ 
+         /** Adds an additional light to the given node using the specified ESM record. */
+         void addExtraLight(osg::ref_ptr<osg::Group> parent, const SceneUtil::LightCommon& light);
+--- a/apps/openmw/mwrender/renderingmanager.hpp
++++ b/apps/openmw/mwrender/renderingmanager.hpp
+@@ -15,14 +15,10 @@
+ 
+ #include <array>
+ #include <deque>
+-<<<<<<< HEAD
+ #include <map>
+-||||||| f4bec41
+-=======
+ #include <optional>
+ #include <utility>
+ #include <vector>
+->>>>>>> merge-input-brutal
+ #include <memory>
+ #include <span>
+ #include <string>
+@@ -201,12 +197,7 @@
+         };
+ 
+         RayResult castRay(const osg::Vec3f& origin, const osg::Vec3f& dest, bool ignorePlayer,
+-<<<<<<< HEAD
+-            bool ignoreActors = false, bool ignoreTerrain = false, std::span<const MWWorld::Ptr> ignoreList = {});
+-||||||| f4bec41
+-            bool ignoreActors = false, std::span<const MWWorld::Ptr> ignoreList = {});
+-=======
+-            bool ignoreActors = false, std::span<const MWWorld::Ptr> ignoreList = {}, bool melee = false);
++            bool ignoreActors = false, bool ignoreTerrain = false, std::span<const MWWorld::Ptr> ignoreList = {}, bool melee = false);
+ 
+         struct SurfaceResult
+         {
+@@ -224,7 +215,6 @@
+         std::vector<float> findSegmentCandidates(
+             std::span<const std::pair<osg::Vec3f, osg::Vec3f>> segments,
+             std::span<const unsigned> buckets);
+->>>>>>> merge-input-brutal
+ 
+         /// Return the object under the mouse cursor / crosshair position, given by nX and nY normalized screen
+         /// coordinates, where (0,0) is the top left corner.
+@@ -363,14 +353,8 @@
+         const bool mSkyBlending;
+ 
+         osg::ref_ptr<osgUtil::IntersectionVisitor> getIntersectionVisitor(osgUtil::Intersector* intersector,
+-<<<<<<< HEAD
+-            bool ignorePlayer, bool ignoreActors, bool ignoreTerrain, std::span<const MWWorld::Ptr> ignoreList = {});
+-||||||| f4bec41
+-            bool ignorePlayer, bool ignoreActors, std::span<const MWWorld::Ptr> ignoreList = {});
+-=======
+-            bool ignorePlayer, bool ignoreActors, std::span<const MWWorld::Ptr> ignoreList = {},
++            bool ignorePlayer, bool ignoreActors, bool ignoreTerrain, std::span<const MWWorld::Ptr> ignoreList = {},
+             bool ignoreMissileItems = false);
+->>>>>>> merge-input-brutal
+ 
+         osg::ref_ptr<IntersectionVisitorWithIgnoreList> mIntersectionVisitor;
+ 
+--- a/apps/openmw/mwrender/water.cpp
++++ b/apps/openmw/mwrender/water.cpp
+@@ -235,168 +235,6 @@
+         float mRainIntensity{ 0.f };
+     };
+ 
+-<<<<<<< HEAD
+-||||||| f4bec41
+-    class Refraction : public SceneUtil::RTTNode
+-    {
+-    public:
+-        Refraction(uint32_t rttSize)
+-            : RTTNode(rttSize, rttSize, 0, false, 1, StereoAwareness::Aware, shouldAddMSAAIntermediateTarget())
+-            , mNodeMask(Refraction::sDefaultCullMask)
+-        {
+-            setDepthBufferInternalFormat(GL_DEPTH24_STENCIL8);
+-            mClipCullNode = new ClipCullNode;
+-        }
+-
+-        void setDefaults(osg::Camera* camera) override
+-        {
+-            camera->setReferenceFrame(osg::Camera::RELATIVE_RF);
+-            camera->setSmallFeatureCullingPixelSize(Settings::water().mSmallFeatureCullingPixelSize);
+-            camera->setName("RefractionCamera");
+-            camera->addCullCallback(new InheritViewPointCallback);
+-            camera->setComputeNearFarMode(osg::CullSettings::DO_NOT_COMPUTE_NEAR_FAR);
+-
+-            // No need for fog here, we are already applying fog on the water surface itself as well as underwater fog
+-            // assign large value to effectively turn off fog
+-            // shaders don't respect glDisable(GL_FOG)
+-            osg::ref_ptr<osg::Fog> fog(new osg::Fog);
+-            fog->setStart(10000000);
+-            fog->setEnd(10000000);
+-            camera->getOrCreateStateSet()->setAttributeAndModes(
+-                fog, osg::StateAttribute::OFF | osg::StateAttribute::OVERRIDE);
+-
+-            camera->addChild(mClipCullNode);
+-            camera->setNodeMask(Mask_RenderToTexture);
+-
+-            if (Settings::water().mRefractionScale != 1) // TODO: to be removed with issue #5709
+-                SceneUtil::ShadowManager::instance().disableShadowsForStateSet(*camera->getOrCreateStateSet());
+-        }
+-
+-        void apply(osg::Camera* camera) override
+-        {
+-            camera->setViewMatrix(mViewMatrix);
+-            camera->setCullMask(mNodeMask);
+-        }
+-
+-        void setScene(osg::Node* scene)
+-        {
+-            if (mScene)
+-                mClipCullNode->removeChild(mScene);
+-            mScene = scene;
+-            mClipCullNode->addChild(scene);
+-        }
+-
+-        void setWaterLevel(float waterLevel)
+-        {
+-            const float refractionScale = Settings::water().mRefractionScale;
+-
+-            mViewMatrix = osg::Matrix::scale(1, 1, refractionScale)
+-                * osg::Matrix::translate(0, 0, (1.0 - refractionScale) * waterLevel);
+-
+-            mClipCullNode->setPlane(osg::Plane(osg::Vec3d(0, 0, -1), osg::Vec3d(0, 0, waterLevel)));
+-        }
+-
+-        void showWorld(bool show)
+-        {
+-            if (show)
+-                mNodeMask = Refraction::sDefaultCullMask;
+-            else
+-                mNodeMask = Refraction::sDefaultCullMask & ~sToggleWorldMask;
+-        }
+-
+-    private:
+-        osg::ref_ptr<ClipCullNode> mClipCullNode;
+-        osg::ref_ptr<osg::Node> mScene;
+-        osg::Matrix mViewMatrix{ osg::Matrix::identity() };
+-
+-        unsigned int mNodeMask;
+-
+-        static constexpr unsigned int sDefaultCullMask = Mask_Effect | Mask_Scene | Mask_Object | Mask_Static
+-            | Mask_Terrain | Mask_Actor | Mask_ParticleSystem | Mask_Sky | Mask_Sun | Mask_Player | Mask_Lighting
+-            | Mask_Groundcover;
+-    };
+-
+-=======
+-    class Refraction : public SceneUtil::RTTNode
+-    {
+-    public:
+-        Refraction(uint32_t rttSize)
+-            : RTTNode(rttSize, rttSize, 0, false, 1, StereoAwareness::Aware, shouldAddMSAAIntermediateTarget())
+-            , mNodeMask(Refraction::sDefaultCullMask)
+-        {
+-            setDepthBufferInternalFormat(GL_DEPTH24_STENCIL8);
+-            mClipCullNode = new ClipCullNode;
+-        }
+-
+-        void setDefaults(osg::Camera* camera) override
+-        {
+-            camera->setReferenceFrame(osg::Camera::RELATIVE_RF);
+-            camera->setSmallFeatureCullingPixelSize(Settings::water().mSmallFeatureCullingPixelSize);
+-            camera->setName("RefractionCamera");
+-            camera->addCullCallback(new InheritViewPointCallback);
+-            camera->setComputeNearFarMode(osg::CullSettings::DO_NOT_COMPUTE_NEAR_FAR);
+-
+-            // No need for fog here, we are already applying fog on the water surface itself as well as underwater fog
+-            // assign large value to effectively turn off fog
+-            // shaders don't respect glDisable(GL_FOG)
+-            osg::ref_ptr<osg::Fog> fog(new osg::Fog);
+-            fog->setStart(10000000);
+-            fog->setEnd(10000000);
+-            camera->getOrCreateStateSet()->setAttributeAndModes(
+-                fog, osg::StateAttribute::OFF | osg::StateAttribute::OVERRIDE);
+-
+-            camera->addChild(mClipCullNode);
+-            camera->setNodeMask(Mask_RenderToTexture);
+-
+-            if (Settings::water().mRefractionScale != 1) // TODO: to be removed with issue #5709
+-                SceneUtil::ShadowManager::instance().disableShadowsForStateSet(*camera->getOrCreateStateSet());
+-        }
+-
+-        void apply(osg::Camera* camera) override
+-        {
+-            camera->setViewMatrix(mViewMatrix);
+-            camera->setCullMask(mNodeMask);
+-        }
+-
+-        void setScene(osg::Node* scene)
+-        {
+-            if (mScene)
+-                mClipCullNode->removeChild(mScene);
+-            mScene = scene;
+-            mClipCullNode->addChild(scene);
+-        }
+-
+-        void setWaterLevel(float waterLevel)
+-        {
+-            const float refractionScale = Settings::water().mRefractionScale;
+-
+-            mViewMatrix = osg::Matrix::scale(1, 1, refractionScale)
+-                * osg::Matrix::translate(0, 0, (1.0 - refractionScale) * waterLevel);
+-
+-            mClipCullNode->setPlane(osg::Plane(osg::Vec3d(0, 0, -1), osg::Vec3d(0, 0, waterLevel)));
+-        }
+-
+-        void showWorld(bool show)
+-        {
+-            if (show)
+-                mNodeMask = Refraction::sDefaultCullMask;
+-            else
+-                mNodeMask = Refraction::sDefaultCullMask & ~sToggleWorldMask;
+-        }
+-
+-    private:
+-        osg::ref_ptr<ClipCullNode> mClipCullNode;
+-        osg::ref_ptr<osg::Node> mScene;
+-        osg::Matrix mViewMatrix{ osg::Matrix::identity() };
+-
+-        unsigned int mNodeMask;
+-
+-        static constexpr unsigned int sDefaultCullMask = Mask_Effect | Mask_Scene | Mask_Object | Mask_Static
+-            | Mask_Terrain | Mask_Actor | Mask_ParticleSystem | Mask_Sky | Mask_Sun | Mask_Player | Mask_FirstPerson
+-            | Mask_Lighting | Mask_Groundcover;
+-    };
+-
+->>>>>>> merge-input-brutal
+     class Reflection : public SceneUtil::RTTNode
+     {
+     public:
+--- a/apps/openmw/mwworld/class.cpp
++++ b/apps/openmw/mwworld/class.cpp
+@@ -119,16 +119,8 @@
+         throw std::runtime_error("class cannot hit");
+     }
+ 
+-<<<<<<< HEAD
+-    void Class::hit(const Ptr& ptr, float attackStrength, float attackWindUp, int type, const Ptr& victim,
+-        const osg::Vec3f& hitPosition, bool success) const
+-||||||| f4bec41
+-    void Class::hit(const Ptr& ptr, float attackStrength, int type, const Ptr& victim, const osg::Vec3f& hitPosition,
+-        bool success) const
+-=======
+-    void Class::hit(const Ptr& ptr, float attackStrength, int type, const Ptr& victim, const osg::Vec3f& hitPosition,
++    void Class::hit(const Ptr& ptr, float attackStrength, float attackWindUp, int type, const Ptr& victim, const osg::Vec3f& hitPosition,
+         bool success, int contactPart, bool groundFinisher, const Ptr*) const
+->>>>>>> merge-input-brutal
+     {
+         throw std::runtime_error("class cannot hit");
+     }
+--- a/apps/openmw/mwworld/class.hpp
++++ b/apps/openmw/mwworld/class.hpp
+@@ -140,17 +140,9 @@
+         ///< success.
+         /// (default implementation: throw an exception)
+ 
+-<<<<<<< HEAD
+-        virtual void hit(const Ptr& ptr, float attackStrength, float attackWindUp, int type = -1,
+-            const Ptr& victim = Ptr(), const osg::Vec3f& hitPosition = osg::Vec3f(), bool success = false) const;
+-||||||| f4bec41
+-        virtual void hit(const Ptr& ptr, float attackStrength, int type = -1, const Ptr& victim = Ptr(),
+-            const osg::Vec3f& hitPosition = osg::Vec3f(), bool success = false) const;
+-=======
+-        virtual void hit(const Ptr& ptr, float attackStrength, int type = -1, const Ptr& victim = Ptr(),
++        virtual void hit(const Ptr& ptr, float attackStrength, float attackWindUp, int type = -1, const Ptr& victim = Ptr(),
+             const osg::Vec3f& hitPosition = osg::Vec3f(), bool success = false, int contactPart = -1,
+             bool groundFinisher = false, const Ptr* followThroughWeapon = nullptr) const;
+->>>>>>> merge-input-brutal
+         ///< Execute a melee hit on the victim at hitPosition, using the current weapon. If the hit was successful,
+         ///< apply damage and process corresponding events.
+         /// \param attackStrength how long the attack was charged for, a value in 0-1 range.
+--- a/apps/openmw/mwworld/projectilemanager.hpp
++++ b/apps/openmw/mwworld/projectilemanager.hpp
+@@ -1,13 +1,8 @@
+ #ifndef OPENMW_MWWORLD_PROJECTILEMANAGER_H
+ #define OPENMW_MWWORLD_PROJECTILEMANAGER_H
+ 
+-<<<<<<< HEAD
+-#include <optional>
+-||||||| f4bec41
+-=======
+ #include <cstdint>
+ #include <optional>
+->>>>>>> merge-input-brutal
+ #include <string>
+ #include <string_view>
+ #include <vector>
+@@ -68,18 +63,10 @@
+         void launchMagicBolt(const ESM::RefId& spellId, const MWWorld::Ptr& caster, const osg::Vec3f& fallbackDirection,
+             ESM::RefNum item, const std::optional<MWMechanics::MovingTarget>& movingTarget);
+ 
+-<<<<<<< HEAD
+-        void launchProjectile(const MWWorld::Ptr& actor, const MWWorld::ConstPtr& projectile, const osg::Vec3f& pos,
+-            const osg::Quat& orient, const MWWorld::Ptr& bow, float speed, float attackStrength, float attackWindUp);
+-||||||| f4bec41
+-        void launchProjectile(const MWWorld::Ptr& actor, const MWWorld::ConstPtr& projectile, const osg::Vec3f& pos,
+-            const osg::Quat& orient, const MWWorld::Ptr& bow, float speed, float attackStrength);
+-=======
+         /// With a contact already in front of the muzzle, launch only a finisher locked on that actor.
+         bool launchProjectile(const MWWorld::Ptr& actor, const MWWorld::ConstPtr& projectile, const osg::Vec3f& pos,
+-            const osg::Quat& orient, const MWWorld::Ptr& bow, float speed, float attackStrength,
++            const osg::Quat& orient, const MWWorld::Ptr& bow, float speed, float attackStrength, float attackWindUp,
+             const MWWorld::Ptr& immediateTarget = {});
+->>>>>>> merge-input-brutal
+ 
+         void updateCasters();
+         bool checkLaunchShield(const Ptr& caster, const osg::Vec3f& from, const osg::Vec3f& to,
+@@ -163,14 +150,10 @@
+ 
+             osg::Vec3f mVelocity;
+             float mAttackStrength;
+-<<<<<<< HEAD
+             float mAttackWindUp;
+-||||||| f4bec41
+-=======
+             bool mModelFacesBackward = false;
+             std::uint64_t mFinisherAttackId = 0;
+             std::optional<Finisher> mFinisher;
+->>>>>>> merge-input-brutal
+         };
+ 
+         std::vector<MagicBoltState> mMagicBolts;
+--- a/apps/openmw/mwworld/refdata.cpp
++++ b/apps/openmw/mwworld/refdata.cpp
+@@ -19,16 +19,10 @@
+         Flag_SuppressActivate = 1, // If set, activation will be suppressed and redirected to the OnActivate flag, which
+                                    // can then be handled by a script.
+         Flag_OnActivate = 2,
+-<<<<<<< HEAD
+         Flag_ActivationBuffered = 4,
+         // Local-script pause survives save/load, unlike activation interception.
+         Flag_LocalScriptDisabled = 8,
+-||||||| f4bec41
+-        Flag_ActivationBuffered = 4
+-=======
+-        Flag_ActivationBuffered = 4,
+-        Flag_BrutalCorpsePositionRepair = 8
+->>>>>>> merge-input-brutal
++        Flag_BrutalCorpsePositionRepair = 16,
+     };
+ }
+ 
+--- a/apps/openmw/mwworld/worldimp.hpp
++++ b/apps/openmw/mwworld/worldimp.hpp
+@@ -3,16 +3,11 @@
+ #include <map>
+ #include <optional>
+ 
+-<<<<<<< HEAD
+ #include <memory>
+ 
+-||||||| f4bec41
+-#include <osg/Timer>
+-=======
+ #include <osg/Node>
+ #include <osg/Timer>
+ #include <osg/observer_ptr>
+->>>>>>> merge-input-brutal
+ #include <osg/ref_ptr>
+ 
+ #include <components/debug/debuglog.hpp>
+@@ -486,18 +481,11 @@
+         const MWPhysics::RayCastingInterface* getRayCasting() const override;
+ 
+         bool castRenderingRay(MWPhysics::RayCastingResult& res, const osg::Vec3f& from, const osg::Vec3f& to,
+-<<<<<<< HEAD
+-            bool ignorePlayer, bool ignoreActors, bool ignoreTerrain,
+-            std::span<const MWWorld::Ptr> ignoreList) override;
+-||||||| f4bec41
+-            bool ignorePlayer, bool ignoreActors, std::span<const MWWorld::Ptr> ignoreList) override;
+-=======
+-            bool ignorePlayer, bool ignoreActors, std::span<const MWWorld::Ptr> ignoreList, bool melee = false) override;
++            bool ignorePlayer, bool ignoreActors, bool ignoreTerrain, std::span<const MWWorld::Ptr> ignoreList, bool melee = false) override;
+ 
+         std::vector<float> findRenderingSegmentCandidates(
+             std::span<const std::pair<osg::Vec3f, osg::Vec3f>> segments,
+             std::span<const unsigned> buckets) override;
+->>>>>>> merge-input-brutal
+ 
+         void setActorCollisionMode(const Ptr& ptr, bool internal, bool external) override;
+         bool isActorCollisionEnabled(const Ptr& ptr) override;
+@@ -512,19 +500,11 @@
+         ///< \return Resulting mode
+ 
+         void update(float duration, bool paused);
+-<<<<<<< HEAD
+-        void updatePhysics(float duration, bool paused, Misc::FrameClock::time_point statsEpoch,
+-            unsigned int frameNumber, Misc::FrameStats& stats);
+-||||||| f4bec41
+-        void updatePhysics(
+-            float duration, bool paused, osg::Timer_t frameStart, unsigned int frameNumber, osg::Stats& stats);
+-=======
+         void sampleNpcRagdollAnimation(float duration);
+         void samplePlayerObjectGrip(float duration, const osg::FrameStamp& frameStamp);
+         void samplePlayerSwordWallContact(float duration, const osg::FrameStamp& frameStamp);
+-        void updatePhysics(
+-            float duration, bool paused, osg::Timer_t frameStart, unsigned int frameNumber, osg::Stats& stats);
+->>>>>>> merge-input-brutal
++        void updatePhysics(float duration, bool paused, Misc::FrameClock::time_point statsEpoch,
++            unsigned int frameNumber, Misc::FrameStats& stats);
+ 
+         void updateFocusObject();
+ 
+--- a/components/esm3/formatversion.hpp
++++ b/components/esm3/formatversion.hpp
+@@ -31,18 +31,10 @@
+     inline constexpr FormatVersion MaxActorIdSaveGameFormatVersion = 34;
+     inline constexpr FormatVersion MaxSerializeEffectRefIdFormatVersion = 35;
+     inline constexpr FormatVersion MaxLuaScriptPathFormatVersion = 36;
+-<<<<<<< HEAD
+     inline constexpr FormatVersion MaxIngredientIndexFormatVersion = 37;
+     inline constexpr FormatVersion MaxFixedStatsFormatVersion = 39;
+     inline constexpr FormatVersion MaxWeatherIndexFormatVersion = 40;
+-    inline constexpr FormatVersion CurrentSaveGameFormatVersion = 41;
+-||||||| f4bec41
+-    inline constexpr FormatVersion CurrentSaveGameFormatVersion = 37;
+-=======
+-    // Brutal Morrowind adds native combat state to records written by OpenMW 0.51.
+-    // The optional fields also exist in older Brutal Morrowind saves marked 37.
+-    inline constexpr FormatVersion CurrentSaveGameFormatVersion = 38;
+->>>>>>> merge-input-brutal
++    inline constexpr FormatVersion CurrentSaveGameFormatVersion = 42;
+ 
+     inline constexpr FormatVersion MinSupportedSaveGameFormatVersion = 5;
+     inline constexpr FormatVersion OpenMW0_49MinSaveGameFormatVersion = 5;
+--- a/components/esm3/projectilestate.cpp
++++ b/components/esm3/projectilestate.cpp
+@@ -57,10 +57,7 @@
+         esm.writeHNRefId("BOW_", mBowId);
+         esm.writeHNT("VEL_", mVelocity);
+         esm.writeHNT("STR_", mAttackStrength);
+-<<<<<<< HEAD
+         esm.writeHNT("WIND", mAttackWindUp);
+-||||||| f4bec41
+-=======
+         if (mFinisherTarget.isSet())
+         {
+             esm.writeFormId(mFinisherTarget, true, "BFTG");
+@@ -69,7 +66,6 @@
+         }
+         if (mFinisherAttackId != 0)
+             esm.writeHNT("BFID", mFinisherAttackId);
+->>>>>>> merge-input-brutal
+     }
+ 
+     void ProjectileState::load(ESMReader& esm)
+@@ -81,12 +77,9 @@
+ 
+         mAttackStrength = 1.f;
+         esm.getHNOT(mAttackStrength, "STR_");
+-<<<<<<< HEAD
+ 
+         mAttackWindUp = -1.f;
+         esm.getHNOT(mAttackWindUp, "WIND");
+-||||||| f4bec41
+-=======
+         mFinisherTarget = {};
+         if (esm.peekNextSub("BFTG"))
+         {
+@@ -98,7 +91,6 @@
+         }
+         mFinisherAttackId = 0;
+         esm.getHNOT(mFinisherAttackId, "BFID");
+->>>>>>> merge-input-brutal
+     }
+ 
+ }
+--- a/components/esm3/projectilestate.hpp
++++ b/components/esm3/projectilestate.hpp
+@@ -47,15 +47,11 @@
+         RefId mBowId;
+         Vector3 mVelocity;
+         float mAttackStrength;
+-<<<<<<< HEAD
+         float mAttackWindUp;
+-||||||| f4bec41
+-=======
+         RefNum mFinisherTarget;
+         float mFinisherSpeed = 0.f;
+         float mFinisherTimeLeft = 0.f;
+         std::uint64_t mFinisherAttackId = 0;
+->>>>>>> merge-input-brutal
+ 
+         void load(ESMReader& esm);
+         void save(ESMWriter& esm) const;
+--- a/components/lua_ui/flex.cpp
++++ b/components/lua_ui/flex.cpp
+@@ -174,13 +174,7 @@
+     const std::vector<std::string_view>& LuaFlex::allUsedProperties() const
+     {
+         static std::vector<std::string_view> usedProps = std::invoke([this] {
+-<<<<<<< HEAD
+-            std::vector<std::string_view> props = { "horizontal", "autoSize", "arrange", "align", "gap", "wrap" };
+-||||||| f4bec41
+-            std::vector<std::string_view> props = { "horizontal", "autoSize", "arrange", "align" };
+-=======
+-            std::vector<std::string_view> props = { "horizontal", "autoSize", "autoSizeWidth", "arrange", "align" };
+->>>>>>> merge-input-brutal
++            std::vector<std::string_view> props = { "horizontal", "autoSize", "autoSizeWidth", "arrange", "align", "gap", "wrap" };
+             auto baseProps = WidgetExtension::allUsedProperties();
+             props.insert(props.end(), baseProps.begin(), baseProps.end());
+             return props;
+--- a/components/sceneutil/riggeometry.cpp
++++ b/components/sceneutil/riggeometry.cpp
+@@ -402,7 +402,7 @@
+                 return Misc::StringUtils::ciEqual(mData->mBones[index].mName, name);
+             });
+         std::vector<bool> retainedVertices(mSourceGeometry->getVertexArray()->getNumElements(), false);
+-        osg::ref_ptr<InfluenceData> data = new InfluenceData(*mData);
++        auto data = std::make_shared<InfluenceData>(*mData);
+         data->mInfluences.clear();
+         bool changed = false;
+         for (const auto& [weights, vertices] : mData->mInfluences)
+--- a/components/sceneutil/riggeometry.hpp
++++ b/components/sceneutil/riggeometry.hpp
+@@ -7,16 +7,11 @@
+ #include <osg/Matrixf>
+ #include <osg/Vec3d>
+ 
+-<<<<<<< HEAD
+-#include <memory>
+-||||||| f4bec41
+-=======
+ #include <array>
+ #include <functional>
+ #include <map>
+ #include <memory>
+ #include <optional>
+->>>>>>> merge-input-brutal
+ #include <string_view>
+ 
+ namespace SceneUtil
+--- a/components/sceneutil/riggeometryosgaextension.cpp
++++ b/components/sceneutil/riggeometryosgaextension.cpp
+@@ -9,13 +9,7 @@
+ #include <osgUtil/CullVisitor>
+ 
+ #include <components/debug/debuglog.hpp>
+-<<<<<<< HEAD
+-||||||| f4bec41
+-#include <components/resource/scenemanager.hpp>
+-=======
+ #include <components/misc/strings/algorithm.hpp>
+-#include <components/resource/scenemanager.hpp>
+->>>>>>> merge-input-brutal
+ 
+ #include <algorithm>
+ 
+--- a/components/sceneutil/shadow.cpp
++++ b/components/sceneutil/shadow.cpp
+@@ -35,18 +35,7 @@
+         else
+             mShadowTechnique->disableShadows();
+ 
+-<<<<<<< HEAD
+         mShadowSettings->setReceivesShadowTraversalMask(~0u);
+-||||||| f4bec41
+-        mShadowTechnique->enableShadows();
+-
+-        mShadowSettings->setLightNum(0);
+-        mShadowSettings->setReceivesShadowTraversalMask(~0u);
+-=======
+-        mShadowTechnique->enableShadows();
+-
+-        mShadowSettings->setLightNum(0);
+->>>>>>> merge-input-brutal
+ 
+         const int numberOfShadowMapsPerLight = settings.mNumberOfShadowMaps;
+ 
+--- a/components/sdlutil/sdlinputwrapper.cpp
++++ b/components/sdlutil/sdlinputwrapper.cpp
+@@ -118,12 +118,10 @@
+                 {
+                     // A click can be the first event after resize/scale changes. Use
+                     // this event's logical position, not the previous GUI cursor cache.
+-                    mMouseX = evt.button.x;
+-                    mMouseY = evt.button.y;
+                     MouseMotionEvent motion{};
+                     motion.type = SDL_MOUSEMOTION;
+-                    motion.x = static_cast<Sint32>(std::lround(mMouseX * mScaleX));
+-                    motion.y = static_cast<Sint32>(std::lround(mMouseY * mScaleY));
++                    motion.x = static_cast<Sint32>(std::lround(evt.button.x * mScaleX));
++                    motion.y = static_cast<Sint32>(std::lround(evt.button.y * mScaleY));
+                     motion.z = mMouseZ;
+                     mMouseListener->mouseMoved(motion);
+                     if (evt.type == SDL_MOUSEBUTTONDOWN)
+@@ -447,40 +445,18 @@
+     MouseMotionEvent InputWrapper::_packageMouseMotion(const SDL_Event& evt)
+     {
+         MouseMotionEvent packEvt = {};
+-<<<<<<< HEAD
+-||||||| f4bec41
+-        packEvt.x = mMouseX * mScaleX;
+-        packEvt.y = mMouseY * mScaleY;
+-=======
+-        packEvt.x = static_cast<Sint32>(std::lround(mMouseX * mScaleX));
+-        packEvt.y = static_cast<Sint32>(std::lround(mMouseY * mScaleY));
+->>>>>>> merge-input-brutal
+         packEvt.z = mMouseZ;
+ 
+         if (evt.type == SDL_MOUSEMOTION)
+         {
+-<<<<<<< HEAD
+-            packEvt.x = evt.motion.x * mScaleX;
+-            packEvt.y = evt.motion.y * mScaleY;
+-            packEvt.xrel = evt.motion.xrel * mScaleX;
+-            packEvt.yrel = evt.motion.yrel * mScaleY;
+-||||||| f4bec41
+-            packEvt.x = mMouseX = evt.motion.x * mScaleX;
+-            packEvt.y = mMouseY = evt.motion.y * mScaleY;
+-            packEvt.xrel = evt.motion.xrel * mScaleX;
+-            packEvt.yrel = evt.motion.yrel * mScaleY;
+-=======
+-            mMouseX = evt.motion.x; // Store logical coordinates; wheel events scale them once.
+-            packEvt.x = static_cast<Sint32>(std::lround(mMouseX * mScaleX));
+-            mMouseY = evt.motion.y;
+-            packEvt.y = static_cast<Sint32>(std::lround(mMouseY * mScaleY));
++            packEvt.x = static_cast<Sint32>(std::lround(evt.motion.x * mScaleX));
++            packEvt.y = static_cast<Sint32>(std::lround(evt.motion.y * mScaleY));
+             const float relativeX = evt.motion.xrel * mScaleX + mRelativeRemainderX;
+             const float relativeY = evt.motion.yrel * mScaleY + mRelativeRemainderY;
+             packEvt.xrel = static_cast<Sint32>(std::lround(relativeX));
+             packEvt.yrel = static_cast<Sint32>(std::lround(relativeY));
+             mRelativeRemainderX = relativeX - packEvt.xrel;
+             mRelativeRemainderY = relativeY - packEvt.yrel;
+->>>>>>> merge-input-brutal
+             packEvt.type = SDL_MOUSEMOTION;
+             if (mFirstMouseMove)
+             {
+--- a/extern/CMakeLists.txt
++++ b/extern/CMakeLists.txt
+@@ -43,7 +43,7 @@
+ 
+     # The order here is important to work around a bug in Bullet:
+     # https://github.com/bulletphysics/bullet3/issues/3233
+-    set(BULLET_LIBRARIES BulletCollision LinearMath PARENT_SCOPE)
++    set(BULLET_LIBRARIES BulletDynamics BulletCollision LinearMath PARENT_SCOPE)
+ endif()
+ 
+ if(NOT OPENMW_USE_SYSTEM_MYGUI)
+--- a/files/data-mw/builtin.omwscripts.in
++++ b/files/data-mw/builtin.omwscripts.in
+@@ -9,14 +9,10 @@
+ MENU: scripts/omw/music/settings.lua
+ PLAYER: scripts/omw/playerskillhandlers.lua
+ LOAD: scripts/omw/esmfallbacks.lua
+-<<<<<<< HEAD
+ CREATURE, NPC, PLAYER: scripts/omw/spellcasting/local.lua
+ DOOR, CONTAINER: scripts/omw/spellcasting/lockable.lua
+ GLOBAL: scripts/omw/spellcasting/global.lua
+ PLAYER: scripts/omw/weather.lua
+-||||||| f4bec41
+-=======
+ 
+ # Brutal Morrowind
+ @BRUTAL_SCRIPTS@
+->>>>>>> merge-input-brutal
+--- a/tools/dm-import/CMakeLists.txt
++++ b/tools/dm-import/CMakeLists.txt
+@@ -42,9 +42,9 @@
+     set(DM_IMPORT_BIN_DIR ".")
+     set(DM_IMPORT_RELATIVE "dm-import")
+ elseif (UNIX AND NOT APPLE)
+-    set(DM_IMPORT_INSTALL_DIR "${DATADIR}/dm-import")
+-    set(DM_IMPORT_BIN_DIR "${BINDIR}")
+-    file(RELATIVE_PATH DM_IMPORT_RELATIVE "${BINDIR}" "${DM_IMPORT_INSTALL_DIR}")
++    set(DM_IMPORT_INSTALL_DIR "${CMAKE_INSTALL_DATADIR}/dm-import")
++    set(DM_IMPORT_BIN_DIR "${CMAKE_INSTALL_BINDIR}")
++    file(RELATIVE_PATH DM_IMPORT_RELATIVE "${CMAKE_INSTALL_FULL_BINDIR}" "${CMAKE_INSTALL_FULL_DATADIR}/dm-import")
+ endif ()
+ 
+ openmw_add_executable(brutalmorrowind-import launcher.cpp)
