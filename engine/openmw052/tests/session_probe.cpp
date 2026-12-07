@@ -4,6 +4,7 @@
 #include <components/openmw-mp/Packets/PacketPreInit.hpp>
 #include <components/openmw-mp/Packets/Player/PacketChatMessage.hpp>
 #include <components/openmw-mp/Packets/Player/PacketGUIBoxes.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerBaseInfo.hpp>
 #include <components/openmw-mp/Packets/System/PacketSystemHandshake.hpp>
 #include <components/openmw-mp/Packets/Worldstate/PacketClientScriptGlobal.hpp>
 #include <components/openmw-mp/TimedLog.hpp>
@@ -56,11 +57,15 @@ namespace
         const auto deadline = std::chrono::steady_clock::now() + 8s;
         bool handshake = false;
         bool loaded = false;
+        bool profileReceived = false;
+        bool profileRequested = false;
+        bool profileUpdated = false;
         bool replied = false;
         bool commandReceived = false;
         bool chatReceived = false;
         const bool compatible = expectedChecksum == 0x7d8f6112;
-        client.worldLoaded();
+        client.worldLoaded({ "Fixture", "", "Dark Elf", "b_n_dark elf_m_hair_01", "b_n_dark elf_m_head_01",
+            "The Mage", 0 });
 
         while (std::chrono::steady_clock::now() < deadline)
         {
@@ -76,6 +81,9 @@ namespace
                 }
                 else if (const auto* chat = std::get_if<BTW::Online::ChatMessage>(&event))
                     chatReceived = chat->text == "Fixture chat";
+                else if (const auto* character = std::get_if<BTW::Online::Character>(&event))
+                    profileUpdated = character->name == "Fixture" && character->race == "Breton"
+                        && character->birthsign == "The Lady" && character->flags == 1;
             }
             if (client.state() == BTW::Online::Session::State::Failed)
             {
@@ -131,10 +139,32 @@ namespace
                         "Legacy reader did not receive the character name and configured server password");
                     handshake = true;
                 }
+                else if (id == ID_PLAYER_BASEINFO)
+                {
+                    mwmp::BasePlayer player(subject);
+                    mwmp::PacketPlayerBaseInfo info(server.get());
+                    info.setPlayer(&player);
+                    info.Packet(&stream, false);
+                    check(handshake && info.isPacketValid() && player.npc.mName == "Fixture"
+                        && player.npc.mRace == "Dark Elf", "The server did not receive the character profile");
+                    if (profileReceived)
+                    {
+                        profileRequested = true;
+                        player.npc.mRace = "Breton";
+                        player.npc.mFlags = 1;
+                        player.birthsign = "The Lady";
+                        send(info, packet->systemAddress);
+                    }
+                    profileReceived = true;
+                }
                 else if (id == ID_LOADED)
                 {
-                    check(handshake && !loaded, "The client announced loading before the server handshake");
+                    check(handshake && profileReceived && !loaded, "The client loaded before the server had its name");
                     loaded = true;
+                    RakNet::BitStream requestStream;
+                    mwmp::PacketPlayerBaseInfo profile(server.get());
+                    profile.SetSendStream(&requestStream);
+                    check(profile.RequestData(packet->guid) != 0, "Could not request the client character record");
                     mwmp::BasePlayer player(subject);
                     player.guiMessageBox = { 730, mwmp::BasePlayer::GUIMessageBox::PasswordDialog,
                         "Enter password", "Account", "", "" };
@@ -174,7 +204,8 @@ namespace
             }
 
             int protocol = -1;
-            if (replied && commandReceived && chatReceived && client.global("btw_sk_protocol", protocol))
+            if (replied && commandReceived && chatReceived && profileRequested && profileUpdated
+                && client.global("btw_sk_protocol", protocol))
             {
                 check(compatible && protocol == 6, "Legacy script global was not received");
                 return;
@@ -192,8 +223,8 @@ try
     runSession(0x7d8f6112);
     runSession(0xffffffff);
     TimedLog::Delete();
-    std::cout << "Legacy TES3MP peer accepted the correct CRCs, exchanged the login dialog and BTW command, "
-                 "and rejected the wrong CRC before login.\n";
+        std::cout << "Legacy TES3MP peer checked plugin CRCs, received the character before OnPlayerConnect, "
+                     "and exchanged the login dialog, character profile, and BTW skill command.\n";
     return 0;
 }
 catch (const std::exception& error)

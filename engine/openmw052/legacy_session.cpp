@@ -6,6 +6,7 @@
 #include <components/openmw-mp/Packets/Player/PacketChatMessage.hpp>
 #include <components/openmw-mp/Packets/Player/PacketGUIBoxes.hpp>
 #include <components/openmw-mp/Packets/Player/PacketLoaded.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerBaseInfo.hpp>
 #include <components/openmw-mp/Packets/System/PacketSystemHandshake.hpp>
 #include <components/openmw-mp/Version.hpp>
 #include <extern/PicoSHA2/picosha2.h>
@@ -17,6 +18,7 @@
 #include <algorithm>
 #include <chrono>
 #include <map>
+#include <optional>
 #include <stdexcept>
 #include <utility>
 
@@ -114,14 +116,34 @@ namespace BTW::Online
             return packet.Send(server) != 0;
         }
 
+        bool sendCharacter(OrderingChannel channel)
+        {
+            mwmp::BasePlayer player(peer->GetMyGUID());
+            player.npc.mName = character->name;
+            player.npc.mModel = character->model;
+            player.npc.mRace = character->race;
+            player.npc.mHair = character->hair;
+            player.npc.mHead = character->head;
+            player.npc.mFlags = character->flags;
+            player.birthsign = character->birthsign;
+            player.resetStats = character->resetStats;
+            mwmp::PacketPlayerBaseInfo packet(peer.get());
+            packet.setPlayer(&player);
+            RakNet::BitStream stream;
+            packet.Packet(&stream, true);
+            return peer->Send(&stream, HIGH_PRIORITY, RELIABLE_ORDERED, static_cast<char>(channel), server, false) != 0;
+        }
+
         void sendLoaded()
         {
-            if (!worldIsReady || state != State::LoadingWorld)
+            if (!character || state != State::LoadingWorld)
                 return;
             mwmp::BasePlayer player(peer->GetMyGUID());
             mwmp::PacketLoaded packet(peer.get());
             packet.setPlayer(&player);
-            if (send(packet))
+            // OnPlayerConnect reads npc.mName. Keep the two packets in the
+            // handshake's ordered channel so the server always has the name first.
+            if (sendCharacter(CHANNEL_SYSTEM) && send(packet))
                 setState(State::Connected);
             else
                 fail("Could not send TES3MP world load confirmation");
@@ -201,6 +223,23 @@ namespace BTW::Online
             events.emplace_back(std::move(dialog));
         }
 
+        void readCharacter(RakNet::BitStream& stream, std::vector<ServerEvent>& events)
+        {
+            if (stream.GetNumberOfUnreadBits() == 0)
+            {
+                sendCharacter(CHANNEL_PLAYER);
+                return;
+            }
+            Character update;
+            if (!readString(stream, update.name, true) || !readString(stream, update.model, true)
+                || !readString(stream, update.race, true) || !readString(stream, update.hair, true)
+                || !readString(stream, update.head, true) || !stream.Read(update.flags)
+                || !readString(stream, update.birthsign, true) || !stream.Read(update.resetStats))
+                return;
+            *character = update;
+            events.emplace_back(std::move(update));
+        }
+
         void receive(RakNet::Packet& packet, std::vector<ServerEvent>& events)
         {
             if (packet.length == 0)
@@ -275,6 +314,10 @@ namespace BTW::Online
                     if (subject == peer->GetMyGUID())
                         readDialog(stream, events);
                     break;
+                case ID_PLAYER_BASEINFO:
+                    if (subject == peer->GetMyGUID())
+                        readCharacter(stream, events);
+                    break;
                 case ID_CLIENT_SCRIPT_GLOBAL:
                     readGlobals(stream);
                     break;
@@ -289,7 +332,7 @@ namespace BTW::Online
         State state = State::Connecting;
         std::string error;
         Clock::time_point deadline = Clock::now() + handshakeTimeout;
-        bool worldIsReady = false;
+        std::optional<Character> character;
     };
 
     Session::Session(ConnectionSettings settings)
@@ -320,9 +363,11 @@ namespace BTW::Online
         return events;
     }
 
-    void Session::worldLoaded()
+    void Session::worldLoaded(Character character)
     {
-        mImpl->worldIsReady = true;
+        if (character.name.empty() || !bounded(character.name, 256))
+            throw std::invalid_argument("Invalid TES3MP character name");
+        mImpl->character = std::move(character);
         mImpl->sendLoaded();
     }
 

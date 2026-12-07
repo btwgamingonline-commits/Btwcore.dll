@@ -3,9 +3,16 @@
 #include "legacy_session.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/mechanicsmanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
+#include <apps/openmw/mwbase/world.hpp>
+#include <apps/openmw/mwgui/inventorywindow.hpp>
 #include <apps/openmw/mwgui/textinput.hpp>
+#include <apps/openmw/mwworld/esmstore.hpp>
+#include <apps/openmw/mwworld/player.hpp>
 #include <components/debug/debuglog.hpp>
+#include <components/esm3/loadnpc.hpp>
+#include <components/esm3/loadrace.hpp>
 #include <components/files/collections.hpp>
 #include <components/files/openfile.hpp>
 
@@ -92,6 +99,54 @@ namespace BTW::Online::Game
 
         std::unique_ptr<TextDialog> textDialog;
         MyGUI::TextBox* clockWidget = nullptr;
+
+        void connect(std::string name)
+        {
+            auto& environment = MWBase::Environment::get();
+            auto& world = *environment.getWorld();
+            // Use the ordinary character base record, as the TES3MP client
+            // does after its name dialog and before notifying OnPlayerConnect.
+            environment.getMechanicsManager()->setPlayerName(name);
+            const auto& player = *world.getPlayerPtr().get<ESM::NPC>()->mBase;
+            Character character{ name, player.mModel.getOriginal(), player.mRace.getRefIdString(),
+                player.mHair.getRefIdString(), player.mHead.getRefIdString(),
+                world.getPlayer().getBirthSign().getRefIdString(), player.mFlags };
+            auto& settings = config->settings;
+            settings.characterName = std::move(name);
+            session = std::make_unique<Session>(std::move(settings));
+            Core::attach(config->gameDirectory, *session);
+            session->worldLoaded(std::move(character));
+        }
+
+        void updateCharacter(const Character& character)
+        {
+            auto& environment = MWBase::Environment::get();
+            auto& world = *environment.getWorld();
+            auto& mechanics = *environment.getMechanicsManager();
+            const auto race = ESM::RefId::stringRefId(character.race);
+            if (!world.getStore().get<ESM::Race>().search(race))
+                return;
+            const auto head = ESM::RefId::stringRefId(character.head);
+            const auto hair = ESM::RefId::stringRefId(character.hair);
+            world.getPlayer().setBirthSign(ESM::RefId::stringRefId(character.birthsign));
+            const bool male = !(character.flags & ESM::NPC::Female);
+            if (character.resetStats)
+                mechanics.setPlayerRace(race, male, head, hair);
+            else
+            {
+                auto player = *world.getPlayerPtr().get<ESM::NPC>()->mBase;
+                player.mName = character.name;
+                player.mModel = character.model;
+                player.mRace = race;
+                player.mHead = head;
+                player.mHair = hair;
+                player.setIsMale(male);
+                world.getStore().insert(player);
+                mechanics.playerLoaded();
+                world.reattachPlayerCamera();
+            }
+            windowManager().getInventoryWindow()->rebuildAvatar();
+        }
 
         void drawClock()
         {
@@ -221,7 +276,7 @@ namespace BTW::Online::Game
     void start(const Files::Collections& files, const std::filesystem::path& resources,
         const std::vector<std::string>& content)
     {
-        auto settings = std::move(config->settings);
+        auto& settings = config->settings;
         const auto version = config->protocolVersion.empty() ? resources / "version" : config->protocolVersion;
         settings.serverRevision = revision(version);
         for (const auto& name : content)
@@ -232,22 +287,39 @@ namespace BTW::Online::Game
                 continue;
             settings.plugins.push_back({ name, pluginChecksum(files.getPath(name)) });
         }
-        session = std::make_unique<Session>(std::move(settings));
-        Core::attach(config->gameDirectory, *session);
     }
 
-    void worldLoaded() { session->worldLoaded(); }
+    void worldLoaded()
+    {
+        if (!config->settings.characterName.empty())
+            connect(config->settings.characterName);
+        else
+        {
+            textDialog = std::make_unique<TextDialog>("Имя персонажа", false);
+            textDialog->setVisible(true);
+        }
+    }
 
     void frame()
     {
         if (!session)
+        {
+            if (textDialog && !textDialog->pending())
+            {
+                auto name = textDialog->value();
+                textDialog.reset();
+                connect(std::move(name));
+            }
             return;
+        }
         for (auto& event : session->poll())
         {
             if (const auto* chat = std::get_if<ChatMessage>(&event))
                 windowManager().messageBox(chat->text);
-            else
-                dialogs.push_back(std::move(std::get<Dialog>(event)));
+            else if (auto* dialog = std::get_if<Dialog>(&event))
+                dialogs.push_back(std::move(*dialog));
+            else if (const auto* character = std::get_if<Character>(&event))
+                updateCharacter(*character);
         }
         if (session->state() == Session::State::Failed)
         {

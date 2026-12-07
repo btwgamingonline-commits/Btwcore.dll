@@ -30,6 +30,18 @@ namespace BTW::Online
         std::string text;
     };
 
+    struct Character
+    {
+        std::string name;
+        std::string model;
+        std::string race;
+        std::string hair;
+        std::string head;
+        std::string birthsign;
+        std::uint8_t flags = 0;
+        bool resetStats = false;
+    };
+
     struct Dialog
     {
         enum class Type
@@ -49,7 +61,7 @@ namespace BTW::Online
         std::string note;
     };
 
-    using ServerEvent = std::variant<ChatMessage, Dialog>;
+    using ServerEvent = std::variant<ChatMessage, Dialog, Character>;
 
     class Session
     {
@@ -73,7 +85,7 @@ namespace BTW::Online
         State state() const;
         const std::string& error() const;
         std::vector<ServerEvent> poll();
-        void worldLoaded();
+        void worldLoaded(Character character);
 
         bool sendChat(std::string_view text);
         bool answer(const Dialog& dialog, std::string_view value);

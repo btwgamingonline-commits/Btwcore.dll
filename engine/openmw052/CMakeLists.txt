@@ -26,6 +26,7 @@ add_library(btw052_legacy_packets STATIC
     "${legacy_packets}/Player/PlayerPacket.cpp"
     "${legacy_packets}/Player/PacketChatMessage.cpp"
     "${legacy_packets}/Player/PacketGUIBoxes.cpp"
+    "${legacy_packets}/Player/PacketPlayerBaseInfo.cpp"
     "${legacy_packets}/Player/PacketPlayerAttack.cpp"
     "${legacy_packets}/Player/PacketPlayerCast.cpp"
     "${legacy_packets}/System/SystemPacket.cpp"
