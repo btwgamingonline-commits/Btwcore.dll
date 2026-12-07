@@ -37,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -q
-          sudo apt-get install -y --no-install-recommends libopenscenegraph-dev ninja-build
+          sudo apt-get install -y --no-install-recommends libopenscenegraph-dev libboost-filesystem-dev ninja-build
           cmake -S "$RUNNER_TEMP/crabnet" -B "$RUNNER_TEMP/rak-build" -G Ninja \
             -DCRABNET_ENABLE_DLL=OFF -DCRABNET_ENABLE_STATIC=ON -DCRABNET_ENABLE_SAMPLES=OFF \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.10 '-DCMAKE_CXX_FLAGS=-include cstdint' \
