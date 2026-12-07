@@ -29,7 +29,9 @@
 #include <components/settings/parser.hpp>
 
 #include <MyGUI_EditBox.h>
+#include <MyGUI_Button.h>
 #include <MyGUI_Gui.h>
+#include <MyGUI_ListBox.h>
 #include <MyGUI_RenderManager.h>
 #include <MyGUI_TextBox.h>
 
@@ -126,6 +128,63 @@ namespace BTW::Online::Game
         };
 
         std::unique_ptr<TextDialog> textDialog;
+
+        class ListDialog final : public MWGui::WindowModal
+        {
+        public:
+            ListDialog(const Dialog& dialog) : WindowModal("tes3mp_dialog_list.layout")
+            {
+                center();
+                getWidget(mList, "ListBox");
+                MyGUI::EditBox* caption = nullptr;
+                getWidget(caption, "Message");
+                caption->setCaptionWithReplacing(dialog.label);
+                MyGUI::Button* confirm = nullptr;
+                getWidget(confirm, "OkButton");
+                confirm->eventMouseButtonClick += MyGUI::newDelegate(this, &ListDialog::select);
+                // Preserve the server's zero-based row indices, including blank rows.
+                std::size_t start = 0;
+                while (start <= dialog.data.size())
+                {
+                    const auto end = dialog.data.find('\n', start);
+                    mList->addItem(dialog.data.substr(start, end - start));
+                    if (end == std::string::npos)
+                        break;
+                    start = end + 1;
+                }
+            }
+
+            std::optional<std::size_t> selection() const { return mSelected; }
+            bool exit() override { return false; }
+
+            void onOpen() override
+            {
+                windowManager().pushGuiMode(MWGui::GM_BtwDialog);
+                WindowModal::onOpen();
+            }
+
+            void onClose() override
+            {
+                WindowModal::onClose();
+                windowManager().removeGuiMode(MWGui::GM_BtwDialog);
+            }
+
+        private:
+            void select(MyGUI::Widget*)
+            {
+                const auto index = mList->getIndexSelected();
+                if (index != MyGUI::ITEM_NONE)
+                {
+                    mSelected = index;
+                    setVisible(false);
+                }
+            }
+
+            MyGUI::ListBox* mList = nullptr;
+            std::optional<std::size_t> mSelected;
+        };
+
+        std::unique_ptr<ListDialog> listDialog;
         MyGUI::TextBox* clockWidget = nullptr;
 
         void connect(std::string name)
@@ -375,7 +434,7 @@ namespace BTW::Online::Game
 
         void showDialog()
         {
-            if (currentDialog || textDialog || dialogs.empty())
+            if (currentDialog || textDialog || listDialog || dialogs.empty())
                 return;
             Dialog dialog = std::move(dialogs.front());
             dialogs.pop_front();
@@ -390,12 +449,13 @@ namespace BTW::Online::Game
                 textDialog = std::make_unique<TextDialog>(label, dialog.type == Dialog::Type::Password);
                 textDialog->setVisible(true);
             }
-            else
+            else if (dialog.type == Dialog::Type::List)
             {
-                const auto options = dialog.type == Dialog::Type::List ? split(dialog.data, '\n')
-                                                                     : split(dialog.buttons, ';');
-                windowManager().interactiveMessageBox(dialog.label, options, false);
+                listDialog = std::make_unique<ListDialog>(dialog);
+                listDialog->setVisible(true);
             }
+            else
+                windowManager().interactiveMessageBox(dialog.label, split(dialog.buttons, ';'), false);
             currentDialog = std::move(dialog);
         }
 
@@ -411,6 +471,15 @@ namespace BTW::Online::Game
                     session->sendChat(textDialog->value());
                 textDialog.reset();
                 currentDialog.reset();
+            }
+            else if (listDialog)
+            {
+                if (const auto index = listDialog->selection())
+                {
+                    session->answer(*currentDialog, std::to_string(*index));
+                    listDialog.reset();
+                    currentDialog.reset();
+                }
             }
             else if (currentDialog)
             {
@@ -512,6 +581,8 @@ namespace BTW::Online::Game
                 playerSync->receive(*cell);
             else if (const auto* inventory = std::get_if<InventoryUpdate>(&event))
                 applyInventory(*inventory);
+            else if (const auto* stats = std::get_if<PlayerStats>(&event))
+                playerSync->receive(*stats);
         }
         SkillMenu::frame();
         if (session->state() == Session::State::Failed)
@@ -520,7 +591,10 @@ namespace BTW::Online::Game
             {
                 if (textDialog)
                     textDialog->setVisible(false);
+                if (listDialog)
+                    listDialog->setVisible(false);
                 textDialog.reset();
+                listDialog.reset();
                 currentDialog.reset();
                 dialogs.clear();
                 windowManager().messageBox(session->error());
@@ -555,7 +629,10 @@ namespace BTW::Online::Game
     {
         if (textDialog)
             textDialog->setVisible(false);
+        if (listDialog)
+            listDialog->setVisible(false);
         textDialog.reset();
+        listDialog.reset();
         currentDialog.reset();
         dialogs.clear();
         if (clockWidget)

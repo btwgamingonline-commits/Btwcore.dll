@@ -11,6 +11,7 @@
 #include <components/openmw-mp/Packets/Player/PacketPlayerCellChange.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerMiscellaneous.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerPosition.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerStatsDynamic.hpp>
 #include <components/openmw-mp/Packets/System/PacketSystemHandshake.hpp>
 #include <components/openmw-mp/Version.hpp>
 #include <extern/PicoSHA2/picosha2.h>
@@ -369,6 +370,34 @@ namespace BTW::Online
             events.emplace_back(std::move(cell));
         }
 
+        void readStats(RakNet::BitStream& stream, std::vector<ServerEvent>& events)
+        {
+            PlayerStats stats;
+            stats.request = stream.GetNumberOfUnreadBits() == 0;
+            if (!stats.request)
+            {
+                bool full = false;
+                std::uint32_t count = 3;
+                if (!stream.Read(full) || (!full && (!stream.Read(count) || count > 3)))
+                    return;
+                ESM::StatState<float> fullValues[3];
+                if (full && !stream.Read(fullValues))
+                    return;
+                for (std::uint8_t row = 0; row != count; ++row)
+                {
+                    auto index = row;
+                    auto stat = fullValues[row];
+                    if ((!full && (!stream.Read(index) || !stream.Read(stat)))
+                        || index >= stats.values.size() || stats.values[index]
+                        || !std::isfinite(stat.mBase) || !std::isfinite(stat.mMod)
+                        || !std::isfinite(stat.mCurrent))
+                        return;
+                    stats.values[index] = PlayerStats::Stat{ stat.mBase, stat.mMod, stat.mCurrent };
+                }
+            }
+            events.emplace_back(std::move(stats));
+        }
+
         void receive(RakNet::Packet& packet, std::vector<ServerEvent>& events)
         {
             if (packet.length == 0)
@@ -465,6 +494,10 @@ namespace BTW::Online
                 case ID_PLAYER_CELL_CHANGE:
                     if (subject == peer->GetMyGUID())
                         readCell(stream, events);
+                    break;
+                case ID_PLAYER_STATS_DYNAMIC:
+                    if (subject == peer->GetMyGUID())
+                        readStats(stream, events);
                     break;
                 case ID_CLIENT_SCRIPT_GLOBAL:
                     readGlobals(stream);
@@ -599,6 +632,30 @@ namespace BTW::Online
         player.isChangingRegion = cell.regionChanged;
         std::copy(cell.previousPosition.begin(), cell.previousPosition.end(), player.previousCellPosition.pos);
         mwmp::PacketPlayerCellChange packet(mImpl->peer.get());
+        packet.setPlayer(&player);
+        return mImpl->send(packet);
+    }
+
+    bool Session::sendStats(const PlayerStats& stats)
+    {
+        if (state() != State::Connected)
+            return false;
+        mwmp::BasePlayer player(mImpl->peer->GetMyGUID());
+        player.exchangeFullInfo = false;
+        for (std::uint8_t index = 0; index != stats.values.size(); ++index)
+        {
+            const auto& value = stats.values[index];
+            if (!value)
+                continue;
+            player.statsDynamicIndexChanges.push_back(index);
+            auto& stat = player.creatureStats.mDynamic[index];
+            stat.mBase = value->base;
+            stat.mMod = value->modified;
+            stat.mCurrent = value->current;
+        }
+        if (player.statsDynamicIndexChanges.empty())
+            return false;
+        mwmp::PacketPlayerStatsDynamic packet(mImpl->peer.get());
         packet.setPlayer(&player);
         return mImpl->send(packet);
     }

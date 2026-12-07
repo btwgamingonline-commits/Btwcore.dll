@@ -9,6 +9,7 @@
 #include <components/openmw-mp/Packets/Player/PacketPlayerInventory.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerMiscellaneous.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerPosition.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerStatsDynamic.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerSpellbook.hpp>
 #include <components/openmw-mp/Packets/System/PacketSystemHandshake.hpp>
 #include <components/openmw-mp/Packets/Worldstate/PacketClientScriptGlobal.hpp>
@@ -100,6 +101,7 @@ namespace
         bool positionChanged = false;
         bool cellChanged = false;
         bool inventoryChanged = false;
+        bool statsChanged = false;
         const bool compatible = expectedChecksum == 0x7d8f6112;
         client.worldLoaded({ "Fixture", "", "Dark Elf", "b_n_dark elf_m_hair_01", "b_n_dark elf_m_head_01",
             "The Mage", 0 });
@@ -158,6 +160,18 @@ namespace
                     const auto& ownLot = inventory->items.back();
                     inventoryChanged = grant.id == "gold_001" && grant.count == 150 && ownLot.id == "fixture_sword"
                         && ownLot.count == 1 && ownLot.charge == 23 && ownLot.enchantmentCharge == 7.5f;
+                }
+                else if (const auto* stats = std::get_if<BTW::Online::PlayerStats>(&event))
+                {
+                    if (stats->request)
+                    {
+                        BTW::Online::PlayerStats health;
+                        health.values[0] = BTW::Online::PlayerStats::Stat{ 100, 105, 93 };
+                        check(client.sendStats(health), "Could not reply to the local player stats request");
+                    }
+                    else
+                        statsChanged = stats->values[0] && stats->values[0]->current == 90 && stats->values[1]
+                            && stats->values[1]->base == 60 && stats->values[2] && stats->values[2]->current == 40;
                 }
             }
             if (client.state() == BTW::Online::Session::State::Failed)
@@ -261,6 +275,9 @@ namespace
                     mwmp::PacketPlayerCellChange cell(server.get());
                     cell.SetSendStream(&requestStream);
                     check(cell.RequestData(packet->guid) != 0, "Could not request the client cell");
+                    mwmp::PacketPlayerStatsDynamic stats(server.get());
+                    stats.SetSendStream(&requestStream);
+                    check(stats.RequestData(packet->guid) != 0, "Could not request the local player stats");
                     mwmp::BasePlayer player(subject);
                     player.guiMessageBox = { 730, mwmp::BasePlayer::GUIMessageBox::PasswordDialog,
                         "Enter password", "Account", "", "" };
@@ -334,11 +351,26 @@ namespace
                     player.cell.mData.mY = -3;
                     send(cell, packet->systemAddress);
                 }
+                else if (id == ID_PLAYER_STATS_DYNAMIC)
+                {
+                    mwmp::BasePlayer player(subject);
+                    mwmp::PacketPlayerStatsDynamic stats(server.get());
+                    stats.setPlayer(&player);
+                    stats.Packet(&stream, false);
+                    check(!player.exchangeFullInfo && player.statsDynamicIndexChanges == std::vector<std::uint8_t>{ 0 }
+                            && player.creatureStats.mDynamic[0].mCurrent == 93,
+                        "Health delta mismatched the original TES3MP reader");
+                    player.exchangeFullInfo = true;
+                    player.creatureStats.mDynamic[0].mCurrent = 90;
+                    player.creatureStats.mDynamic[1].mBase = 60;
+                    player.creatureStats.mDynamic[2].mCurrent = 40;
+                    send(stats, packet->systemAddress);
+                }
             }
 
             int protocol = -1;
             if (replied && commandReceived && chatReceived && profileRequested && profileUpdated && spellSelected
-                && spellDefinitionReceived && positionChanged && cellChanged && inventoryChanged
+                && spellDefinitionReceived && positionChanged && cellChanged && inventoryChanged && statsChanged
                 && client.global("btw_sk_protocol", protocol))
             {
                 check(compatible && protocol == 6, "Legacy script global was not received");

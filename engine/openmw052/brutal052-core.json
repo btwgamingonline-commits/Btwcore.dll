@@ -1,5 +1,5 @@
 {
-  "patchSha256": "c7e21ddf8bebb6710416cdcdd8e667358ec365d92133ba6d613d5b4c99771aaf",
+  "patchSha256": "06c4bfba1cff1341cd1618bd876aad89037fc34111c949108525c329077815c7",
   "files": {
     "CMakeLists.txt": {
       "before": "90e1a8673a10da8f1ed5cd3d40b00a9f2d5e2372dc07ef956ea6f673fa8a23cc",
@@ -360,6 +360,14 @@
     "files/data-mw/scripts/omw/spellcasting/global.lua": {
       "before": "afc5b4f13af680d089228655f931026b419220d76a78fd4b0e313b90c0468170",
       "after": "aa8c702d611db873fceee04ed2ede55946e77862c7f6afb7d1835c44ef0f9657"
+    },
+    "files/data/CMakeLists.txt": {
+      "before": "4f32e582284c6b5db3c37b2d1713e0e2acd30b24570b2074a66ed7615f7ca292",
+      "after": "26f2fd234fde0f60585c1c71fcdff9aa94bf1979d4282f293ce5ae8e76413e86"
+    },
+    "files/data/mygui/tes3mp_dialog_list.layout": {
+      "before": null,
+      "after": "6c5d3281f985ee770842a033c3ae26a45bf92899c5ff55b8f0efd59d8dab40a1"
     },
     "tools/dm-import/CMakeLists.txt": {
       "before": "7c30f53e9701875d2e44f84900ec9be98fa1ce48ac5692cf4fe5e7231dca41e5",

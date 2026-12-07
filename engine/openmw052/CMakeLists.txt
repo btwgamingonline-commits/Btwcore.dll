@@ -32,6 +32,7 @@ add_library(btw052_legacy_packets STATIC
     "${legacy_packets}/Player/PacketPlayerCellChange.cpp"
     "${legacy_packets}/Player/PacketPlayerMiscellaneous.cpp"
     "${legacy_packets}/Player/PacketPlayerPosition.cpp"
+    "${legacy_packets}/Player/PacketPlayerStatsDynamic.cpp"
     "${legacy_packets}/System/SystemPacket.cpp"
     "${legacy_packets}/System/PacketSystemHandshake.cpp"
 )

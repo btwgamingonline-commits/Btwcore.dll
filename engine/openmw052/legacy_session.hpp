@@ -3,6 +3,7 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <variant>
@@ -118,6 +119,19 @@ namespace BTW::Online
         bool request = false;
     };
 
+    struct PlayerStats
+    {
+        struct Stat
+        {
+            float base = 0;
+            float modified = 0;
+            float current = 0;
+        };
+
+        std::array<std::optional<Stat>, 3> values;
+        bool request = false;
+    };
+
     struct Dialog
     {
         enum class Type
@@ -138,7 +152,7 @@ namespace BTW::Online
     };
 
     using ServerEvent = std::variant<ChatMessage, Dialog, Character, Spellbook, SpellDefinition, PlayerPose, PlayerCell,
-        InventoryUpdate>;
+        InventoryUpdate, PlayerStats>;
 
     class Session
     {
@@ -169,6 +183,7 @@ namespace BTW::Online
         bool selectSpell(std::string_view id);
         bool sendPosition(const PlayerPose& pose);
         bool sendCell(const PlayerCell& cell);
+        bool sendStats(const PlayerStats& stats);
         bool global(std::string_view name, int& value) const;
 
     private:

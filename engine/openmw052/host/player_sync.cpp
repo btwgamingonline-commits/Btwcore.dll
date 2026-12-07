@@ -3,6 +3,7 @@
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwbase/world.hpp>
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwmechanics/movement.hpp>
 #include <apps/openmw/mwworld/cell.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
@@ -13,6 +14,7 @@
 #include <components/esm3/loadland.hpp>
 
 #include <algorithm>
+#include <cmath>
 
 namespace BTW::Online
 {
@@ -129,6 +131,53 @@ namespace BTW::Online
         }
     }
 
+    void PlayerSync::sendStats(bool force)
+    {
+        const auto actor = world().getPlayerPtr();
+        if (actor.isEmpty())
+            return;
+        const auto& creature = actor.getClass().getCreatureStats(actor);
+        constexpr std::array<float, 3> thresholds{ 2, 4, 4 };
+        PlayerStats update;
+        for (int index = 0; index != 3; ++index)
+        {
+            const auto& stat = creature.getDynamic(index);
+            const auto& old = mLastStats.values[index];
+            const float current = stat.getCurrent();
+            if (force || !old || (current != old->current
+                    && (current == 0 || old->current == 0 || std::abs(current - old->current) >= thresholds[index])))
+                update.values[index] = PlayerStats::Stat{ stat.getBase(), stat.getModified(), current };
+        }
+        if (mSession.sendStats(update))
+            for (std::size_t index = 0; index != update.values.size(); ++index)
+                if (update.values[index])
+                    mLastStats.values[index] = update.values[index];
+    }
+
+    void PlayerSync::receive(const PlayerStats& stats)
+    {
+        if (stats.request)
+        {
+            sendStats(true);
+            return;
+        }
+        const auto actor = world().getPlayerPtr();
+        if (actor.isEmpty())
+            return;
+        auto& creature = actor.getClass().getCreatureStats(actor);
+        for (int index = 0; index != 3; ++index)
+        {
+            const auto& value = stats.values[index];
+            if (!value)
+                continue;
+            auto stat = creature.getDynamic(index);
+            stat.setBase(value->base);
+            stat.setCurrent(value->current);
+            creature.setDynamic(index, stat);
+            mLastStats.values[index] = PlayerStats::Stat{ stat.getBase(), stat.getModified(), stat.getCurrent() };
+        }
+    }
+
     void PlayerSync::frame()
     {
         if (!mHasCharacter)
@@ -138,5 +187,6 @@ namespace BTW::Online
             return;
         mNextUpdate = now + std::chrono::milliseconds(50);
         sendState(false, false);
+        sendStats(false);
     }
 }

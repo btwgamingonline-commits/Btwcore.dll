@@ -225,7 +225,21 @@ namespace BTW::Online::SkillMenu
          std::map<MyGUI::ImageBox*,std::string> currentTextures;
          std::string shownDetails;
          void click(MyGUI::Widget*w){if(auto*c=w->getUserData<Command>(false))if(commands.size()<64)commands.push_back(*c);}
-         void close(MyGUI::Window*w,const std::string&){commands.push_back({w==forge?102:101});}
+         template<class Text>
+         void close(MyGUI::Window* window, Text)
+         {
+          commands.push_back({window == forge ? 102 : 101});
+         }
+         template<class Text>
+         void bindClose(MyGUI::delegates::MultiDelegate<MyGUI::Window*, Text>& event)
+         {
+          event += MyGUI::newDelegate(this, &UI::close<Text>);
+         }
+         template<template<class, class> class EventPair, class Obsolete, class Text>
+         void bindClose(EventPair<Obsolete, MyGUI::delegates::MultiDelegate<MyGUI::Window*, Text>>& event)
+         {
+          event += MyGUI::newDelegate(this, &UI::close<Text>);
+         }
          MyGUI::Button* button(MyGUI::Widget*p,const std::string&s,int x,int y,int w,int h,Command cmd){auto*b=p->createWidget<MyGUI::Button>("MW_Button",x,y,w,h,MyGUI::Align::Default);b->setCaption(s);b->setUserData(cmd);b->eventMouseButtonClick+=MyGUI::newDelegate(this,&UI::click);return b;}
          MyGUI::TextBox* label(MyGUI::Widget*p,int x,int y,int w,int h){auto*t=p->createWidget<MyGUI::TextBox>("NormalText",x,y,w,h,MyGUI::Align::Default);t->setTextAlign(MyGUI::Align::Left|MyGUI::Align::Top);t->setNeedMouseFocus(false);t->setTextColour(MyGUI::Colour(1.f,1.f,1.f));return t;}
          MyGUI::ImageBox* icon(MyGUI::Widget*p,int x,int y,int w,int h){
@@ -248,10 +262,20 @@ namespace BTW::Online::SkillMenu
           try{i->setImageTexture(path);currentTextures[i]=path;i->setVisible(true);return true;}
           catch(const std::exception&){badTextures.insert(path);i->setVisible(false);return false;}
          }
-         MyGUI::Window* window(const std::string&name,const std::string&,int,int){auto v=MyGUI::RenderManager::getInstance().getViewSize();if(v.width<308||v.height<204)return nullptr;auto*r=MyGUI::Gui::getInstance().createWidget<MyGUI::Window>("MW_DialogNoTransp",0,0,v.width,v.height,MyGUI::Align::Default,"Windows",name);r->eventWindowButtonPressed+=MyGUI::newDelegate(this,&UI::close);r->setVisible(false);return r;}
+         MyGUI::Window* window(const std::string& name)
+         {
+          const auto view = MyGUI::RenderManager::getInstance().getViewSize();
+          if (view.width < 308 || view.height < 204)
+           return nullptr;
+          auto* widget = MyGUI::Gui::getInstance().createWidget<MyGUI::Window>(
+              "MW_DialogNoTransp", 0, 0, view.width, view.height, MyGUI::Align::Default, "Windows", name);
+          bindClose(widget->eventWindowButtonPressed);
+          widget->setVisible(false);
+          return widget;
+         }
          void create(){
           if(root)return;
-          root=window("BTWSkillsAndroid","Навыки",940,620);
+          root=window("BTWSkillsAndroid");
           if(!root)return;
           const auto rect=root->getClientCoord();
           const int w=rect.width,h=rect.height;
@@ -296,7 +320,7 @@ namespace BTW::Online::SkillMenu
           button(root,"Закрыть",3*pad+2*footerW,h-bh-pad,footerW,bh,{101});
          }
          void createForge(){
-          if(forge)return;forge=window("BTWSpellforgeAndroid","Кузница заклинаний",780,690);if(!forge)return;
+          if(forge)return;forge=window("BTWSpellforgeAndroid");if(!forge)return;
           const int w=forge->getClientCoord().width,h=forge->getClientCoord().height,pad=4,gap=3;
           const int row=std::clamp((h-2*pad-9*gap)/10,13,34),step=row+gap,half=(w-3*pad)/2,right=2*pad+half,col=(half-gap)/2;
           auto* profileView=forge->createWidget<MyGUI::EditBox>("MW_TextBoxEdit",pad,pad,w-2*pad,2*row+gap,MyGUI::Align::Default);
