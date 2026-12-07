@@ -1,6 +1,8 @@
 #include "inventory_sync.hpp"
 #include "legacy_session.hpp"
 
+#include <auction/sync_gate226.h>
+
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
@@ -13,13 +15,127 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
+#include <map>
 #include <memory>
+#include <tuple>
 #include <vector>
 
 namespace BTW::Online
 {
     namespace
     {
+        BA226Gate auctionGate{};
+        using ItemKey = std::tuple<ESM::RefId, int, float, ESM::RefId>;
+
+        struct AuctionTarget
+        {
+            const InventoryUpdate::Item* item;
+            int total = 0;
+            int free = 0;
+            std::unique_ptr<MWWorld::ManualRef> addition;
+            std::vector<std::pair<MWWorld::Ptr, int>> stacks;
+        };
+
+        bool applyAuctionTargets(const AuctionInventoryUpdate& update, bool& enteredMutation)
+        {
+            if (update.targets.empty())
+                return true;
+
+            const auto& environment = MWBase::Environment::get();
+            auto& world = *environment.getWorld();
+            const auto actor = world.getPlayerPtr();
+            auto* window = environment.getWindowManager()->getInventoryWindow();
+            if (actor.isEmpty() || !actor.isInCell() || !actor.getClass().hasInventoryStore(actor) || !window
+                || window->isDraggingItem())
+                return false;
+
+            auto& store = actor.getClass().getInventoryStore(actor);
+            std::map<ItemKey, AuctionTarget> targets;
+            for (const auto& item : update.targets)
+            {
+                const ItemKey key{ ESM::RefId::stringRefId(item.id), item.charge, item.enchantmentCharge,
+                    ESM::RefId::stringRefId(item.soul) };
+                if (!targets.try_emplace(key, AuctionTarget{ &item }).second)
+                    return false;
+            }
+
+            const auto collect = [&](bool planRemovals) {
+                for (auto& [key, target] : targets)
+                    target.total = 0;
+                for (const auto& stack : store)
+                {
+                    const auto& ref = stack.getCellRef();
+                    if (!std::isfinite(ref.getEnchantmentCharge()))
+                        continue;
+                    const auto found = targets.find(
+                        ItemKey{ ref.getRefId(), ref.getCharge(), ref.getEnchantmentCharge(), ref.getSoul() });
+                    if (found == targets.end())
+                        continue;
+                    auto& target = found->second;
+                    const int count = ref.getCount();
+                    if (count < 0 || count > std::numeric_limits<int>::max() - target.total)
+                        return false;
+                    target.total += count;
+                    if (planRemovals && count != 0 && !store.isEquipped(stack))
+                    {
+                        target.free += count;
+                        target.stacks.emplace_back(stack, count);
+                    }
+                }
+                return true;
+            };
+            if (!collect(true))
+                return false;
+
+            for (auto& [key, target] : targets)
+            {
+                const auto& item = *target.item;
+                if (target.total - item.count > target.free)
+                    return false;
+                if (const int count = item.count - target.total; count > 0)
+                {
+                    auto ref = std::make_unique<MWWorld::ManualRef>(world.getStore(), std::get<0>(key), count);
+                    const auto& ptr = ref->getPtr();
+                    if (environment.getMechanicsManager()->isBoundItem(ptr))
+                        return false;
+                    ptr.getCellRef().setCharge(item.charge);
+                    ptr.getCellRef().setEnchantmentCharge(item.enchantmentCharge);
+                    ptr.getCellRef().setSoul(std::get<3>(key));
+                    target.addition = std::move(ref);
+                }
+            }
+
+            for (const auto& [key, target] : targets)
+            {
+                int debit = target.total - target.item->count;
+                for (const auto& [stack, count] : target.stacks)
+                {
+                    if (debit <= 0)
+                        break;
+                    const int take = std::min(debit, count);
+                    enteredMutation = true;
+                    if (store.remove(stack, take, false) != take)
+                        return false;
+                    debit -= take;
+                }
+                if (target.addition)
+                {
+                    enteredMutation = true;
+                    const auto& item = target.addition->getPtr();
+                    store.add(item, item.getCellRef().getCount(), false);
+                }
+            }
+            if (!collect(false) || !std::ranges::all_of(targets, [](const auto& row) {
+                    const auto& target = row.second;
+                    return target.total == target.item->count;
+                }))
+                return false;
+            if (enteredMutation)
+                window->updateItemView();
+            return true;
+        }
+
         void removeItem(MWWorld::InventoryStore& store, const InventoryUpdate::Item& item)
         {
             const auto id = ESM::RefId::stringRefId(item.id);
@@ -43,6 +159,29 @@ namespace BTW::Online
                         remaining -= store.remove(stack, std::min(ref.getCount(), remaining), false);
                     }
         }
+    }
+
+    void resetAuctionInventory() { ba226Reset(&auctionGate); }
+
+    void applyAuctionInventory(Session& session, const AuctionInventoryUpdate& update)
+    {
+        auto decision = ba226Begin(&auctionGate, static_cast<std::uint32_t>(update.token));
+        if (decision == BA226_APPLY)
+        {
+            bool enteredMutation = false;
+            bool verified = false;
+            try
+            {
+                verified = applyAuctionTargets(update, enteredMutation);
+            }
+            catch (const std::exception& exception)
+            {
+                Log(Debug::Warning) << "TES3MP auction inventory reconciliation failed: " << exception.what();
+            }
+            decision = ba226Finish(&auctionGate, verified, enteredMutation);
+        }
+        if (decision == BA226_ACK || decision == BA226_FAIL)
+            session.acknowledgeAuction(update.token, decision == BA226_ACK);
     }
 
     void applyInventory(const InventoryUpdate& update)

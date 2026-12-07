@@ -19,6 +19,7 @@
 #include <MessageIdentifiers.h>
 #include <RakPeerInterface.h>
 
+#include <algorithm>
 #include <chrono>
 #include <iostream>
 #include <memory>
@@ -113,6 +114,9 @@ namespace
         bool disconnectSent = false;
         bool latePacketSent = false;
         bool latePacketBarrier = false;
+        bool auctionReceived = false;
+        bool auctionBarrier = false;
+        std::string auctionAcks;
         const bool compatible = expectedChecksum == 0x7d8f6112;
         client.worldLoaded({ "Fixture", "", "Dark Elf", "b_n_dark elf_m_hair_01", "b_n_dark elf_m_head_01",
             "The Mage", 0 });
@@ -133,6 +137,7 @@ namespace
                 {
                     chatReceived |= chat->text == "Fixture chat";
                     latePacketBarrier |= chat->text == "Remote disconnect barrier";
+                    auctionBarrier |= chat->text == "Auction inventory barrier";
                 }
                 else if (const auto* character = std::get_if<BTW::Online::Character>(&event))
                     profileUpdated = character->name == "Fixture" && character->race == "Breton"
@@ -174,6 +179,16 @@ namespace
                     const auto& ownLot = inventory->items.back();
                     inventoryChanged = grant.id == "gold_001" && grant.count == 150 && ownLot.id == "fixture_sword"
                         && ownLot.count == 1 && ownLot.charge == 23 && ownLot.enchantmentCharge == 7.5f;
+                }
+                else if (const auto* auction = std::get_if<BTW::Online::AuctionInventoryUpdate>(&event))
+                {
+                    check(!auctionReceived && auction->token == 42 && auction->targets.size() == 2,
+                        "The auction envelope was decoded as a normal inventory packet");
+                    check(auction->targets[0].id == "fixture_sword" && auction->targets[0].count == 1
+                            && auction->targets[1].id == "other_lot" && auction->targets[1].count == 0,
+                        "Auction targets lost their absolute counts");
+                    check(client.acknowledgeAuction(auction->token, true), "Could not confirm auction reconciliation");
+                    auctionReceived = true;
                 }
                 else if (const auto* stats = std::get_if<BTW::Online::PlayerStats>(&event))
                 {
@@ -286,6 +301,26 @@ namespace
                         mwmp::PacketPlayerInventory inventory(server.get());
                         inventory.setPlayer(&player);
                         send(inventory, packet->systemAddress);
+                        player.inventoryChanges.action = mwmp::InventoryChanges::SET;
+                        player.inventoryChanges.items = { { "fixture_sword", 1, 23, 7.5f, "" },
+                            { "other_lot", 0, -1, -1, "" }, { "__btwauction_sync_v3", 0, 42, -1, "" } };
+                        send(inventory, packet->systemAddress);
+
+                        // Neither an old envelope nor a malformed v3 marker may
+                        // reach the generic full-inventory SET handler.
+                        player.inventoryChanges.items.back().refId = "__btwauction_sync_v2";
+                        send(inventory, packet->systemAddress);
+                        player.inventoryChanges.items.back().refId = "__btwauction_sync_v3";
+                        player.inventoryChanges.items.back().count = 1;
+                        send(inventory, packet->systemAddress);
+                        mwmp::PacketChatMessage barrier(server.get());
+                        player.chatMessage = "Auction inventory barrier";
+                        barrier.setPlayer(&player);
+                        RakNet::BitStream barrierStream;
+                        barrier.Packet(&barrierStream, true);
+                        check(server->Send(&barrierStream, HIGH_PRIORITY, RELIABLE_ORDERED, CHANNEL_PLAYER,
+                                  packet->systemAddress, false) != 0,
+                            "Could not send auction inventory barrier");
                     }
                     profileReceived = true;
                 }
@@ -362,7 +397,9 @@ namespace
                     mwmp::PacketChatMessage command(server.get());
                     command.setPlayer(&player);
                     command.Packet(&stream, false);
-                    commandReceived = player.chatMessage == "/btwskills sync 1 0 0";
+                    commandReceived |= player.chatMessage == "/btwskills sync 1 0 0";
+                    if (player.chatMessage.starts_with("/btwauctionack 42 "))
+                        auctionAcks += player.chatMessage.back();
                 }
                 else if (id == ID_PLAYER_MISCELLANEOUS)
                 {
@@ -446,10 +483,12 @@ namespace
             int protocol = -1;
             if (replied && commandReceived && chatReceived && profileRequested && profileUpdated && spellSelected
                 && spellDefinitionReceived && positionChanged && cellChanged && inventoryChanged && statsChanged
-                && otherLeft && latePacketBarrier
+                && otherLeft && latePacketBarrier && auctionReceived && auctionBarrier && auctionAcks.size() == 4
                 && client.global("btw_sk_protocol", protocol))
             {
                 check(compatible && protocol == 6, "Legacy script global was not received");
+                std::ranges::sort(auctionAcks);
+                check(auctionAcks == "opsw", "Auction reconciliation did not acknowledge all four channels");
                 return;
             }
             std::this_thread::sleep_for(2ms);

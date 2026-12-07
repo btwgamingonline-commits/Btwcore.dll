@@ -70,6 +70,12 @@ namespace BTW::Online
         std::vector<Item> items;
     };
 
+    struct AuctionInventoryUpdate
+    {
+        int token;
+        std::vector<InventoryUpdate::Item> targets;
+    };
+
     struct SpellDefinition
     {
         struct Effect
@@ -162,7 +168,7 @@ namespace BTW::Online
     };
 
     using ServerEvent = std::variant<ChatMessage, Dialog, Character, Spellbook, SpellDefinition, PlayerPose, PlayerCell,
-        InventoryUpdate, PlayerStats, RemotePlayer>;
+        InventoryUpdate, PlayerStats, RemotePlayer, AuctionInventoryUpdate>;
 
     class Session
     {
@@ -189,6 +195,7 @@ namespace BTW::Online
         void worldLoaded(Character character);
 
         bool sendChat(std::string_view text);
+        bool acknowledgeAuction(int token, bool applied);
         bool answer(const Dialog& dialog, std::string_view value);
         bool selectSpell(std::string_view id);
         bool sendPosition(const PlayerPose& pose);

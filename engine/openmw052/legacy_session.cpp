@@ -123,6 +123,22 @@ namespace BTW::Online
             return packet.Send(server) != 0;
         }
 
+        bool sendChat(std::string_view text, OrderingChannel channel = CHANNEL_SYSTEM)
+        {
+            if (state != State::Connected || text.empty() || !bounded(text, 64 * 1024))
+                return false;
+            mwmp::BasePlayer player(peer->GetMyGUID());
+            player.chatMessage = text;
+            mwmp::PacketChatMessage packet(peer.get());
+            packet.setPlayer(&player);
+            if (channel == CHANNEL_SYSTEM)
+                return send(packet);
+            RakNet::BitStream stream;
+            packet.Packet(&stream, true);
+            return peer->Send(&stream, HIGH_PRIORITY, RELIABLE_ORDERED, static_cast<char>(channel), server, false)
+                != 0;
+        }
+
         bool sendCharacter(OrderingChannel channel)
         {
             mwmp::BasePlayer player(peer->GetMyGUID());
@@ -296,15 +312,39 @@ namespace BTW::Online
             InventoryUpdate update;
             update.change = static_cast<InventoryUpdate::Change>(change);
             update.items.reserve(count);
+            int auctionToken = 0;
             for (std::uint32_t index = 0; index != count; ++index)
             {
                 InventoryUpdate::Item item;
                 if (!readString(stream, item.id, true) || !stream.Read(item.count) || !stream.Read(item.charge)
                     || !stream.Read(item.enchantmentCharge) || !readString(stream, item.soul, true))
                     return;
-                if (item.count > 0 && !item.id.empty() && std::isfinite(item.enchantmentCharge))
+                const auto id = item.id.starts_with("__") ? normalizedKey(item.id) : std::string();
+                if (id == "__btwauction_sync_v2")
+                    return;
+                if (id == "__btwauction_sync_v3")
+                {
+                    if (update.change != InventoryUpdate::Change::Set || auctionToken != 0 || count > 129
+                        || item.count != 0 || item.charge <= 0 || item.enchantmentCharge != -1 || !item.soul.empty())
+                        return;
+                    auctionToken = item.charge;
+                }
+                else
                     update.items.push_back(std::move(item));
             }
+            if (auctionToken != 0)
+            {
+                const auto invalid = [](const auto& item) {
+                    return item.count < 0 || item.id.empty() || !bounded(item.id, 160) || !bounded(item.soul, 160)
+                        || !std::isfinite(item.enchantmentCharge);
+                };
+                if (!std::ranges::any_of(update.items, invalid))
+                    events.emplace_back(AuctionInventoryUpdate{ auctionToken, std::move(update.items) });
+                return;
+            }
+            std::erase_if(update.items, [](const auto& item) {
+                return item.count <= 0 || item.id.empty() || !std::isfinite(item.enchantmentCharge);
+            });
             events.emplace_back(std::move(update));
         }
 
@@ -575,13 +615,21 @@ namespace BTW::Online
 
     bool Session::sendChat(std::string_view text)
     {
-        if (state() != State::Connected || text.empty() || !bounded(text, 64 * 1024))
+        return mImpl->sendChat(text);
+    }
+
+    bool Session::acknowledgeAuction(int token, bool applied)
+    {
+        if (token <= 0)
             return false;
-        mwmp::BasePlayer player(mImpl->peer->GetMyGUID());
-        player.chatMessage = text;
-        mwmp::PacketChatMessage packet(mImpl->peer.get());
-        packet.setPlayer(&player);
-        return mImpl->send(packet);
+        const std::string prefix = "/btwauctionack " + std::to_string(token) + ' ';
+        if (!applied)
+            return mImpl->sendChat(prefix + 'f', CHANNEL_PLAYER);
+        const bool player = mImpl->sendChat(prefix + 'p', CHANNEL_PLAYER);
+        const bool object = mImpl->sendChat(prefix + 'o', CHANNEL_OBJECT);
+        const bool world = mImpl->sendChat(prefix + 'w', CHANNEL_WORLDSTATE);
+        const bool system = mImpl->sendChat(prefix + 's');
+        return player && object && world && system;
     }
 
     bool Session::answer(const Dialog& dialog, std::string_view value)

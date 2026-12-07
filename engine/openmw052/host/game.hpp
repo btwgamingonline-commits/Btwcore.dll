@@ -21,5 +21,6 @@ namespace BTW::Online::Game
     void frame();
     bool chatPressed();
     bool skillsPressed(bool forge);
+    bool boostyPressed();
     void shutdown();
 }

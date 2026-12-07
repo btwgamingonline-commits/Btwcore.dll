@@ -67,6 +67,7 @@ namespace BTW::Online::Game
         std::deque<Dialog> dialogs;
         std::optional<Dialog> currentDialog;
         bool failureReported = false;
+        bool auctionReady = false;
         std::set<ESM::RefId> pendingSpells;
 
         MWBase::WindowManager& windowManager()
@@ -572,7 +573,12 @@ namespace BTW::Online::Game
         for (auto& event : session->poll())
         {
             if (const auto* chat = std::get_if<ChatMessage>(&event))
-                windowManager().messageBox(chat->text);
+            {
+                if (chat->text == "@BA2|0|0|V|2\n" || chat->text == "@BA2|0|0|V|2")
+                    auctionReady = true;
+                else
+                    windowManager().messageBox(chat->text);
+            }
             else if (auto* dialog = std::get_if<Dialog>(&event))
                 dialogs.push_back(std::move(*dialog));
             else if (const auto* character = std::get_if<Character>(&event))
@@ -587,6 +593,8 @@ namespace BTW::Online::Game
                 playerSync->receive(*cell);
             else if (const auto* inventory = std::get_if<InventoryUpdate>(&event))
                 applyInventory(*inventory);
+            else if (const auto* auction = std::get_if<AuctionInventoryUpdate>(&event))
+                applyAuctionInventory(*session, *auction);
             else if (const auto* stats = std::get_if<PlayerStats>(&event))
                 playerSync->receive(*stats);
             else if (const auto* remote = std::get_if<RemotePlayer>(&event))
@@ -634,6 +642,18 @@ namespace BTW::Online::Game
         return SkillMenu::toggle(forge ? SkillMenu::Page::Forge : SkillMenu::Page::Skills);
     }
 
+    bool boostyPressed()
+    {
+        if (!session || session->state() != Session::State::Connected || currentDialog || textDialog
+            || windowManager().isGuiMode())
+            return false;
+        // The existing server UI also awards Gift items through the same
+        // inventory fence used by the native auction.
+        if (!auctionReady && !session->sendChat("/btwauctionready 3"))
+            return false;
+        return session->sendChat("/btwboosty");
+    }
+
     void shutdown()
     {
         if (textDialog)
@@ -648,6 +668,8 @@ namespace BTW::Online::Game
             MyGUI::Gui::getInstance().destroyWidget(std::exchange(clockWidget, nullptr));
         SkillMenu::shutdown();
         Core::detach();
+        resetAuctionInventory();
+        auctionReady = false;
         if (playerSync)
             playerSync->clearRemote();
         playerSync.reset();
