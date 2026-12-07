@@ -49,6 +49,34 @@ namespace BTW::Online
         std::vector<std::string> ids;
     };
 
+    struct SpellDefinition
+    {
+        struct Effect
+        {
+            std::int16_t id = 0;
+            std::int8_t attribute = -1;
+            std::int8_t skill = -1;
+            int range = 0;
+            int area = 0;
+            int duration = 0;
+            int maximum = 0;
+            int minimum = 0;
+        };
+
+        std::string id;
+        std::string baseId;
+        std::string name;
+        int type = 0;
+        int cost = 0;
+        int flags = 0;
+        std::vector<Effect> effects;
+        bool overrideName = true;
+        bool overrideType = true;
+        bool overrideCost = true;
+        bool overrideFlags = true;
+        bool overrideEffects = true;
+    };
+
     struct Dialog
     {
         enum class Type
@@ -68,7 +96,7 @@ namespace BTW::Online
         std::string note;
     };
 
-    using ServerEvent = std::variant<ChatMessage, Dialog, Character, Spellbook>;
+    using ServerEvent = std::variant<ChatMessage, Dialog, Character, Spellbook, SpellDefinition>;
 
     class Session
     {

@@ -1,6 +1,7 @@
 #include "legacy_session.hpp"
 
 #include <components/openmw-mp/Base/BaseSystem.hpp>
+#include <components/openmw-mp/Base/BaseWorldstate.hpp>
 #include <components/openmw-mp/NetworkMessages.hpp>
 #include <components/openmw-mp/Packets/PacketPreInit.hpp>
 #include <components/openmw-mp/Packets/Player/PacketChatMessage.hpp>
@@ -261,6 +262,40 @@ namespace BTW::Online
             events.emplace_back(std::move(update));
         }
 
+        void readSpellDefinitions(RakNet::BitStream& stream, std::vector<ServerEvent>& events)
+        {
+            unsigned short type = 0;
+            std::uint32_t count = 0;
+            if (!stream.Read(type) || type != mwmp::RECORD_TYPE::SPELL || !stream.Read(count) || count > 3000)
+                return;
+            std::vector<SpellDefinition> records;
+            records.reserve(count);
+            for (std::uint32_t index = 0; index != count; ++index)
+            {
+                SpellDefinition record;
+                std::uint32_t effectCount = 0;
+                if (!readString(stream, record.baseId, true) || !readString(stream, record.id, true)
+                    || record.id.empty() || !readString(stream, record.name, true)
+                    || !stream.Read(record.type) || !stream.Read(record.cost) || !stream.Read(record.flags)
+                    || !stream.Read(effectCount) || effectCount > 100)
+                    return;
+                record.effects.resize(effectCount);
+                for (auto& effect : record.effects)
+                    if (!stream.Read(effect.id) || !stream.Read(effect.attribute) || !stream.Read(effect.skill)
+                        || !stream.Read(effect.range) || !stream.Read(effect.area) || !stream.Read(effect.duration)
+                        || !stream.Read(effect.maximum) || !stream.Read(effect.minimum))
+                        return;
+                if (!record.baseId.empty()
+                    && (!stream.Read(record.overrideName) || !stream.Read(record.overrideType)
+                        || !stream.Read(record.overrideCost) || !stream.Read(record.overrideFlags)
+                        || !stream.Read(record.overrideEffects)))
+                    return;
+                records.push_back(std::move(record));
+            }
+            for (auto& record : records)
+                events.emplace_back(std::move(record));
+        }
+
         void receive(RakNet::Packet& packet, std::vector<ServerEvent>& events)
         {
             if (packet.length == 0)
@@ -342,6 +377,9 @@ namespace BTW::Online
                 case ID_PLAYER_SPELLBOOK:
                     if (subject == peer->GetMyGUID())
                         readSpellbook(stream, events);
+                    break;
+                case ID_RECORD_DYNAMIC:
+                    readSpellDefinitions(stream, events);
                     break;
                 case ID_CLIENT_SCRIPT_GLOBAL:
                     readGlobals(stream);

@@ -5,6 +5,7 @@ on:
     branches: [btwengine-052-tes3mp-brutal]
     paths:
       - 'engine/openmw052/**'
+      - 'tools/build_zig.py'
       - '.github/workflows/openmw052-win64.yml'
   workflow_dispatch:
 
@@ -28,16 +29,12 @@ jobs:
       - name: Build BTWCore from the branch source
         shell: pwsh
         run: |
-          python -m pip install ziglang==0.13.0 pefile==2024.8.26
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python tools/build_zig.py
-      - name: Exercise the native Win64 DLL interfaces
-        shell: pwsh
-        run: |
           $probe = "$env:RUNNER_TEMP/core_abi_win64.exe"
           cl /nologo /std:c11 /utf-8 /I source "/Fe:$probe" engine/openmw052/tests/core_abi_win64.c
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & $probe "$env:GITHUB_WORKSPACE/client/BTWCore.dll"
+          python -m pip install ziglang==0.13.0 pefile==2024.8.26
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/build_zig.py --native-host-probe $probe
   win64:
     runs-on: windows-2022
     timeout-minutes: 75

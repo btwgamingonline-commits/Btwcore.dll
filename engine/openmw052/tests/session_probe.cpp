@@ -43,6 +43,32 @@ namespace
         check(packet.Send(address) != 0, "Test server could not send a packet");
     }
 
+    void sendSpellDefinition(RakNet::RakPeerInterface& server, const RakNet::Packet& target)
+    {
+        // The SPELL record uses the RELIABLE_ORDERED worldstate channel,
+        // independently of the spellbook sent on the player channel.
+        RakNet::BitStream stream;
+        stream.Write(static_cast<unsigned char>(ID_RECORD_DYNAMIC));
+        stream.Write(target.guid);
+        stream.Write(static_cast<unsigned short>(mwmp::RECORD_TYPE::SPELL));
+        stream.Write(std::uint32_t{ 1 });
+        for (const char* value : { "example_base", "btw_fixture_spell", "Fixture Spell" })
+            RakNet::RakString::SerializeCompressed(value, &stream);
+        stream.Write(0); // Type
+        stream.Write(0); // Cost
+        stream.Write(0); // Flags
+        stream.Write(std::uint32_t{ 1 });
+        stream.Write(std::int16_t{ 75 });
+        stream.Write(std::int8_t{ -1 }); // Attribute
+        stream.Write(std::int8_t{ -1 }); // Skill
+        for (const int value : { 0, 0, 2, 20, 15 }) // Range, area, duration, max and min
+            stream.Write(value);
+        for (const bool value : { true, false, false, false, true })
+            stream.Write(value);
+        check(server.Send(&stream, HIGH_PRIORITY, RELIABLE_ORDERED, CHANNEL_WORLDSTATE, target.systemAddress, false)
+                != 0, "Could not send dynamic spell on the worldstate channel");
+    }
+
     void runSession(std::uint32_t expectedChecksum)
     {
         constexpr std::string_view revision = "17ce8e9f7e03a5f8cbd94f21a947f800627a015d";
@@ -67,6 +93,7 @@ namespace
         bool chatReceived = false;
         bool spellbookReceived = false;
         bool spellSelected = false;
+        bool spellDefinitionReceived = false;
         const bool compatible = expectedChecksum == 0x7d8f6112;
         client.worldLoaded({ "Fixture", "", "Dark Elf", "b_n_dark elf_m_hair_01", "b_n_dark elf_m_head_01",
             "The Mage", 0 });
@@ -95,6 +122,11 @@ namespace
                     check(spellbookReceived && client.selectSpell(book->ids.front()),
                         "Could not reply to the original spellbook packet");
                 }
+                else if (const auto* spell = std::get_if<BTW::Online::SpellDefinition>(&event))
+                    spellDefinitionReceived = spell->id == "btw_fixture_spell" && spell->name == "Fixture Spell"
+                        && spell->baseId == "example_base" && spell->overrideName && spell->overrideEffects
+                        && !spell->overrideType && spell->effects.size() == 1 && spell->effects[0].skill == -1
+                        && spell->effects[0].minimum == 15 && spell->effects[0].maximum == 20;
             }
             if (client.state() == BTW::Online::Session::State::Failed)
             {
@@ -171,6 +203,8 @@ namespace
                         mwmp::PacketPlayerSpellbook book(server.get());
                         book.setPlayer(&player);
                         send(book, packet->systemAddress);
+
+                        sendSpellDefinition(*server, *packet);
                     }
                     profileReceived = true;
                 }
@@ -231,6 +265,7 @@ namespace
 
             int protocol = -1;
             if (replied && commandReceived && chatReceived && profileRequested && profileUpdated && spellSelected
+                && spellDefinitionReceived
                 && client.global("btw_sk_protocol", protocol))
             {
                 check(compatible && protocol == 6, "Legacy script global was not received");

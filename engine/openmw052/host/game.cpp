@@ -15,8 +15,11 @@
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <components/debug/debuglog.hpp>
+#include <components/esm/attr.hpp>
+#include <components/esm3/loadmgef.hpp>
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm3/loadrace.hpp>
+#include <components/esm3/loadskil.hpp>
 #include <components/esm3/loadspel.hpp>
 #include <components/files/collections.hpp>
 #include <components/files/configurationmanager.hpp>
@@ -35,6 +38,7 @@
 #include <charconv>
 #include <deque>
 #include <optional>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string_view>
@@ -56,6 +60,7 @@ namespace BTW::Online::Game
         std::deque<Dialog> dialogs;
         std::optional<Dialog> currentDialog;
         bool failureReported = false;
+        std::set<ESM::RefId> pendingSpells;
 
         MWBase::WindowManager& windowManager()
         {
@@ -175,6 +180,7 @@ namespace BTW::Online::Game
             auto& book = actor.getClass().getCreatureStats(actor).getSpells();
             if (update.change == Spellbook::Change::Set)
             {
+                pendingSpells.clear();
                 std::vector<ESM::RefId> regular;
                 for (const auto* spell : book)
                     if (spell->mData.mType == ESM::Spell::ST_Spell)
@@ -186,11 +192,72 @@ namespace BTW::Online::Game
             {
                 const auto id = ESM::RefId::stringRefId(name);
                 if (update.change == Spellbook::Change::Remove)
-                    book.remove(id);
+                {
+                    pendingSpells.erase(id);
+                    if (const auto* spell = world.getStore().get<ESM::Spell>().search(id))
+                        book.remove(spell);
+                }
                 else if (const auto* spell = world.getStore().get<ESM::Spell>().search(id))
                     book.add(spell);
+                else
+                    pendingSpells.insert(id);
             }
             windowManager().updateSpellWindow();
+        }
+
+        void updateSpellDefinition(const SpellDefinition& update)
+        {
+            auto& world = *MWBase::Environment::get().getWorld();
+            ESM::Spell record{};
+            if (!update.baseId.empty())
+            {
+                const auto* base = world.getStore().get<ESM::Spell>().search(ESM::RefId::stringRefId(update.baseId));
+                if (!base)
+                    return;
+                record = *base;
+            }
+            record.mId = ESM::RefId::stringRefId(update.id);
+            if (update.overrideName)
+                record.mName = update.name;
+            if (update.overrideType)
+                record.mData.mType = update.type;
+            if (update.overrideCost)
+                record.mData.mCost = update.cost;
+            if (update.overrideFlags)
+                record.mData.mFlags = update.flags;
+            if (update.overrideEffects)
+            {
+                std::vector<ESM::ENAMstruct> effects;
+                effects.reserve(update.effects.size());
+                for (const auto& effect : update.effects)
+                {
+                    if (effect.id < 0 || effect.id >= ESM::MagicEffect::Length || effect.attribute < -1
+                        || effect.attribute >= ESM::Attribute::Length || effect.skill < -1
+                        || effect.skill >= ESM::Skill::Length || effect.range < ESM::RT_Self
+                        || effect.range > ESM::RT_Target)
+                        return;
+                    effects.push_back({ ESM::MagicEffect::indexToRefId(effect.id),
+                        effect.skill < 0 ? ESM::RefId{} : ESM::Skill::indexToRefId(effect.skill),
+                        effect.attribute < 0 ? ESM::RefId{} : ESM::Attribute::indexToRefId(effect.attribute),
+                        effect.range, effect.area, effect.duration, effect.minimum, effect.maximum });
+                }
+                record.mEffects.populate(effects);
+            }
+            const auto actor = world.getPlayerPtr();
+            auto& book = actor.getClass().getCreatureStats(actor).getSpells();
+            const auto* previous = world.getStore().get<ESM::Spell>().search(record.mId);
+            const bool known = previous && book.hasSpell(previous);
+            const auto selected = book.getSelectedSpell();
+            if (known)
+                book.remove(previous);
+            const auto* stored = world.getStore().overrideRecord(record);
+            if (pendingSpells.erase(record.mId) != 0 || known)
+            {
+                book.add(stored);
+                if (selected == record.mId)
+                    book.setSelectedSpell(selected);
+                windowManager().updateSpellWindow();
+            }
         }
 
         void drawClock()
@@ -405,6 +472,8 @@ namespace BTW::Online::Game
                 updateCharacter(*character);
             else if (const auto* spellbook = std::get_if<Spellbook>(&event))
                 updateSpellbook(*spellbook);
+            else if (const auto* spell = std::get_if<SpellDefinition>(&event))
+                updateSpellDefinition(*spell);
         }
         SkillMenu::frame();
         if (session->state() == Session::State::Failed)
@@ -455,6 +524,7 @@ namespace BTW::Online::Game
         SkillMenu::shutdown();
         Core::detach();
         session.reset();
+        pendingSpells.clear();
         failureReported = false;
     }
 }

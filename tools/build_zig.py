@@ -6,7 +6,9 @@ from pathlib import Path
 r=Path(__file__).resolve().parents[1];s=r/'source';b=r/'build';b.mkdir(exist_ok=True)
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--retain-equivalent',action='store_true',help='Retain the existing published Core only if a fresh build differs exclusively in PE timestamps/CodeView GUID')
-parser.add_argument('--reference-exe',type=Path,help='Verify native call sites on a ClassicGrid reference PE')
+host = parser.add_mutually_exclusive_group()
+host.add_argument('--reference-exe',type=Path,help='Verify native call sites on a ClassicGrid reference PE')
+host.add_argument('--native-host-probe',type=Path,help='Run the Win64 test executable against the newly built DLL')
 parser.add_argument('--publish-current',action='store_true',help='Explicitly update server allowlists after separate deployment approval')
 args=parser.parse_args()
 if args.publish_current and not args.reference_exe:
@@ -78,7 +80,10 @@ for name in ('BTWDoorPreview','BTWEnchantmentFix'):
    target=retired/(name+'-'+hashlib.sha256(old.read_bytes()).hexdigest()+suffix)
    old.replace(target)
 host_check = ['--reference-exe',str(args.reference_exe.resolve())] if args.reference_exe else []
-subprocess.run([sys.executable,str(r/'tools/verify_loader57.py'),*host_check],check=True)
+if args.native_host_probe:
+ subprocess.run([str(args.native_host_probe.resolve()),str((r/'client/BTWCore.dll').resolve())],check=True)
+else:
+ subprocess.run([sys.executable,str(r/'tools/verify_loader57.py'),*host_check],check=True)
 subprocess.run([sys.executable,str(r/'tools/verify_system_imports57.py')],check=True)
 subprocess.run([sys.executable,str(r/'tools/verify_osg57.py')],check=True)
 if args.publish_current:
