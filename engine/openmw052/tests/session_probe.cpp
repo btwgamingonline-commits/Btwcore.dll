@@ -6,6 +6,7 @@
 #include <components/openmw-mp/Packets/Player/PacketGUIBoxes.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerBaseInfo.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerCellChange.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerInventory.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerMiscellaneous.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerPosition.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerSpellbook.hpp>
@@ -98,6 +99,7 @@ namespace
         bool spellDefinitionReceived = false;
         bool positionChanged = false;
         bool cellChanged = false;
+        bool inventoryChanged = false;
         const bool compatible = expectedChecksum == 0x7d8f6112;
         client.worldLoaded({ "Fixture", "", "Dark Elf", "b_n_dark elf_m_hair_01", "b_n_dark elf_m_head_01",
             "The Mage", 0 });
@@ -147,6 +149,15 @@ namespace
                     else
                         cellChanged = cell->flags == 0 && cell->x == 2 && cell->y == -3
                             && cell->region == "Exterior Region" && cell->previousPosition[1] == -550;
+                }
+                else if (const auto* inventory = std::get_if<BTW::Online::InventoryUpdate>(&event))
+                {
+                    check(inventory->change == BTW::Online::InventoryUpdate::Change::Add && inventory->items.size() == 2,
+                        "Wrong inventory change from the original TES3MP packet");
+                    const auto& grant = inventory->items.front();
+                    const auto& ownLot = inventory->items.back();
+                    inventoryChanged = grant.id == "gold_001" && grant.count == 150 && ownLot.id == "fixture_sword"
+                        && ownLot.count == 1 && ownLot.charge == 23 && ownLot.enchantmentCharge == 7.5f;
                 }
             }
             if (client.state() == BTW::Online::Session::State::Failed)
@@ -226,6 +237,13 @@ namespace
                         send(book, packet->systemAddress);
 
                         sendSpellDefinition(*server, *packet);
+
+                        player.inventoryChanges.action = mwmp::InventoryChanges::ADD;
+                        player.inventoryChanges.items.push_back({ "gold_001", 150, -1, -1, "" });
+                        player.inventoryChanges.items.push_back({ "fixture_sword", 1, 23, 7.5f, "" });
+                        mwmp::PacketPlayerInventory inventory(server.get());
+                        inventory.setPlayer(&player);
+                        send(inventory, packet->systemAddress);
                     }
                     profileReceived = true;
                 }
@@ -320,7 +338,7 @@ namespace
 
             int protocol = -1;
             if (replied && commandReceived && chatReceived && profileRequested && profileUpdated && spellSelected
-                && spellDefinitionReceived && positionChanged && cellChanged
+                && spellDefinitionReceived && positionChanged && cellChanged && inventoryChanged
                 && client.global("btw_sk_protocol", protocol))
             {
                 check(compatible && protocol == 6, "Legacy script global was not received");
@@ -340,7 +358,7 @@ try
     runSession(0xffffffff);
     TimedLog::Delete();
         std::cout << "Legacy TES3MP peer checked plugin CRCs, received the character before OnPlayerConnect, "
-                     "and exchanged the login dialog, character profile, spellbook, movement, and BTW skill command.\n";
+                     "and exchanged login, spellbook, movement, inventory, and BTW skill packets.\n";
     return 0;
 }
 catch (const std::exception& error)

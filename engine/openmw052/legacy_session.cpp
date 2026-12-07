@@ -265,6 +265,28 @@ namespace BTW::Online
             events.emplace_back(std::move(update));
         }
 
+        void readInventory(RakNet::BitStream& stream, std::vector<ServerEvent>& events)
+        {
+            int change = 0;
+            std::uint32_t count = 0;
+            if (!stream.Read(change) || change < mwmp::InventoryChanges::SET || change > mwmp::InventoryChanges::REMOVE
+                || !stream.Read(count) || count > 32768 || count > stream.GetNumberOfUnreadBits() / 96)
+                return;
+            InventoryUpdate update;
+            update.change = static_cast<InventoryUpdate::Change>(change);
+            update.items.reserve(count);
+            for (std::uint32_t index = 0; index != count; ++index)
+            {
+                InventoryUpdate::Item item;
+                if (!readString(stream, item.id, true) || !stream.Read(item.count) || !stream.Read(item.charge)
+                    || !stream.Read(item.enchantmentCharge) || !readString(stream, item.soul, true))
+                    return;
+                if (item.count > 0 && !item.id.empty() && std::isfinite(item.enchantmentCharge))
+                    update.items.push_back(std::move(item));
+            }
+            events.emplace_back(std::move(update));
+        }
+
         void readSpellDefinitions(RakNet::BitStream& stream, std::vector<ServerEvent>& events)
         {
             unsigned short type = 0;
@@ -428,6 +450,10 @@ namespace BTW::Online
                 case ID_PLAYER_SPELLBOOK:
                     if (subject == peer->GetMyGUID())
                         readSpellbook(stream, events);
+                    break;
+                case ID_PLAYER_INVENTORY:
+                    if (subject == peer->GetMyGUID())
+                        readInventory(stream, events);
                     break;
                 case ID_RECORD_DYNAMIC:
                     readSpellDefinitions(stream, events);

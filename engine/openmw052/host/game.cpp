@@ -1,5 +1,6 @@
 #include "game.hpp"
 #include "core_module.hpp"
+#include "inventory_sync.hpp"
 #include "legacy_session.hpp"
 #include "player_sync.hpp"
 #include "skills_menu.hpp"
@@ -509,6 +510,8 @@ namespace BTW::Online::Game
                 playerSync->receive(*position);
             else if (const auto* cell = std::get_if<PlayerCell>(&event))
                 playerSync->receive(*cell);
+            else if (const auto* inventory = std::get_if<InventoryUpdate>(&event))
+                applyInventory(*inventory);
         }
         SkillMenu::frame();
         if (session->state() == Session::State::Failed)

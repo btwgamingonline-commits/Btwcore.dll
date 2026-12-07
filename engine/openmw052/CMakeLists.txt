@@ -55,6 +55,7 @@ include(CTest)
 if(BUILD_TESTING)
     add_executable(btw052_session_probe
         tests/session_probe.cpp
+        "${legacy_packets}/Player/PacketPlayerInventory.cpp"
         "${legacy_packets}/Player/PacketPlayerSpellbook.cpp"
         "${legacy_packets}/Worldstate/WorldstatePacket.cpp"
         "${legacy_packets}/Worldstate/PacketClientScriptGlobal.cpp")

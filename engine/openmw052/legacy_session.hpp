@@ -50,6 +50,23 @@ namespace BTW::Online
         std::vector<std::string> ids;
     };
 
+    struct InventoryUpdate
+    {
+        enum class Change { Set, Add, Remove };
+
+        struct Item
+        {
+            std::string id;
+            std::string soul;
+            int count = 0;
+            int charge = -1;
+            float enchantmentCharge = -1;
+        };
+
+        Change change = Change::Set;
+        std::vector<Item> items;
+    };
+
     struct SpellDefinition
     {
         struct Effect
@@ -120,7 +137,8 @@ namespace BTW::Online
         std::string note;
     };
 
-    using ServerEvent = std::variant<ChatMessage, Dialog, Character, Spellbook, SpellDefinition, PlayerPose, PlayerCell>;
+    using ServerEvent = std::variant<ChatMessage, Dialog, Character, Spellbook, SpellDefinition, PlayerPose, PlayerCell,
+        InventoryUpdate>;
 
     class Session
     {
