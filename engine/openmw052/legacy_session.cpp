@@ -1,0 +1,369 @@
+#include "legacy_session.hpp"
+
+#include <components/openmw-mp/Base/BaseSystem.hpp>
+#include <components/openmw-mp/NetworkMessages.hpp>
+#include <components/openmw-mp/Packets/PacketPreInit.hpp>
+#include <components/openmw-mp/Packets/Player/PacketChatMessage.hpp>
+#include <components/openmw-mp/Packets/Player/PacketGUIBoxes.hpp>
+#include <components/openmw-mp/Packets/Player/PacketLoaded.hpp>
+#include <components/openmw-mp/Packets/System/PacketSystemHandshake.hpp>
+#include <components/openmw-mp/Version.hpp>
+#include <extern/PicoSHA2/picosha2.h>
+
+#include <MessageIdentifiers.h>
+#include <RakPeerInterface.h>
+#include <RakString.h>
+
+#include <algorithm>
+#include <chrono>
+#include <map>
+#include <stdexcept>
+#include <utility>
+
+namespace BTW::Online
+{
+    namespace
+    {
+        using Clock = std::chrono::steady_clock;
+        constexpr auto handshakeTimeout = std::chrono::seconds(30);
+
+        void destroyPeer(RakNet::RakPeerInterface* peer)
+        {
+            peer->Shutdown(100);
+            RakNet::RakPeerInterface::DestroyInstance(peer);
+        }
+
+        bool bounded(std::string_view text, std::size_t limit)
+        {
+            return text.size() <= limit && text.find('\0') == std::string_view::npos;
+        }
+
+        bool hexadecimalRevision(std::string_view revision)
+        {
+            return (revision.size() == 40 || revision.size() == 10)
+                && std::all_of(revision.begin(), revision.end(),
+                    [](unsigned char ch) { return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'); });
+        }
+
+        bool readString(RakNet::BitStream& stream, std::string& target, bool compressed = false)
+        {
+            RakNet::RakString value;
+            if (!(compressed ? value.DeserializeCompressed(&stream) : stream.Read(value)))
+                return false;
+            target.assign(value.C_String(), value.GetLength());
+            return true;
+        }
+
+        std::string normalizedKey(std::string_view name)
+        {
+            std::string result(name);
+            for (char& ch : result)
+                if (ch >= 'A' && ch <= 'Z')
+                    ch += 'a' - 'A';
+            return result;
+        }
+    }
+
+    struct Session::Impl
+    {
+        explicit Impl(ConnectionSettings value)
+            : settings(std::move(value))
+            , peer(RakNet::RakPeerInterface::GetInstance(), destroyPeer)
+        {
+            if (settings.host.empty() || !bounded(settings.host, 253) || settings.port == 0
+                || !hexadecimalRevision(settings.serverRevision) || !bounded(settings.password, 256)
+                || !bounded(settings.characterName, 256) || settings.plugins.empty() || settings.plugins.size() > 1000)
+                throw std::invalid_argument("Invalid BTW TES3MP connection settings or content list");
+            for (const auto& plugin : settings.plugins)
+            {
+                if (plugin.name.empty() || !bounded(plugin.name, 256))
+                    throw std::invalid_argument("Invalid TES3MP plugin name");
+                checksums.emplace_back(plugin.name, mwmp::PacketPreInit::HashList{ plugin.crc });
+            }
+
+            // The profile is read from the paired server version file. The
+            // executable and its resources keep the OpenMW 0.52 version.
+            const std::string profile = std::string(TES3MP_VERSION) + std::to_string(TES3MP_PROTO_VERSION)
+                + settings.serverRevision;
+            RakNet::SocketDescriptor socket;
+            if (peer->Startup(1, &socket, 1) != RakNet::CRABNET_STARTED
+                || peer->Connect(settings.host.c_str(), settings.port, profile.data(), static_cast<int>(profile.size()),
+                    nullptr, 0, 3, 500, 0) != RakNet::CONNECTION_ATTEMPT_STARTED)
+                fail("Could not start the TES3MP connection");
+        }
+
+        void setState(State value)
+        {
+            state = value;
+            deadline = Clock::now() + handshakeTimeout;
+        }
+
+        void fail(std::string reason)
+        {
+            error = std::move(reason);
+            state = State::Failed;
+            globals.clear();
+            if (server != RakNet::UNASSIGNED_SYSTEM_ADDRESS)
+                peer->CloseConnection(server, true);
+        }
+
+        template <class Packet> bool send(Packet& packet)
+        {
+            RakNet::BitStream output;
+            packet.SetSendStream(&output);
+            return packet.Send(server) != 0;
+        }
+
+        void sendLoaded()
+        {
+            if (!worldIsReady || state != State::LoadingWorld)
+                return;
+            mwmp::BasePlayer player(peer->GetMyGUID());
+            mwmp::PacketLoaded packet(peer.get());
+            packet.setPlayer(&player);
+            if (send(packet))
+                setState(State::Connected);
+            else
+                fail("Could not send TES3MP world load confirmation");
+        }
+
+        void checkContent()
+        {
+            mwmp::PacketPreInit packet(peer.get());
+            packet.setGUID(RakNet::RakNetGUID{});
+            packet.setChecksums(&checksums);
+            if (send(packet))
+                setState(State::CheckingContent);
+            else
+                fail("Could not send TES3MP content checksums");
+        }
+
+        void handshake()
+        {
+            mwmp::BaseSystem info(peer->GetMyGUID());
+            info.playerName = settings.characterName;
+            info.serverPassword = settings.password.empty() ? TES3MP_DEFAULT_PASSW : std::move(settings.password);
+            mwmp::PacketSystemHandshake packet(peer.get());
+            packet.setSystem(&info);
+            if (!send(packet))
+            {
+                fail("Could not send TES3MP handshake");
+                return;
+            }
+            setState(State::LoadingWorld);
+            sendLoaded();
+        }
+
+        void readGlobals(RakNet::BitStream& stream)
+        {
+            std::uint32_t count = 0;
+            if (!stream.Read(count) || count > 8192)
+                return;
+            std::map<std::string, int, std::less<>> updates;
+            for (std::uint32_t i = 0; i != count; ++i)
+            {
+                std::string name;
+                unsigned char type = 0;
+                if (!readString(stream, name, true) || name.empty() || !bounded(name, 256) || !stream.Read(type))
+                    return;
+                if (type == mwmp::VARIABLE_TYPE::FLOAT)
+                {
+                    float value = 0;
+                    if (!stream.Read(value))
+                        return;
+                }
+                else
+                {
+                    int value = 0;
+                    if ((type != mwmp::VARIABLE_TYPE::SHORT && type != mwmp::VARIABLE_TYPE::LONG)
+                        || !stream.Read(value))
+                        return;
+                    updates.insert_or_assign(normalizedKey(name), value);
+                }
+            }
+            for (const auto& [name, value] : updates)
+                globals.insert_or_assign(name, value);
+        }
+
+        void readDialog(RakNet::BitStream& stream, std::vector<ServerEvent>& events)
+        {
+            Dialog dialog;
+            int type = 0;
+            if (!stream.Read(dialog.id) || !stream.Read(type) || type < 0 || type > 4
+                || !readString(stream, dialog.label) || !readString(stream, dialog.data, true))
+                return;
+            dialog.type = static_cast<Dialog::Type>(type);
+            if (dialog.type == Dialog::Type::CustomMessageBox && !readString(stream, dialog.buttons))
+                return;
+            if ((dialog.type == Dialog::Type::Input || dialog.type == Dialog::Type::Password)
+                && !readString(stream, dialog.note))
+                return;
+            events.emplace_back(std::move(dialog));
+        }
+
+        void receive(RakNet::Packet& packet, std::vector<ServerEvent>& events)
+        {
+            if (packet.length == 0)
+                return;
+            if (state == State::Connecting)
+            {
+                switch (packet.data[0])
+                {
+                    case ID_CONNECTION_REQUEST_ACCEPTED:
+                        server = packet.systemAddress;
+                        checkContent();
+                        return;
+                    case ID_INVALID_PASSWORD:
+                    case ID_INCOMPATIBLE_PROTOCOL_VERSION:
+                        fail("The server rejected the TES3MP protocol version");
+                        return;
+                    case ID_CONNECTION_BANNED:
+                        fail("The TES3MP server refused this connection");
+                        return;
+                    case ID_CONNECTION_ATTEMPT_FAILED:
+                        fail("The TES3MP server did not accept the connection");
+                        return;
+                    default:
+                        return;
+                }
+            }
+
+            if (state == State::Failed || packet.systemAddress != server)
+                return;
+            if (packet.data[0] == ID_DISCONNECTION_NOTIFICATION || packet.data[0] == ID_CONNECTION_LOST)
+            {
+                fail("Disconnected from the TES3MP server");
+                return;
+            }
+
+            RakNet::BitStream stream(packet.data, packet.length, false);
+            unsigned char id = 0;
+            RakNet::RakNetGUID subject;
+            if (!stream.Read(id) || !stream.Read(subject))
+                return;
+
+            if (id == ID_GAME_PREINIT && state == State::CheckingContent)
+            {
+                std::uint32_t count = 0;
+                if (!stream.Read(count) || count != 0 || stream.GetNumberOfUnreadBits() != 0)
+                    fail("The TES3MP server rejected the order or checksums of the content files");
+                else
+                    setState(State::Handshaking);
+                return;
+            }
+
+            if (id == ID_SYSTEM_HANDSHAKE && state == State::Handshaking
+                && subject == peer->GetMyGUID() && stream.GetNumberOfUnreadBits() == 0)
+            {
+                handshake();
+                return;
+            }
+
+            if (state != State::Connected)
+                return;
+
+            switch (id)
+            {
+                case ID_CHAT_MESSAGE:
+                {
+                    ChatMessage message;
+                    if (readString(stream, message.text))
+                        events.emplace_back(std::move(message));
+                    break;
+                }
+                case ID_GUI_MESSAGEBOX:
+                    if (subject == peer->GetMyGUID())
+                        readDialog(stream, events);
+                    break;
+                case ID_CLIENT_SCRIPT_GLOBAL:
+                    readGlobals(stream);
+                    break;
+            }
+        }
+
+        ConnectionSettings settings;
+        std::unique_ptr<RakNet::RakPeerInterface, decltype(&destroyPeer)> peer;
+        RakNet::SystemAddress server = RakNet::UNASSIGNED_SYSTEM_ADDRESS;
+        mwmp::PacketPreInit::PluginContainer checksums;
+        std::map<std::string, int, std::less<>> globals;
+        State state = State::Connecting;
+        std::string error;
+        Clock::time_point deadline = Clock::now() + handshakeTimeout;
+        bool worldIsReady = false;
+    };
+
+    Session::Session(ConnectionSettings settings)
+        : mImpl(std::make_unique<Impl>(std::move(settings)))
+    {
+    }
+
+    Session::~Session() = default;
+
+    Session::State Session::state() const { return mImpl->state; }
+    const std::string& Session::error() const { return mImpl->error; }
+
+    std::vector<ServerEvent> Session::poll()
+    {
+        std::vector<ServerEvent> events;
+        for (int i = 0; i != 512 && state() != State::Failed; ++i)
+        {
+            auto* incoming = mImpl->peer->Receive();
+            if (!incoming)
+                break;
+            const auto reclaim = [this](RakNet::Packet* packet) { mImpl->peer->DeallocatePacket(packet); };
+            const std::unique_ptr<RakNet::Packet, decltype(reclaim)> packet(incoming, reclaim);
+            mImpl->receive(*packet, events);
+        }
+        if (state() != State::Connected && state() != State::Failed && state() != State::LoadingWorld
+            && Clock::now() >= mImpl->deadline)
+            mImpl->fail("TES3MP connection negotiation timed out");
+        return events;
+    }
+
+    void Session::worldLoaded()
+    {
+        mImpl->worldIsReady = true;
+        mImpl->sendLoaded();
+    }
+
+    bool Session::sendChat(std::string_view text)
+    {
+        if (state() != State::Connected || text.empty() || !bounded(text, 64 * 1024))
+            return false;
+        mwmp::BasePlayer player(mImpl->peer->GetMyGUID());
+        player.chatMessage = text;
+        mwmp::PacketChatMessage packet(mImpl->peer.get());
+        packet.setPlayer(&player);
+        return mImpl->send(packet);
+    }
+
+    bool Session::answer(const Dialog& dialog, std::string_view value)
+    {
+        if (state() != State::Connected || !bounded(value, 64 * 1024))
+            return false;
+        mwmp::BasePlayer player(mImpl->peer->GetMyGUID());
+        auto& reply = player.guiMessageBox;
+        reply.id = dialog.id;
+        reply.type = static_cast<int>(dialog.type);
+        reply.data = value;
+        if (dialog.type == Dialog::Type::Password)
+        {
+            // Match the existing TES3MP PasswordDialog account format.
+            const auto first = picosha2::hash256_hex_string(reply.data);
+            reply.data = picosha2::hash256_hex_string(
+                first + picosha2::hash256_hex_string(picosha2::hash256_hex_string(first)));
+        }
+        mwmp::PacketGUIBoxes packet(mImpl->peer.get());
+        packet.setPlayer(&player);
+        return mImpl->send(packet);
+    }
+
+    bool Session::global(std::string_view name, int& value) const
+    {
+        const auto result = mImpl->globals.find(normalizedKey(name));
+        if (result == mImpl->globals.end())
+            return false;
+        value = result->second;
+        return true;
+    }
+}

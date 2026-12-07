@@ -1,5 +1,5 @@
 {
-  "patchSha256": "de5d03247032ef36f622881639e985640d401e63ce56bb54368e4ae4485a5236",
+  "patchSha256": "7ad85a8b4fffaf58c6ea52d18af565938dfde5e1e6d1f9ca572558908e2b2acf",
   "files": {
     "CMakeLists.txt": {
       "before": "90e1a8673a10da8f1ed5cd3d40b00a9f2d5e2372dc07ef956ea6f673fa8a23cc",
@@ -7,11 +7,11 @@
     },
     "apps/openmw/CMakeLists.txt": {
       "before": "df49966bf833cfadb2e1d9bd9c218e4403a451b7d2687d15c783cf617b2b58ac",
-      "after": "438277f3ddfc026f8a74efe3acc2de0a804f24b4810f7add69775ee5606bd590"
+      "after": "9a5cc1c4cd8492c07865b31339df15c34ba6ced5f293cce36c40de97b138ca47"
     },
     "apps/openmw/engine.cpp": {
       "before": "584dbb0c95ab61766052d6225e2426521cd48750492f8d6c8abe86aa44a807f1",
-      "after": "528433c241a7b225eddae8396be1932da46dd4f9b1453366fda52f6240884c7f"
+      "after": "f239cf635398993c8aad4f51b94113699c9d0ed75aec3d51fdbbecb4f716ebe1"
     },
     "apps/openmw/engine.hpp": {
       "before": "da91d835994e5b4fc69ff8f41a110d8cc5b517d82febde68b86582f1135b2cc0",
@@ -19,7 +19,7 @@
     },
     "apps/openmw/main.cpp": {
       "before": "e6cd75c69e9b4743de232d3b38d65ed4721e10339b40c4695ebc1cb0267a91b5",
-      "after": "c187593bd35dbe9144cc621abed8b00a93c268770010e891e75a63f9c3586d90"
+      "after": "74017160f6f192384e7e1503bbb07e6234efbdf47d9801d70f66368e14f6fcf3"
     },
     "apps/openmw/mwbase/luamanager.hpp": {
       "before": "a4766bee62c309bc7a2779759dc5c367ee2fccc762f7e24496be87603aeeeba3",
@@ -52,6 +52,10 @@
     "apps/openmw/mwinput/bindingsmanager.cpp": {
       "before": "3d76a964e779ceb7d47986230751b5236657ac82cea0a4b4f573f5dd0e924479",
       "after": "c7f5eefcc77e90c09889a9b269645234dc6d742f495070767b713ead5ec13e15"
+    },
+    "apps/openmw/mwinput/keyboardmanager.cpp": {
+      "before": "dab853e3ff3e54b617f9ae3063a658ae230e7d0055ae1a3e5a0d688c3f046e24",
+      "after": "05f173a49f8caeb241aede5ea704cafc95cb76d8f038e630807a6ff181ee0acb"
     },
     "apps/openmw/mwlua/luamanagerimp.cpp": {
       "before": "ae5f20025ea102aa434bf7dae65c7dd16737614808244ce9136b42e0246b3fc8",
@@ -227,7 +231,7 @@
     },
     "apps/openmw/options.cpp": {
       "before": "6ff8770552e92673ead13ce796895ab508189671012b62ee42cc66483a5eebb3",
-      "after": "49aa0ee5bcdcde31ea444e4303c0eda4306daffa964b988e912142598371cfee"
+      "after": "47b8fd2b438ad5648e9a46301608301e788d17d4c9f1cb7fe362b6ad123ebce6"
     },
     "cmake/BTWContainer.cmake": {
       "before": null,

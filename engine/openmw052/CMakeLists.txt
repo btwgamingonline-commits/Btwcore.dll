@@ -19,16 +19,23 @@ set(legacy_packets "${BTW_LEGACY_SOURCE}/components/openmw-mp/Packets")
 add_library(btw052_legacy_packets STATIC
     combat_wire.cpp
     legacy_packet_state.cpp
+    legacy_session.cpp
+    "${BTW_LEGACY_SOURCE}/components/openmw-mp/TimedLog.cpp"
     "${legacy_packets}/BasePacket.cpp"
+    "${legacy_packets}/PacketPreInit.cpp"
     "${legacy_packets}/Player/PlayerPacket.cpp"
+    "${legacy_packets}/Player/PacketChatMessage.cpp"
+    "${legacy_packets}/Player/PacketGUIBoxes.cpp"
     "${legacy_packets}/Player/PacketPlayerAttack.cpp"
     "${legacy_packets}/Player/PacketPlayerCast.cpp"
+    "${legacy_packets}/System/SystemPacket.cpp"
+    "${legacy_packets}/System/PacketSystemHandshake.cpp"
 )
 target_compile_features(btw052_legacy_packets PUBLIC cxx_std_20)
 target_include_directories(btw052_legacy_packets PRIVATE "${BTW_LEGACY_SOURCE}" "${BTW_CRABNET_HEADERS}" "${BTW_OSG_HEADERS}")
 # ESM 0.47 types live only in these translation units. OpenMW 0.52 has
 # different record classes with several of the same original symbol names.
-target_compile_definitions(btw052_legacy_packets PRIVATE ESM=BTWLegacyESM)
+target_compile_definitions(btw052_legacy_packets PRIVATE ESM=BTWLegacyESM BTW_TES3MP_PROFILE)
 target_link_libraries(btw052_legacy_packets PUBLIC "${BTW_CRABNET_LIBRARY}" Threads::Threads)
 if(WIN32)
     target_link_libraries(btw052_legacy_packets PUBLIC ws2_32)
@@ -42,6 +49,17 @@ target_link_libraries(btw052_combat_wire PUBLIC btw052_legacy_packets)
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(btw052_session_probe
+        tests/session_probe.cpp
+        "${legacy_packets}/Worldstate/WorldstatePacket.cpp"
+        "${legacy_packets}/Worldstate/PacketClientScriptGlobal.cpp")
+    target_compile_features(btw052_session_probe PRIVATE cxx_std_20)
+    target_include_directories(btw052_session_probe PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}" "${BTW_LEGACY_SOURCE}" "${BTW_CRABNET_HEADERS}" "${BTW_OSG_HEADERS}")
+    target_compile_definitions(btw052_session_probe PRIVATE ESM=BTWLegacyESM BTW_TES3MP_PROFILE)
+    target_link_libraries(btw052_session_probe PRIVATE btw052_legacy_packets)
+    add_test(NAME btw052_session_probe COMMAND btw052_session_probe)
+
     add_library(btw052_legacy_reader_probe STATIC tests/legacy_reader_probe.cpp)
     target_compile_features(btw052_legacy_reader_probe PRIVATE cxx_std_20)
     target_include_directories(btw052_legacy_reader_probe PRIVATE

@@ -1,0 +1,204 @@
+#include "legacy_session.hpp"
+
+#include <components/openmw-mp/Base/BaseSystem.hpp>
+#include <components/openmw-mp/Packets/PacketPreInit.hpp>
+#include <components/openmw-mp/Packets/Player/PacketChatMessage.hpp>
+#include <components/openmw-mp/Packets/Player/PacketGUIBoxes.hpp>
+#include <components/openmw-mp/Packets/System/PacketSystemHandshake.hpp>
+#include <components/openmw-mp/Packets/Worldstate/PacketClientScriptGlobal.hpp>
+#include <components/openmw-mp/TimedLog.hpp>
+
+#include <MessageIdentifiers.h>
+#include <RakPeerInterface.h>
+
+#include <chrono>
+#include <iostream>
+#include <memory>
+#include <stdexcept>
+#include <thread>
+
+using namespace std::chrono_literals;
+
+namespace
+{
+    void check(bool result, const char* message)
+    {
+        if (!result)
+            throw std::runtime_error(message);
+    }
+
+    void destroy(RakNet::RakPeerInterface* peer)
+    {
+        peer->Shutdown(100);
+        RakNet::RakPeerInterface::DestroyInstance(peer);
+    }
+
+    template <class Packet> void send(Packet& packet, const RakNet::SystemAddress& address)
+    {
+        RakNet::BitStream stream;
+        packet.SetSendStream(&stream);
+        check(packet.Send(address) != 0, "Test server could not send a packet");
+    }
+
+    void runSession(std::uint32_t expectedChecksum)
+    {
+        constexpr std::string_view revision = "17ce8e9f7e03a5f8cbd94f21a947f800627a015d";
+        const std::string profile = "1.0.010" + std::string(revision);
+        std::unique_ptr<RakNet::RakPeerInterface, decltype(&destroy)> server(
+            RakNet::RakPeerInterface::GetInstance(), destroy);
+        RakNet::SocketDescriptor socket(0, "127.0.0.1");
+        server->SetIncomingPassword(profile.data(), static_cast<int>(profile.size()));
+        check(server->Startup(1, &socket, 1) == RakNet::CRABNET_STARTED, "Could not start the test TES3MP peer");
+        server->SetMaximumIncomingConnections(1);
+
+        BTW::Online::Session client({ "127.0.0.1", server->GetInternalID().GetPort(), std::string(revision),
+            "fixture-password", "Fixture", { { "Morrowind.esm", 0x7d8f6112 }, { "BTW.esp", 0xa39e4a77 } } });
+        const auto deadline = std::chrono::steady_clock::now() + 8s;
+        bool handshake = false;
+        bool loaded = false;
+        bool replied = false;
+        bool commandReceived = false;
+        bool chatReceived = false;
+        const bool compatible = expectedChecksum == 0x7d8f6112;
+        client.worldLoaded();
+
+        while (std::chrono::steady_clock::now() < deadline)
+        {
+            for (const auto& event : client.poll())
+            {
+                if (const auto* dialog = std::get_if<BTW::Online::Dialog>(&event))
+                {
+                    check(loaded && dialog->id == 730
+                            && dialog->type == BTW::Online::Dialog::Type::Password && dialog->note == "Account",
+                        "Legacy server dialog did not reach the 0.52 controller");
+                    check(client.answer(*dialog, "fixture-response"), "Could not answer the login dialog");
+                    check(client.sendChat("/btwskills sync 1 0 0"), "Could not send the existing skill command");
+                }
+                else if (const auto* chat = std::get_if<BTW::Online::ChatMessage>(&event))
+                    chatReceived = chat->text == "Fixture chat";
+            }
+            if (client.state() == BTW::Online::Session::State::Failed)
+            {
+                check(!compatible && !handshake && !loaded
+                        && client.error().find("checksums") != std::string::npos,
+                    "Unexpected fixture disconnect");
+                return;
+            }
+
+            while (auto* incoming = server->Receive())
+            {
+                const auto dispose = [&server](RakNet::Packet* packet) { server->DeallocatePacket(packet); };
+                const std::unique_ptr<RakNet::Packet, decltype(dispose)> packet(incoming, dispose);
+                RakNet::BitStream stream(packet->data, packet->length, false);
+                unsigned char id = 0;
+                RakNet::RakNetGUID subject;
+                if (!stream.Read(id) || id < ID_USER_PACKET_ENUM || !stream.Read(subject))
+                    continue;
+
+                if (id == ID_GAME_PREINIT)
+                {
+                    mwmp::PacketPreInit::PluginContainer entries;
+                    mwmp::PacketPreInit preInit(server.get());
+                    preInit.setChecksums(&entries);
+                    preInit.Packet(&stream, false);
+                    check(preInit.isPacketValid() && entries.size() == 2, "Legacy reader rejected the plugin list");
+                    check(entries[0].first == "Morrowind.esm" && entries[0].second.size() == 1
+                            && entries[1].first == "BTW.esp" && entries[1].second == mwmp::PacketPreInit::HashList{ 0xa39e4a77 },
+                        "The client changed plugin order or CRC");
+                    const bool allow = entries[0].second.front() == expectedChecksum;
+                    if (allow)
+                        entries.clear();
+                    else
+                        entries[0].second.front() = expectedChecksum;
+                    send(preInit, packet->systemAddress);
+
+                    if (allow)
+                    {
+                        RakNet::BitStream requestStream;
+                        mwmp::PacketSystemHandshake request(server.get());
+                        request.SetSendStream(&requestStream);
+                        check(request.RequestData(packet->guid) != 0, "Could not ask for TES3MP credentials");
+                    }
+                }
+                else if (id == ID_SYSTEM_HANDSHAKE)
+                {
+                    mwmp::BaseSystem info(subject);
+                    mwmp::PacketSystemHandshake request(server.get());
+                    request.setSystem(&info);
+                    request.Packet(&stream, false);
+                    check(request.isPacketValid() && info.playerName == "Fixture"
+                            && info.serverPassword == "fixture-password",
+                        "Legacy reader did not receive the character name and configured server password");
+                    handshake = true;
+                }
+                else if (id == ID_LOADED)
+                {
+                    check(handshake && !loaded, "The client announced loading before the server handshake");
+                    loaded = true;
+                    mwmp::BasePlayer player(subject);
+                    player.guiMessageBox = { 730, mwmp::BasePlayer::GUIMessageBox::PasswordDialog,
+                        "Enter password", "Account", "", "" };
+                    mwmp::PacketGUIBoxes dialog(server.get());
+                    dialog.setPlayer(&player);
+                    send(dialog, packet->systemAddress);
+
+                    mwmp::BaseWorldstate state;
+                    state.guid = subject;
+                    state.clientGlobals.push_back({ "BTW_SK_PROTOCOL", 0, mwmp::VARIABLE_TYPE::LONG, 6, 0, "" });
+                    mwmp::PacketClientScriptGlobal globals(server.get());
+                    globals.setWorldstate(&state);
+                    send(globals, packet->systemAddress);
+
+                    player.chatMessage = "Fixture chat";
+                    mwmp::PacketChatMessage chat(server.get());
+                    chat.setPlayer(&player);
+                    send(chat, packet->systemAddress);
+                }
+                else if (id == ID_GUI_MESSAGEBOX)
+                {
+                    mwmp::BasePlayer player(subject);
+                    mwmp::PacketGUIBoxes reply(server.get());
+                    reply.setPlayer(&player);
+                    reply.Packet(&stream, false);
+                    replied = player.guiMessageBox.id == 730 && player.guiMessageBox.data
+                        == "d05fa52641f7a0bd105a29c02c8437f6c1cf9c157abf9430b02249e670ca0a46";
+                }
+                else if (id == ID_CHAT_MESSAGE)
+                {
+                    mwmp::BasePlayer player(subject);
+                    mwmp::PacketChatMessage command(server.get());
+                    command.setPlayer(&player);
+                    command.Packet(&stream, false);
+                    commandReceived = player.chatMessage == "/btwskills sync 1 0 0";
+                }
+            }
+
+            int protocol = -1;
+            if (replied && commandReceived && chatReceived && client.global("btw_sk_protocol", protocol))
+            {
+                check(compatible && protocol == 6, "Legacy script global was not received");
+                return;
+            }
+            std::this_thread::sleep_for(2ms);
+        }
+        throw std::runtime_error("TES3MP connection fixture timed out");
+    }
+}
+
+int main()
+try
+{
+    TimedLog::Create(TimedLog::LOG_ERROR);
+    runSession(0x7d8f6112);
+    runSession(0xffffffff);
+    TimedLog::Delete();
+    std::cout << "Legacy TES3MP peer accepted the correct CRCs, exchanged the login dialog and BTW command, "
+                 "and rejected the wrong CRC before login.\n";
+    return 0;
+}
+catch (const std::exception& error)
+{
+    TimedLog::Delete();
+    std::cerr << error.what() << '\n';
+    return 1;
+}

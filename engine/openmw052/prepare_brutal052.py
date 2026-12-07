@@ -57,6 +57,7 @@ def prepare(root):
     git(root, "config", "user.name", "BTW source preparation")
     git(root, "config", "user.email", "btw-source@localhost")
     git(root, "config", "core.autocrlf", "false")
+    git(root, "config", "core.longpaths", "true")
     fetch(root, OPENMW_URL, OPENMW_051, "openmw-051")
     fetch(root, OPENMW_URL, OPENMW_052, "openmw-052")
     fetch(root, BRUTAL_URL, BRUTAL_044, "brutal-044")

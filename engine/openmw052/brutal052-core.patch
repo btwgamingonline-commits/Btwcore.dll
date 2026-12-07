@@ -254,7 +254,7 @@
              INSTALL(FILES "${OpenMW_SOURCE_DIR}/files/opencs/openmw-cs.png" DESTINATION "${ICONDIR}" COMPONENT "opencs")
 --- a/apps/openmw/CMakeLists.txt
 +++ b/apps/openmw/CMakeLists.txt
-@@ -275,4 +275,8 @@
+@@ -275,4 +275,12 @@
      install(TARGETS openmw ${runtime_dependency_arguments})
  endif()
  
@@ -263,13 +263,21 @@
 +endif()
 +
  set_target_properties(openmw PROPERTIES OUTPUT_NAME brutalmorrowind)
++set(BTW052_ONLINE_ROOT "" CACHE PATH "Directory containing the BTW OpenMW 0.52 online source")
++if(BTW052_ONLINE_ROOT)
++    include("${BTW052_ONLINE_ROOT}/host/openmw_target.cmake")
++endif()
 --- a/apps/openmw/engine.cpp
 +++ b/apps/openmw/engine.cpp
-@@ -1,13 +1,8 @@
+@@ -1,13 +1,11 @@
  #include <components/sdlutil/windowcoordinates.hpp>
  #include "engine.hpp"
- 
+-
 -<<<<<<< HEAD
++#ifdef BTW052_ONLINE
++#include <game.hpp>
++#endif
++
  #include <algorithm>
  #include <atomic>
 -||||||| f4bec41
@@ -279,7 +287,7 @@
  #include <cerrno>
  #include <chrono>
  #include <fstream>
-@@ -501,17 +496,9 @@
+@@ -501,17 +499,9 @@
  
          // update input
          {
@@ -297,6 +305,42 @@
          }
  
          // When the window is minimized, pause the game. Currently this *has* to be here to work around a MyGUI bug.
+@@ -714,6 +704,9 @@
+ 
+ OMW::Engine::~Engine()
+ {
++#ifdef BTW052_ONLINE
++    BTW::Online::Game::shutdown();
++#endif
+     if (mScreenCaptureOperation != nullptr)
+     {
+         mScreenCaptureOperation->stop();
+@@ -1323,6 +1316,15 @@
+         Resource::collectStatistics(*mViewer);
+ 
+     // Start the game
++#ifdef BTW052_ONLINE
++    if (BTW::Online::Game::enabled())
++    {
++        BTW::Online::Game::start(mFileCollections, mResDir, mContentFiles);
++        mStateManager->newGame(true);
++        BTW::Online::Game::worldLoaded();
++    }
++    else
++#endif
+     if (!mSaveGameFile.empty())
+     {
+         mStateManager->loadGame(mSaveGameFile);
+@@ -1365,6 +1367,9 @@
+         mViewer->advance(timeManager.getRenderingSimulationTime());
+ 
+         const unsigned frameNumber = mViewer->getFrameStamp()->getFrameNumber();
++#ifdef BTW052_ONLINE
++        BTW::Online::Game::frame();
++#endif
+ 
+         if (!frame(frameNumber, static_cast<float>(dt)))
+         {
 --- a/apps/openmw/engine.hpp
 +++ b/apps/openmw/engine.hpp
 @@ -2,12 +2,8 @@
@@ -324,7 +368,17 @@
  #include <components/files/conversion.hpp>
  #include <components/misc/osgpluginchecker.hpp>
  #include <components/misc/darkmessiahdata.hpp>
-@@ -107,6 +110,18 @@
+@@ -13,6 +16,9 @@
+ 
+ #include "engine.hpp"
+ #include "options.hpp"
++#ifdef BTW052_ONLINE
++#include <game.hpp>
++#endif
+ 
+ #include <boost/program_options/variables_map.hpp>
+ 
+@@ -107,12 +113,29 @@
          dataDirs.push_back(std::move(local));
  
      cfgMgr.filterOutNonExistingPaths(dataDirs);
@@ -343,6 +397,17 @@
  
      engine.setResourceDir(variables["resources"]
                                .as<Files::MaybeQuotedPath>()
+                               .u8string()); // This call to u8string is redundant, but required to build on MSVC 14.26
+                                             // due to implementation bugs.
+     engine.setDataDirs(dataDirs);
++#ifdef BTW052_ONLINE
++    BTW::Online::Game::configure(variables["connect"].as<std::string>(), variables["password"].as<std::string>(),
++        variables["btw-name"].as<std::string>(), variables["btw-protocol-version-file"].as<Files::MaybeQuotedPath>(),
++        cfgMgr.getLocalPath());
++#endif
+ 
+     // fallback archives
+     StringsVector archives = variables["fallback-archive"].as<StringsVector>();
 --- a/apps/openmw/mwbase/luamanager.hpp
 +++ b/apps/openmw/mwbase/luamanager.hpp
 @@ -52,6 +52,11 @@
@@ -721,6 +786,28 @@
                      || (MWMechanics::brutalDmFirstPerson()
                          && (MWMechanics::brutalStaffWeapon(type)
                              || (MWMechanics::brutalPairedWeapon(type)
+--- a/apps/openmw/mwinput/keyboardmanager.cpp
++++ b/apps/openmw/mwinput/keyboardmanager.cpp
+@@ -1,4 +1,7 @@
+ #include "keyboardmanager.hpp"
++#ifdef BTW052_ONLINE
++#include <game.hpp>
++#endif
+ 
+ #include <cctype>
+ 
+@@ -31,6 +34,11 @@
+ 
+     void KeyboardManager::keyPressed(const SDL_KeyboardEvent& arg)
+     {
++#ifdef BTW052_ONLINE
++        if (!arg.repeat && arg.keysym.scancode == SDL_SCANCODE_Y && (arg.keysym.mod & (KMOD_CTRL | KMOD_ALT)) == 0
++            && !mBindingsManager->isDetectingBindingState() && BTW::Online::Game::chatPressed())
++            return;
++#endif
+         // HACK: to make default keybinding for the console work without printing an extra "^" upon closing
+         // This assumes that SDL_TextInput events always come *after* the key event
+         // (which is somewhat reasonable, and hopefully true for all SDL platforms)
 --- a/apps/openmw/mwlua/luamanagerimp.cpp
 +++ b/apps/openmw/mwlua/luamanagerimp.cpp
 @@ -5,14 +5,10 @@
@@ -5158,10 +5245,18 @@
  
 --- a/apps/openmw/options.cpp
 +++ b/apps/openmw/options.cpp
-@@ -20,6 +20,10 @@
+@@ -20,6 +20,18 @@
          auto addOption = desc.add_options();
          addOption("help", "print help message");
          addOption("version", "print version information and quit");
++#ifdef BTW052_ONLINE
++        addOption("connect", bpo::value<std::string>()->default_value(""), "connect to a TES3MP server at HOST:PORT");
++        addOption("password", bpo::value<std::string>()->default_value(""), "optional TES3MP server password");
++        addOption("btw-name", bpo::value<std::string>()->default_value(""), "TES3MP character name");
++        addOption("btw-protocol-version-file",
++            bpo::value<Files::MaybeQuotedPath>()->default_value(Files::MaybeQuotedPath(), ""),
++            "version file from the paired TES3MP server installation");
++#endif
 +#ifdef OPENMW_BTW_CONTAINER
 +        addOption("btw-content-container", bpo::value<std::string>(), "mount a verified BTW.btw container read-only");
 +        addOption("btw-content-launcher", bpo::value<std::string>(), "path to the prepared BTW.exe paired with the container");
