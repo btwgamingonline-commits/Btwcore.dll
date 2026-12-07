@@ -29,6 +29,7 @@ add_library(btw052_legacy_packets STATIC
     "${legacy_packets}/Player/PacketPlayerBaseInfo.cpp"
     "${legacy_packets}/Player/PacketPlayerAttack.cpp"
     "${legacy_packets}/Player/PacketPlayerCast.cpp"
+    "${legacy_packets}/Player/PacketPlayerMiscellaneous.cpp"
     "${legacy_packets}/System/SystemPacket.cpp"
     "${legacy_packets}/System/PacketSystemHandshake.cpp"
 )
@@ -52,6 +53,7 @@ include(CTest)
 if(BUILD_TESTING)
     add_executable(btw052_session_probe
         tests/session_probe.cpp
+        "${legacy_packets}/Player/PacketPlayerSpellbook.cpp"
         "${legacy_packets}/Worldstate/WorldstatePacket.cpp"
         "${legacy_packets}/Worldstate/PacketClientScriptGlobal.cpp")
     target_compile_features(btw052_session_probe PRIVATE cxx_std_20)

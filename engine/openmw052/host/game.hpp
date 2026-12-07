@@ -7,17 +7,19 @@
 namespace Files
 {
     class Collections;
+    class ConfigurationManager;
 }
 
 namespace BTW::Online::Game
 {
     void configure(std::string endpoint, std::string password, std::string name,
-        std::filesystem::path protocolVersion, std::filesystem::path gameDirectory);
+        std::filesystem::path protocolVersion, const Files::ConfigurationManager& paths);
     bool enabled();
     void start(const Files::Collections& files, const std::filesystem::path& resources,
         const std::vector<std::string>& content);
     void worldLoaded();
     void frame();
     bool chatPressed();
+    bool skillsPressed(bool forge);
     void shutdown();
 }

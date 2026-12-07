@@ -5,6 +5,8 @@
 #include <components/openmw-mp/Packets/Player/PacketChatMessage.hpp>
 #include <components/openmw-mp/Packets/Player/PacketGUIBoxes.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerBaseInfo.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerMiscellaneous.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerSpellbook.hpp>
 #include <components/openmw-mp/Packets/System/PacketSystemHandshake.hpp>
 #include <components/openmw-mp/Packets/Worldstate/PacketClientScriptGlobal.hpp>
 #include <components/openmw-mp/TimedLog.hpp>
@@ -63,6 +65,8 @@ namespace
         bool replied = false;
         bool commandReceived = false;
         bool chatReceived = false;
+        bool spellbookReceived = false;
+        bool spellSelected = false;
         const bool compatible = expectedChecksum == 0x7d8f6112;
         client.worldLoaded({ "Fixture", "", "Dark Elf", "b_n_dark elf_m_hair_01", "b_n_dark elf_m_head_01",
             "The Mage", 0 });
@@ -84,6 +88,13 @@ namespace
                 else if (const auto* character = std::get_if<BTW::Online::Character>(&event))
                     profileUpdated = character->name == "Fixture" && character->race == "Breton"
                         && character->birthsign == "The Lady" && character->flags == 1;
+                else if (const auto* book = std::get_if<BTW::Online::Spellbook>(&event))
+                {
+                    spellbookReceived = book->change == BTW::Online::Spellbook::Change::Add
+                        && book->ids == std::vector<std::string>{ "btw_fixture_spell" };
+                    check(spellbookReceived && client.selectSpell(book->ids.front()),
+                        "Could not reply to the original spellbook packet");
+                }
             }
             if (client.state() == BTW::Online::Session::State::Failed)
             {
@@ -154,6 +165,12 @@ namespace
                         player.npc.mFlags = 1;
                         player.birthsign = "The Lady";
                         send(info, packet->systemAddress);
+
+                        player.spellbookChanges.action = mwmp::SpellbookChanges::ADD;
+                        player.spellbookChanges.spells.emplace_back().mId = "btw_fixture_spell";
+                        mwmp::PacketPlayerSpellbook book(server.get());
+                        book.setPlayer(&player);
+                        send(book, packet->systemAddress);
                     }
                     profileReceived = true;
                 }
@@ -201,10 +218,19 @@ namespace
                     command.Packet(&stream, false);
                     commandReceived = player.chatMessage == "/btwskills sync 1 0 0";
                 }
+                else if (id == ID_PLAYER_MISCELLANEOUS)
+                {
+                    mwmp::BasePlayer player(subject);
+                    mwmp::PacketPlayerMiscellaneous selection(server.get());
+                    selection.setPlayer(&player);
+                    selection.Packet(&stream, false);
+                    spellSelected = player.miscellaneousChangeType == mwmp::MISCELLANEOUS_CHANGE_TYPE::SELECTED_SPELL
+                        && player.selectedSpellId == "btw_fixture_spell";
+                }
             }
 
             int protocol = -1;
-            if (replied && commandReceived && chatReceived && profileRequested && profileUpdated
+            if (replied && commandReceived && chatReceived && profileRequested && profileUpdated && spellSelected
                 && client.global("btw_sk_protocol", protocol))
             {
                 check(compatible && protocol == 6, "Legacy script global was not received");
@@ -224,7 +250,7 @@ try
     runSession(0xffffffff);
     TimedLog::Delete();
         std::cout << "Legacy TES3MP peer checked plugin CRCs, received the character before OnPlayerConnect, "
-                     "and exchanged the login dialog, character profile, and BTW skill command.\n";
+                     "and exchanged the login dialog, character profile, spellbook, and BTW skill command.\n";
     return 0;
 }
 catch (const std::exception& error)

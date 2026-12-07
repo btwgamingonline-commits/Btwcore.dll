@@ -12,6 +12,32 @@ permissions:
   contents: read
 
 jobs:
+  core-interface:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Build BTWCore from the branch source
+        shell: pwsh
+        run: |
+          python -m pip install ziglang==0.13.0 pefile==2024.8.26
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/build_zig.py
+      - name: Exercise the native Win64 DLL interfaces
+        shell: pwsh
+        run: |
+          $probe = "$env:RUNNER_TEMP/core_abi_win64.exe"
+          cl /nologo /std:c11 /utf-8 /I source "/Fe:$probe" engine/openmw052/tests/core_abi_win64.c
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $probe "$env:GITHUB_WORKSPACE/client/BTWCore.dll"
   win64:
     runs-on: windows-2022
     timeout-minutes: 75

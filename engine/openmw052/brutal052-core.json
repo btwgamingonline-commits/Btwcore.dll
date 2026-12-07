@@ -1,5 +1,5 @@
 {
-  "patchSha256": "7ad85a8b4fffaf58c6ea52d18af565938dfde5e1e6d1f9ca572558908e2b2acf",
+  "patchSha256": "7a73539804a1d131e4121f46cdda3f73b5e50495b75e9a059a437fbb70d7229c",
   "files": {
     "CMakeLists.txt": {
       "before": "90e1a8673a10da8f1ed5cd3d40b00a9f2d5e2372dc07ef956ea6f673fa8a23cc",
@@ -19,7 +19,7 @@
     },
     "apps/openmw/main.cpp": {
       "before": "e6cd75c69e9b4743de232d3b38d65ed4721e10339b40c4695ebc1cb0267a91b5",
-      "after": "74017160f6f192384e7e1503bbb07e6234efbdf47d9801d70f66368e14f6fcf3"
+      "after": "35e2c6a56b0b0f8e7f7be19c72a2ad54519ed59a95e3a1d81df2fda7bebcc58f"
     },
     "apps/openmw/mwbase/luamanager.hpp": {
       "before": "a4766bee62c309bc7a2779759dc5c367ee2fccc762f7e24496be87603aeeeba3",
@@ -49,13 +49,17 @@
       "before": "2ec1729c1e375bd1d464428d29f97cbcfe0408db35a907decc2e366b74ca161f",
       "after": "9fd9c6884c4fce4609615e72659002cc0b0347a346544b80849a95cd2c754873"
     },
+    "apps/openmw/mwgui/mode.hpp": {
+      "before": "efce4c98a0f6bac690b1d85a1e685f6c506b78266572315e1c1bcf324df440d9",
+      "after": "18c99e7b5876a1c8a06d29d5885f36572043fa8cce14ea9a131c73fa75738177"
+    },
     "apps/openmw/mwinput/bindingsmanager.cpp": {
       "before": "3d76a964e779ceb7d47986230751b5236657ac82cea0a4b4f573f5dd0e924479",
       "after": "c7f5eefcc77e90c09889a9b269645234dc6d742f495070767b713ead5ec13e15"
     },
     "apps/openmw/mwinput/keyboardmanager.cpp": {
       "before": "dab853e3ff3e54b617f9ae3063a658ae230e7d0055ae1a3e5a0d688c3f046e24",
-      "after": "05f173a49f8caeb241aede5ea704cafc95cb76d8f038e630807a6ff181ee0acb"
+      "after": "2e692fc479877687960098d91b00958d179f3805108147b93f5f8513c8c8d94d"
     },
     "apps/openmw/mwlua/luamanagerimp.cpp": {
       "before": "ae5f20025ea102aa434bf7dae65c7dd16737614808244ce9136b42e0246b3fc8",

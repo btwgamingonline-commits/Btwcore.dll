@@ -1,5 +1,7 @@
 #pragma once
 
+#include <skills/btwcore142.h>
+
 #include <filesystem>
 #include <string>
 
@@ -24,6 +26,8 @@ namespace BTW::Online
         void detach();
         void frame();
         bool skillsAvailable();
-        bool syncSkills(int nonce);
+    bool skillSnapshot(Btw142State& snapshot);
+    bool skillNode(int classId, int nodeId, Btw142Node& node);
+    bool requestSkill(int action, int nonce, int classId, int nodeId);
     }
 }

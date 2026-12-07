@@ -42,6 +42,13 @@ namespace BTW::Online
         bool resetStats = false;
     };
 
+    struct Spellbook
+    {
+        enum class Change { Set, Add, Remove };
+        Change change = Change::Set;
+        std::vector<std::string> ids;
+    };
+
     struct Dialog
     {
         enum class Type
@@ -61,7 +68,7 @@ namespace BTW::Online
         std::string note;
     };
 
-    using ServerEvent = std::variant<ChatMessage, Dialog, Character>;
+    using ServerEvent = std::variant<ChatMessage, Dialog, Character, Spellbook>;
 
     class Session
     {
@@ -89,6 +96,7 @@ namespace BTW::Online
 
         bool sendChat(std::string_view text);
         bool answer(const Dialog& dialog, std::string_view value);
+        bool selectSpell(std::string_view id);
         bool global(std::string_view name, int& value) const;
 
     private:

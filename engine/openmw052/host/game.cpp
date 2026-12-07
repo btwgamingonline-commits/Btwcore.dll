@@ -1,6 +1,7 @@
 #include "game.hpp"
 #include "core_module.hpp"
 #include "legacy_session.hpp"
+#include "skills_menu.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
@@ -8,13 +9,19 @@
 #include <apps/openmw/mwbase/world.hpp>
 #include <apps/openmw/mwgui/inventorywindow.hpp>
 #include <apps/openmw/mwgui/textinput.hpp>
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
+#include <apps/openmw/mwmechanics/spells.hpp>
+#include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm3/loadrace.hpp>
+#include <components/esm3/loadspel.hpp>
 #include <components/files/collections.hpp>
+#include <components/files/configurationmanager.hpp>
 #include <components/files/openfile.hpp>
+#include <components/settings/parser.hpp>
 
 #include <MyGUI_EditBox.h>
 #include <MyGUI_Gui.h>
@@ -30,6 +37,7 @@
 #include <optional>
 #include <sstream>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 
 namespace BTW::Online::Game
@@ -48,7 +56,6 @@ namespace BTW::Online::Game
         std::deque<Dialog> dialogs;
         std::optional<Dialog> currentDialog;
         bool failureReported = false;
-        int previousSkillsRevision = -1;
 
         MWBase::WindowManager& windowManager()
         {
@@ -69,6 +76,18 @@ namespace BTW::Online::Game
 
             bool pending() const { return !mSubmitted; }
             const std::string& value() const { return mValue; }
+
+            void onOpen() override
+            {
+                windowManager().pushGuiMode(MWGui::GM_BtwDialog);
+                MWGui::TextInputDialog::onOpen();
+            }
+
+            void onClose() override
+            {
+                MWGui::TextInputDialog::onClose();
+                windowManager().removeGuiMode(MWGui::GM_BtwDialog);
+            }
 
             bool exit() override
             {
@@ -115,6 +134,7 @@ namespace BTW::Online::Game
             settings.characterName = std::move(name);
             session = std::make_unique<Session>(std::move(settings));
             Core::attach(config->gameDirectory, *session);
+            SkillMenu::initialize(*session, config->gameDirectory);
             session->worldLoaded(std::move(character));
         }
 
@@ -146,6 +166,31 @@ namespace BTW::Online::Game
                 world.reattachPlayerCamera();
             }
             windowManager().getInventoryWindow()->rebuildAvatar();
+        }
+
+        void updateSpellbook(const Spellbook& update)
+        {
+            auto& world = *MWBase::Environment::get().getWorld();
+            const auto actor = world.getPlayerPtr();
+            auto& book = actor.getClass().getCreatureStats(actor).getSpells();
+            if (update.change == Spellbook::Change::Set)
+            {
+                std::vector<ESM::RefId> regular;
+                for (const auto* spell : book)
+                    if (spell->mData.mType == ESM::Spell::ST_Spell)
+                        regular.push_back(spell->mId);
+                for (const auto& id : regular)
+                    book.remove(id);
+            }
+            for (const auto& name : update.ids)
+            {
+                const auto id = ESM::RefId::stringRefId(name);
+                if (update.change == Spellbook::Change::Remove)
+                    book.remove(id);
+                else if (const auto* spell = world.getStore().get<ESM::Spell>().search(id))
+                    book.add(spell);
+            }
+            windowManager().updateSpellWindow();
         }
 
         void drawClock()
@@ -190,6 +235,26 @@ namespace BTW::Online::Game
             if (!result.empty() && result.back() == '\r')
                 result.pop_back();
             return result;
+        }
+
+        void readConnectionFile(const std::filesystem::path& path, std::string& endpoint, std::string& password)
+        {
+            if (!std::filesystem::is_regular_file(path))
+                return;
+            Settings::CategorySettingValueMap values;
+            Settings::SettingsFileParser parser;
+            parser.loadSettingsFile(path, values);
+            const auto host = values.find({ "General", "destinationAddress" });
+            const auto port = values.find({ "General", "port" });
+            if (host != values.end() && port != values.end() && !host->second.empty() && !port->second.empty())
+            {
+                auto address = host->second + ':' + port->second;
+                if (endpoint != address)
+                    password.clear();
+                endpoint = std::move(address);
+            }
+            if (const auto found = values.find({ "General", "password" }); found != values.end())
+                password = found->second;
         }
 
         std::vector<std::string> split(const std::string& text, char delimiter)
@@ -254,8 +319,20 @@ namespace BTW::Online::Game
     }
 
     void configure(std::string endpoint, std::string password, std::string name,
-        std::filesystem::path protocolVersion, std::filesystem::path gameDirectory)
+        std::filesystem::path protocolVersion, const Files::ConfigurationManager& paths)
     {
+        auto gameDirectory = paths.getLocalPath();
+        if (endpoint.empty())
+        {
+            std::string configuredPassword;
+            readConnectionFile(paths.getGlobalPath() / "tes3mp-client-default.cfg", endpoint, configuredPassword);
+            readConnectionFile(gameDirectory / "tes3mp-client-default.cfg", endpoint, configuredPassword);
+            readConnectionFile(paths.getUserConfigPath() / "tes3mp-client.cfg", endpoint, configuredPassword);
+            readConnectionFile(gameDirectory / "tes3mp-client.cfg", endpoint, configuredPassword);
+            readConnectionFile(gameDirectory / "config" / "tes3mp-client.cfg", endpoint, configuredPassword);
+            if (password.empty())
+                password = std::move(configuredPassword);
+        }
         if (endpoint.empty())
             return;
         const auto delimiter = endpoint.find_last_of(':');
@@ -277,7 +354,13 @@ namespace BTW::Online::Game
         const std::vector<std::string>& content)
     {
         auto& settings = config->settings;
-        const auto version = config->protocolVersion.empty() ? resources / "version" : config->protocolVersion;
+        auto version = config->protocolVersion;
+        if (version.empty())
+        {
+            version = config->gameDirectory / "tes3mp-protocol.version";
+            if (!std::filesystem::is_regular_file(version))
+                version = resources / "version";
+        }
         settings.serverRevision = revision(version);
         for (const auto& name : content)
         {
@@ -320,7 +403,10 @@ namespace BTW::Online::Game
                 dialogs.push_back(std::move(*dialog));
             else if (const auto* character = std::get_if<Character>(&event))
                 updateCharacter(*character);
+            else if (const auto* spellbook = std::get_if<Spellbook>(&event))
+                updateSpellbook(*spellbook);
         }
+        SkillMenu::frame();
         if (session->state() == Session::State::Failed)
         {
             if (!failureReported)
@@ -337,10 +423,6 @@ namespace BTW::Online::Game
         }
         Core::frame();
         drawClock();
-        int revision = -1;
-        if (Core::skillsAvailable() && session->global("btw_sk_revision", revision)
-            && previousSkillsRevision < 0 && Core::syncSkills(1))
-            previousSkillsRevision = revision;
         submit();
         showDialog();
     }
@@ -356,6 +438,11 @@ namespace BTW::Online::Game
         return true;
     }
 
+    bool skillsPressed(bool forge)
+    {
+        return SkillMenu::toggle(forge ? SkillMenu::Page::Forge : SkillMenu::Page::Skills);
+    }
+
     void shutdown()
     {
         if (textDialog)
@@ -365,9 +452,9 @@ namespace BTW::Online::Game
         dialogs.clear();
         if (clockWidget)
             MyGUI::Gui::getInstance().destroyWidget(std::exchange(clockWidget, nullptr));
+        SkillMenu::shutdown();
         Core::detach();
         session.reset();
         failureReported = false;
-        previousSkillsRevision = -1;
     }
 }

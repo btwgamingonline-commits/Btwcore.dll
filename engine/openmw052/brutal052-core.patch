@@ -403,7 +403,7 @@
 +#ifdef BTW052_ONLINE
 +    BTW::Online::Game::configure(variables["connect"].as<std::string>(), variables["password"].as<std::string>(),
 +        variables["btw-name"].as<std::string>(), variables["btw-protocol-version-file"].as<Files::MaybeQuotedPath>(),
-+        cfgMgr.getLocalPath());
++        cfgMgr);
 +#endif
  
      // fallback archives
@@ -767,6 +767,19 @@
                  slots.push_back(int(MWWorld::InventoryStore::Slot_CarriedLeft));
          }
  
+--- a/apps/openmw/mwgui/mode.hpp
++++ b/apps/openmw/mwgui/mode.hpp
+@@ -45,7 +45,9 @@
+         GM_LoadingWallpaper,
+         GM_Jail,
+ 
+-        GM_QuickKeysMenu
++        GM_QuickKeysMenu,
++        GM_BtwDialog,
++        GM_BtwSkills
+     };
+ 
+     // Windows shown in inventory mode
 --- a/apps/openmw/mwinput/bindingsmanager.cpp
 +++ b/apps/openmw/mwinput/bindingsmanager.cpp
 @@ -635,12 +635,12 @@
@@ -796,14 +809,20 @@
  
  #include <cctype>
  
-@@ -31,6 +34,11 @@
+@@ -31,6 +34,17 @@
  
      void KeyboardManager::keyPressed(const SDL_KeyboardEvent& arg)
      {
 +#ifdef BTW052_ONLINE
-+        if (!arg.repeat && arg.keysym.scancode == SDL_SCANCODE_Y && (arg.keysym.mod & (KMOD_CTRL | KMOD_ALT)) == 0
-+            && !mBindingsManager->isDetectingBindingState() && BTW::Online::Game::chatPressed())
-+            return;
++        if (!arg.repeat && (arg.keysym.mod & (KMOD_CTRL | KMOD_ALT)) == 0
++            && !mBindingsManager->isDetectingBindingState())
++        {
++            const auto key = arg.keysym.scancode;
++            if ((key == SDL_SCANCODE_Y && BTW::Online::Game::chatPressed())
++                || ((key == SDL_SCANCODE_K || key == SDL_SCANCODE_F)
++                    && BTW::Online::Game::skillsPressed(key == SDL_SCANCODE_F)))
++                return;
++        }
 +#endif
          // HACK: to make default keybinding for the console work without printing an extra "^" upon closing
          // This assumes that SDL_TextInput events always come *after* the key event

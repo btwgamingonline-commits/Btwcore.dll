@@ -7,6 +7,7 @@
 #include <components/openmw-mp/Packets/Player/PacketGUIBoxes.hpp>
 #include <components/openmw-mp/Packets/Player/PacketLoaded.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerBaseInfo.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerMiscellaneous.hpp>
 #include <components/openmw-mp/Packets/System/PacketSystemHandshake.hpp>
 #include <components/openmw-mp/Version.hpp>
 #include <extern/PicoSHA2/picosha2.h>
@@ -240,6 +241,26 @@ namespace BTW::Online
             events.emplace_back(std::move(update));
         }
 
+        void readSpellbook(RakNet::BitStream& stream, std::vector<ServerEvent>& events)
+        {
+            int change = 0;
+            std::uint32_t count = 0;
+            if (!stream.Read(change) || change < mwmp::SpellbookChanges::SET || change > mwmp::SpellbookChanges::REMOVE
+                || !stream.Read(count) || count > 32768 || count > stream.GetNumberOfUnreadBits())
+                return;
+            Spellbook update;
+            update.change = static_cast<Spellbook::Change>(change);
+            update.ids.reserve(count);
+            for (std::uint32_t index = 0; index != count; ++index)
+            {
+                std::string id;
+                if (!readString(stream, id, true) || id.empty() || !bounded(id, 256))
+                    return;
+                update.ids.push_back(std::move(id));
+            }
+            events.emplace_back(std::move(update));
+        }
+
         void receive(RakNet::Packet& packet, std::vector<ServerEvent>& events)
         {
             if (packet.length == 0)
@@ -317,6 +338,10 @@ namespace BTW::Online
                 case ID_PLAYER_BASEINFO:
                     if (subject == peer->GetMyGUID())
                         readCharacter(stream, events);
+                    break;
+                case ID_PLAYER_SPELLBOOK:
+                    if (subject == peer->GetMyGUID())
+                        readSpellbook(stream, events);
                     break;
                 case ID_CLIENT_SCRIPT_GLOBAL:
                     readGlobals(stream);
@@ -410,5 +435,17 @@ namespace BTW::Online
             return false;
         value = result->second;
         return true;
+    }
+
+    bool Session::selectSpell(std::string_view id)
+    {
+        if (state() != State::Connected || !bounded(id, 256))
+            return false;
+        mwmp::BasePlayer player(mImpl->peer->GetMyGUID());
+        player.miscellaneousChangeType = mwmp::MISCELLANEOUS_CHANGE_TYPE::SELECTED_SPELL;
+        player.selectedSpellId = id;
+        mwmp::PacketPlayerMiscellaneous packet(mImpl->peer.get());
+        packet.setPlayer(&player);
+        return mImpl->send(packet);
     }
 }

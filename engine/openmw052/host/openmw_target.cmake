@@ -17,7 +17,8 @@ target_include_directories(openmw PRIVATE "${BTW052_ONLINE_ROOT}/host")
 target_include_directories(openmw-lib PRIVATE "${BTW052_ONLINE_ROOT}/host" "${BTW_CORE_SOURCE}")
 target_sources(openmw-lib PRIVATE
     "${BTW052_ONLINE_ROOT}/host/game.cpp"
-    "${BTW052_ONLINE_ROOT}/host/core_module.cpp")
+    "${BTW052_ONLINE_ROOT}/host/core_module.cpp"
+    "${BTW052_ONLINE_ROOT}/host/skills_menu.cpp")
 target_link_libraries(openmw-lib btw052_combat_wire)
 if(WIN32)
     set_target_properties(openmw PROPERTIES OUTPUT_NAME "BTWmp-ClassicGrid")

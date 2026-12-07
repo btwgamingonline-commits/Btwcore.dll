@@ -8,7 +8,6 @@
 
 #include <nameguard/nameguard_host154.h>
 #include <oblivion/oblivion_host152.h>
-#include <skills/btwcore142.h>
 
 #include <stdexcept>
 #endif
@@ -123,9 +122,19 @@ namespace BTW::Online::Core
 
     bool skillsAvailable() { return skills.snapshot && skills.request; }
 
-    bool syncSkills(int nonce)
+    bool skillSnapshot(Btw142State& snapshot)
     {
-        return skills.request && connected() && skills.request(BTW142_SYNC, nonce, 0, 0);
+        return skills.snapshot && connected() && skills.snapshot(&snapshot);
+    }
+
+    bool skillNode(int classId, int nodeId, Btw142Node& node)
+    {
+        return skills.node && skills.node(classId, nodeId, &node);
+    }
+
+    bool requestSkill(int action, int nonce, int classId, int nodeId)
+    {
+        return skills.request && connected() && skills.request(action, nonce, classId, nodeId);
     }
 #else
     const ClockView& clock() { static const ClockView view; return view; }
@@ -133,6 +142,8 @@ namespace BTW::Online::Core
     void detach() {}
     void frame() {}
     bool skillsAvailable() { return false; }
-    bool syncSkills(int) { return false; }
+    bool skillSnapshot(Btw142State&) { return false; }
+    bool skillNode(int, int, Btw142Node&) { return false; }
+    bool requestSkill(int, int, int, int) { return false; }
 #endif
 }
