@@ -597,6 +597,10 @@ namespace BTW::Online::Game
                 applyAuctionInventory(*session, *auction);
             else if (const auto* stats = std::get_if<PlayerStats>(&event))
                 playerSync->receive(*stats);
+            else if (const auto* equipment = std::get_if<PlayerEquipment>(&event))
+                playerSync->receive(*equipment);
+            else if (const auto* animation = std::get_if<PlayerAnimation>(&event))
+                playerSync->receive(*animation);
             else if (const auto* remote = std::get_if<RemotePlayer>(&event))
                 playerSync->receive(*remote);
         }

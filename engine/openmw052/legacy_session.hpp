@@ -140,6 +140,35 @@ namespace BTW::Online
         bool request = false;
     };
 
+    struct EquippedItem
+    {
+        std::string id;
+        int count = 0;
+        int charge = -1;
+        float enchantmentCharge = -1;
+
+        friend bool operator==(const EquippedItem&, const EquippedItem&) = default;
+    };
+
+    struct PlayerEquipment
+    {
+        static constexpr std::size_t slotCount = 19;
+        std::array<std::optional<EquippedItem>, slotCount> slots;
+        bool request = false;
+    };
+
+    struct PlayerAnimation
+    {
+        std::uint32_t movementFlags = 0;
+        std::uint8_t drawState = 0;
+        bool jumping = false;
+        bool flying = false;
+        bool noCollision = false;
+        bool request = false;
+
+        friend bool operator==(const PlayerAnimation&, const PlayerAnimation&) = default;
+    };
+
     struct Dialog
     {
         enum class Type
@@ -164,11 +193,11 @@ namespace BTW::Online
         struct Left {};
 
         std::uint64_t guid;
-        std::variant<Character, PlayerPose, PlayerCell, PlayerStats, Left> update;
+        std::variant<Character, PlayerPose, PlayerCell, PlayerStats, PlayerEquipment, PlayerAnimation, Left> update;
     };
 
     using ServerEvent = std::variant<ChatMessage, Dialog, Character, Spellbook, SpellDefinition, PlayerPose, PlayerCell,
-        InventoryUpdate, PlayerStats, RemotePlayer, AuctionInventoryUpdate>;
+        InventoryUpdate, PlayerStats, RemotePlayer, AuctionInventoryUpdate, PlayerEquipment, PlayerAnimation>;
 
     class Session
     {
@@ -201,6 +230,8 @@ namespace BTW::Online
         bool sendPosition(const PlayerPose& pose);
         bool sendCell(const PlayerCell& cell);
         bool sendStats(const PlayerStats& stats);
+        bool sendEquipment(const PlayerEquipment& equipment);
+        bool sendAnimation(const PlayerAnimation& animation);
         bool global(std::string_view name, int& value) const;
 
     private:

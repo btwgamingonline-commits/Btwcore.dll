@@ -5,8 +5,10 @@
 #include <components/openmw-mp/Packets/Player/PacketChatMessage.hpp>
 #include <components/openmw-mp/Packets/Player/PacketDisconnect.hpp>
 #include <components/openmw-mp/Packets/Player/PacketGUIBoxes.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerAnimFlags.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerBaseInfo.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerCellChange.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerEquipment.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerInventory.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerMiscellaneous.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerPosition.hpp>
@@ -110,6 +112,10 @@ namespace
         bool otherMoved = false;
         bool otherCell = false;
         bool otherStats = false;
+        bool otherEquipped = false;
+        bool otherAnimated = false;
+        bool localEquipped = false;
+        bool localAnimated = false;
         bool otherLeft = false;
         bool disconnectSent = false;
         bool latePacketSent = false;
@@ -202,6 +208,18 @@ namespace
                         statsChanged = stats->values[0] && stats->values[0]->current == 90 && stats->values[1]
                             && stats->values[1]->base == 60 && stats->values[2] && stats->values[2]->current == 40;
                 }
+                else if (const auto* equipment = std::get_if<BTW::Online::PlayerEquipment>(&event))
+                {
+                    check(equipment->request, "Remote equipment was routed to the local player");
+                    BTW::Online::PlayerEquipment selected;
+                    selected.slots[16] = BTW::Online::EquippedItem{ "fixture_sword", 1, 23, 7.5f };
+                    check(client.sendEquipment(selected), "Could not send local equipment");
+                }
+                else if (const auto* animation = std::get_if<BTW::Online::PlayerAnimation>(&event))
+                {
+                    check(animation->request, "Remote animation was routed to the local player");
+                    check(client.sendAnimation({ 4, 1, false, false, false }), "Could not send local animation");
+                }
                 else if (const auto* remote = std::get_if<BTW::Online::RemotePlayer>(&event))
                 {
                     check(remote->guid == otherGuid.g && !otherLeft, "Unexpected or stale remote player update");
@@ -213,6 +231,12 @@ namespace
                         otherCell = cell->name == "Remote Room" && !cell->request;
                     else if (const auto* stats = std::get_if<BTW::Online::PlayerStats>(&remote->update))
                         otherStats = stats->values[0] && stats->values[0]->current == 29 && !stats->request;
+                    else if (const auto* equipment = std::get_if<BTW::Online::PlayerEquipment>(&remote->update))
+                        otherEquipped = equipment->slots[17] && equipment->slots[17]->id == "fixture_shield"
+                            && equipment->slots[17]->count == 1 && !equipment->request;
+                    else if (const auto* animation = std::get_if<BTW::Online::PlayerAnimation>(&remote->update))
+                        otherAnimated = animation->movementFlags == 8 && animation->drawState == 2
+                            && animation->jumping && !animation->request;
                     else
                         otherLeft = true;
                 }
@@ -342,6 +366,12 @@ namespace
                     mwmp::PacketPlayerStatsDynamic stats(server.get());
                     stats.SetSendStream(&requestStream);
                     check(stats.RequestData(packet->guid) != 0, "Could not request the local player stats");
+                    mwmp::PacketPlayerEquipment equipment(server.get());
+                    equipment.SetSendStream(&requestStream);
+                    check(equipment.RequestData(packet->guid) != 0, "Could not request local player equipment");
+                    mwmp::PacketPlayerAnimFlags animation(server.get());
+                    animation.SetSendStream(&requestStream);
+                    check(animation.RequestData(packet->guid) != 0, "Could not request local animation");
                     mwmp::BasePlayer player(subject);
                     player.guiMessageBox = { 730, mwmp::BasePlayer::GUIMessageBox::PasswordDialog,
                         "Enter password", "Account", "", "" };
@@ -369,6 +399,15 @@ namespace
                     other.creatureStats.mDynamic[0].mCurrent = 29;
                     stats.setPlayer(&other);
                     send(stats, clientAddress);
+                    other.equipmentIndexChanges.push_back(17);
+                    other.equipmentItems[17] = { "fixture_shield", 1, 70, -1, "" };
+                    equipment.setPlayer(&other);
+                    send(equipment, clientAddress);
+                    other.movementFlags = 8;
+                    other.drawState = 2;
+                    other.isJumping = true;
+                    animation.setPlayer(&other);
+                    send(animation, clientAddress);
 
                     mwmp::BaseWorldstate state;
                     state.guid = subject;
@@ -453,9 +492,27 @@ namespace
                     player.creatureStats.mDynamic[2].mCurrent = 40;
                     send(stats, packet->systemAddress);
                 }
+                else if (id == ID_PLAYER_EQUIPMENT)
+                {
+                    mwmp::BasePlayer player(subject);
+                    mwmp::PacketPlayerEquipment equipment(server.get());
+                    equipment.setPlayer(&player);
+                    equipment.Packet(&stream, false);
+                    localEquipped = player.equipmentIndexChanges == std::vector<int>{ 16 }
+                        && player.equipmentItems[16].refId == "fixture_sword"
+                        && player.equipmentItems[16].enchantmentCharge == 7.5f;
+                }
+                else if (id == ID_PLAYER_ANIM_FLAGS)
+                {
+                    mwmp::BasePlayer player(subject);
+                    mwmp::PacketPlayerAnimFlags animation(server.get());
+                    animation.setPlayer(&player);
+                    animation.Packet(&stream, false);
+                    localAnimated = player.movementFlags == 4 && player.drawState == 1 && !player.isJumping;
+                }
             }
 
-            if (otherJoined && otherMoved && otherCell && otherStats && !disconnectSent)
+            if (otherJoined && otherMoved && otherCell && otherStats && otherEquipped && otherAnimated && !disconnectSent)
             {
                 mwmp::BasePlayer other(otherGuid);
                 mwmp::PacketDisconnect packet(server.get());
@@ -484,6 +541,7 @@ namespace
             if (replied && commandReceived && chatReceived && profileRequested && profileUpdated && spellSelected
                 && spellDefinitionReceived && positionChanged && cellChanged && inventoryChanged && statsChanged
                 && otherLeft && latePacketBarrier && auctionReceived && auctionBarrier && auctionAcks.size() == 4
+                && localEquipped && localAnimated
                 && client.global("btw_sk_protocol", protocol))
             {
                 check(compatible && protocol == 6, "Legacy script global was not received");

@@ -1,5 +1,7 @@
 #include "player_sync.hpp"
 
+#include "inventory_sync.hpp"
+
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwbase/world.hpp>
@@ -8,6 +10,7 @@
 #include <apps/openmw/mwworld/cell.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/inventorystore.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm3/loadcell.hpp>
@@ -184,6 +187,65 @@ namespace BTW::Online
 
     void PlayerSync::clearRemote() { mRemotePlayers.clear(); }
 
+    void PlayerSync::sendEquipment(bool force)
+    {
+        const auto actor = world().getPlayerPtr();
+        if (actor.isEmpty() || !actor.getClass().hasInventoryStore(actor))
+            return;
+        const auto& store = actor.getClass().getInventoryStore(actor);
+        PlayerEquipment update;
+        for (int slot = 0; slot < MWWorld::InventoryStore::Slots; ++slot)
+        {
+            const auto item = store.getSlot(slot);
+            EquippedItem value;
+            if (item != store.end())
+            {
+                const auto& ref = item->getCellRef();
+                if (const auto* id = ref.getRefId().getIf<ESM::StringRefId>())
+                    value = { id->getValue(), ref.getCount(), ref.getCharge(), ref.getEnchantmentCharge() };
+            }
+            if (force || !mLastEquipment.slots[slot] || *mLastEquipment.slots[slot] != value)
+                update.slots[slot] = std::move(value);
+        }
+        if (mSession.sendEquipment(update))
+            for (std::size_t i = 0; i < update.slots.size(); ++i)
+                if (update.slots[i])
+                    mLastEquipment.slots[i] = std::move(update.slots[i]);
+    }
+
+    void PlayerSync::receive(const PlayerEquipment& equipment)
+    {
+        if (equipment.request)
+            sendEquipment(true);
+        else
+            applyEquipment(world().getPlayerPtr(), equipment, false);
+    }
+
+    void PlayerSync::sendAnimation(bool force)
+    {
+        const auto actor = world().getPlayerPtr();
+        if (actor.isEmpty() || !actor.isInCell())
+            return;
+        const auto& creature = actor.getClass().getCreatureStats(actor);
+        using Stats = MWMechanics::CreatureStats;
+        PlayerAnimation state;
+        for (const auto flag : { Stats::Flag_Run, Stats::Flag_Sneak, Stats::Flag_ForceJump, Stats::Flag_ForceMoveJump })
+            if (creature.getMovementFlag(flag))
+                state.movementFlags |= flag;
+        state.drawState = static_cast<std::uint8_t>(creature.getDrawState());
+        state.flying = world().isFlying(actor);
+        state.jumping = !state.flying && !world().isOnGround(actor);
+        state.noCollision = !world().isActorCollisionEnabled(actor);
+        if ((force || !mLastAnimation || *mLastAnimation != state) && mSession.sendAnimation(state))
+            mLastAnimation = state;
+    }
+
+    void PlayerSync::receive(const PlayerAnimation& animation)
+    {
+        if (animation.request)
+            sendAnimation(true);
+    }
+
     void PlayerSync::frame()
     {
         if (!mHasCharacter)
@@ -194,6 +256,8 @@ namespace BTW::Online
         mNextUpdate = now + std::chrono::milliseconds(50);
         sendState(false, false);
         sendStats(false);
+        sendEquipment(false);
+        sendAnimation(false);
         mRemotePlayers.frame();
     }
 }

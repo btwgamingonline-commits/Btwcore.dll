@@ -1,5 +1,7 @@
 #include "remote_players.hpp"
 
+#include "inventory_sync.hpp"
+
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
 #include <apps/openmw/mwbase/world.hpp>
@@ -73,6 +75,15 @@ namespace BTW::Online
                     player.stats.values[i] = stats->values[i];
             player.statsChanged = true;
         }
+        else if (const auto* equipment = std::get_if<PlayerEquipment>(&event.update))
+        {
+            for (std::size_t i = 0; i < equipment->slots.size(); ++i)
+                if (equipment->slots[i])
+                    player.equipment.slots[i] = equipment->slots[i];
+            player.equipmentChanged = true;
+        }
+        else if (const auto* animation = std::get_if<PlayerAnimation>(&event.update))
+            player.animation = *animation;
         else
         {
             removeAvatar(player);
@@ -152,6 +163,7 @@ namespace BTW::Online
                 gameWorld.setActorCollisionMode(actor, false, false);
                 player.profileChanged = false;
                 player.statsChanged = true;
+                player.equipmentChanged = true;
             }
             else
             {
@@ -165,9 +177,21 @@ namespace BTW::Online
             auto& movement = actor.getClass().getMovementSettings(actor);
             std::ranges::copy(pose.movement, movement.mPosition);
             std::ranges::copy(pose.turn, movement.mRotation);
+            if (player.equipmentChanged)
+            {
+                applyEquipment(actor, player.equipment, true);
+                player.equipmentChanged = false;
+            }
+            auto& creature = actor.getClass().getCreatureStats(actor);
+            if (const auto& animation = player.animation)
+            {
+                using Stats = MWMechanics::CreatureStats;
+                creature.setDrawState(static_cast<MWMechanics::DrawState>(animation->drawState));
+                for (const auto flag : { Stats::Flag_Run, Stats::Flag_Sneak, Stats::Flag_ForceJump, Stats::Flag_ForceMoveJump })
+                    creature.setMovementFlag(flag, (animation->movementFlags & flag) != 0);
+            }
             if (player.statsChanged)
             {
-                auto& creature = actor.getClass().getCreatureStats(actor);
                 for (std::size_t i = 0; i < player.stats.values.size(); ++i)
                 {
                     const auto& value = player.stats.values[i];

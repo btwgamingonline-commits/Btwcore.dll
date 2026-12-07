@@ -184,6 +184,74 @@ namespace BTW::Online
             session.acknowledgeAuction(update.token, decision == BA226_ACK);
     }
 
+    void applyEquipment(const MWWorld::Ptr& actor, const PlayerEquipment& equipment, bool remote)
+    {
+        static_assert(PlayerEquipment::slotCount == MWWorld::InventoryStore::Slots);
+        if (actor.isEmpty() || !actor.getClass().hasInventoryStore(actor))
+            return;
+        auto& store = actor.getClass().getInventoryStore(actor);
+        const auto& world = *MWBase::Environment::get().getWorld();
+
+        for (int slot = 0; slot < MWWorld::InventoryStore::Slots; ++slot)
+        {
+            const auto& entry = equipment.slots[slot];
+            if (!entry)
+                continue;
+            const auto current = store.getSlot(slot);
+            const auto old = current == store.end() ? MWWorld::Ptr() : *current;
+            const auto id = ESM::RefId::stringRefId(entry->id);
+            if (id.empty() || entry->count == 0)
+            {
+                if (old.isEmpty())
+                    continue;
+                if (remote)
+                    store.remove(old, old.getCellRef().getCount(), false);
+                else
+                    store.unequipSlot(slot);
+                continue;
+            }
+
+            const auto matches = [&entry, &id](const auto& ptr) {
+                const auto& ref = ptr.getCellRef();
+                return ref.getRefId() == id && ref.getCharge() == entry->charge
+                    && ref.getEnchantmentCharge() == entry->enchantmentCharge;
+            };
+            if (!old.isEmpty() && matches(old))
+                continue;
+
+            try
+            {
+                if (remote)
+                {
+                    MWWorld::ManualRef source(world.getStore(), id, 1);
+                    const auto& item = source.getPtr();
+                    const auto slots = item.getClass().getEquipmentSlots(item).first;
+                    if (std::ranges::find(slots, slot) == slots.end())
+                        continue;
+                    item.getCellRef().setCharge(entry->charge);
+                    item.getCellRef().setEnchantmentCharge(entry->enchantmentCharge);
+                    store.equip(slot, store.add(item, 1, false));
+                    if (!old.isEmpty())
+                        store.remove(old, old.getCellRef().getCount(), false);
+                }
+                else
+                {
+                    // Inventory packets own the actual number of local items.
+                    // An equipment delta only selects an existing stack.
+                    const auto item = std::find_if(store.begin(), store.end(), [&](const MWWorld::Ptr& ptr) {
+                        return matches(ptr) && !store.isEquipped(ptr);
+                    });
+                    if (item != store.end())
+                        store.equip(slot, item);
+                }
+            }
+            catch (const std::exception& error)
+            {
+                Log(Debug::Warning) << "TES3MP equipment update skipped: " << error.what();
+            }
+        }
+    }
+
     void applyInventory(const InventoryUpdate& update)
     {
         auto& environment = MWBase::Environment::get();

@@ -17,6 +17,8 @@ namespace BTW::Online
         void receive(const PlayerPose& pose);
         void receive(const PlayerCell& cell);
         void receive(const PlayerStats& stats);
+        void receive(const PlayerEquipment& equipment);
+        void receive(const PlayerAnimation& animation);
         void receive(const RemotePlayer& player);
         void clearRemote();
         void frame();
@@ -24,12 +26,16 @@ namespace BTW::Online
     private:
         void sendState(bool forcePosition, bool forceCell);
         void sendStats(bool force);
+        void sendEquipment(bool force);
+        void sendAnimation(bool force);
 
         Session& mSession;
         RemotePlayers mRemotePlayers;
         std::optional<PlayerPose> mLastPose;
         std::optional<PlayerCell> mLastCell;
         PlayerStats mLastStats;
+        PlayerEquipment mLastEquipment;
+        std::optional<PlayerAnimation> mLastAnimation;
         std::chrono::steady_clock::time_point mNextUpdate{};
         bool mHasCharacter = false;
         bool mIgnorePosition = false;

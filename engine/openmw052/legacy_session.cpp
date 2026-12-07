@@ -7,8 +7,10 @@
 #include <components/openmw-mp/Packets/Player/PacketChatMessage.hpp>
 #include <components/openmw-mp/Packets/Player/PacketGUIBoxes.hpp>
 #include <components/openmw-mp/Packets/Player/PacketLoaded.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerAnimFlags.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerBaseInfo.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerCellChange.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerEquipment.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerMiscellaneous.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerPosition.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerStatsDynamic.hpp>
@@ -27,6 +29,7 @@
 #include <optional>
 #include <set>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 
 namespace BTW::Online
@@ -458,6 +461,42 @@ namespace BTW::Online
             addPlayerEvent(std::move(stats), subject, events);
         }
 
+        void readEquipment(RakNet::BitStream& stream, RakNet::RakNetGUID subject, std::vector<ServerEvent>& events)
+        {
+            PlayerEquipment equipment;
+            equipment.request = stream.GetNumberOfUnreadBits() == 0;
+            if (!equipment.request)
+            {
+                bool full = false;
+                std::uint32_t count = PlayerEquipment::slotCount;
+                if (!stream.Read(full) || (!full && (!stream.Read(count) || count > PlayerEquipment::slotCount)))
+                    return;
+                for (std::uint32_t i = 0; i < count; ++i)
+                {
+                    std::uint32_t slot = i;
+                    EquippedItem item;
+                    if ((!full && !stream.Read(slot)) || slot >= PlayerEquipment::slotCount
+                        || equipment.slots[slot] || !readString(stream, item.id, true) || !bounded(item.id, 256)
+                        || !stream.Read(item.count) || item.count < 0 || !stream.Read(item.charge)
+                        || !stream.Read(item.enchantmentCharge) || !std::isfinite(item.enchantmentCharge))
+                        return;
+                    equipment.slots[slot] = std::move(item);
+                }
+            }
+            addPlayerEvent(std::move(equipment), subject, events);
+        }
+
+        void readAnimation(RakNet::BitStream& stream, RakNet::RakNetGUID subject, std::vector<ServerEvent>& events)
+        {
+            PlayerAnimation state;
+            state.request = stream.GetNumberOfUnreadBits() == 0;
+            if (!state.request && (!stream.Read(state.movementFlags) || !stream.Read(state.drawState)
+                    || state.drawState > 2 || !stream.Read(state.jumping) || !stream.Read(state.flying)
+                    || !stream.Read(state.noCollision)))
+                return;
+            addPlayerEvent(state, subject, events);
+        }
+
         void receive(RakNet::Packet& packet, std::vector<ServerEvent>& events)
         {
             if (packet.length == 0)
@@ -558,6 +597,12 @@ namespace BTW::Online
                     break;
                 case ID_PLAYER_STATS_DYNAMIC:
                     readStats(stream, subject, events);
+                    break;
+                case ID_PLAYER_EQUIPMENT:
+                    readEquipment(stream, subject, events);
+                    break;
+                case ID_PLAYER_ANIM_FLAGS:
+                    readAnimation(stream, subject, events);
                     break;
                 case ID_CLIENT_SCRIPT_GLOBAL:
                     readGlobals(stream);
@@ -725,6 +770,43 @@ namespace BTW::Online
         if (player.statsDynamicIndexChanges.empty())
             return false;
         mwmp::PacketPlayerStatsDynamic packet(mImpl->peer.get());
+        packet.setPlayer(&player);
+        return mImpl->send(packet);
+    }
+
+    bool Session::sendEquipment(const PlayerEquipment& equipment)
+    {
+        if (state() != State::Connected)
+            return false;
+        mwmp::BasePlayer player(mImpl->peer->GetMyGUID());
+        static_assert(std::extent_v<decltype(player.equipmentItems)> == PlayerEquipment::slotCount);
+        player.exchangeFullInfo = false;
+        for (std::size_t slot = 0; slot < equipment.slots.size(); ++slot)
+        {
+            const auto& item = equipment.slots[slot];
+            if (!item)
+                continue;
+            player.equipmentIndexChanges.push_back(static_cast<int>(slot));
+            player.equipmentItems[slot] = { item->id, item->count, item->charge, item->enchantmentCharge, {} };
+        }
+        if (player.equipmentIndexChanges.empty())
+            return false;
+        mwmp::PacketPlayerEquipment packet(mImpl->peer.get());
+        packet.setPlayer(&player);
+        return mImpl->send(packet);
+    }
+
+    bool Session::sendAnimation(const PlayerAnimation& animation)
+    {
+        if (state() != State::Connected)
+            return false;
+        mwmp::BasePlayer player(mImpl->peer->GetMyGUID());
+        player.movementFlags = animation.movementFlags;
+        player.drawState = static_cast<char>(animation.drawState);
+        player.isJumping = animation.jumping;
+        player.isFlying = animation.flying;
+        player.hasTcl = animation.noCollision;
+        mwmp::PacketPlayerAnimFlags packet(mImpl->peer.get());
         packet.setPlayer(&player);
         return mImpl->send(packet);
     }

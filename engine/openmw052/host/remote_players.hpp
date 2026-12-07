@@ -23,10 +23,13 @@ namespace BTW::Online
             std::optional<PlayerPose> pose;
             std::optional<PlayerCell> cell;
             PlayerStats stats;
+            PlayerEquipment equipment;
+            std::optional<PlayerAnimation> animation;
             ESM::RefId record;
             std::optional<ESM::RefNum> reference;
             bool profileChanged = true;
             bool statsChanged = true;
+            bool equipmentChanged = true;
         };
 
         static void removeAvatar(Player& player);
