@@ -844,18 +844,24 @@
  
  #include <cctype>
  
-@@ -31,6 +34,17 @@
+@@ -31,6 +34,23 @@
  
      void KeyboardManager::keyPressed(const SDL_KeyboardEvent& arg)
      {
 +#ifdef BTW052_ONLINE
-+        if (!arg.repeat && (arg.keysym.mod & (KMOD_CTRL | KMOD_ALT)) == 0
-+            && !mBindingsManager->isDetectingBindingState())
++        if (!arg.repeat && !mBindingsManager->isDetectingBindingState())
 +        {
 +            const auto key = arg.keysym.scancode;
-+            if ((key == SDL_SCANCODE_Y && BTW::Online::Game::chatPressed())
-+                || ((key == SDL_SCANCODE_K || key == SDL_SCANCODE_F)
-+                    && BTW::Online::Game::skillsPressed(key == SDL_SCANCODE_F)))
++            const bool control = (arg.keysym.mod & KMOD_CTRL) != 0;
++            const bool alt = (arg.keysym.mod & KMOD_ALT) != 0;
++            if (!control && !alt)
++            {
++                if ((key == SDL_SCANCODE_Y && BTW::Online::Game::chatPressed())
++                    || ((key == SDL_SCANCODE_K || key == SDL_SCANCODE_F)
++                        && BTW::Online::Game::skillsPressed(key == SDL_SCANCODE_F)))
++                    return;
++            }
++            else if (control && alt && key == SDL_SCANCODE_B && BTW::Online::Game::boostyPressed())
 +                return;
 +        }
 +#endif
@@ -6844,32 +6850,3 @@ index c4c9ce2..98d20df 100644
  
          void updatePlayer();
  
-diff --git a/apps/openmw/mwinput/keyboardmanager.cpp b/apps/openmw/mwinput/keyboardmanager.cpp
-index 756e17e..0bd0eba 100644
---- a/apps/openmw/mwinput/keyboardmanager.cpp
-+++ b/apps/openmw/mwinput/keyboardmanager.cpp
-@@ -35,13 +35,19 @@ namespace MWInput
-     void KeyboardManager::keyPressed(const SDL_KeyboardEvent& arg)
-     {
- #ifdef BTW052_ONLINE
--        if (!arg.repeat && (arg.keysym.mod & (KMOD_CTRL | KMOD_ALT)) == 0
--            && !mBindingsManager->isDetectingBindingState())
-+        if (!arg.repeat && !mBindingsManager->isDetectingBindingState())
-         {
-             const auto key = arg.keysym.scancode;
--            if ((key == SDL_SCANCODE_Y && BTW::Online::Game::chatPressed())
--                || ((key == SDL_SCANCODE_K || key == SDL_SCANCODE_F)
--                    && BTW::Online::Game::skillsPressed(key == SDL_SCANCODE_F)))
-+            const bool control = (arg.keysym.mod & KMOD_CTRL) != 0;
-+            const bool alt = (arg.keysym.mod & KMOD_ALT) != 0;
-+            if (!control && !alt)
-+            {
-+                if ((key == SDL_SCANCODE_Y && BTW::Online::Game::chatPressed())
-+                    || ((key == SDL_SCANCODE_K || key == SDL_SCANCODE_F)
-+                        && BTW::Online::Game::skillsPressed(key == SDL_SCANCODE_F)))
-+                    return;
-+            }
-+            else if (control && alt && key == SDL_SCANCODE_B && BTW::Online::Game::boostyPressed())
-                 return;
-         }
- #endif
