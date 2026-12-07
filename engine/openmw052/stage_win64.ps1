@@ -41,8 +41,12 @@ Copy-Item -LiteralPath $config -Destination (Join-Path $output 'openmw.cfg.examp
 Remove-Item -LiteralPath $config
 Copy-Item -LiteralPath $core -Destination (Join-Path $update 'BTWCore.dll')
 
+# Installed BTW containers use resources/version as the legacy TES3MP profile.
+# OpenMW checks its own resource revision using the dedicated filename.
+Move-Item -LiteralPath (Join-Path $update 'resources/version') -Destination (Join-Path $update 'resources/openmw-version')
+
 $exe = Join-Path $update 'BTWmp-ClassicGrid.exe'
-foreach ($name in 'BTWmp-ClassicGrid.exe', 'BTWCore.dll', 'defaults.bin', 'resources/version') {
+foreach ($name in 'BTWmp-ClassicGrid.exe', 'BTWCore.dll', 'defaults.bin', 'resources/openmw-version') {
     if (!(Test-Path -LiteralPath (Join-Path $update $name) -PathType Leaf)) {
         throw "Missing required Windows update file: $name"
     }

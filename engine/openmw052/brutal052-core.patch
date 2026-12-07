@@ -6850,3 +6850,17 @@ index c4c9ce2..98d20df 100644
  
          void updatePlayer();
  
+diff --git a/components/version/version.cpp.in b/components/version/version.cpp.in
+--- a/components/version/version.cpp.in
++++ b/components/version/version.cpp.in
+@@ -52,7 +52,9 @@
+ 
+     bool checkResourcesVersion(const std::filesystem::path& resourcePath)
+     {
+-        std::ifstream stream(resourcePath / "version");
++        std::ifstream stream(resourcePath / "openmw-version");
++        if (!stream.is_open())
++            stream.open(resourcePath / "version");
+         std::string version, commitHash, tagHash;
+         std::getline(stream, version);
+         std::getline(stream, commitHash);

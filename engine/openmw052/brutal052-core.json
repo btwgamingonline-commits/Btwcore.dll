@@ -1,5 +1,5 @@
 {
-  "patchSha256": "e6ac25598fadcf56306c56f2ee0f7b72e8488d530fe44a6ed76a61210478bd52",
+  "patchSha256": "27ee27f1d290954a6b4b0faf700cebc21d115001de61a4a6d36ae9c48ee26707",
   "files": {
     "CMakeLists.txt": {
       "before": "90e1a8673a10da8f1ed5cd3d40b00a9f2d5e2372dc07ef956ea6f673fa8a23cc",
@@ -340,6 +340,10 @@
     "components/sdlutil/sdlinputwrapper.cpp": {
       "before": "bdba05bb5d9a21910c2da231ae1f61f5e349b26dd71b61efc60ac85708279d2e",
       "after": "c612d6459eda006ecb70bfe0b8594b7ea4ed10c718811566aee41f3713fd0707"
+    },
+    "components/version/version.cpp.in": {
+      "before": "ce0a48305e3fdbde0ea2b92108a88cb586bb935ff5dfc5aa51df0ebdccada292",
+      "after": "9d670515a1395eb2d633deaa74f2a94677774fc4a0efbb51bd24891a2ec77177"
     },
     "components/vfs/bsaarchive.hpp": {
       "before": "a4fd285f4c70d8e282b94d8771af68c64e0b82c68dc01f9211b3e05a69c7a19d",
