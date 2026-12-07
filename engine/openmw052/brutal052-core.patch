@@ -252,6 +252,17 @@
          IF(BUILD_OPENCS)
              INSTALL(FILES "${OpenMW_BINARY_DIR}/org.openmw.cs.desktop" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications" COMPONENT "opencs")
              INSTALL(FILES "${OpenMW_SOURCE_DIR}/files/opencs/openmw-cs.png" DESTINATION "${ICONDIR}" COMPONENT "opencs")
+--- a/apps/openmw/CMakeLists.txt
++++ b/apps/openmw/CMakeLists.txt
+@@ -275,4 +275,8 @@
+     install(TARGETS openmw ${runtime_dependency_arguments})
+ endif()
+ 
++if(BTW_CONTAINER_SDK_DIR AND UNIX AND NOT ANDROID)
++    set_property(SOURCE main.cpp options.cpp APPEND PROPERTY COMPILE_DEFINITIONS OPENMW_BTW_CONTAINER)
++endif()
++
+ set_target_properties(openmw PROPERTIES OUTPUT_NAME brutalmorrowind)
 --- a/apps/openmw/engine.cpp
 +++ b/apps/openmw/engine.cpp
 @@ -1,13 +1,8 @@
@@ -301,6 +312,37 @@
  
  #include <components/compiler/extensions.hpp>
  #include <components/debug/debuglog.hpp>
+--- a/apps/openmw/main.cpp
++++ b/apps/openmw/main.cpp
+@@ -2,6 +2,9 @@
+ #include <components/fallback/fallback.hpp>
+ #include <components/fallback/validate.hpp>
+ #include <components/files/configurationmanager.hpp>
++#ifdef OPENMW_BTW_CONTAINER
++#include <components/files/btwcontent.hpp>
++#endif
+ #include <components/files/conversion.hpp>
+ #include <components/misc/osgpluginchecker.hpp>
+ #include <components/misc/darkmessiahdata.hpp>
+@@ -107,6 +110,18 @@
+         dataDirs.push_back(std::move(local));
+ 
+     cfgMgr.filterOutNonExistingPaths(dataDirs);
++#ifdef OPENMW_BTW_CONTAINER
++    const bool container = variables.count("btw-content-container") != 0;
++    const bool launcher = variables.count("btw-content-launcher") != 0;
++    if (container != launcher)
++        throw std::runtime_error("Use --btw-content-container and --btw-content-launcher together");
++    if (container)
++    {
++        Files::mountBtwContent(variables["btw-content-container"].as<std::string>(),
++            variables["btw-content-launcher"].as<std::string>());
++        dataDirs.insert(dataDirs.begin(), Files::BtwDataDirectory);
++    }
++#endif
+ 
+     engine.setResourceDir(variables["resources"]
+                               .as<Files::MaybeQuotedPath>()
 --- a/apps/openmw/mwbase/luamanager.hpp
 +++ b/apps/openmw/mwbase/luamanager.hpp
 @@ -52,6 +52,11 @@
@@ -4693,6 +4735,17 @@
          ///< Execute a melee hit on the victim at hitPosition, using the current weapon. If the hit was successful,
          ///< apply damage and process corresponding events.
          /// \param attackStrength how long the attack was charged for, a value in 0-1 range.
+--- a/apps/openmw/mwworld/esmloader.cpp
++++ b/apps/openmw/mwworld/esmloader.cpp
+@@ -31,7 +31,7 @@
+     void EsmLoader::load(const std::filesystem::path& filepath, int& index, Loading::Listener* listener)
+     {
+ 
+-        auto stream = Files::openBinaryInputFileStream(filepath);
++        auto stream = Files::openContentFileStream(filepath);
+         const ESM::Format format = ESM::readFormat(*stream);
+         stream->seekg(0);
+ 
 --- a/apps/openmw/mwworld/projectilemanager.cpp
 +++ b/apps/openmw/mwworld/projectilemanager.cpp
 @@ -51,13 +51,8 @@
@@ -5103,6 +5156,156 @@
  
          void updateFocusObject();
  
+--- a/apps/openmw/options.cpp
++++ b/apps/openmw/options.cpp
+@@ -20,6 +20,10 @@
+         auto addOption = desc.add_options();
+         addOption("help", "print help message");
+         addOption("version", "print version information and quit");
++#ifdef OPENMW_BTW_CONTAINER
++        addOption("btw-content-container", bpo::value<std::string>(), "mount a verified BTW.btw container read-only");
++        addOption("btw-content-launcher", bpo::value<std::string>(), "path to the prepared BTW.exe paired with the container");
++#endif
+ 
+         addOption("data",
+             bpo::value<Files::MaybeQuotedPathContainer>()
+--- /dev/null
++++ b/cmake/BTWContainer.cmake
+@@ -0,0 +1,40 @@
++# Build the POSIX reader from the Android SDK's C API and vendor/core snapshot.
++# The publisher's src/container.hpp is a different implementation.
++function(add_btw_container_reader sdk)
++    if(NOT EXISTS "${sdk}/include/btw_container.h")
++        message(FATAL_ERROR "BTW_CONTAINER_SDK_DIR must point to work/container-sdk")
++    endif()
++    if(BTW_PREBUILT_CONTAINER_LIBRARY)
++        if(NOT EXISTS "${BTW_PREBUILT_CONTAINER_LIBRARY}")
++            message(FATAL_ERROR "BTW container reader library was not found")
++        endif()
++        add_library(btw_content_reader UNKNOWN IMPORTED)
++        set_target_properties(btw_content_reader PROPERTIES
++            IMPORTED_LOCATION "${BTW_PREBUILT_CONTAINER_LIBRARY}")
++        return()
++    endif()
++
++    find_package(OpenSSL 3 REQUIRED COMPONENTS Crypto)
++    find_package(Threads REQUIRED)
++
++    set(stage "${CMAKE_CURRENT_BINARY_DIR}/btw-reader")
++    file(MAKE_DIRECTORY "${stage}")
++    foreach(file btw_container.cpp sdk_internal.hpp container_storage.cpp core_settings.cpp core_settings.hpp)
++        configure_file("${sdk}/src/${file}" "${stage}/${file}" COPYONLY)
++    endforeach()
++
++    set(core "${sdk}/vendor/core")
++    set(third_party "${sdk}/vendor/third_party")
++    add_library(btw_content_reader STATIC
++        "${stage}/btw_container.cpp" "${stage}/container_storage.cpp" "${stage}/core_settings.cpp"
++        "${core}/binding.cpp" "${core}/container.cpp" "${core}/crypto.cpp"
++        "${core}/crypto_extra.cpp" "${core}/key_protection.cpp" "${core}/legacy_channel.cpp"
++        "${core}/model.cpp" "${core}/plain_zip.cpp" "${core}/resource_overlay.cpp"
++        "${core}/session_secrets.cpp" "${core}/zip.cpp" "${third_party}/miniz/miniz_tinfl.c")
++    target_include_directories(btw_content_reader BEFORE PRIVATE
++        "${sdk}/vendor/include" "${core}" "${third_party}" "${sdk}/src")
++    target_include_directories(btw_content_reader PRIVATE "${sdk}/include")
++    set_target_properties(btw_content_reader PROPERTIES CXX_STANDARD 17)
++    target_compile_definitions(btw_content_reader PRIVATE _FILE_OFFSET_BITS=64)
++    target_link_libraries(btw_content_reader PRIVATE OpenSSL::Crypto Threads::Threads)
++endfunction()
+--- a/components/CMakeLists.txt
++++ b/components/CMakeLists.txt
+@@ -589,6 +589,18 @@
+ 
+ add_library(components STATIC ${COMPONENT_FILES})
+ 
++set(BTW_CONTAINER_SDK_DIR "" CACHE PATH "BTW work/container-sdk checkout for desktop content mounting")
++if(BTW_CONTAINER_SDK_DIR AND UNIX AND NOT ANDROID)
++    include("${OpenMW_SOURCE_DIR}/cmake/BTWContainer.cmake")
++    add_btw_container_reader("${BTW_CONTAINER_SDK_DIR}")
++    target_sources(components PRIVATE files/btwcontent.cpp files/btwcontent.hpp)
++    set_property(SOURCE files/btwcontent.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${BTW_CONTAINER_SDK_DIR}/include")
++    set_property(SOURCE files/openfile.cpp files/constrainedfilestream.cpp files/collections.cpp
++        files/multidircollection.cpp vfs/filesystemarchive.cpp bsa/bsafile.cpp
++        APPEND PROPERTY COMPILE_DEFINITIONS OPENMW_BTW_CONTAINER)
++    target_link_libraries(components btw_content_reader)
++endif()
++
+ if (ANDROID)
+     set_property(TARGET components PROPERTY POSITION_INDEPENDENT_CODE ON)
+ endif()
+--- a/components/bsa/bsafile.cpp
++++ b/components/bsa/bsafile.cpp
+@@ -35,6 +35,9 @@
+ 
+ #include <components/esm/fourcc.hpp>
+ #include <components/files/constrainedfilestream.hpp>
++#ifdef OPENMW_BTW_CONTAINER
++#include <components/files/btwcontent.hpp>
++#endif
+ #include <components/files/utils.hpp>
+ 
+ using namespace Bsa;
+@@ -263,6 +266,14 @@
+         close();
+ 
+     mFilepath = file;
++#ifdef OPENMW_BTW_CONTAINER
++    if (auto input = Files::openBtwContent(Files::pathToUnicodeString(file)))
++    {
++        readHeader(*input);
++        mIsLoaded = true;
++        return;
++    }
++#endif
+     if (std::filesystem::exists(file))
+     {
+         std::ifstream input(mFilepath, std::ios_base::binary);
+@@ -297,6 +308,10 @@
+ 
+ void Bsa::BSAFile::addFile(const std::string& filename, std::istream& file)
+ {
++#ifdef OPENMW_BTW_CONTAINER
++    if (Files::isBtwContentPath(Files::pathToUnicodeString(mFilepath)))
++        fail("Cannot write to a read-only BTW container");
++#endif
+     if (!mIsLoaded)
+         fail("Unable to add file " + filename + " the archive is not opened");
+ 
+@@ -354,7 +369,13 @@
+ 
+ BsaVersion Bsa::BSAFile::detectVersion(const std::filesystem::path& filePath)
+ {
+-    std::ifstream input(filePath, std::ios_base::binary);
++    Files::IStreamPtr stream;
++#ifdef OPENMW_BTW_CONTAINER
++    stream = Files::openBtwContent(Files::pathToUnicodeString(filePath));
++#endif
++    if (!stream)
++        stream = std::make_unique<std::ifstream>(filePath, std::ios_base::binary);
++    auto& input = *stream;
+ 
+     // Get essential header numbers
+ 
+--- a/components/esm3/esmreader.cpp
++++ b/components/esm3/esmreader.cpp
+@@ -129,7 +129,7 @@
+ 
+     void ESMReader::openRaw(const std::filesystem::path& filename)
+     {
+-        openRaw(Files::openBinaryInputFileStream(filename), filename);
++        openRaw(Files::openContentFileStream(filename), filename);
+     }
+ 
+     void ESMReader::open(std::unique_ptr<std::istream>&& stream, const std::filesystem::path& name)
+@@ -146,7 +146,7 @@
+ 
+     void ESMReader::open(const std::filesystem::path& file)
+     {
+-        open(Files::openBinaryInputFileStream(file), file);
++        open(Files::openContentFileStream(file), file);
+     }
+ 
+     std::string ESMReader::getHNOString(NAME name)
 --- a/components/esm3/formatversion.hpp
 +++ b/components/esm3/formatversion.hpp
 @@ -31,18 +31,10 @@
@@ -5185,6 +5388,422 @@
  
          void load(ESMReader& esm);
          void save(ESMWriter& esm) const;
+--- /dev/null
++++ b/components/files/btwcontent.cpp
+@@ -0,0 +1,210 @@
++#include "btwcontent.hpp"
++#include "streamwithbuffer.hpp"
++#include "conversion.hpp"
++
++#include <algorithm>
++#include <array>
++#include <exception>
++#include <limits>
++#include <stdexcept>
++#include <vector>
++
++#include <btw_container.h>
++#include <components/misc/strings/algorithm.hpp>
++
++namespace
++{
++    constexpr std::string_view sDataPrefix = "data files/";
++    constexpr std::string_view sVirtualPrefix = "/.btw-content/Data Files/";
++    using Context = std::shared_ptr<btw_container>;
++
++    struct Mount
++    {
++        Context context;
++        std::map<std::string, std::uint64_t, std::less<>> files;
++        std::vector<std::string> topLevel;
++        std::exception_ptr indexFailure;
++        std::filesystem::file_time_type modificationTime;
++    };
++
++    std::unique_ptr<Mount> sMount;
++
++    int indexFile(void* user, const char* path, const btw_file_info* info) noexcept
++    {
++        auto& mount = *static_cast<Mount*>(user);
++        const std::string_view name = path;
++        if (info->kind != BTW_FILE || name.substr(0, sDataPrefix.size()) != sDataPrefix)
++            return 0;
++
++        try
++        {
++            std::string relative(name.substr(sDataPrefix.size()));
++            if (relative.empty() || !mount.files.emplace(relative, info->size).second)
++                throw std::runtime_error("Invalid BTW Data Files index");
++            if (relative.find('/') == std::string::npos)
++                mount.topLevel.push_back(std::move(relative));
++        }
++        catch (...)
++        {
++            mount.indexFailure = std::current_exception();
++            return 1;
++        }
++        return 0;
++    }
++
++    class BtwReadBuffer final : public std::streambuf
++    {
++    public:
++        BtwReadBuffer(Context context, std::string path, std::uint64_t start, std::uint64_t size)
++            : mContext(std::move(context)), mPath(std::move(path)), mStart(start), mSize(size)
++        {
++            setPosition(0);
++        }
++
++    private:
++        Context mContext;
++        std::string mPath;
++        std::uint64_t mStart, mSize, mLoaded = 0;
++        std::array<char, 8192> mBuffer;
++
++        std::uint64_t position() const { return mLoaded + (gptr() - eback()); }
++
++        pos_type setPosition(std::uint64_t offset)
++        {
++            mLoaded = offset;
++            setg(mBuffer.data(), mBuffer.data(), mBuffer.data());
++            return static_cast<off_type>(offset);
++        }
++
++        int_type underflow() override
++        {
++            if (gptr() != egptr())
++                return traits_type::to_int_type(*gptr());
++            const auto offset = position();
++            if (offset >= mSize)
++                return traits_type::eof();
++
++            const auto request = static_cast<std::size_t>(
++                std::min<std::uint64_t>(mBuffer.size(), mSize - offset));
++            std::size_t obtained = 0;
++            if (btw_container_read_at(mContext.get(), mPath.c_str(), mStart + offset,
++                    mBuffer.data(), request, &obtained) != BTW_OK)
++                throw std::runtime_error(btw_container_last_error());
++            if (obtained != request)
++                throw std::runtime_error("Truncated authenticated BTW content: " + mPath);
++
++            mLoaded = offset;
++            setg(mBuffer.data(), mBuffer.data(), mBuffer.data() + obtained);
++            return traits_type::to_int_type(*gptr());
++        }
++
++        pos_type seekoff(off_type offset, std::ios_base::seekdir dir, std::ios_base::openmode mode) override
++        {
++            if (!(mode & std::ios::in) || (mode & std::ios::out))
++                return pos_type(off_type(-1));
++            off_type base = 0;
++            if (dir == std::ios::cur)
++                base = static_cast<off_type>(position());
++            else if (dir == std::ios::end)
++                base = static_cast<off_type>(mSize);
++            else if (dir != std::ios::beg)
++                return pos_type(off_type(-1));
++
++            if (offset < -base || offset > static_cast<off_type>(mSize) - base)
++                return pos_type(off_type(-1));
++            const auto destination = static_cast<std::uint64_t>(base + offset);
++            const auto loadedSize = static_cast<std::uint64_t>(egptr() - eback());
++            if (destination >= mLoaded && destination - mLoaded <= loadedSize)
++            {
++                setg(eback(), eback() + (destination - mLoaded), egptr());
++                return static_cast<off_type>(destination);
++            }
++            return setPosition(destination);
++        }
++
++        pos_type seekpos(pos_type offset, std::ios_base::openmode mode) override
++        {
++            return seekoff(static_cast<off_type>(offset), std::ios::beg, mode);
++        }
++    };
++}
++
++namespace Files
++{
++    void mountBtwContent(const std::string& container, const std::string& preparedLauncher)
++    {
++        if (sMount)
++            throw std::logic_error("The BTW container has already been mounted");
++
++        auto mount = std::make_unique<Mount>();
++        btw_container* context = nullptr;
++        if (btw_container_open_paths(container.c_str(), preparedLauncher.c_str(), 0, &context) != BTW_OK)
++            throw std::runtime_error(btw_container_last_error());
++        mount->context = Context(context, &btw_container_release);
++        if (btw_container_entries(context, &indexFile, mount.get()) != BTW_OK)
++        {
++            if (mount->indexFailure)
++                std::rethrow_exception(mount->indexFailure);
++            throw std::runtime_error(btw_container_last_error());
++        }
++        if (mount->files.empty())
++            throw std::runtime_error("No Data Files in the verified BTW container");
++
++        mount->modificationTime = std::filesystem::last_write_time(pathFromUnicodeString(container));
++        sMount = std::move(mount);
++    }
++
++    bool isBtwDataDirectory(std::string_view path)
++    {
++        return sMount && path == BtwDataDirectory;
++    }
++
++    bool isBtwContentPath(std::string_view path)
++    {
++        return sMount && path.substr(0, sVirtualPrefix.size()) == sVirtualPrefix;
++    }
++
++    const std::map<std::string, std::uint64_t, std::less<>>& btwDataFiles()
++    {
++        return sMount->files;
++    }
++
++    std::string findBtwTopLevelFile(std::string_view name)
++    {
++        for (const auto& file : sMount->topLevel)
++            if (Misc::StringUtils::ciEqual(name, file))
++                return std::string(sVirtualPrefix) + file;
++        return {};
++    }
++
++    const std::vector<std::string>& btwTopLevelFiles()
++    {
++        return sMount->topLevel;
++    }
++
++    IStreamPtr openBtwContent(std::string_view filename, std::uint64_t start, std::uint64_t length)
++    {
++        if (!isBtwContentPath(filename))
++            return {};
++        const auto relative = filename.substr(sVirtualPrefix.size());
++        const auto found = sMount->files.find(relative);
++        if (found == sMount->files.end())
++            throw std::runtime_error("BTW content file not found: " + std::string(relative));
++        if (start > found->second)
++            throw std::runtime_error("BTW content range starts after end of file");
++        const auto available = found->second - start;
++        const auto size = length == UINT64_MAX ? available : length;
++        if (size > available || size > std::uint64_t(std::numeric_limits<std::streamoff>::max()))
++            throw std::runtime_error("BTW content range exceeds file size");
++
++        auto stream = std::make_unique<StreamWithBuffer<BtwReadBuffer>>(std::make_unique<BtwReadBuffer>(
++            sMount->context, std::string(sDataPrefix) + found->first, start, size));
++        stream->exceptions(std::ios::badbit);
++        return stream;
++    }
++
++    std::filesystem::file_time_type btwContainerModificationTime()
++    {
++        return sMount->modificationTime;
++    }
++}
+--- /dev/null
++++ b/components/files/btwcontent.hpp
+@@ -0,0 +1,32 @@
++#ifndef OPENMW_FILES_BTWCONTENT_H
++#define OPENMW_FILES_BTWCONTENT_H
++
++#include "istreamptr.hpp"
++
++#include <cstdint>
++#include <filesystem>
++#include <map>
++#include <string>
++#include <string_view>
++#include <vector>
++
++namespace Files
++{
++    inline constexpr char BtwDataDirectory[] = "/.btw-content/Data Files";
++
++    // Called at startup, before Collections, VFS and networking.
++    void mountBtwContent(const std::string& container, const std::string& preparedLauncher);
++    bool isBtwDataDirectory(std::string_view path);
++    bool isBtwContentPath(std::string_view path);
++    const std::map<std::string, std::uint64_t, std::less<>>& btwDataFiles();
++    const std::vector<std::string>& btwTopLevelFiles();
++    std::string findBtwTopLevelFile(std::string_view name);
++    std::filesystem::file_time_type btwContainerModificationTime();
++
++    // Null means the path belongs to the ordinary filesystem. A missing or
++    // unauthenticated virtual entry is an error and never falls back to disk.
++    IStreamPtr openBtwContent(std::string_view filename, std::uint64_t start = 0,
++        std::uint64_t length = UINT64_MAX);
++}
++
++#endif
+--- a/components/files/collections.cpp
++++ b/components/files/collections.cpp
+@@ -1,5 +1,8 @@
+ #include "collections.hpp"
+ #include "conversion.hpp"
++#ifdef OPENMW_BTW_CONTAINER
++#include "btwcontent.hpp"
++#endif
+ 
+ #include <components/misc/strings/algorithm.hpp>
+ 
+@@ -34,6 +37,15 @@
+     {
+         for (auto iter = mDirectories.rbegin(); iter != mDirectories.rend(); iter++)
+         {
++#ifdef OPENMW_BTW_CONTAINER
++            if (isBtwDataDirectory(pathToUnicodeString(*iter)))
++            {
++                const auto packed = findBtwTopLevelFile(file);
++                if (!packed.empty())
++                    return pathFromUnicodeString(packed);
++                continue;
++            }
++#endif
+             for (const auto& iter2 : std::filesystem::directory_iterator(*iter))
+             {
+                 const auto& path = iter2.path();
+@@ -51,6 +63,14 @@
+     {
+         for (auto iter = mDirectories.rbegin(); iter != mDirectories.rend(); iter++)
+         {
++#ifdef OPENMW_BTW_CONTAINER
++            if (isBtwDataDirectory(pathToUnicodeString(*iter)))
++            {
++                if (!findBtwTopLevelFile(file).empty())
++                    return true;
++                continue;
++            }
++#endif
+             for (const auto& iter2 : std::filesystem::directory_iterator(*iter))
+             {
+                 const auto& path = iter2.path();
+--- /dev/null
++++ b/components/files/constrainedfilestream.cpp
+@@ -0,0 +1,21 @@
++#include "constrainedfilestream.hpp"
++
++#ifdef OPENMW_BTW_CONTAINER
++#include "btwcontent.hpp"
++#include "conversion.hpp"
++#endif
++
++namespace Files
++{
++    IStreamPtr openConstrainedFileStream(
++        const std::filesystem::path& filename, std::size_t start, std::size_t length)
++    {
++#ifdef OPENMW_BTW_CONTAINER
++        const auto limit = length == std::numeric_limits<std::size_t>::max() ? UINT64_MAX : length;
++        if (auto stream = openBtwContent(pathToUnicodeString(filename), start, limit))
++            return stream;
++#endif
++        return std::make_unique<ConstrainedFileStream>(
++            std::make_unique<ConstrainedFileStreamBuf>(filename, start, length));
++    }
++}
+--- a/components/files/constrainedfilestream.hpp
++++ b/components/files/constrainedfilestream.hpp
+@@ -14,12 +14,8 @@
+     /// A file stream constrained to a specific region in the file, specified by the 'start' and 'length' parameters.
+     using ConstrainedFileStream = StreamWithBuffer<ConstrainedFileStreamBuf>;
+ 
+-    inline IStreamPtr openConstrainedFileStream(const std::filesystem::path& filename, std::size_t start = 0,
+-        std::size_t length = std::numeric_limits<std::size_t>::max())
+-    {
+-        return std::make_unique<ConstrainedFileStream>(
+-            std::make_unique<ConstrainedFileStreamBuf>(filename, start, length));
+-    }
++    IStreamPtr openConstrainedFileStream(const std::filesystem::path& filename, std::size_t start = 0,
++        std::size_t length = std::numeric_limits<std::size_t>::max());
+ }
+ 
+ #endif
+--- a/components/files/multidircollection.cpp
++++ b/components/files/multidircollection.cpp
+@@ -1,5 +1,8 @@
+ #include "multidircollection.hpp"
+ #include "conversion.hpp"
++#ifdef OPENMW_BTW_CONTAINER
++#include "btwcontent.hpp"
++#endif
+ 
+ #include <filesystem>
+ 
+@@ -12,6 +15,19 @@
+     {
+         for (const auto& directory : directories)
+         {
++#ifdef OPENMW_BTW_CONTAINER
++            if (isBtwDataDirectory(pathToUnicodeString(directory)))
++            {
++                for (const auto& file : btwTopLevelFiles())
++                {
++                    const auto path = directory / pathFromUnicodeString(file);
++                    const auto ext = pathToUnicodeString(path.extension());
++                    if (ext.size() == extension.size() + 1 && Misc::StringUtils::ciEndsWith(ext, extension))
++                        mFiles.insert_or_assign(file, path);
++                }
++                continue;
++            }
++#endif
+             if (!std::filesystem::is_directory(directory))
+             {
+                 Log(Debug::Info) << "Skipping invalid directory: " << directory;
+--- a/components/files/openfile.cpp
++++ b/components/files/openfile.cpp
+@@ -1,5 +1,9 @@
+ #include "openfile.hpp"
+ #include "conversion.hpp"
++
++#ifdef OPENMW_BTW_CONTAINER
++#include "btwcontent.hpp"
++#endif
+ 
+ #include <cstring>
+ #include <fstream>
+@@ -15,4 +19,22 @@
+         stream->exceptions(std::ios::badbit);
+         return stream;
+     }
++
++    IStreamPtr openContentFileStream(const std::filesystem::path& path)
++    {
++#ifdef OPENMW_BTW_CONTAINER
++        if (auto stream = openBtwContent(pathToUnicodeString(path)))
++            return stream;
++#endif
++        return openBinaryInputFileStream(path);
++    }
++
++    std::filesystem::file_time_type contentLastWriteTime(const std::filesystem::path& path)
++    {
++#ifdef OPENMW_BTW_CONTAINER
++        if (isBtwContentPath(pathToUnicodeString(path)))
++            return btwContainerModificationTime();
++#endif
++        return std::filesystem::last_write_time(path);
++    }
+ }
+--- a/components/files/openfile.hpp
++++ b/components/files/openfile.hpp
+@@ -1,5 +1,7 @@
+ #ifndef OPENMW_COMPONENTS_FILES_OPENFILE_H
+ #define OPENMW_COMPONENTS_FILES_OPENFILE_H
++
++#include "istreamptr.hpp"
+ 
+ #include <filesystem>
+ #include <iosfwd>
+@@ -9,6 +11,8 @@
+ namespace Files
+ {
+     std::unique_ptr<std::ifstream> openBinaryInputFileStream(const std::filesystem::path& path);
++    IStreamPtr openContentFileStream(const std::filesystem::path& path);
++    std::filesystem::file_time_type contentLastWriteTime(const std::filesystem::path& path);
+ }
+ 
+ #endif
 --- a/components/lua_ui/flex.cpp
 +++ b/components/lua_ui/flex.cpp
 @@ -174,13 +174,7 @@
@@ -5329,6 +5948,67 @@
              packEvt.type = SDL_MOUSEMOTION;
              if (mFirstMouseMove)
              {
+--- a/components/vfs/bsaarchive.hpp
++++ b/components/vfs/bsaarchive.hpp
+@@ -2,6 +2,7 @@
+ #define VFS_BSAARCHIVE_HPP_
+ 
+ #include "archive.hpp"
++#include <components/files/openfile.hpp>
+ #include "file.hpp"
+ #include "pathutil.hpp"
+ 
+@@ -35,7 +36,7 @@
+ 
+         std::filesystem::file_time_type getLastModified() const override
+         {
+-            return std::filesystem::last_write_time(mFile->getFile()->getPath());
++            return Files::contentLastWriteTime(mFile->getFile()->getPath());
+         }
+ 
+         std::string getStem() const override
+--- a/components/vfs/filesystemarchive.cpp
++++ b/components/vfs/filesystemarchive.cpp
+@@ -6,7 +6,11 @@
+ 
+ #include <components/debug/debuglog.hpp>
+ #include <components/files/constrainedfilestream.hpp>
++#ifdef OPENMW_BTW_CONTAINER
++#include <components/files/btwcontent.hpp>
++#endif
+ #include <components/files/conversion.hpp>
++#include <components/files/openfile.hpp>
+ #include <components/loadinglistener/loadinglistener.hpp>
+ 
+ namespace VFS
+@@ -21,6 +25,18 @@
+         if (prefix > 0 && str[prefix - 1] != '\\' && str[prefix - 1] != '/')
+             ++prefix;
+ 
++#ifdef OPENMW_BTW_CONTAINER
++        if (Files::isBtwDataDirectory(Files::pathToUnicodeString(path)))
++        {
++            for (const auto& [relative, size] : Files::btwDataFiles())
++            {
++                mIndex.emplace(Path::Normalized(relative), path / Files::pathFromUnicodeString(relative));
++                if (listener != nullptr)
++                    listener->increaseProgress();
++            }
++            return;
++        }
++#endif
+         std::filesystem::recursive_directory_iterator iterator(
+             mPath, std::filesystem::directory_options::follow_directory_symlink);
+ 
+@@ -88,7 +104,7 @@
+ 
+     std::filesystem::file_time_type FileSystemArchiveFile::getLastModified() const
+     {
+-        return std::filesystem::last_write_time(mPath);
++        return Files::contentLastWriteTime(mPath);
+     }
+ 
+     std::string FileSystemArchiveFile::getStem() const
 --- a/extern/CMakeLists.txt
 +++ b/extern/CMakeLists.txt
 @@ -43,7 +43,7 @@

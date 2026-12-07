@@ -1,9 +1,13 @@
 {
-  "patchSha256": "c11405c4f1eee52abf27bc1c9dfa3ef30f4a4026f0ca9fb1f3675564a3f7bbaf",
+  "patchSha256": "de5d03247032ef36f622881639e985640d401e63ce56bb54368e4ae4485a5236",
   "files": {
     "CMakeLists.txt": {
       "before": "90e1a8673a10da8f1ed5cd3d40b00a9f2d5e2372dc07ef956ea6f673fa8a23cc",
       "after": "286e5c8cbc8ac037d7160d692c00aab93997bb24b61e424fca6b56d371a9a543"
+    },
+    "apps/openmw/CMakeLists.txt": {
+      "before": "df49966bf833cfadb2e1d9bd9c218e4403a451b7d2687d15c783cf617b2b58ac",
+      "after": "438277f3ddfc026f8a74efe3acc2de0a804f24b4810f7add69775ee5606bd590"
     },
     "apps/openmw/engine.cpp": {
       "before": "584dbb0c95ab61766052d6225e2426521cd48750492f8d6c8abe86aa44a807f1",
@@ -12,6 +16,10 @@
     "apps/openmw/engine.hpp": {
       "before": "da91d835994e5b4fc69ff8f41a110d8cc5b517d82febde68b86582f1135b2cc0",
       "after": "d8906a8f957e756d7fe1fc6b92d8ef2ab8bce5c72e82092dd812868209be11a5"
+    },
+    "apps/openmw/main.cpp": {
+      "before": "e6cd75c69e9b4743de232d3b38d65ed4721e10339b40c4695ebc1cb0267a91b5",
+      "after": "c187593bd35dbe9144cc621abed8b00a93c268770010e891e75a63f9c3586d90"
     },
     "apps/openmw/mwbase/luamanager.hpp": {
       "before": "a4766bee62c309bc7a2779759dc5c367ee2fccc762f7e24496be87603aeeeba3",
@@ -193,6 +201,10 @@
       "before": "d744c7c48f9abe080e86a2b01a9821dfe68bb2d77b69b202fac391098c113477",
       "after": "8ee49be6151cfb1231a0ca4108b35afed0981cdc73053c2b16cd03811c250e49"
     },
+    "apps/openmw/mwworld/esmloader.cpp": {
+      "before": "837acfa4a0b66489f5f80d0b19102519d37b9f30afa991d9acf88c805801bed3",
+      "after": "e37be8c20ad3b5878197b3d4089998867ffade01971220c606d18eb306b3089d"
+    },
     "apps/openmw/mwworld/projectilemanager.cpp": {
       "before": "24404677f4dc209bb04b3d9f1e07dc4399d4584e7b6c4a3744b1834d3cb82d59",
       "after": "9277b581632858a9b9520bf6e91eed74341046a8f103fbb09ce7f8ed857e2158"
@@ -213,6 +225,26 @@
       "before": "89200c1a55f27c3998c00ff64e453e54ec57e12e201b167f8f077807230c23ba",
       "after": "deedbb5540fa35879cdb5e48e742c655d22e0a6541257730d206e6cf45557fda"
     },
+    "apps/openmw/options.cpp": {
+      "before": "6ff8770552e92673ead13ce796895ab508189671012b62ee42cc66483a5eebb3",
+      "after": "49aa0ee5bcdcde31ea444e4303c0eda4306daffa964b988e912142598371cfee"
+    },
+    "cmake/BTWContainer.cmake": {
+      "before": null,
+      "after": "461d927434b9a004c2ddcf06f5247e820830ce3cc8c1d103add8332bf09daabf"
+    },
+    "components/CMakeLists.txt": {
+      "before": "98260403e32c39b258128827a3065ba956715455ad0df519c2fa18b6233877e1",
+      "after": "27439dc45bddcd76879443c30d6692636d756914547f39d2a7c8b59e6739093d"
+    },
+    "components/bsa/bsafile.cpp": {
+      "before": "f50107e2462b2719ea0c8036ae104d3d877ea34c3741d9d7801e30359690192c",
+      "after": "1a9fddbc3e83a320276dd9305573a2a962967b5ab35198ca1fea737cd42c3311"
+    },
+    "components/esm3/esmreader.cpp": {
+      "before": "b8d7b2ef8dd5d6a763844973566d1ce494d5a3f58472571348a5f3a765481f5c",
+      "after": "162e017a062a656d6560e5601aeacbf0fc422c977d04706e4e28597dea0ebb0c"
+    },
     "components/esm3/formatversion.hpp": {
       "before": "ffaf31b7d82b1010f76a54a352240a29510703e38d4359d5180d7b954114cd75",
       "after": "da8955ea8f421978c9662bd5707fb8e513ad07a86520e08c1f7c498efba305b8"
@@ -224,6 +256,38 @@
     "components/esm3/projectilestate.hpp": {
       "before": "94d0dc2d31753f47a61868c164e2a058e753dba9a94f83cd44efb07e90b7689d",
       "after": "9b561212cae3ab9ba8c61b79ea81166ace2bd6c12d0c9a1734dd41a9dcac3bc2"
+    },
+    "components/files/btwcontent.cpp": {
+      "before": null,
+      "after": "b871b8e565373d4738d32e1653870d44abd1bdc708de34070869c40a075ffb8d"
+    },
+    "components/files/btwcontent.hpp": {
+      "before": null,
+      "after": "d0d7f2a03977b452a3431d337555331607b52e65b63e8ae3f28957794ed7948e"
+    },
+    "components/files/collections.cpp": {
+      "before": "66c5cd4539d499a3c7c7350dc39614bbf6fbc77cb6e74ac0a5adcf6f37eb0119",
+      "after": "b72166eff956b352471329a6f6df68b8b0ff7ac034601ee6c3b7f66600bb1c60"
+    },
+    "components/files/constrainedfilestream.cpp": {
+      "before": null,
+      "after": "d3b1a621c3ddf6a5c75f6c85737199cb6fb87c5bb46aec6d6dd0eae7470a664c"
+    },
+    "components/files/constrainedfilestream.hpp": {
+      "before": "82a67cd87b96c7818ed067f34f5e78b3103a3347e542dfa945bfe22a23f17e7f",
+      "after": "0b8ee505d1ce98ad98357bf565699b4989b0be1d0d1201917d4cc0af65079503"
+    },
+    "components/files/multidircollection.cpp": {
+      "before": "0053ace0892d1a7883735696c813adbab400ce5791bfb5271a48bb659977ffbd",
+      "after": "cec51cc69ea6d8fd49f70c52a2b03da98a0016b3002b47199a3cbc8156029077"
+    },
+    "components/files/openfile.cpp": {
+      "before": "480a60c95b9085cf6fa2faa30775eaa72561a015cef7e935b8a302c748ebaed5",
+      "after": "115f48d0b4565913adeb84a5b62e89d660ff0301a65390c07f5e0659309a0893"
+    },
+    "components/files/openfile.hpp": {
+      "before": "b4807df4ce9a54e66616474d5a0b373da7e36d46a20aeda1241a39fea07c5b33",
+      "after": "f8bf13504cb5e6ca2f2b992be21c354b39e371db86642ecf5732a354aa0e6f83"
     },
     "components/lua_ui/flex.cpp": {
       "before": "9cb6e083d11de6e710364e4e6084b2c77a3f0d95508f9c712ed1ad749e6611f5",
@@ -248,6 +312,14 @@
     "components/sdlutil/sdlinputwrapper.cpp": {
       "before": "bdba05bb5d9a21910c2da231ae1f61f5e349b26dd71b61efc60ac85708279d2e",
       "after": "c612d6459eda006ecb70bfe0b8594b7ea4ed10c718811566aee41f3713fd0707"
+    },
+    "components/vfs/bsaarchive.hpp": {
+      "before": "a4fd285f4c70d8e282b94d8771af68c64e0b82c68dc01f9211b3e05a69c7a19d",
+      "after": "3578c0391d74e21f1b33b1c9f11ca09fce1b8b3358e66c768b0571558c0e88d3"
+    },
+    "components/vfs/filesystemarchive.cpp": {
+      "before": "b9c5495ac6b94b2a9763bbca4ae3015080bbfc842d0212624424bb665b661738",
+      "after": "2ebcd1ef85a3a473ede61528ec6367fba1b67ed9eb9fa0aff8578283e4099c67"
     },
     "extern/CMakeLists.txt": {
       "before": "6c3c030557c11ea7cc2fc2b84a463635cb67a1d9bae974264d444cceda788314",

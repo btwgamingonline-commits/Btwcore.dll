@@ -37,7 +37,8 @@ def snapshot(root, source, branch, description):
 
 def verify_files(root, files, stage):
     for name, hashes in files.items():
-        actual = hashlib.sha256((root / name).read_bytes()).hexdigest()
+        path = root / name
+        actual = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
         if actual != hashes[stage]:
             raise SystemExit(f"Unexpected {stage} contents for {name}")
 
