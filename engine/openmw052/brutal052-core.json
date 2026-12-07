@@ -1,5 +1,5 @@
 {
-  "patchSha256": "8f31554fdc38ce2cec0b5dbd49e4da56c0549da7200ff7d6a333aad2d68d2ed9",
+  "patchSha256": "c11405c4f1eee52abf27bc1c9dfa3ef30f4a4026f0ca9fb1f3675564a3f7bbaf",
   "files": {
     "CMakeLists.txt": {
       "before": "90e1a8673a10da8f1ed5cd3d40b00a9f2d5e2372dc07ef956ea6f673fa8a23cc",
@@ -15,7 +15,7 @@
     },
     "apps/openmw/mwbase/luamanager.hpp": {
       "before": "a4766bee62c309bc7a2779759dc5c367ee2fccc762f7e24496be87603aeeeba3",
-      "after": "36017451163d726ffc7d615bef7fdeae07e42100c432a01b99ac57f20eaacf20"
+      "after": "9a3a2ac54b444216c9c19ad6e431b0142fdce9880ba69b77224950777db36072"
     },
     "apps/openmw/mwbase/world.hpp": {
       "before": "30efcbc5af7cac957cc7de7d396a99140e0836ece0af50d309a2d9fea64d7790",
@@ -37,13 +37,33 @@
       "before": "4b37beee67b1212c563b428e808cd8799afcdd58ba5b427bac9c992846d034ca",
       "after": "6d6f014b04f1f669602ceb4a1470dc9cffbb29af3fc09ba8f73dfe979138ea7a"
     },
+    "apps/openmw/mwclass/weapon.cpp": {
+      "before": "2ec1729c1e375bd1d464428d29f97cbcfe0408db35a907decc2e366b74ca161f",
+      "after": "9fd9c6884c4fce4609615e72659002cc0b0347a346544b80849a95cd2c754873"
+    },
+    "apps/openmw/mwinput/bindingsmanager.cpp": {
+      "before": "3d76a964e779ceb7d47986230751b5236657ac82cea0a4b4f573f5dd0e924479",
+      "after": "c7f5eefcc77e90c09889a9b269645234dc6d742f495070767b713ead5ec13e15"
+    },
     "apps/openmw/mwlua/luamanagerimp.cpp": {
       "before": "ae5f20025ea102aa434bf7dae65c7dd16737614808244ce9136b42e0246b3fc8",
-      "after": "9532cd92863f20a7932c3a06f7f7ef25a269519e4610458de58ab2e9f7210e55"
+      "after": "2e5d8c65d0f8d7e22029ebe705df08c1ea73f4705a3ca1cdfc3f858f127a37f5"
     },
     "apps/openmw/mwlua/luamanagerimp.hpp": {
       "before": "b3f2e3cb9fc2a12271366622493035095bb409617d58a43e08c87a9633407393",
-      "after": "0c4b425d53ded7078e0464baf772854e51939382eb8d87eaa4c00a70ea12581d"
+      "after": "aaf1b9997ea2e2b0c235bd934c4c2fbe157da5c405b3a5688ac1b01e7177cf57"
+    },
+    "apps/openmw/mwlua/magicbindings.cpp": {
+      "before": "5d83d0028c985577adb3e5b01063263c86e2bdbfd79efe398cb54dc998eac619",
+      "after": "c969dc9eaf584a20b37bb3265ca02bc71de42bce5b041f30312b40b70bcb5e54"
+    },
+    "apps/openmw/mwlua/types/actor.cpp": {
+      "before": "27987c179877e1cfeb070c5dc9db34b1e1b680444700800a609873c63e47e6d9",
+      "after": "a18f87375e1ee5f62e2e65934044e0f97733d45190a437dc7b5cd4c4e8c36b4d"
+    },
+    "apps/openmw/mwlua/worldbindings.cpp": {
+      "before": "9be750f70859ad66c5505a6dd0b8a950e9058eb2187a240cd97d25ac1e83f479",
+      "after": "c1044f108145f0696c0a3a1aa211b807b97de892705462eb2aec25a1329df595"
     },
     "apps/openmw/mwmechanics/aicombat.cpp": {
       "before": "448b2ea383593cf168febe8dd219f13a783ead3a607a776dde13d7a564255c0c",
@@ -52,6 +72,10 @@
     "apps/openmw/mwmechanics/aicombat.hpp": {
       "before": "d60e48dab696c850fe4441a7dbeb64f7dc2078b790eb410fbdf941506f55e7f8",
       "after": "5391caf697a7a03724bcb07af65188492961d4fa4de2ed287252afe571cdfbac"
+    },
+    "apps/openmw/mwmechanics/brutalfootsteps.cpp": {
+      "before": "17b4a0f67cce1435719e8130850bf0710b700159b6ab4c608cc309745ba13217",
+      "after": "edfe54734e5592b44764c058396ca2899cb36bd11276515455d77b3e644df2c7"
     },
     "apps/openmw/mwmechanics/brutaloptions.hpp": {
       "before": "858c7119e105def84709deade9ff88cb0d33353de498093a708001e71d8db8b2",
@@ -73,13 +97,21 @@
       "before": "8f2f31aeaefdf0ace98a37dff7b08d5cb91222a03d53694c25a189847c2c84d8",
       "after": "8a950598fce815199619eb404afcd48cb384137b9811d20630b1c9dd76e73a5e"
     },
+    "apps/openmw/mwmechanics/spellcasting.cpp": {
+      "before": "d1959899810c29bd3707e3c4654c5f8343c0cb60d65ce68dc50adb5839a2b644",
+      "after": "edd92f6fdf0547801238c866ff0959e1fce6db8a733246ccfd37b7a1d6f709b7"
+    },
     "apps/openmw/mwmechanics/spellcasting.hpp": {
       "before": "01d59fcec21dd14095326fd455a8a975d83259f78727aa994aa3a20f3acb8c2d",
-      "after": "678ae80ff2dbb8b1ac56db2c2b5241b86530cd0028ab1c770ff430c8e5d87332"
+      "after": "bc5d967f54ecb9af21b62d35fb2579233ee5fe16c751d131b9602a5348e93181"
     },
     "apps/openmw/mwmechanics/swordclinch.cpp": {
       "before": "8fdac8df3e602f26dae7b2d5dedf7fa87fc8a2011df4d2274ac115ad9a9a8cf9",
       "after": "2b5d4065b1669bccddd2081626d955b3f4b448ea233327e802ab74d148671b05"
+    },
+    "apps/openmw/mwphysics/creaturerig.cpp": {
+      "before": "55576b52559304083e60c0a595a8548a38d9d4bae0a24bfb632c7b18f25acb2d",
+      "after": "b38649ec6b217f3b92b4bcddd5d9cdd4d50d0fefdc506fd6fd39c85855265671"
     },
     "apps/openmw/mwphysics/movementsolver.cpp": {
       "before": "2f983d3f54f726214f7f44ba7123deb01203d07516368b19925c41e4963d8d63",
@@ -97,17 +129,61 @@
       "before": "f06ef8976a7ff5b918bd56f736423d8de23273ad9a8bb10b679617565c9c0b36",
       "after": "03b98dfb810eaee324a32ebdc2a0b6ea5bd9154fe450f53b45b04ab5e775de0e"
     },
+    "apps/openmw/mwrender/animation.cpp": {
+      "before": "b316cf262552e9912421e3a3bfe736f6f073851f8a79fbfeade5f133385c3d12",
+      "after": "4cccc4cebd20b3ba33dce8d5c01fd82cc7506e743ba336b3460fc3c5c1a64ac6"
+    },
     "apps/openmw/mwrender/animation.hpp": {
       "before": "09e67d08515dada59628d33a9518ec84698749960470daa4d5f9b14bf4d1aa4d",
       "after": "33540a657cd08747f4bbdb61d5fd7ffa79cd61c667a34321185344c14f7f5083"
     },
+    "apps/openmw/mwrender/effectmanager.cpp": {
+      "before": "275a0a665444c1cbf1bf5036f7e95e936b3af0ff610878102d6a7059963cf75d",
+      "after": "fa61f288b6b9cc4690601afe97bf5c063f6837c034c721c95a76a25e7fcd9cd7"
+    },
+    "apps/openmw/mwrender/npcanimation.cpp": {
+      "before": "89912e2e6c59e2ec5e9d29c03a2b82e823584725b5f1765095ab8a7442e58678",
+      "after": "bc7f86d07c3c68eb2afff68ca67d352498653dcf15066d93f7b26ee6f586fdf4"
+    },
+    "apps/openmw/mwrender/npcanimation.hpp": {
+      "before": "25b4bb6552606f2ccce292a8084b7684fb640b924ce2a977d19b2002dea25378",
+      "after": "f6fea92852c3167b62f16a63467394936542a1472bb77c7b7ef25e8f7524a3bd"
+    },
+    "apps/openmw/mwrender/npcblood.cpp": {
+      "before": "0e7513b389131465818c297900319ba33ff575ac0d8cd7f4df2c650f9f77e8fc",
+      "after": "40e5efd8b3c69c73ed5abd3535dbe6a85e3d5b7395c4fd7b008f0326e7f2a461"
+    },
+    "apps/openmw/mwrender/npcguardpose.cpp": {
+      "before": "03d9799f98ce1faad30413ea12e3529ea7e6ebfb61ed23b99ad04a6b6f7be4a1",
+      "after": "3ba7f86acf692718fa507209ad825d8d49254ed723354c3f96350c39de1b4468"
+    },
+    "apps/openmw/mwrender/npcguardtwopose.cpp": {
+      "before": "727084021e96a61460bb4c673e447e48c5b8a2e39e181503707169d1e12bec99",
+      "after": "3bc522e6c34bcd93da94a93b2b3d683b8385dd002c7606540a38371d01f1310f"
+    },
+    "apps/openmw/mwrender/renderingmanager.cpp": {
+      "before": "cc2ce674e254a354b9dc903357aae610a7821bc31c3de1054799485b61e481a4",
+      "after": "1f27a4e93875d8ea10a0494cbde9722deb65d9fbb5f528c26480a1cf4d95b969"
+    },
     "apps/openmw/mwrender/renderingmanager.hpp": {
       "before": "643b236e0bcb5ed0aaa89383227dc8085d90379c12656a570b82de12fc22170e",
-      "after": "9e5be7ba8642facb206150944c5b35db764c92c982613acafb272559c52f2814"
+      "after": "9606636823387d6147c9f1206500f5e61aac0b8209356c6581aaebd321f27259"
+    },
+    "apps/openmw/mwrender/swordwallcontact.cpp": {
+      "before": "ddf6ae85fb971ea142b78ef431df64664970de493ddc4a11ce1d8df1923fd2f9",
+      "after": "9cab4978e7cfa2ddce82d12463aefcae5a755d4566115b77a9f6dd0782fe85dc"
     },
     "apps/openmw/mwrender/water.cpp": {
       "before": "b9e8a7260d8bd880e734d45002841b517ac5b6329d59a87ced9463d5f8a0c251",
       "after": "392c0f32847ea7f698f6063141f7bccee86876b192cce81deacd70338aa25b6b"
+    },
+    "apps/openmw/mwrender/weaponanimation.cpp": {
+      "before": "f17767db2187b329b71f5e4fcec495433e3fe6a17ccb6cd4d808f7f0fb4ef785",
+      "after": "69b61005528d4c15fa41357110ee32381742dc2491b30eb31514f523626e6569"
+    },
+    "apps/openmw/mwworld/actionequip.cpp": {
+      "before": "cfd8cdc917c5fe10eda510ec7fc213e28e77e32c399e4e548438d1f4dc45fa40",
+      "after": "e9392a7d2ba1cd866536ad294cd6c022cbbab97242bc12f3e9431f16e78fe6ad"
     },
     "apps/openmw/mwworld/class.cpp": {
       "before": "312427d20c221cf8416dfe51a7f012ffff4e03c617367ad5ac05a59ec9562439",
@@ -117,13 +193,21 @@
       "before": "d744c7c48f9abe080e86a2b01a9821dfe68bb2d77b69b202fac391098c113477",
       "after": "8ee49be6151cfb1231a0ca4108b35afed0981cdc73053c2b16cd03811c250e49"
     },
+    "apps/openmw/mwworld/projectilemanager.cpp": {
+      "before": "24404677f4dc209bb04b3d9f1e07dc4399d4584e7b6c4a3744b1834d3cb82d59",
+      "after": "9277b581632858a9b9520bf6e91eed74341046a8f103fbb09ce7f8ed857e2158"
+    },
     "apps/openmw/mwworld/projectilemanager.hpp": {
       "before": "33b607edcdcee673dd5d1143c08e7f9e32b4c7e819268ae6bf0a350a5afa5863",
-      "after": "c40857820b504636a8948882e9a567879e8ddf501a731e4641ce7338e5855628"
+      "after": "6e3adc0f3d47a0d51c3ab3bc63b83fe92562b69e71ab827fbfed113ba781246f"
     },
     "apps/openmw/mwworld/refdata.cpp": {
       "before": "13ea39bf857cec0bf751c4e80c12dc50f51ad1abc451692b9efa784435dfcb9c",
       "after": "c99c65ddb1c6afc507f22dad191c8b9de530b5bc95f120748f137686a0462d66"
+    },
+    "apps/openmw/mwworld/worldimp.cpp": {
+      "before": "2cad8e02d09100dde9f77fce6375a4587528df52ae317f682b9ad77050944881",
+      "after": "2be9c82158cf8760fcec44111af725c38c9633c108325ce601a8a829d93b70ec"
     },
     "apps/openmw/mwworld/worldimp.hpp": {
       "before": "89200c1a55f27c3998c00ff64e453e54ec57e12e201b167f8f077807230c23ba",
@@ -173,6 +257,18 @@
       "before": "18f19bf69c226f015d37fbfbd2c60362935d7b4735ae612390526aaac4236a8e",
       "after": "684b752aaca61c59895e4f8e55a3ee0ae0e0064262ddd43856756e10860773fb"
     },
+    "files/data-mw/scripts/omw/combat/common.lua": {
+      "before": "47d15c02bee22ee1a91a52232690d17317e122e7d254f58e3be15633955bf820",
+      "after": "74514bf0fc356291c024be87b54b763630adf1b58976f619b1a6ffda1b63f3d5"
+    },
+    "files/data-mw/scripts/omw/combat/local.lua": {
+      "before": "68f27263c35d7031f2e4240df02b0953b7a140aa51423a0e29e6644a09c03c72",
+      "after": "7d4bf59bbb5adabdbd69943c4e9f7d6c8956f32c8c433672ffc225b9b42ed03f"
+    },
+    "files/data-mw/scripts/omw/spellcasting/global.lua": {
+      "before": "afc5b4f13af680d089228655f931026b419220d76a78fd4b0e313b90c0468170",
+      "after": "aa8c702d611db873fceee04ed2ede55946e77862c7f6afb7d1835c44ef0f9657"
+    },
     "tools/dm-import/CMakeLists.txt": {
       "before": "7c30f53e9701875d2e44f84900ec9be98fa1ce48ac5692cf4fe5e7231dca41e5",
       "after": "c60e845308bfbd6d1670784d5f72aaeff49b8b55f05681c68ded9a00eb8b8b0c"
@@ -184,13 +280,6 @@
     ".github/workflows/release.yml",
     "CHANGELOG.md",
     "README.md",
-    "apps/openmw/mwmechanics/spellcasting.cpp",
-    "apps/openmw/mwrender/animation.cpp",
-    "apps/openmw/mwrender/npcanimation.cpp",
-    "apps/openmw/mwrender/renderingmanager.cpp",
-    "apps/openmw/mwworld/projectilemanager.cpp",
-    "apps/openmw/mwworld/worldimp.cpp",
-    "files/data-mw/scripts/omw/combat/local.lua",
     "files/lang/launcher_bg.ts",
     "files/lang/launcher_de.ts",
     "files/lang/launcher_en.ts",

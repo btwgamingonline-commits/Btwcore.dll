@@ -303,7 +303,19 @@
  #include <components/debug/debuglog.hpp>
 --- a/apps/openmw/mwbase/luamanager.hpp
 +++ b/apps/openmw/mwbase/luamanager.hpp
-@@ -98,14 +98,7 @@
+@@ -52,6 +52,11 @@
+ namespace osg
+ {
+     class Vec3f;
++}
++
++namespace MWMechanics
++{
++    struct BrutalMagicImpact;
+ }
+ 
+ namespace MWBase
+@@ -98,14 +103,7 @@
          virtual void skillLevelUp(const MWWorld::Ptr& actor, ESM::RefId skillId, std::string_view source) = 0;
          virtual void skillUse(const MWWorld::Ptr& actor, ESM::RefId skillId, int useType, float scale) = 0;
          virtual void onHit(const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim, const MWWorld::Ptr& weapon,
@@ -319,7 +331,7 @@
              const osg::Vec3f& hitPos, bool successful, MWMechanics::DamageSourceType, uint64_t brutalAttackId = 0,
              bool brutalPowered = false, bool brutalBlocked = false, int contactPart = -1,
              bool brutalGroundFinisher = false, const osg::Vec3f* contactNormal = nullptr, bool brutalCharged = false,
-@@ -123,7 +116,6 @@
+@@ -123,7 +121,6 @@
          virtual void npcKickRagdoll(const MWWorld::Ptr& attacker, const MWWorld::Ptr& target) = 0;
          virtual void missileLanded(const MWWorld::Ptr& caster, const MWWorld::Ptr& target, const MWWorld::Ptr& item,
              const ESM::RefId& missile, std::string_view outcome, std::string_view material, const osg::Vec3f& position)
@@ -327,6 +339,20 @@
              = 0;
          virtual void projectileFinisher(const MWWorld::Ptr& player, const MWWorld::Ptr& target, std::uint64_t attackId,
              std::string_view phase, std::string_view token = {}) = 0;
+@@ -146,10 +143,11 @@
+         virtual void savePermanentStorage(const std::filesystem::path& userConfigPath) = 0;
+         virtual void applyMagicEffects(ESM::RefId id, const MWWorld::Ptr& caster, ESM::RefNum item,
+             const MWWorld::Ptr& target, const std::vector<ESM::IndexedENAMstruct>& effects, bool ignoreReflect,
+-            bool ignoreSpellAbsorption, bool stackable, bool isReflect)
++            bool ignoreSpellAbsorption, bool stackable, bool isReflect,
++            const MWMechanics::BrutalMagicImpact* impact = nullptr)
+             = 0;
+         virtual void magicProjectileHit(ESM::RefId spellId, const MWWorld::Ptr& caster, ESM::RefNum item,
+-            const MWWorld::Ptr& victim, const osg::Vec3f& position, const osg::Vec3f& normal)
++            const MWWorld::Ptr& victim, const osg::Vec3f& position, const osg::Vec3f& normal, const osg::Vec3f& direction)
+             = 0;
+         // TODO: notify LuaManager about other events
+         // virtual void objectOnHit(const MWWorld::Ptr &ptr, float damage, bool ishealth, const MWWorld::Ptr &object,
 --- a/apps/openmw/mwbase/world.hpp
 +++ b/apps/openmw/mwbase/world.hpp
 @@ -389,13 +389,7 @@
@@ -623,6 +649,36 @@
  
          void onHit(const MWWorld::Ptr& ptr, const std::map<std::string, float>& damages, ESM::RefId object,
              const MWWorld::Ptr& attacker, bool successful,
+--- a/apps/openmw/mwclass/weapon.cpp
++++ b/apps/openmw/mwclass/weapon.cpp
+@@ -105,7 +105,7 @@
+             slots.push_back(int(MWWorld::InventoryStore::Slot_CarriedRight));
+             // ActionEquip decides when a second short blade really goes to the left hand.
+             if (MWMechanics::brutalDualWield() && MWMechanics::brutalDmFirstPerson()
+-                && ref->mBase->mData.mType == ESM::Weapon::ShortBladeOneHand)
++                && ref->mBase->mData.mType == ESM::WeaponType::ShortBladeOneHand)
+                 slots.push_back(int(MWWorld::InventoryStore::Slot_CarriedLeft));
+         }
+ 
+--- a/apps/openmw/mwinput/bindingsmanager.cpp
++++ b/apps/openmw/mwinput/bindingsmanager.cpp
+@@ -635,12 +635,12 @@
+                 const auto& inventory = player.getClass().getInventoryStore(player);
+                 const auto right = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
+                 const auto left = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
+-                const int type = right != inventory.end() && right->getType() == ESM::Weapon::sRecordId
+-                    ? right->get<ESM::Weapon>()->mBase->mData.mType : ESM::Weapon::None;
++                const ESM::RefId type = right != inventory.end() && right->getType() == ESM::Weapon::sRecordId
++                    ? right->get<ESM::Weapon>()->mBase->mData.mType : ESM::RefId{};
+                 const bool shield = left != inventory.end() && left->getType() == ESM::Armor::sRecordId
+                     && !(MWMechanics::getWeaponType(type)->mFlags & ESM::WeaponType::TwoHanded);
+-                const bool parryWeapon = type == ESM::Weapon::ShortBladeOneHand || type == ESM::Weapon::LongBladeOneHand
+-                    || type == ESM::Weapon::BluntOneHand || type == ESM::Weapon::AxeOneHand
++                const bool parryWeapon = type == ESM::WeaponType::ShortBladeOneHand || type == ESM::WeaponType::LongBladeOneHand
++                    || type == ESM::WeaponType::BluntOneHand || type == ESM::WeaponType::AxeOneHand
+                     || (MWMechanics::brutalDmFirstPerson()
+                         && (MWMechanics::brutalStaffWeapon(type)
+                             || (MWMechanics::brutalPairedWeapon(type)
 --- a/apps/openmw/mwlua/luamanagerimp.cpp
 +++ b/apps/openmw/mwlua/luamanagerimp.cpp
 @@ -5,14 +5,10 @@
@@ -641,7 +697,15 @@
  
  #include <MyGUI_InputManager.h>
  
-@@ -120,7 +116,6 @@
+@@ -58,6 +54,7 @@
+ #include "../mwworld/ptr.hpp"
+ #include "../mwworld/scene.hpp"
+ #include "../mwworld/worldmodel.hpp"
++#include "../mwmechanics/spellcasting.hpp"
+ 
+ #include "luabindings.hpp"
+ #include "playerscripts.hpp"
+@@ -120,7 +117,6 @@
                  Log(Debug::Warning) << "Found local Lua script that outlived its object";
              return scripts;
          }
@@ -649,7 +713,7 @@
  
          // std::less rather than <: comparing pointers into unrelated objects with < is
          // unspecified, and lower_bound needs an order it can rely on.
-@@ -149,8 +144,6 @@
+@@ -149,8 +145,6 @@
                  f(asLocal(scripts[i]));
              assert(scripts.size() == before && "active local scripts changed while iterating");
          }
@@ -658,7 +722,7 @@
  
          struct MeleeHeadContact
          {
-@@ -278,7 +271,6 @@
+@@ -278,7 +272,6 @@
              return result;
          }
  
@@ -666,7 +730,46 @@
      }
  
      static LuaUtil::LuaStateSettings createLuaStateSettings()
-@@ -891,18 +883,10 @@
+@@ -749,7 +742,8 @@
+ 
+     void LuaManager::applyMagicEffects(ESM::RefId id, const MWWorld::Ptr& caster, ESM::RefNum item,
+         const MWWorld::Ptr& target, const std::vector<ESM::IndexedENAMstruct>& effects, bool ignoreReflect,
+-        bool ignoreSpellAbsorption, bool stackable, bool isReflect)
++        bool ignoreSpellAbsorption, bool stackable, bool isReflect,
++        const MWMechanics::BrutalMagicImpact* impact)
+     {
+         if (!target.isEmpty() && !effects.empty())
+         {
+@@ -771,13 +765,19 @@
+                 data["ignoreSpellAbsorption"] = ignoreSpellAbsorption;
+                 data["stackable"] = stackable;
+                 data["isReflect"] = isReflect;
++                if (impact)
++                {
++                    data["brutalImpact"] = view.sol().create_table_with("position", impact->position,
++                        "direction", impact->direction, "exploded", impact->exploded,
++                        "secondaryWeaponEffect", impact->secondaryWeaponEffect);
++                }
+                 sendLocalEvent(target, "ApplyMagicEffects", data);
+             });
+         }
+     }
+ 
+     void LuaManager::magicProjectileHit(ESM::RefId spellId, const MWWorld::Ptr& caster, ESM::RefNum item,
+-        const MWWorld::Ptr& victim, const osg::Vec3f& position, const osg::Vec3f& normal)
++        const MWWorld::Ptr& victim, const osg::Vec3f& position, const osg::Vec3f& normal, const osg::Vec3f& direction)
+     {
+         mLua.protectedCall([&](LuaUtil::LuaView& view) {
+             sol::table projectile = view.newTable();
+@@ -786,6 +786,7 @@
+             hitResult["hit"] = true;
+             hitResult["hitPos"] = position;
+             hitResult["hitNormal"] = normal;
++            hitResult["direction"] = direction;
+             if (!victim.isEmpty())
+                 hitResult["hitObject"] = GObject(victim);
+             spellcast["id"] = spellId.serializeText();
+@@ -891,18 +892,10 @@
      }
  
      void LuaManager::onHit(const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim, const MWWorld::Ptr& weapon,
@@ -685,7 +788,7 @@
      {
          const bool rangedContact
              = sourceType == MWMechanics::DamageSourceType::Ranged && contactNormal && victim.getClass().isNpc();
-@@ -1043,7 +1027,7 @@
+@@ -1043,7 +1036,7 @@
                  && attacker == MWMechanics::getPlayer() && !weapon.isEmpty()
                  && weapon.getType() == ESM::REC_WEAP && attackType == ESM::Weapon::AT_Slash)
              {
@@ -694,7 +797,7 @@
                  if (MWMechanics::getWeaponType(type)->mWeaponClass == ESM::WeaponType::Melee)
                  {
                      // The imported slash is DM bigslash_*_L. Its authored impactdir
-@@ -1054,7 +1038,7 @@
+@@ -1054,7 +1047,7 @@
                      // fixed right-to-left arc. Fast/rush strikes and the adapted
                      // spear sections already snapshot their authored hit side.
                      const auto& stats = attacker.getClass().getCreatureStats(attacker);
@@ -730,6 +833,93 @@
          void exteriorCreated(MWWorld::CellStore& cell) override
          {
              mEngineEvents.addToQueue(EngineEvents::OnNewExterior{ cell });
+@@ -161,9 +152,10 @@
+             const MWWorld::Ptr& actor, const ESM::DialInfo& info, const ESM::Dialogue& record) override;
+         void applyMagicEffects(ESM::RefId id, const MWWorld::Ptr& caster, ESM::RefNum item, const MWWorld::Ptr& target,
+             const std::vector<ESM::IndexedENAMstruct>& effects, bool ignoreReflect, bool ignoreSpellAbsorption,
+-            bool stackable, bool isReflect) override;
++            bool stackable, bool isReflect,
++            const MWMechanics::BrutalMagicImpact* impact = nullptr) override;
+         void magicProjectileHit(ESM::RefId spellId, const MWWorld::Ptr& caster, ESM::RefNum item,
+-            const MWWorld::Ptr& victim, const osg::Vec3f& position, const osg::Vec3f& normal) override;
++            const MWWorld::Ptr& victim, const osg::Vec3f& position, const osg::Vec3f& normal, const osg::Vec3f& direction) override;
+ 
+         MWBase::LuaManager::ActorControls* getActorControls(const MWWorld::Ptr&) const override;
+ 
+--- a/apps/openmw/mwlua/magicbindings.cpp
++++ b/apps/openmw/mwlua/magicbindings.cpp
+@@ -27,6 +27,7 @@
+ #include "../mwmechanics/creaturestats.hpp"
+ #include "../mwmechanics/magiceffects.hpp"
+ #include "../mwmechanics/spellutil.hpp"
++#include "../mwmechanics/spellcasting.hpp"
+ #include "../mwworld/class.hpp"
+ #include "../mwworld/datetimemanager.hpp"
+ #include "../mwworld/esmstore.hpp"
+@@ -810,6 +811,21 @@
+                         || effect.mEffectId == ESM::MagicEffect::RestoreHealth;
+                 }
+                 store->addSpell(params);
++                const auto impactData = options.get<sol::optional<sol::table>>("brutalImpact");
++                if (impactData)
++                {
++                    const MWMechanics::BrutalMagicImpact impact{
++                        impactData->get<sol::optional<osg::Vec3f>>("position").value_or(osg::Vec3f()),
++                        impactData->get<sol::optional<osg::Vec3f>>("direction").value_or(osg::Vec3f()),
++                        impactData->get_or("exploded", false), impactData->get_or("secondaryWeaponEffect", false)
++                    };
++                    context.mLuaManager->addAction([target = spells.mActor.object(), caster = MWWorld::SafePtr(casterPtr),
++                                                       casterId = params.getCaster(), source = id, itemId,
++                                                       effects = std::move(enams), impact]() {
++                        MWMechanics::finishBrutalMagicImpact(
++                            target.ptrOrEmpty(), caster.ptrOrEmpty(), casterId, source, itemId, effects, impact);
++                    });
++                }
+                 if (affectsHealth && casterIsPlayer && !targetIsPlayer)
+                 {
+                     context.mLuaManager->addAction([enemy = spells.mActor.object()]() {
+--- a/apps/openmw/mwlua/types/actor.cpp
++++ b/apps/openmw/mwlua/types/actor.cpp
+@@ -752,7 +752,7 @@
+                 auto& inv = ptr.getClass().getInventoryStore(ptr);
+                 const auto it = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
+                 if (it == inv.end() || it->getType() != ESM::Weapon::sRecordId) return;
+-                const int type = it->get<ESM::Weapon>()->mBase->mData.mType;
++                const ESM::RefId type = it->get<ESM::Weapon>()->mBase->mData.mType;
+                 if (MWMechanics::getWeaponType(type)->mWeaponClass != ESM::WeaponType::Melee
+                     && !(MWMechanics::physicalProjectiles() && MWMechanics::supportsRangedFinisher(type)))
+                     return;
+@@ -1885,8 +1885,8 @@
+                                 float finisherStrength = 1.f;
+                                 if (!weaponId.empty())
+                                     if (const auto* w = world->getStore().get<ESM::Weapon>().search(weaponId))
+-                                        if (w->mData.mType == ESM::Weapon::BluntTwoWide
+-                                            || w->mData.mType == ESM::Weapon::SpearTwoWide)
++                                        if (w->mData.mType == ESM::WeaponType::BluntTwoWide
++                                            || w->mData.mType == ESM::WeaponType::SpearTwoWide)
+                                             finisherStrength = 1.25f;
+                                 world->applyNpcRagdollGroundFinisherImpulse(target, point, finisherStrength, false);
+                             }
+--- a/apps/openmw/mwlua/worldbindings.cpp
++++ b/apps/openmw/mwlua/worldbindings.cpp
+@@ -240,7 +240,7 @@
+                     for (unsigned attempt = 0; attempt < 4; ++attempt)
+                     {
+                         MWPhysics::RayCastingResult surface;
+-                        if (!world->castRenderingRay(surface, start, end, true, false, {}, true)
++                        if (!world->castRenderingRay(surface, start, end, true, false, false, {}, true)
+                             || surface.mHitObject != ptr) break;
+                         if (surface.mHitPart != ESM::PRT_Hair && surface.mHitPart != ESM::PRT_Weapon
+                             && surface.mHitPart != ESM::PRT_Shield)
+@@ -292,7 +292,7 @@
+                                 actualPosition = anchor + outward * 8.f;
+                                 MWPhysics::RayCastingResult surface;
+                                 if (world->castRenderingRay(surface, anchor + outward * 120.f,
+-                                        anchor - outward * 20.f, true, false)
++                                        anchor - outward * 20.f, true, false, false)
+                                     && surface.mHitObject == ptr
+                                     && std::isfinite(surface.mHitPos.x())
+                                     && std::isfinite(surface.mHitPos.y())
 --- a/apps/openmw/mwmechanics/aicombat.cpp
 +++ b/apps/openmw/mwmechanics/aicombat.cpp
 @@ -129,9 +129,9 @@
@@ -1054,6 +1244,19 @@
          void updateAttack(const MWWorld::Ptr& actor, CharacterController& characterController);
          void stopAttack();
  
+--- a/apps/openmw/mwmechanics/brutalfootsteps.cpp
++++ b/apps/openmw/mwmechanics/brutalfootsteps.cpp
+@@ -199,8 +199,8 @@
+             const std::uint16_t texture = data->mTextures[y * ESM::Land::LAND_TEXTURE_SIZE + x];
+             if (texture == 0)
+                 return {};
+-            const std::string* name = store.get<ESM::LandTexture>().search(texture - 1, land->getPlugin());
+-            return name ? Misc::StringUtils::lowerCase(*name) : std::string();
++            const ESM::Path* name = store.get<ESM::LandTexture>().search(texture - 1, land->getPlugin());
++            return name ? Misc::StringUtils::lowerCase(name->getOriginal()) : std::string();
+         }
+ 
+         std::string hitTexture(const MWWorld::Ptr& object, const osg::Vec3f& position)
 --- a/apps/openmw/mwmechanics/brutaloptions.hpp
 +++ b/apps/openmw/mwmechanics/brutaloptions.hpp
 @@ -37,15 +37,15 @@
@@ -2375,9 +2578,369 @@
  
      /// Get the chance (in percent) for \a attacker to successfully hit \a victim with a given weapon skill value
      float getHitChance(const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim, int skillValue);
+--- a/apps/openmw/mwmechanics/spellcasting.cpp
++++ b/apps/openmw/mwmechanics/spellcasting.cpp
+@@ -198,196 +198,154 @@
+             toApply.push_back(enam);
+         }
+ 
++        const bool weaponPrimary = mDeferLethalToWeaponHit && !exploded && target == mTarget;
++        const bool hasImpact = !weaponPrimary && target != mCaster && (range != ESM::RT_Self || mFromProjectile)
++            && canCompressLethalMagic(target);
++        const BrutalMagicImpact impact{ mHitPosition, mImpactDirection, exploded, mDeferLethalToWeaponHit };
+         MWBase::Environment::get().getLuaManager()->applyMagicEffects(mId, mCaster, mItem, target, toApply,
+-            mScriptedSpell, false, mFlags & ESM::ActiveSpells::Flag_Stackable, false);
++            mScriptedSpell, false, mFlags & ESM::ActiveSpells::Flag_Stackable, false, hasImpact ? &impact : nullptr);
+ 
+         if (!exploded)
+             explodeSpell(effects, target, range);
+-<<<<<<< HEAD
+-||||||| f4bec41
+-
+-        if (!target.isEmpty())
+-        {
+-            if (!params.getEffects().empty())
+-            {
+-                if (targetIsActor)
+-                {
+-                    if (!targetIsDeadActor)
+-                        target.getClass().getCreatureStats(target).getActiveSpells().addSpell(params);
+-                }
+-                else
+-                {
+-                    // Apply effects instantly. We can ignore effect deletion since the entire params object gets
+-                    // deleted afterwards anyway and we can ignore reflection since non-actors cannot reflect spells
+-                    for (auto& effect : params.getEffects())
+-                        applyMagicEffect(target, mCaster, params, effect, 0.f);
+-                }
+-            }
+-        }
+-=======
+-
+-        if (!target.isEmpty())
+-        {
+-            if (!params.getEffects().empty())
+-            {
+-                if (targetIsActor)
+-                {
+-                    if (!targetIsDeadActor)
++    }
++
++    void finishBrutalMagicImpact(const MWWorld::Ptr& target, const MWWorld::Ptr& caster, ESM::RefNum casterId,
++        const ESM::RefId& source, ESM::RefNum item, const std::vector<ESM::IndexedENAMstruct>& effects,
++        const BrutalMagicImpact& impact)
++    {
++        if (target == caster || !canCompressLethalMagic(target)
++            || std::none_of(effects.begin(), effects.end(),
++                [](const ESM::IndexedENAMstruct& effect) { return isHealthDamageMagicEffect(effect.mData.mEffectID); }))
++            return;
++
++        auto& targetStats = target.getClass().getCreatureStats(target);
++        MWBase::Environment::get().getMechanicsManager()->updateMagicEffects(target);
++
++        bool hasHealthDamage = false;
++        bool explosiveElement = false;
++        bool hasNonPoison = false;
++        bool hasArea = impact.exploded;
++        int maxAreaFeet = 0;
++        float expectedWindowDamage = 0.f;
++        // The active copy has already passed reflection,
++        // absorption, resistance and weakness processing.
++        // ENAM magnitudes above are only source metadata.
++        for (const auto& active : targetStats.getActiveSpells())
++        {
++            if (active.getSourceSpellId() != source || active.getCaster() != casterId || active.getItem() != item)
++                continue;
++            for (const auto& effect : active.getEffects())
++            {
++                if (!isHealthDamageMagicEffect(effect.mEffectId)
++                    || !(effect.mFlags & ESM::ActiveEffect::Flag_Applied)
++                    || (effect.mFlags & ESM::ActiveEffect::Flag_Invalid))
++                    continue;
++                hasHealthDamage = true;
++                const float magnitude = std::max(0.f,
++                    0.5f * (effect.mMinMagnitude + effect.mMaxMagnitude));
++                if (magnitude <= 0.f)
++                    continue;
++                const float duration = effect.mDuration == 0.f ? 1.f
++                    : std::clamp(effect.mTimeLeft, 0.f, sBrutalLethalMagicWindow);
++                if (duration <= 0.f)
++                    continue;
++                expectedWindowDamage += magnitude * duration;
++                explosiveElement = explosiveElement
++                    || effect.mEffectId == ESM::MagicEffect::FireDamage
++                    || effect.mEffectId == ESM::MagicEffect::ShockDamage;
++                hasNonPoison = hasNonPoison || effect.mEffectId != ESM::MagicEffect::Poison;
++                for (const auto& enam : effects)
++                    if (enam.mIndex == effect.mEffectIndex && enam.mData.mArea > 0)
+                     {
+-                        target.getClass().getCreatureStats(target).getActiveSpells().addSpell(params);
+-
+-                        const bool weaponPrimary = mDeferLethalToWeaponHit && !exploded && target == mTarget;
+-                        if (!weaponPrimary && target != mCaster && (range != ESM::RT_Self || mFromProjectile)
+-                            && canCompressLethalMagic(target))
+-                        {
+-                            bool hasHealthDamage = false;
+-                            bool explosiveElement = false;
+-                            bool hasNonPoison = false;
+-                            bool hasArea = exploded;
+-                            for (const auto& eff : params.getEffects())
+-                            {
+-                                if (!isHealthDamageMagicEffect(eff.mEffectId))
+-                                    continue;
+-                                hasHealthDamage = true;
+-                            }
+-                            int maxAreaFeet = 0;
+-                            float expectedWindowDamage = 0.f;
+-                            if (hasHealthDamage)
+-                            {
+-                                auto& targetStats = target.getClass().getCreatureStats(target);
+-                                MWBase::Environment::get().getMechanicsManager()->updateMagicEffects(target);
+-
+-                                // The active copy has already passed reflection,
+-                                // absorption, resistance and weakness processing.
+-                                // ENAM magnitudes above are only source metadata.
+-                                for (const auto& active : targetStats.getActiveSpells())
+-                                {
+-                                    if (active.getSourceSpellId() != params.getSourceSpellId()
+-                                        || active.getCaster() != params.getCaster() || active.getItem() != params.getItem())
+-                                        continue;
+-                                    for (const auto& effect : active.getEffects())
+-                                    {
+-                                        if (!isHealthDamageMagicEffect(effect.mEffectId)
+-                                            || !(effect.mFlags & ESM::ActiveEffect::Flag_Applied)
+-                                            || (effect.mFlags & ESM::ActiveEffect::Flag_Invalid))
+-                                            continue;
+-                                        const float magnitude = std::max(0.f,
+-                                            0.5f * (effect.mMinMagnitude + effect.mMaxMagnitude));
+-                                        if (magnitude <= 0.f)
+-                                            continue;
+-                                        const float duration = effect.mDuration == 0.f ? 1.f
+-                                            : std::clamp(effect.mTimeLeft, 0.f, sBrutalLethalMagicWindow);
+-                                        if (duration <= 0.f)
+-                                            continue;
+-                                        expectedWindowDamage += magnitude * duration;
+-                                        explosiveElement = explosiveElement
+-                                            || effect.mEffectId == ESM::MagicEffect::FireDamage
+-                                            || effect.mEffectId == ESM::MagicEffect::ShockDamage;
+-                                        hasNonPoison = hasNonPoison || effect.mEffectId != ESM::MagicEffect::Poison;
+-                                        for (const auto& enam : effects.mList)
+-                                            if (enam.mIndex == effect.mEffectIndex && enam.mData.mRange == range
+-                                                && enam.mData.mArea > 0)
+-                                            {
+-                                                hasArea = true;
+-                                                maxAreaFeet = std::max(maxAreaFeet, enam.mData.mArea);
+-                                            }
+-                                    }
+-                                }
+-
+-                                bool killedByMagic = targetStats.isDead();
+-                                if (!killedByMagic)
+-                                {
+-                                    const auto compressed
+-                                        = compressLethalMagicDamage(target, sBrutalLethalMagicWindow, mCaster);
+-                                    if (compressed.mKilled)
+-                                    {
+-                                        killedByMagic = true;
+-                                        explosiveElement = explosiveElement || compressed.mExplosiveElement;
+-                                        if (!compressed.mPoisonOnly)
+-                                            hasNonPoison = true;
+-                                    }
+-                                }
+-
+-                                if (killedByMagic)
+-                                {
+-                                    MWBase::World* world = MWBase::Environment::get().getWorld();
+-                                    const osg::Vec3f targetPos = target.getRefData().getPosition().asVec3();
+-                                    const float halfZ = std::max(25.f, world->getHalfExtents(target).z());
+-                                    const osg::Vec3f torso = targetPos + osg::Vec3f(0.f, 0.f, halfZ);
+-
+-                                    osg::Vec3f dir(0.f, 0.f, 0.f);
+-                                    if (exploded)
+-                                        dir = torso - mHitPosition;
+-                                    else if (mImpactDirection.length2() > 1e-4f)
+-                                        dir = mImpactDirection;
+-                                    else if (!mCaster.isEmpty())
+-                                        dir = targetPos - mCaster.getRefData().getPosition().asVec3();
+-
+-                                    osg::Vec3f planar(dir.x(), dir.y(), 0.f);
+-                                    if (planar.normalize() < 1e-3f && !mCaster.isEmpty())
+-                                    {
+-                                        const osg::Vec3f fromCaster
+-                                            = targetPos - mCaster.getRefData().getPosition().asVec3();
+-                                        planar = osg::Vec3f(fromCaster.x(), fromCaster.y(), 0.f);
+-                                    }
+-                                    if (planar.normalize() < 1e-3f)
+-                                        planar = osg::Vec3f(0.f, 1.f, 0.f);
+-
+-                                    osg::Vec3f hitPoint = torso;
+-                                    if (exploded)
+-                                        hitPoint = torso - planar * 12.f;
+-                                    else if (mHitPosition.length2() > 1e-4f
+-                                        && (mHitPosition - torso).length2() < 200.f * 200.f)
+-                                        hitPoint = mHitPosition;
+-
+-                                    float aoeFalloff = 1.f;
+-                                    if (exploded && maxAreaFeet > 0)
+-                                    {
+-                                        const float radius
+-                                            = std::max(60.f, static_cast<float>(maxAreaFeet) * Constants::UnitsPerFoot);
+-                                        const float dist = (torso - mHitPosition).length();
+-                                        aoeFalloff = std::clamp(1.f - 0.55f * (dist / radius), 0.45f, 1.f);
+-                                    }
+-
+-                                    const float damageTerm
+-                                        = std::clamp((expectedWindowDamage - 10.f) / 90.f, 0.f, 1.30f);
+-                                    const float areaTerm
+-                                        = std::clamp(static_cast<float>(maxAreaFeet) / 25.f, 0.f, 1.0f);
+-                                    float power
+-                                        = std::clamp(0.70f * damageTerm + 0.30f * areaTerm, 0.f, 1.25f) * aoeFalloff;
+-                                    if (mDeferLethalToWeaponHit)
+-                                        power = std::min(power, 0.15f);
+-
+-                                    float horiz = 80.f + 170.f * power;
+-                                    float lift = 22.f + 65.f * power;
+-                                    if (explosiveElement || hasArea)
+-                                    {
+-                                        horiz = 95.f + 305.f * power;
+-                                        lift = 25.f + 140.f * power;
+-                                    }
+-                                    else if (!hasNonPoison)
+-                                    {
+-                                        horiz = 55.f + 55.f * std::min(power, 1.f);
+-                                        lift = 15.f;
+-                                    }
+-
+-                                    const osg::Vec3f velocity = planar * horiz + osg::Vec3f(0.f, 0.f, lift);
+-                                    startMagicLethalRagdoll(target, velocity, hitPoint);
+-                                }
+-                            }
+-                        }
++                        hasArea = true;
++                        maxAreaFeet = std::max(maxAreaFeet, enam.mData.mArea);
+                     }
+-                }
+-                else
+-                {
+-                    // Apply effects instantly. We can ignore effect deletion since the entire params object gets
+-                    // deleted afterwards anyway and we can ignore reflection since non-actors cannot reflect spells
+-                    for (auto& effect : params.getEffects())
+-                        applyMagicEffect(target, mCaster, params, effect, 0.f);
+-                }
+-            }
+-        }
+->>>>>>> merge-input-brutal
++            }
++        }
++
++        if (!hasHealthDamage)
++            return;
++
++        bool killedByMagic = targetStats.isDead();
++        if (!killedByMagic)
++        {
++            const auto compressed
++                = compressLethalMagicDamage(target, sBrutalLethalMagicWindow, caster);
++            if (compressed.mKilled)
++            {
++                killedByMagic = true;
++                explosiveElement = explosiveElement || compressed.mExplosiveElement;
++                if (!compressed.mPoisonOnly)
++                    hasNonPoison = true;
++            }
++        }
++
++        if (killedByMagic)
++        {
++            MWBase::World* world = MWBase::Environment::get().getWorld();
++            const osg::Vec3f targetPos = target.getRefData().getPosition().asVec3();
++            const float halfZ = std::max(25.f, world->getHalfExtents(target).z());
++            const osg::Vec3f torso = targetPos + osg::Vec3f(0.f, 0.f, halfZ);
++
++            osg::Vec3f dir(0.f, 0.f, 0.f);
++            if (impact.exploded)
++                dir = torso - impact.position;
++            else if (impact.direction.length2() > 1e-4f)
++                dir = impact.direction;
++            else if (!caster.isEmpty())
++                dir = targetPos - caster.getRefData().getPosition().asVec3();
++
++            osg::Vec3f planar(dir.x(), dir.y(), 0.f);
++            if (planar.normalize() < 1e-3f && !caster.isEmpty())
++            {
++                const osg::Vec3f fromCaster
++                    = targetPos - caster.getRefData().getPosition().asVec3();
++                planar = osg::Vec3f(fromCaster.x(), fromCaster.y(), 0.f);
++            }
++            if (planar.normalize() < 1e-3f)
++                planar = osg::Vec3f(0.f, 1.f, 0.f);
++
++            osg::Vec3f hitPoint = torso;
++            if (impact.exploded)
++                hitPoint = torso - planar * 12.f;
++            else if (impact.position.length2() > 1e-4f
++                && (impact.position - torso).length2() < 200.f * 200.f)
++                hitPoint = impact.position;
++
++            float aoeFalloff = 1.f;
++            if (impact.exploded && maxAreaFeet > 0)
++            {
++                const float radius
++                    = std::max(60.f, static_cast<float>(maxAreaFeet) * Constants::UnitsPerFoot);
++                const float dist = (torso - impact.position).length();
++                aoeFalloff = std::clamp(1.f - 0.55f * (dist / radius), 0.45f, 1.f);
++            }
++
++            const float damageTerm
++                = std::clamp((expectedWindowDamage - 10.f) / 90.f, 0.f, 1.30f);
++            const float areaTerm
++                = std::clamp(static_cast<float>(maxAreaFeet) / 25.f, 0.f, 1.0f);
++            float power
++                = std::clamp(0.70f * damageTerm + 0.30f * areaTerm, 0.f, 1.25f) * aoeFalloff;
++            if (impact.secondaryWeaponEffect)
++                power = std::min(power, 0.15f);
++
++            float horiz = 80.f + 170.f * power;
++            float lift = 22.f + 65.f * power;
++            if (explosiveElement || hasArea)
++            {
++                horiz = 95.f + 305.f * power;
++                lift = 25.f + 140.f * power;
++            }
++            else if (!hasNonPoison)
++            {
++                horiz = 55.f + 55.f * std::min(power, 1.f);
++                lift = 15.f;
++            }
++
++            const osg::Vec3f velocity = planar * horiz + osg::Vec3f(0.f, 0.f, lift);
++            startMagicLethalRagdoll(target, velocity, hitPoint);
++        }
+     }
+ 
+     bool CastSpell::cast(const ESM::RefId& id)
 --- a/apps/openmw/mwmechanics/spellcasting.hpp
 +++ b/apps/openmw/mwmechanics/spellcasting.hpp
-@@ -43,13 +43,9 @@
+@@ -26,6 +26,18 @@
+ {
+     struct EffectKey;
+ 
++    struct BrutalMagicImpact
++    {
++        osg::Vec3f position;
++        osg::Vec3f direction;
++        bool exploded = false;
++        bool secondaryWeaponEffect = false;
++    };
++
++    void finishBrutalMagicImpact(const MWWorld::Ptr& target, const MWWorld::Ptr& caster, ESM::RefNum casterId,
++        const ESM::RefId& source, ESM::RefNum item, const std::vector<ESM::IndexedENAMstruct>& effects,
++        const BrutalMagicImpact& impact);
++
+     class CastSpell
+     {
+     private:
+@@ -43,13 +55,9 @@
          ESM::RefId mId; // ID of spell, potion, item etc
          std::string mSourceName; // Display name for spell, potion, etc
          osg::Vec3f mHitPosition{ 0, 0, 0 }; // Used for spawning area orb
@@ -2409,6 +2972,17 @@
                  return {};
              if (player && !playerSet)
              {
+--- a/apps/openmw/mwphysics/creaturerig.cpp
++++ b/apps/openmw/mwphysics/creaturerig.cpp
+@@ -127,7 +127,7 @@
+         if (ptr.isEmpty() || ptr.getType() != ESM::Creature::sRecordId)
+             return nullptr;
+         static const std::map<std::string, CreatureRig> rigs = loadRigs();
+-        const auto found = rigs.find(rigKey(ptr.get<ESM::Creature>()->mBase->mModel));
++        const auto found = rigs.find(rigKey(ptr.get<ESM::Creature>()->mBase->mModel.getOriginal()));
+         return found == rigs.end() ? nullptr : &found->second;
+     }
+ }
 --- a/apps/openmw/mwphysics/movementsolver.cpp
 +++ b/apps/openmw/mwphysics/movementsolver.cpp
 @@ -245,7 +245,7 @@
@@ -2615,6 +3189,398 @@
  class btBroadphaseInterface;
  class btDefaultCollisionConfiguration;
  class btCollisionDispatcher;
+--- a/apps/openmw/mwrender/animation.cpp
++++ b/apps/openmw/mwrender/animation.cpp
+@@ -8,19 +8,13 @@
+ #include <array>
+ 
+ #include <osg/BlendFunc>
+-<<<<<<< HEAD
+ #include <osg/Matrix>
+-||||||| f4bec41
+-#include <osg/LightModel>
+-#include <osg/Material>
+-=======
+ #include <osgUtil/LineSegmentIntersector>
+ #include <osgUtil/IntersectionVisitor>
+ #include <osg/ComputeBoundsVisitor>
+ #include <osg/FrontFace>
+ #include <osg/LightModel>
+ #include <osg/Material>
+->>>>>>> merge-input-brutal
+ #include <osg/MatrixTransform>
+ #include <osg/Switch>
+ 
+@@ -57,6 +51,7 @@
+ #include <components/vfs/recursivedirectoryiterator.hpp>
+ 
+ #include <components/sceneutil/controller.hpp>
++#include <components/sceneutil/templateref.hpp>
+ #include <components/sceneutil/keyframe.hpp>
+ #include <components/sceneutil/lightcommon.hpp>
+ #include <components/sceneutil/lightmanager.hpp>
+@@ -408,7 +403,7 @@
+             && (group == "brutal_slide" || (group == "weapononehand" && slideAttack));
+     }
+ 
+-    osg::ref_ptr<const SceneUtil::AnimBlendRules> slideArmBlendRules(
++    std::shared_ptr<const SceneUtil::AnimBlendRules> slideArmBlendRules(
+         std::string_view group, std::string_view startKey)
+     {
+         // Windup/release/follow disable and replay the same weapon group. The
+@@ -416,7 +411,7 @@
+         // not turn that bookkeeping transition into another strike-time blend.
+         if (group == "weapononehand" && startKey != "slash start")
+             return nullptr;
+-        static const osg::ref_ptr<const SceneUtil::AnimBlendRules> rules = new SceneUtil::AnimBlendRules(
++        static const std::shared_ptr<const SceneUtil::AnimBlendRules> rules = std::make_shared<const SceneUtil::AnimBlendRules>(
+             std::vector<SceneUtil::AnimBlendRules::BlendRule>{
+                 { "brutal_slide", "*", "weapononehand", "slash *", .08f, "sineOut" },
+                 { "weapononehand", "*", "brutal_slide", "*", .08f, "sineOut" },
+@@ -426,9 +421,9 @@
+ 
+     // The dagger and staff contests enter with the Source sequence fade (.2 s, linear): their guard
+     // and contest poses are much further apart than the sword's, and a shorter ease shows as a jump.
+-    osg::ref_ptr<const SceneUtil::AnimBlendRules> familyClinchArmBlendRules()
+-    {
+-        static const osg::ref_ptr<const SceneUtil::AnimBlendRules> rules = new SceneUtil::AnimBlendRules(
++    std::shared_ptr<const SceneUtil::AnimBlendRules> familyClinchArmBlendRules()
++    {
++        static const std::shared_ptr<const SceneUtil::AnimBlendRules> rules = std::make_shared<const SceneUtil::AnimBlendRules>(
+             std::vector<SceneUtil::AnimBlendRules::BlendRule>{
+                 { "*", "*", "brutal_clinch*", "*", .2f, "linear" },
+                 { "brutal_clinch*", "*", "*", "*", .2f, "linear" },
+@@ -436,17 +431,17 @@
+         return rules;
+     }
+ 
+-    osg::ref_ptr<const SceneUtil::AnimBlendRules> npcFallbackPoseRules(bool locomotion, bool weapon)
+-    {
+-        static const osg::ref_ptr<const SceneUtil::AnimBlendRules> movement = new SceneUtil::AnimBlendRules(
++    std::shared_ptr<const SceneUtil::AnimBlendRules> npcFallbackPoseRules(bool locomotion, bool weapon)
++    {
++        static const std::shared_ptr<const SceneUtil::AnimBlendRules> movement = std::make_shared<const SceneUtil::AnimBlendRules>(
+             std::vector<SceneUtil::AnimBlendRules::BlendRule>{
+                 { "*", "*", "*", "*", .2f, "linear" },
+             });
+-        static const osg::ref_ptr<const SceneUtil::AnimBlendRules> immediate = new SceneUtil::AnimBlendRules(
++        static const std::shared_ptr<const SceneUtil::AnimBlendRules> immediate = std::make_shared<const SceneUtil::AnimBlendRules>(
+             std::vector<SceneUtil::AnimBlendRules::BlendRule>{
+                 { "*", "*", "*", "*", 0.f, "linear" },
+             });
+-        static const osg::ref_ptr<const SceneUtil::AnimBlendRules> combat = new SceneUtil::AnimBlendRules(
++        static const std::shared_ptr<const SceneUtil::AnimBlendRules> combat = std::make_shared<const SceneUtil::AnimBlendRules>(
+             std::vector<SceneUtil::AnimBlendRules::BlendRule>{
+                 { "*", "*", "*", "*", .1f, "linear" },
+             });
+@@ -481,11 +476,11 @@
+         }
+     };
+ 
+-    osg::ref_ptr<const SceneUtil::AnimBlendRules> clinchArmBlendRules()
++    std::shared_ptr<const SceneUtil::AnimBlendRules> clinchArmBlendRules()
+     {
+         // Only the paired sword action opts the private first-person arms into
+         // interpolation. Camera/root and the normal weapon timings stay authored.
+-        static const osg::ref_ptr<const SceneUtil::AnimBlendRules> rules = new SceneUtil::AnimBlendRules(
++        static const std::shared_ptr<const SceneUtil::AnimBlendRules> rules = std::make_shared<const SceneUtil::AnimBlendRules>(
+             std::vector<SceneUtil::AnimBlendRules::BlendRule>{
+                 { "*", "*", "brutal_clinch*", "*", .12f, "sineOut" },
+                 { "brutal_clinch*", "*", "*", "*", .12f, "sineOut" },
+@@ -604,7 +599,7 @@
+             geometry->setUserDataContainer(found->geometry->getUserDataContainer()
+                 ? static_cast<osg::UserDataContainer*>(found->geometry->getUserDataContainer()->clone(osg::CopyOp::SHALLOW_COPY))
+                 : new osg::DefaultUserDataContainer);
+-            geometry->getOrCreateUserDataContainer()->addUserObject(new Resource::TemplateRef(found->geometry));
++            SceneUtil::addTemplateRef(*geometry, found->geometry.get());
+             osg::ref_ptr<osg::VertexBufferObject> vbo = new osg::VertexBufferObject;
+             vbo->setUsage(GL_STATIC_DRAW_ARB);
+             geometry->setSupportsDisplayList(false);
+@@ -1104,12 +1099,7 @@
+ 
+         const SceneUtil::TextKeyMap& getTextKeys() const;
+ 
+-<<<<<<< HEAD
+         std::shared_ptr<const SceneUtil::AnimBlendRules> mAnimBlendRules;
+-||||||| f4bec41
+-        osg::ref_ptr<const SceneUtil::AnimBlendRules> mAnimBlendRules;
+-=======
+-        osg::ref_ptr<const SceneUtil::AnimBlendRules> mAnimBlendRules;
+         bool mImportedNpcBlending = false;
+         bool mImportedFamilyArms = false;
+         bool mImportedFarArms = false; // Dagger and staff sets: see familyClinchArmBlendRules.
+@@ -1125,7 +1115,6 @@
+         // Full-loop foot contacts, computed once from this source's own keys.
+         std::map<std::string, std::array<float, 2>, std::less<>> mCombatWalkPhases;
+         std::map<std::weak_ptr<float>, float, std::owner_less<std::weak_ptr<float>>> mDaggerClockStarts;
+->>>>>>> merge-input-brutal
+     };
+ 
+     namespace
+@@ -1150,8 +1139,9 @@
+     {
+         if (!mFinished && mParams.mTrackRagdollTorso)
+         {
+-            if (auto* pat = dynamic_cast<SceneUtil::PositionAttitudeTransform*>(node))
+-            {
++            if (auto* transform = dynamic_cast<osg::MatrixTransform*>(node))
++            {
++                osg::Matrix matrix = transform->getMatrix();
+                 if (mParams.mRagdollActive && *mParams.mRagdollActive)
+                 {
+                     osg::ref_ptr<osg::Node> bone;
+@@ -1164,13 +1154,15 @@
+                             // Keep hit VFX (authored around z=75..92) resting on top of a fallen
+                             // corpse (~z=25..42 above floor) instead of clipping below the ground.
+                             offset.z() = std::clamp(offset.z(), -50.f, 80.f);
+-                            pat->setPosition(mParams.mBaseOffset + offset);
++                            matrix.setTrans(mParams.mBaseOffset + offset);
++                            transform->setMatrix(matrix);
+                         }
+                     }
+                 }
+                 else
+                 {
+-                    pat->setPosition(mParams.mBaseOffset);
++                    matrix.setTrans(mParams.mBaseOffset);
++                    transform->setMatrix(matrix);
+                 }
+             }
+         }
+@@ -1382,42 +1374,21 @@
+     }
+ 
+     std::shared_ptr<Animation::AnimSource> Animation::addSingleAnimSource(
+-<<<<<<< HEAD
+-        VFS::Path::NormalizedView kfname, const std::string& baseModel)
+-||||||| f4bec41
+-        const std::string& kfname, const std::string& baseModel)
+-=======
+-        const std::string& kfname, const std::string& baseModel, bool bodySyncOnly)
+->>>>>>> merge-input-brutal
++        VFS::Path::NormalizedView kfname, const std::string& baseModel, bool bodySyncOnly)
+     {
+         if (!mResourceSystem->getVFS()->exists(kfname))
+             return nullptr;
+ 
+-<<<<<<< HEAD
+         std::shared_ptr<const SceneUtil::KeyframeHolder> keyframes = mResourceSystem->getKeyframeManager()->get(kfname);
+-||||||| f4bec41
+-        auto animsrc = std::make_shared<AnimSource>();
+-        animsrc->mKeyframes = mResourceSystem->getKeyframeManager()->get(VFS::Path::toNormalized(kfname));
+-=======
+-        auto animsrc = std::make_shared<AnimSource>();
+-        animsrc->mKeyframes = mResourceSystem->getKeyframeManager()->get(VFS::Path::toNormalized(kfname));
++
++        if (keyframes == nullptr || keyframes->mTextKeys.empty()
++            || (!bodySyncOnly && keyframes->mKeyframeControllers.empty()))
++            return nullptr;
++
++        std::shared_ptr<AnimSource> animsrc = std::make_shared<AnimSource>();
++
++        animsrc->mKeyframes = std::move(keyframes);
+         animsrc->mBodySyncOnly = bodySyncOnly;
+->>>>>>> merge-input-brutal
+-
+-<<<<<<< HEAD
+-        if (keyframes == nullptr || keyframes->mTextKeys.empty() || keyframes->mKeyframeControllers.empty())
+-||||||| f4bec41
+-        if (!animsrc->mKeyframes || animsrc->mKeyframes->mTextKeys.empty()
+-            || animsrc->mKeyframes->mKeyframeControllers.empty())
+-=======
+-        if (!animsrc->mKeyframes || animsrc->mKeyframes->mTextKeys.empty()
+-            || (!bodySyncOnly && animsrc->mKeyframes->mKeyframeControllers.empty()))
+->>>>>>> merge-input-brutal
+-            return nullptr;
+-
+-        std::shared_ptr<AnimSource> animsrc = std::make_shared<AnimSource>();
+-
+-        animsrc->mKeyframes = std::move(keyframes);
+ 
+         const NodeMap& nodeMap = getNodeMap();
+         const auto& controllerMap = animsrc->mKeyframes->mKeyframeControllers;
+@@ -1489,10 +1460,10 @@
+         // Do not enable global vanilla/player smoothing or inherit global rules.
+         const bool importedNpc = mPtr.getClass().isNpc()
+             && mPtr != MWBase::Environment::get().getWorld()->getPlayerPtr()
+-            && (kfname.starts_with("animations/brutal_npc/") || kfname.starts_with("animations/brutal_npc_wounded/"));
+-        const auto filename = std::string_view(kfname).substr(kfname.find_last_of('/') + 1);
++            && (kfname.value().starts_with("animations/brutal_npc/") || kfname.value().starts_with("animations/brutal_npc_wounded/"));
++        const auto filename = kfname.filename().value();
+         animsrc->mNpcCombatWalk = importedNpc && filename.starts_with("walk");
+-        animsrc->mBrutalWounded = kfname.starts_with("animations/brutal_npc_wounded/");
++        animsrc->mBrutalWounded = kfname.value().starts_with("animations/brutal_npc_wounded/");
+         if (animsrc->mNpcCombatWalk)
+         {
+             for (std::string_view group : { "walkforward1h", "walkback1h", "walkleft1h", "walkright1h" })
+@@ -1529,22 +1500,22 @@
+         // Weapon families opt only their first-person arm tracks into local
+         // source fade rules. Never turn on global smoothing for their camera,
+         // root, classic animations or other actors.
+-        const bool polearm = kfname.starts_with("animations/brutal_fp_staff/") || kfname.starts_with("animations/brutal_fp_spear/");
+-        const bool paired = kfname.starts_with("animations/brutal_fp_paired/")
+-            || kfname.starts_with("animations/brutal_fp_paired_blunt/");
++        const bool polearm = kfname.value().starts_with("animations/brutal_fp_staff/") || kfname.value().starts_with("animations/brutal_fp_spear/");
++        const bool paired = kfname.value().starts_with("animations/brutal_fp_paired/")
++            || kfname.value().starts_with("animations/brutal_fp_paired_blunt/");
+         const bool importedFamily = mPtr == MWBase::Environment::get().getWorld()->getPlayerPtr()
+-            && (kfname.starts_with("animations/brutal_fp/")
+-                || kfname.starts_with("animations/brutal_fp_shield/")
++            && (kfname.value().starts_with("animations/brutal_fp/")
++                || kfname.value().starts_with("animations/brutal_fp_shield/")
+                 || polearm
+                 || paired
+-                || kfname.starts_with("animations/brutal_fp_bow/")
+-                || kfname.starts_with("animations/brutal_fp_dagger/"));
++                || kfname.value().starts_with("animations/brutal_fp_bow/")
++                || kfname.value().starts_with("animations/brutal_fp_dagger/"));
+         animsrc->mImportedFamilyArms = importedFamily;
+         animsrc->mImportedFarArms = importedFamily
+-            && (polearm || kfname.starts_with("animations/brutal_fp_dagger/"));
+-        animsrc->mImportedDaggerArms = importedFamily && kfname.starts_with("animations/brutal_fp_dagger/");
++            && (polearm || kfname.value().starts_with("animations/brutal_fp_dagger/"));
++        animsrc->mImportedDaggerArms = importedFamily && kfname.value().starts_with("animations/brutal_fp_dagger/");
+         animsrc->mImportedPairedArms = paired;
+-        animsrc->mImportedBow = kfname.starts_with("animations/brutal_fp_bow/");
++        animsrc->mImportedBow = kfname.value().starts_with("animations/brutal_fp_bow/");
+         if (Settings::game().mSmoothAnimTransitions || importedNpc || importedFamily)
+         {
+             constexpr VFS::Path::ExtensionView yaml("yaml");
+@@ -1557,21 +1528,13 @@
+             // globalBlendConfigPath is only used with actors! Objects have no default blending.
+             constexpr VFS::Path::NormalizedView globalBlendConfigPath("animations/animation-config.yaml");
+ 
+-<<<<<<< HEAD
+             std::shared_ptr<const SceneUtil::AnimBlendRules> blendRules;
+-            if (mPtr.getClass().isActor())
+-||||||| f4bec41
+-            osg::ref_ptr<const SceneUtil::AnimBlendRules> blendRules;
+-            if (mPtr.getClass().isActor())
+-=======
+-            osg::ref_ptr<const SceneUtil::AnimBlendRules> blendRules;
+             if (importedNpc || importedFamily)
+             {
+                 blendRules = mResourceSystem->getAnimBlendRulesManager()->getRules(blendConfigPath, blendConfigPath);
+                 animsrc->mImportedNpcBlending = importedNpc && blendRules != nullptr;
+             }
+             else if (mPtr.getClass().isActor())
+->>>>>>> merge-input-brutal
+             {
+                 blendRules
+                     = mResourceSystem->getAnimBlendRulesManager()->getRules(globalBlendConfigPath, blendConfigPath);
+@@ -1751,15 +1714,12 @@
+         return -1.f;
+     }
+ 
+-<<<<<<< HEAD
+     void Animation::getTextKeyMaps(std::vector<const SceneUtil::TextKeyMap*>& out) const
+     {
+         for (const auto& source : mAnimSources)
+             out.push_back(&source->getTextKeys());
+     }
+ 
+-||||||| f4bec41
+-=======
+     float Animation::getTextKeyTime(std::string_view group, std::string_view action) const
+     {
+         for (auto iter = mAnimSources.rbegin(); iter != mAnimSources.rend(); ++iter)
+@@ -1810,7 +1770,6 @@
+         return false;
+     }
+ 
+->>>>>>> merge-input-brutal
+     void Animation::handleTextKey(AnimState& state, std::string_view groupname,
+         SceneUtil::TextKeyMap::ConstIterator key, const SceneUtil::TextKeyMap& map)
+     {
+@@ -2256,14 +2215,14 @@
+ 
+     namespace
+     {
+-        osg::ref_ptr<const SceneUtil::AnimBlendRules> primaryCrouchBlendRules(
+-            const osg::ref_ptr<const SceneUtil::AnimBlendRules>& base, bool cameraAncestor,
++        std::shared_ptr<const SceneUtil::AnimBlendRules> primaryCrouchBlendRules(
++            const std::shared_ptr<const SceneUtil::AnimBlendRules>& base, bool cameraAncestor,
+             bool pairedSprintArms = false)
+         {
+             using Rule = SceneUtil::AnimBlendRules::BlendRule;
+-            osg::ref_ptr<SceneUtil::AnimBlendRules> rules = base
+-                ? new SceneUtil::AnimBlendRules(*base, osg::CopyOp::SHALLOW_COPY)
+-                : new SceneUtil::AnimBlendRules;
++            std::shared_ptr<SceneUtil::AnimBlendRules> rules = base
++                ? std::make_shared<SceneUtil::AnimBlendRules>(*base)
++                : std::make_shared<SceneUtil::AnimBlendRules>();
+             std::vector<Rule> overrides{
+                 {"idlesneak*", "", "*", "", .22f, "sineInOut", false},
+                 {"sneak*", "", "*", "", .22f, "sineInOut", false},
+@@ -2295,14 +2254,14 @@
+             return rules;
+         }
+ 
+-        osg::ref_ptr<const SceneUtil::AnimBlendRules> bodyCrouchBlendRules(
+-            const osg::ref_ptr<const SceneUtil::AnimBlendRules>& base)
++        std::shared_ptr<const SceneUtil::AnimBlendRules> bodyCrouchBlendRules(
++            const std::shared_ptr<const SceneUtil::AnimBlendRules>& base)
+         {
+             // Preserve an explicitly enabled global body transition policy. With
+             // no base rule the blend controller already defaults to duration zero.
+             // The first-person eye rides this torso, so a gait change (or a crouch blend
+             // interrupted by one) must not snap it: locomotion changes fade like the crouch.
+-            osg::ref_ptr<const SceneUtil::AnimBlendRules> crouch = primaryCrouchBlendRules(base, false);
++            std::shared_ptr<const SceneUtil::AnimBlendRules> crouch = primaryCrouchBlendRules(base, false);
+             using Rule = SceneUtil::AnimBlendRules::BlendRule;
+             std::vector<Rule> gait;
+             for (const auto* from : { "idle*", "walk*", "run*", "brutal_sprint*" })
+@@ -2316,8 +2275,8 @@
+                 for (const auto* kick : { "brutal_kick", "brutal_kick1h*" })
+                     gait.push_back({ "*", "", kick, "", .25f, "sineOut", true });
+             }
+-            osg::ref_ptr<SceneUtil::AnimBlendRules> rules
+-                = new SceneUtil::AnimBlendRules(*crouch, osg::CopyOp::SHALLOW_COPY);
++            std::shared_ptr<SceneUtil::AnimBlendRules> rules
++                = std::make_shared<SceneUtil::AnimBlendRules>(*crouch);
+             rules->addOverrideRules(SceneUtil::AnimBlendRules(gait));
+             return rules;
+         }
+@@ -2373,9 +2332,9 @@
+             || !mPtr.getClass().isNpc() || !mPtr.getRefData().getCustomData()
+             || mPtr.getClass().getCreatureStats(mPtr).isDead())
+             return false;
+-        int weaponType = ESM::Weapon::None;
++        ESM::RefId weaponType;
+         MWMechanics::getActiveWeapon(mPtr, &weaponType);
+-        return weaponType > ESM::Weapon::None
++        return MWMechanics::isWeaponType(weaponType)
+             && MWMechanics::getWeaponType(weaponType)->mWeaponClass == ESM::WeaponType::Melee
+             && std::any_of(mAnimSources.begin(), mAnimSources.end(),
+                 [](const auto& source) { return source->mImportedNpcBlending; });
+@@ -3005,7 +2964,7 @@
+             return;
+         try
+         {
+-            const auto model = Misc::ResourceHelpers::correctMeshPath(VFS::Path::Normalized(record->mModel));
++            const auto model = Misc::ResourceHelpers::correctMeshPath(record->mModel.getNormalized());
+             const auto projectile = mResourceSystem->getSceneManager()->getInstance(model);
+             mountProjectile(*projectile, parent, transform, item, bone,
+                 projectileModelTip(*projectile, projectileModelFacesBackward(model)));
+@@ -3613,7 +3572,7 @@
+         params.mLoop = loop;
+         params.mEffectId = effectId;
+         params.mBoneName = bonename;
+-        params.mBaseOffset = trans->getPosition();
++        params.mBaseOffset = osg::Vec3f(finalTransform.getTrans());
+         if (bonename.empty() && mPtr.getClass().isActor())
+         {
+             const NodeMap& nodes = getNodeMap();
+@@ -3647,7 +3606,8 @@
+                     {
+                         osg::Vec3f offset = *current - params.mStandingTrackLocal;
+                         offset.z() = std::clamp(offset.z(), -50.f, 80.f);
+-                        trans->setPosition(params.mBaseOffset + offset);
++                        finalTransform.setTrans(params.mBaseOffset + offset);
++                        trans->setMatrix(finalTransform);
+                     }
+                 }
+             }
 --- a/apps/openmw/mwrender/animation.hpp
 +++ b/apps/openmw/mwrender/animation.hpp
 @@ -386,14 +386,7 @@
@@ -2633,6 +3599,776 @@
  
          /** Adds an additional light to the given node using the specified ESM record. */
          void addExtraLight(osg::ref_ptr<osg::Group> parent, const SceneUtil::LightCommon& light);
+--- a/apps/openmw/mwrender/effectmanager.cpp
++++ b/apps/openmw/mwrender/effectmanager.cpp
+@@ -5,7 +5,6 @@
+ 
+ #include <osg/PositionAttitudeTransform>
+ #include <osg/Billboard>
+-#include "skyutil.hpp"
+ #include <osg/Geometry>
+ #include <osg/BlendFunc>
+ #include <osg/Depth>
+@@ -81,7 +80,13 @@
+                 billboard->addDrawable(geometry);
+                 auto* state = billboard->getOrCreateStateSet();
+                 state->setMode(GL_LIGHTING, osg::StateAttribute::ON | osg::StateAttribute::OVERRIDE);
+-                state->setAttributeAndModes(createAlphaTrackingUnlitMaterial(), osg::StateAttribute::ON | osg::StateAttribute::OVERRIDE);
++                osg::ref_ptr<osg::Material> material = new osg::Material;
++                material->setDiffuse(osg::Material::FRONT_AND_BACK, osg::Vec4f(0.f, 0.f, 0.f, 1.f));
++                material->setAmbient(osg::Material::FRONT_AND_BACK, osg::Vec4f(0.f, 0.f, 0.f, 1.f));
++                material->setEmission(osg::Material::FRONT_AND_BACK, osg::Vec4f(1.f, 1.f, 1.f, 1.f));
++                material->setSpecular(osg::Material::FRONT_AND_BACK, osg::Vec4f(0.f, 0.f, 0.f, 0.f));
++                material->setColorMode(osg::Material::DIFFUSE);
++                state->setAttributeAndModes(material, osg::StateAttribute::ON | osg::StateAttribute::OVERRIDE);
+                 state->setMode(GL_CULL_FACE, osg::StateAttribute::OFF);
+                 state->setTextureAttributeAndModes(0, texture, osg::StateAttribute::ON);
+                 state->setTextureAttribute(0, new SceneUtil::TextureType("diffuseMap"));
+--- a/apps/openmw/mwrender/npcanimation.cpp
++++ b/apps/openmw/mwrender/npcanimation.cpp
+@@ -55,15 +55,11 @@
+ #include <components/sceneutil/bodypartcoverage.hpp>
+ #include <components/sceneutil/hemcoverage.hpp>
+ #include <components/sceneutil/lightcommon.hpp>
+-<<<<<<< HEAD
+ #include <components/sceneutil/textkeymap.hpp>
+ #include <components/sceneutil/userdata.hpp>
+-||||||| f4bec41
+-=======
+ #include <components/sceneutil/positionattitudetransform.hpp>
+ #include <components/sceneutil/skeleton.hpp>
+ #include <components/sceneutil/riggeometryosgaextension.hpp>
+->>>>>>> merge-input-brutal
+ #include <components/sceneutil/visitor.hpp>
+ #include <components/settings/values.hpp>
+ 
+@@ -453,18 +449,18 @@
+     }
+     const NpcAnimation::PartBoneMap NpcAnimation::sPartList = createPartListMap();
+ 
++
+     struct NpcAnimation::GarmentCoverage
+     {
+         struct Callback : osg::NodeCallback
+         {
+-            osg::observer_ptr<NpcAnimation> owner;
+-            explicit Callback(NpcAnimation* animation) : owner(animation) {}
++            std::shared_ptr<CallbackTarget> owner;
++            explicit Callback(NpcAnimation* animation) : owner(animation->mCallbackTarget) {}
+             void operator()(osg::Node* node, osg::NodeVisitor* visitor) override
+             {
+                 traverse(node, visitor);
+-                osg::ref_ptr<NpcAnimation> animation;
+-                if (visitor && visitor->getVisitorType() == osg::NodeVisitor::UPDATE_VISITOR
+-                    && owner.lock(animation))
++                if (auto animation = owner->borrow();
++                    animation && visitor && visitor->getVisitorType() == osg::NodeVisitor::UPDATE_VISITOR)
+                     animation->evaluateRagdollGarmentCoverage(*visitor);
+             }
+         };
+@@ -511,14 +507,13 @@
+     {
+         struct Callback : osg::NodeCallback
+         {
+-            osg::observer_ptr<NpcAnimation> owner;
+-            explicit Callback(NpcAnimation* animation) : owner(animation) {}
++            std::shared_ptr<CallbackTarget> owner;
++            explicit Callback(NpcAnimation* animation) : owner(animation->mCallbackTarget) {}
+             void operator()(osg::Node* node, osg::NodeVisitor* visitor) override
+             {
+                 traverse(node, visitor);
+-                osg::ref_ptr<NpcAnimation> animation;
+-                if (visitor && visitor->getVisitorType() == osg::NodeVisitor::UPDATE_VISITOR
+-                    && owner.lock(animation))
++                if (auto animation = owner->borrow();
++                    animation && visitor && visitor->getVisitorType() == osg::NodeVisitor::UPDATE_VISITOR)
+                 {
+                     animation->evaluateRagdollGarmentCoverage(*visitor);
+                     animation->dumpRagdollGarmentForAudit(*visitor);
+@@ -1005,6 +1000,7 @@
+ 
+     NpcAnimation::~NpcAnimation()
+     {
++        mCallbackTarget->clear();
+         clearNpcGuardPose();
+         clearNpcTwoHandGuardPose();
+         clearCutBloodFlow();
+@@ -1022,6 +1018,7 @@
+         Resource::ResourceSystem* resourceSystem, bool disableSounds, ViewMode viewMode, float firstPersonFieldOfView,
+         FirstPersonBody body)
+         : ActorAnimation(ptr, std::move(parentNode), resourceSystem)
++        , mCallbackTarget(std::make_shared<CallbackTarget>(this))
+         , mViewMode(viewMode)
+         , mShowWeapons(false)
+         , mShowCarriedLeft(true)
+@@ -1314,15 +1311,15 @@
+ 
+     class FirstPersonBodyCullCallback : public osg::NodeCallback
+     {
+-        osg::observer_ptr<NpcAnimation> mOwner;
++        std::shared_ptr<NpcAnimation::CallbackTarget> mOwner;
+         bool mBodyAwareness;
+     public:
+         FirstPersonBodyCullCallback(NpcAnimation* owner, bool bodyAwareness)
+-            : mOwner(owner), mBodyAwareness(bodyAwareness) {}
++            : mOwner(owner->mCallbackTarget), mBodyAwareness(bodyAwareness) {}
+         void operator()(osg::Node* node, osg::NodeVisitor* visitor) override
+         {
+-            osg::ref_ptr<NpcAnimation> owner;
+-            if (mOwner.lock(owner) && ((mBodyAwareness
++            const auto owner = mOwner->borrow();
++            if (owner && ((mBodyAwareness
+                     && (owner->isBodyAwarenessHiddenForClinch() || owner->isPlayingGroundFinisher()))
+                     || (owner->hasPlayerShadowBody() && (visitor->getTraversalMask() & Mask_PlayerShadow))))
+                 return;
+@@ -1377,7 +1374,7 @@
+             NpcAnimation* actor = nullptr)
+             : mFov(fov)
+             , mRenderingManager(renderingManager)
+-            , mActor(actor)
++            , mActor(actor ? actor->mCallbackTarget : nullptr)
+         {
+             if (heldObject)
+             {
+@@ -1392,9 +1389,8 @@
+             osgUtil::CullVisitor* cv = static_cast<osgUtil::CullVisitor*>(nv);
+             if (mHeldState && !(cv->getTraversalMask() & Mask_FirstPerson))
+                 return;
+-            osg::ref_ptr<NpcAnimation> actor;
+-            const bool hasActor = mActor.lock(actor);
+-            const bool swimArms = hasActor && actor->isPlayingSwimArms();
++            const auto actor = mActor ? mActor->borrow() : NpcAnimation::CallbackTarget::Access{};
++            const bool swimArms = actor && actor->isPlayingSwimArms();
+             if (const osg::Camera* cam = cv->getCurrentCamera(); cam && cam->getName() == "RefractionCamera")
+             {
+                 if (mHeldState || !swimArms)
+@@ -1407,7 +1403,7 @@
+             float fov, aspect, zNear, zFar;
+             const bool perspective = cv->getProjectionMatrix()->getPerspective(fov, aspect, zNear, zFar);
+             float targetFov = swimArms ? fov : mFov;
+-            if (perspective && hasActor && !swimArms)
++            if (perspective && actor && !swimArms)
+             {
+                 const std::string_view execution
+                     = actor->isPlayingGroundFinisher() ? "brutal_ground_finisher" : "brutal_backstab_out";
+@@ -1452,7 +1448,7 @@
+         float mFov;
+         RenderingManager* mRenderingManager;
+         osg::ref_ptr<osg::StateSet> mHeldState;
+-        osg::observer_ptr<NpcAnimation> mActor;
++        std::shared_ptr<NpcAnimation::CallbackTarget> mActor;
+     };
+ 
+     osg::ref_ptr<osg::Callback> NpcAnimation::makeHeldObjectCullCallback() const
+@@ -1675,7 +1671,7 @@
+             for (const char* kf : { "animations/brutal_firstperson/brutal_slide.kf",
+                      "animations/brutal_firstperson/brutal_kick1h.kf",
+                      "animations/brutal_firstperson/brutal_kick1h_low.kf" })
+-                addSingleAnimSource(kf, smodel, true);
++                addSingleAnimSource(VFS::Path::NormalizedView(kf), smodel, true);
+         }
+ 
+         if (is1stPerson)
+@@ -1763,7 +1759,7 @@
+         mBodyAwarenessRoot->addCullCallback(new FirstPersonBodyCullCallback(this, true));
+         // Traversed before the arm rig, so the eye can read this frame's torso pose.
+         mInsert->insertChild(0, mBodyAwarenessRoot);
+-        mBodyAwarenessAnimation = new NpcAnimation(mPtr, mBodyAwarenessRoot, mResourceSystem,
++        mBodyAwarenessAnimation = std::make_unique<NpcAnimation>(mPtr, mBodyAwarenessRoot, mResourceSystem,
+             true, VM_Normal, mFirstPersonFieldOfView, FirstPersonBody::Visible);
+         mBodyAwarenessAnimation->enableHeadAnimation(false);
+         mBodyAwarenessAnimation->setActive(2);
+@@ -1809,7 +1805,7 @@
+         mPlayerShadowRoot->setName("First Person Player Shadow");
+         mPlayerShadowRoot->setNodeMask(Mask_PlayerShadow);
+         mInsert->addChild(mPlayerShadowRoot);
+-        mPlayerShadowAnimation = new NpcAnimation(mPtr, mPlayerShadowRoot, mResourceSystem, true, VM_Normal,
++        mPlayerShadowAnimation = std::make_unique<NpcAnimation>(mPtr, mPlayerShadowRoot, mResourceSystem, true, VM_Normal,
+             mFirstPersonFieldOfView, FirstPersonBody::Shadow);
+         mPlayerShadowAnimation->enableHeadAnimation(false);
+         mPlayerShadowAnimation->setActive(2);
+@@ -2422,8 +2418,7 @@
+ 
+     void NpcAnimation::syncFirstPersonBodyPose(NpcAnimation& body, float duration)
+     {
+-        if (body.mAlpha != mAlpha)
+-            body.setAlpha(mAlpha);
++        body.setAlpha(mActorFade, mAlpha);
+         body.mLegsYawRadians = mLegsYawRadians;
+         body.mUpperBodyYawRadians = mUpperBodyYawRadians;
+         body.mBodyPitchRadians = mBodyPitchRadians;
+@@ -2726,27 +2721,27 @@
+             return BrutalViewmodel_Default;
+         const MWWorld::InventoryStore& inv = mPtr.getClass().getInventoryStore(mPtr);
+         const auto weapon = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
+-        const int type = weapon != inv.end() && weapon->getType() == ESM::Weapon::sRecordId
+-            ? weapon->get<ESM::Weapon>()->mBase->mData.mType : ESM::Weapon::None;
++        const ESM::RefId type = weapon != inv.end() && weapon->getType() == ESM::Weapon::sRecordId
++            ? weapon->get<ESM::Weapon>()->mBase->mData.mType : ESM::RefId{};
+         // OpenMW keeps a shield equipped while a two-handed weapon hides it. Its
+         // inventory slot must not override the weapon's animation set.
+-        if (type == ESM::Weapon::SpearTwoWide
++        if (type == ESM::WeaponType::SpearTwoWide
+             && mResourceSystem->getVFS()->exists(VFS::Path::NormalizedView("animations/brutal_fp_spear/weapononehand.kf")))
+             return BrutalViewmodel_Spear;
+         if (MWMechanics::brutalStaffWeapon(type))
+             return BrutalViewmodel_Staff;
+         if (MWMechanics::brutalPairedWeapon(type))
+         {
+-            const bool sword = type == ESM::Weapon::LongBladeTwoHand;
++            const bool sword = type == ESM::WeaponType::LongBladeTwoHand;
+             const VFS::Path::NormalizedView clips(sword ? "animations/brutal_fp_paired/weapontwohand.kf"
+                                                         : "animations/brutal_fp_paired_blunt/blunttwohand.kf");
+             if (mResourceSystem->getVFS()->exists(clips))
+                 return sword ? BrutalViewmodel_Paired : BrutalViewmodel_PairedBlunt;
+         }
+-        if (type == ESM::Weapon::MarksmanBow
++        if (type == ESM::WeaponType::MarksmanBow
+             && mResourceSystem->getVFS()->exists(VFS::Path::NormalizedView("animations/brutal_fp_bow/bowandarrow.kf")))
+             return BrutalViewmodel_Bow;
+-        if (type == ESM::Weapon::MarksmanCrossbow)
++        if (type == ESM::WeaponType::MarksmanCrossbow)
+             return BrutalViewmodel_Crossbow;
+         if (MWMechanics::getWeaponType(type)->mFlags & ESM::WeaponType::TwoHanded)
+             return BrutalViewmodel_Default;
+@@ -2756,9 +2751,9 @@
+         // blades. A single blade uses the sword palm/mount and animation set;
+         // the shield case above already selects the sword-and-shield set.
+         const auto left = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
+-        const bool twoDaggers = MWMechanics::brutalDualWield() && type == ESM::Weapon::ShortBladeOneHand && left != inv.end()
++        const bool twoDaggers = MWMechanics::brutalDualWield() && type == ESM::WeaponType::ShortBladeOneHand && left != inv.end()
+             && left->getType() == ESM::Weapon::sRecordId
+-            && left->get<ESM::Weapon>()->mBase->mData.mType == ESM::Weapon::ShortBladeOneHand;
++            && left->get<ESM::Weapon>()->mBase->mData.mType == ESM::WeaponType::ShortBladeOneHand;
+         return twoDaggers ? BrutalViewmodel_Dagger : BrutalViewmodel_Default;
+     }
+ 
+@@ -2903,16 +2898,8 @@
+             {
+                 const ESM::Light* light = part.get<ESM::Light>()->mBase;
+                 addOrReplaceIndividualPart(ESM::PRT_Shield, MWWorld::InventoryStore::Slot_CarriedLeft, 1,
+-<<<<<<< HEAD
+                     Misc::ResourceHelpers::correctMeshPath(light->mModel.getNormalized()), false, nullptr, true);
+-                if (mObjectParts[ESM::PRT_Shield])
+-||||||| f4bec41
+-                    Misc::ResourceHelpers::correctMeshPath(VFS::Path::Normalized(light->mModel)), false, nullptr, true);
+-                if (mObjectParts[ESM::PRT_Shield])
+-=======
+-                    Misc::ResourceHelpers::correctMeshPath(VFS::Path::Normalized(light->mModel)), false, nullptr, true);
+                 if (!mShadowOnly && mObjectParts[ESM::PRT_Shield])
+->>>>>>> merge-input-brutal
+                     addExtraLight(mObjectParts[ESM::PRT_Shield]->getNode()->asGroup(), SceneUtil::LightCommon(*light));
+             }
+         }
+@@ -3434,9 +3421,9 @@
+             const auto weapon = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
+             if (weapon == inv.end() || weapon->getType() != ESM::Weapon::sRecordId)
+                 return 1.f; // Hand-to-hand fists or lockpick/probe aim directly at crosshair.
+-            const int type = weapon->get<ESM::Weapon>()->mBase->mData.mType;
+-            if (type == ESM::Weapon::MarksmanBow || type == ESM::Weapon::MarksmanCrossbow
+-                || type == ESM::Weapon::MarksmanThrown)
++            const ESM::RefId type = weapon->get<ESM::Weapon>()->mBase->mData.mType;
++            if (type == ESM::WeaponType::MarksmanBow || type == ESM::WeaponType::MarksmanCrossbow
++                || type == ESM::WeaponType::MarksmanThrown)
+                 return 1.f;
+         }
+ 
+--- a/apps/openmw/mwrender/npcanimation.hpp
++++ b/apps/openmw/mwrender/npcanimation.hpp
+@@ -14,6 +14,9 @@
+ #include <array>
+ #include <cstdint>
+ #include <functional>
++#include <memory>
++#include <mutex>
++#include <utility>
+ #include <optional>
+ #include <osg/observer_ptr>
+ 
+@@ -168,6 +171,44 @@
+     private:
+         static const PartBoneMap sPartList;
+ 
++        friend class FirstPersonBodyCullCallback;
++        friend class OverrideFieldOfViewCallback;
++        friend class SwordClinchPoseCallback;
++        // OpenMW owns this animation exclusively. Scene graph callbacks can outlive
++        // it, so they may borrow the animation only until its destructor clears it.
++        struct CallbackTarget
++        {
++            struct Access
++            {
++                std::unique_lock<std::recursive_mutex> lock;
++                NpcAnimation* animation = nullptr;
++                explicit operator bool() const { return animation != nullptr; }
++                NpcAnimation* operator->() const { return animation; }
++            };
++
++            explicit CallbackTarget(NpcAnimation* owner)
++                : animation(owner)
++            {
++            }
++
++            Access borrow()
++            {
++                std::unique_lock lock(mutex);
++                return { std::move(lock), animation };
++            }
++
++            void clear()
++            {
++                std::lock_guard lock(mutex);
++                animation = nullptr;
++            }
++
++        private:
++            std::recursive_mutex mutex;
++            NpcAnimation* animation;
++        };
++        std::shared_ptr<CallbackTarget> mCallbackTarget;
++
+         // Opt-in private geometry audit. The callback samples after the whole
+         // object update traversal, after the rendered ragdoll bones are assigned.
+         struct GarmentAudit;
+@@ -338,9 +379,9 @@
+         bool mBodyAwarenessHiddenForClinch = false;
+         void updateBodyAwarenessClinchVisibility();
+         osg::ref_ptr<osg::MatrixTransform> mBodyAwarenessRoot;
+-        osg::ref_ptr<NpcAnimation> mBodyAwarenessAnimation;
++        std::unique_ptr<NpcAnimation> mBodyAwarenessAnimation;
+         osg::ref_ptr<osg::MatrixTransform> mPlayerShadowRoot;
+-        osg::ref_ptr<NpcAnimation> mPlayerShadowAnimation;
++        std::unique_ptr<NpcAnimation> mPlayerShadowAnimation;
+         osg::Vec3f mBodyGroundNormal{ 0.f, 0.f, 1.f };
+         osg::Vec3f mBodyGroundUp{ 0.f, 0.f, 1.f };
+         osg::Vec3f mBodyGroundAnchor;
+@@ -613,7 +654,7 @@
+         bool isSwimBodyLegsActive() const { return mSwimBodyLegsActive; }
+         float getSwimBodyTrailBlend() const { return mSwimBodyTrailBlend; }
+         bool isPlayingSwimArms() const;
+-        bool hasPlayerShadowBody() const { return mPlayerShadowAnimation.valid(); }
++        bool hasPlayerShadowBody() const { return mPlayerShadowAnimation != nullptr; }
+         /// True when the eye follows the visible torso instead of a fixed sneak height.
+         bool hasBodyEyeFollow() const;
+         /// The torso displacement applied to the eye and arms (object root space).
+--- a/apps/openmw/mwrender/npcblood.cpp
++++ b/apps/openmw/mwrender/npcblood.cpp
+@@ -14,6 +14,7 @@
+ #include "bisection.hpp"
+ #include "limbsevering.hpp"
+ #include "npcanimation.hpp"
++#include "../mwmechanics/weapontype.hpp"
+ #include "releasedequipmentcapture.hpp"
+ #include "vismask.hpp"
+ #include <algorithm>
+@@ -443,16 +444,16 @@
+     {
+         struct Callback final : osg::NodeCallback
+         {
+-            osg::observer_ptr<NpcAnimation> owner;
++            std::shared_ptr<CallbackTarget> owner;
+             explicit Callback(NpcAnimation* value)
+-                : owner(value)
++                : owner(value->mCallbackTarget)
+             {
+             }
+             void operator()(osg::Node* node, osg::NodeVisitor* visitor) override
+             {
+                 traverse(node, visitor);
+-                osg::ref_ptr<NpcAnimation> animation;
+-                if (visitor->getVisitorType() == osg::NodeVisitor::UPDATE_VISITOR && owner.lock(animation))
++                const auto animation = owner->borrow();
++                if (animation && visitor && visitor->getVisitorType() == osg::NodeVisitor::UPDATE_VISITOR)
+                     animation->emitCutBloodFlow(*visitor);
+             }
+         };
+@@ -1086,7 +1087,7 @@
+         struct HeldWeapon
+         {
+             MWWorld::Ptr item;
+-            int type = -1;
++            ESM::RefId type;
+         };
+ 
+         HeldWeapon heldMeleeWeapon(const MWWorld::Ptr& actor, bool left)
+@@ -1099,19 +1100,20 @@
+                 left ? MWWorld::InventoryStore::Slot_CarriedLeft : MWWorld::InventoryStore::Slot_CarriedRight);
+             if (it == inventory.end() || it->getType() != ESM::Weapon::sRecordId)
+                 return result;
+-            const int type = it->get<ESM::Weapon>()->mBase->mData.mType;
+-            if (type < ESM::Weapon::ShortBladeOneHand || type > ESM::Weapon::AxeTwoHand)
++            const ESM::RefId type = it->get<ESM::Weapon>()->mBase->mData.mType;
++            if (!MWMechanics::isWeaponType(type)
++                || MWMechanics::getWeaponType(type)->mWeaponClass != ESM::WeaponType::Melee)
+                 return result;
+             result.item = *it;
+             result.type = type;
+             return result;
+         }
+ 
+-        bool bluntHead(int type)
+-        {
+-            return type == ESM::Weapon::BluntOneHand || type == ESM::Weapon::BluntTwoClose
+-                || type == ESM::Weapon::BluntTwoWide || type == ESM::Weapon::AxeOneHand
+-                || type == ESM::Weapon::AxeTwoHand;
++        bool bluntHead(ESM::RefId type)
++        {
++            return type == ESM::WeaponType::BluntOneHand || type == ESM::WeaponType::BluntTwoClose
++                || type == ESM::WeaponType::BluntTwoWide || type == ESM::WeaponType::AxeOneHand
++                || type == ESM::WeaponType::AxeTwoHand;
+         }
+ 
+         // Where the blade is: the attached model extends along its local +Y.
+@@ -1454,7 +1456,7 @@
+             view.lastLength = length;
+             const bool thrust = kind == "thrust";
+             const bool head = bluntHead(held.type);
+-            const bool polearm = held.type == ESM::Weapon::SpearTwoWide;
++            const bool polearm = held.type == ESM::WeaponType::SpearTwoWide;
+             const bool cuttingBlade = !head && !polearm && !thrust;
+             const float along = cuttingBlade
+                 ? std::clamp((power ? .9f : .78f) * length, 5.f, 72.f)
+--- a/apps/openmw/mwrender/npcguardpose.cpp
++++ b/apps/openmw/mwrender/npcguardpose.cpp
+@@ -39,16 +39,16 @@
+     {
+         struct Callback : osg::NodeCallback
+         {
+-            osg::observer_ptr<NpcAnimation> owner;
++            std::shared_ptr<CallbackTarget> owner;
+             explicit Callback(NpcAnimation* animation)
+-                : owner(animation)
++                : owner(animation->mCallbackTarget)
+             {
+             }
+             void operator()(osg::Node* node, osg::NodeVisitor* visitor) override
+             {
+-                osg::ref_ptr<NpcAnimation> animation;
++                const auto animation = owner->borrow();
+                 const bool update
+-                    = visitor && visitor->getVisitorType() == osg::NodeVisitor::UPDATE_VISITOR && owner.lock(animation);
++                    = animation && visitor && visitor->getVisitorType() == osg::NodeVisitor::UPDATE_VISITOR;
+                 if (update)
+                     animation->restoreNpcGuardPose();
+                 traverse(node, visitor);
+--- a/apps/openmw/mwrender/npcguardtwopose.cpp
++++ b/apps/openmw/mwrender/npcguardtwopose.cpp
+@@ -492,16 +492,16 @@
+     {
+         struct Callback : osg::NodeCallback
+         {
+-            osg::observer_ptr<NpcAnimation> owner;
++            std::shared_ptr<CallbackTarget> owner;
+             explicit Callback(NpcAnimation* animation)
+-                : owner(animation)
++                : owner(animation->mCallbackTarget)
+             {
+             }
+             void operator()(osg::Node* node, osg::NodeVisitor* visitor) override
+             {
+-                osg::ref_ptr<NpcAnimation> animation;
++                const auto animation = owner->borrow();
+                 const bool update
+-                    = visitor && visitor->getVisitorType() == osg::NodeVisitor::UPDATE_VISITOR && owner.lock(animation);
++                    = animation && visitor && visitor->getVisitorType() == osg::NodeVisitor::UPDATE_VISITOR;
+                 if (update)
+                     animation->restoreNpcTwoHandGuardPose();
+                 traverse(node, visitor);
+@@ -909,9 +909,9 @@
+         osg::Vec3f targetActor = pose.target * actorInverse;
+         osg::Vec3f directionActor = osg::Matrixf::transform3x3(pose.incoming, actorInverse);
+         directionActor.normalize();
+-        int weaponType = ESM::Weapon::None;
++        ESM::RefId weaponType;
+         MWMechanics::getActiveWeapon(mPtr, &weaponType);
+-        const bool closeBlade = weaponType == ESM::Weapon::LongBladeTwoHand;
++        const bool closeBlade = weaponType == ESM::WeaponType::LongBladeTwoHand;
+         const float targetHeight = pairedHeadStyle(rigs, targetActor);
+         // On a compact blade guard the low-elbow head preference starts above
+         // shoulder height. A chest interception may require a raised elbow.
+--- a/apps/openmw/mwrender/renderingmanager.cpp
++++ b/apps/openmw/mwrender/renderingmanager.cpp
+@@ -3,30 +3,19 @@
+ #include "swordsegmentintersector.hpp"
+ 
+ #include <cstdlib>
+-<<<<<<< HEAD
+ #include <sstream>
+-||||||| f4bec41
+-#include <limits>
+-=======
+ #include <limits>
+ #include <set>
+->>>>>>> merge-input-brutal
+ 
+ #include <osg/ClipControl>
+ #include <osg/ComputeBoundsVisitor>
+ #include <osg/Group>
+-<<<<<<< HEAD
+ #include <osg/Image>
+-||||||| f4bec41
+-#include <osg/Light>
+-#include <osg/Material>
+-=======
+ #include <osg/Light>
+ #include <osg/Material>
+ #include <osg/NodeCallback>
+ #include <osg/Texture>
+ #include <osg/observer_ptr>
+->>>>>>> merge-input-brutal
+ #include <osg/Matrix>
+ #include <osg/UserDataContainer>
+ 
+@@ -173,7 +162,7 @@
+         if (Settings::shadows().mActorShadows)
+             mask |= MWRender::Mask_Actor;
+         if (Settings::shadows().mPlayerShadows)
+-            mask |= MWRender::Mask_Player;
++            mask |= MWRender::Mask_Player | MWRender::Mask_PlayerShadow;
+         return mask;
+     }
+ 
+@@ -192,14 +181,13 @@
+ {
+     class SwordClinchPoseCallback : public osg::NodeCallback
+     {
+-        osg::observer_ptr<NpcAnimation> mOwner;
++        std::shared_ptr<NpcAnimation::CallbackTarget> mOwner;
+     public:
+-        explicit SwordClinchPoseCallback(NpcAnimation* owner) : mOwner(owner) {}
++        explicit SwordClinchPoseCallback(NpcAnimation* owner) : mOwner(owner->mCallbackTarget) {}
+         void operator()(osg::Node* node, osg::NodeVisitor* visitor) override
+         {
+-            osg::ref_ptr<NpcAnimation> owner;
+-            const bool update = visitor && visitor->getVisitorType() == osg::NodeVisitor::UPDATE_VISITOR
+-                && mOwner.lock(owner);
++            const auto owner = mOwner->borrow();
++            const bool update = owner && visitor && visitor->getVisitorType() == osg::NodeVisitor::UPDATE_VISITOR;
+             if (update)
+                 owner->restoreTransientPose();
+             traverse(node, visitor);
+@@ -303,41 +291,8 @@
+         sceneRoot->setNodeMask(Mask_Scene);
+         sceneRoot->setName("Scene Root");
+ 
+-<<<<<<< HEAD
+         mShadowManager = std::make_unique<SceneUtil::ShadowManager>(sceneRoot, mRootNode, getOutdoorShadowCastingMask(),
+-            getIndoorShadowCastingMask(), Mask_Terrain | Mask_Object | Mask_Static, Settings::shadows(),
+-||||||| f4bec41
+-        int shadowCastingTraversalMask = Mask_Scene;
+-        if (Settings::shadows().mActorShadows)
+-            shadowCastingTraversalMask |= Mask_Actor;
+-        if (Settings::shadows().mPlayerShadows)
+-            shadowCastingTraversalMask |= Mask_Player;
+-
+-        int indoorShadowCastingTraversalMask = shadowCastingTraversalMask;
+-        if (Settings::shadows().mObjectShadows)
+-            shadowCastingTraversalMask |= (Mask_Object | Mask_Static);
+-        if (Settings::shadows().mTerrainShadows)
+-            shadowCastingTraversalMask |= Mask_Terrain;
+-
+-        mShadowManager = std::make_unique<SceneUtil::ShadowManager>(sceneRoot, mRootNode, shadowCastingTraversalMask,
+-            indoorShadowCastingTraversalMask, Mask_Terrain | Mask_Object | Mask_Static, Settings::shadows(),
+-=======
+-        int shadowCastingTraversalMask = Mask_Scene;
+-        if (Settings::shadows().mActorShadows)
+-            shadowCastingTraversalMask |= Mask_Actor;
+-        if (Settings::shadows().mPlayerShadows)
+-            shadowCastingTraversalMask |= Mask_Player | Mask_PlayerShadow;
+-
+-        int indoorShadowCastingTraversalMask = shadowCastingTraversalMask;
+-        if (Settings::shadows().mObjectShadows)
+-            shadowCastingTraversalMask |= (Mask_Object | Mask_Static);
+-        if (Settings::shadows().mTerrainShadows)
+-            shadowCastingTraversalMask |= Mask_Terrain;
+-
+-        mShadowManager = std::make_unique<SceneUtil::ShadowManager>(sceneRoot, mRootNode, shadowCastingTraversalMask,
+-            indoorShadowCastingTraversalMask, Mask_Terrain | Mask_Object | Mask_Static, Mask_PlayerShadow,
+-            Settings::shadows(),
+->>>>>>> merge-input-brutal
++            getIndoorShadowCastingMask(), Mask_Terrain | Mask_Object | Mask_Static, Mask_PlayerShadow, Settings::shadows(),
+             mResourceSystem->getSceneManager()->getShaderManager());
+ 
+         Shader::ShaderManager::DefineMap globalDefines = Shader::getDefaultDefines();
+@@ -1083,35 +1038,28 @@
+                     *node, [&](const RefnumMarker& marker) { refnumMarkers.push_back(&marker); });
+             }
+ 
+-<<<<<<< HEAD
+             if (hitPtr)
+-                result.mHitObject = *hitPtr;
+-||||||| f4bec41
+-            if (ptrHolder)
+-                result.mHitObject = ptrHolder->mPtr;
+-=======
+-            if (ptrHolder)
+-            {
+-                int part=-1;
+-                if (const auto* npc=dynamic_cast<const NpcAnimation*>(
+-                    MWBase::Environment::get().getWorld()->getAnimation(ptrHolder->mPtr)))
++            {
++                int part = -1;
++                if (const auto* npc = dynamic_cast<const NpcAnimation*>(
++                    MWBase::Environment::get().getWorld()->getAnimation((*hitPtr))))
+                 {
+-                    part=npc->getPartForNodePath(intersection.nodePath);
++                    part = npc->getPartForNodePath(intersection.nodePath);
+                     if (melee && part == ESM::PRT_Shield && Settings::game().mDarkMessiahNpcCombat
+-                        && ptrHolder->mPtr != MWMechanics::getPlayer() && ptrHolder->mPtr.getClass().isNpc())
++                        && (*hitPtr) != MWMechanics::getPlayer() && (*hitPtr).getClass().isNpc())
+                     {
+-                        const auto& stats = ptrHolder->mPtr.getClass().getCreatureStats(ptrHolder->mPtr);
++                        const auto& stats = (*hitPtr).getClass().getCreatureStats((*hitPtr));
+                         if (stats.mBrutalNpcGuardRequested && stats.mBrutalBlockRaised
+                             && npc->hasNpcGuardMeshForCombat())
+                             return; // Combat tests the published shield on the segment to the body hit.
+                     }
+                 }
+                 // Carried weapons must not substitute for a body target.
+-                if (melee && part==ESM::PRT_Weapon) return;
+-                result.mHitObject = ptrHolder->mPtr;
++                if (melee && part == ESM::PRT_Weapon)
++                    return;
++                result.mHitObject = (*hitPtr);
+                 result.mHitPart = part;
+             }
+->>>>>>> merge-input-brutal
+ 
+             unsigned int vertexCounter = 0;
+             for (unsigned int i = 0; i < refnumMarkers.size(); ++i)
+@@ -1173,41 +1121,9 @@
+             if (mContainsPagedRefs && !mIgnoreMissileItems)
+                 return false;
+ 
+-<<<<<<< HEAD
+-            if (const MWWorld::Ptr* p = SceneUtil::findUserData<MWWorld::Ptr>(transform))
+-                return std::find(mIgnoreList.begin(), mIgnoreList.end(), *p) != mIgnoreList.end();
+-||||||| f4bec41
+-            osg::UserDataContainer* userDataContainer = transform.getUserDataContainer();
+-            if (!userDataContainer)
+-                return false;
+-
+-            for (unsigned int i = 0; i < userDataContainer->getNumUserObjects(); ++i)
+-            {
+-                if (PtrHolder* p = dynamic_cast<PtrHolder*>(userDataContainer->getUserObject(i)))
+-                {
+-                    if (std::find(mIgnoreList.begin(), mIgnoreList.end(), p->mPtr) != mIgnoreList.end())
+-                    {
+-                        return true;
+-                    }
+-                }
+-            }
+-=======
+-            osg::UserDataContainer* userDataContainer = transform.getUserDataContainer();
+-            if (!userDataContainer)
+-                return false;
+-
+-            for (unsigned int i = 0; i < userDataContainer->getNumUserObjects(); ++i)
+-            {
+-                if (PtrHolder* p = dynamic_cast<PtrHolder*>(userDataContainer->getUserObject(i)))
+-                {
+-                    if ((mIgnoreMissileItems && MWMechanics::isMissileItem(p->mPtr))
+-                        || (!mContainsPagedRefs && std::ranges::find(mIgnoreList, p->mPtr) != mIgnoreList.end()))
+-                    {
+-                        return true;
+-                    }
+-                }
+-            }
+->>>>>>> merge-input-brutal
++            if (const MWWorld::Ptr* ptr = SceneUtil::findUserData<MWWorld::Ptr>(transform))
++                return (mIgnoreMissileItems && MWMechanics::isMissileItem(*ptr))
++                    || (!mContainsPagedRefs && std::ranges::find(mIgnoreList, *ptr) != mIgnoreList.end());
+ 
+             return false;
+         }
+@@ -1232,16 +1148,8 @@
+     };
+ 
+     osg::ref_ptr<osgUtil::IntersectionVisitor> RenderingManager::getIntersectionVisitor(
+-<<<<<<< HEAD
+         osgUtil::Intersector* intersector, bool ignorePlayer, bool ignoreActors, bool ignoreTerrain,
+-        std::span<const MWWorld::Ptr> ignoreList)
+-||||||| f4bec41
+-        osgUtil::Intersector* intersector, bool ignorePlayer, bool ignoreActors,
+-        std::span<const MWWorld::Ptr> ignoreList)
+-=======
+-        osgUtil::Intersector* intersector, bool ignorePlayer, bool ignoreActors,
+         std::span<const MWWorld::Ptr> ignoreList, bool ignoreMissileItems)
+->>>>>>> merge-input-brutal
+     {
+         if (!mIntersectionVisitor)
+             mIntersectionVisitor = new IntersectionVisitorWithIgnoreList;
+@@ -1391,21 +1299,20 @@
+     }
+ 
+     RenderingManager::RayResult RenderingManager::castRay(const osg::Vec3f& origin, const osg::Vec3f& dest,
+-<<<<<<< HEAD
+-        bool ignorePlayer, bool ignoreActors, bool ignoreTerrain, std::span<const MWWorld::Ptr> ignoreList)
+-||||||| f4bec41
+-        bool ignorePlayer, bool ignoreActors, std::span<const MWWorld::Ptr> ignoreList)
+-=======
+-        bool ignorePlayer, bool ignoreActors, std::span<const MWWorld::Ptr> ignoreList, bool melee)
++        bool ignorePlayer, bool ignoreActors, bool ignoreTerrain, std::span<const MWWorld::Ptr> ignoreList, bool melee)
+     {
+         osg::ref_ptr<osgUtil::LineSegmentIntersector> intersector(
+             new osgUtil::LineSegmentIntersector(osgUtil::LineSegmentIntersector::MODEL, origin, dest));
+         intersector->setIntersectionLimit(melee ? osgUtil::LineSegmentIntersector::NO_LIMIT
+             : osgUtil::LineSegmentIntersector::LIMIT_NEAREST);
+ 
+-        mRootNode->accept(*getIntersectionVisitor(intersector, ignorePlayer, ignoreActors, ignoreList));
+-
+-        RayResult result = getIntersectionResult(intersector, mIntersectionVisitor, ignoreList, melee);
++        osg::ref_ptr<osgUtil::IntersectionVisitor> visitor
++            = getIntersectionVisitor(intersector, ignorePlayer, ignoreActors, ignoreTerrain, ignoreList);
++        visitor->setReferenceEyePoint(origin);
++        visitor->setReferenceEyePointCoordinateFrame(osgUtil::Intersector::MODEL);
++        mRootNode->accept(*visitor);
++
++        RayResult result = getIntersectionResult(intersector, visitor, ignoreList, melee);
+         if (melee && !ignoreActors && Settings::game().mDarkMessiahNpcCombat)
+         {
+             const osg::Vec3f segment = dest - origin;
+@@ -1456,22 +1363,15 @@
+     // (https://github.com/sunspotdark/morrowind-modern-physics, commit eb50a40), GPLv3.
+     RenderingManager::SurfaceResult RenderingManager::castRayForSurface(
+         const osg::Vec3f& origin, const osg::Vec3f& dest)
+->>>>>>> merge-input-brutal
+     {
+         osg::ref_ptr<osgUtil::LineSegmentIntersector> intersector(
+             new osgUtil::LineSegmentIntersector(osgUtil::LineSegmentIntersector::MODEL, origin, dest));
+         intersector->setIntersectionLimit(osgUtil::LineSegmentIntersector::LIMIT_NEAREST);
+-        mRootNode->accept(*getIntersectionVisitor(intersector, true, true, {}, true));
+-
+-<<<<<<< HEAD
+-        osg::ref_ptr<osgUtil::IntersectionVisitor> visitor
+-            = getIntersectionVisitor(intersector, ignorePlayer, ignoreActors, ignoreTerrain, ignoreList);
++        auto visitor = getIntersectionVisitor(intersector, true, true, false, {}, true);
+         visitor->setReferenceEyePoint(origin);
+         visitor->setReferenceEyePointCoordinateFrame(osgUtil::Intersector::MODEL);
+         mRootNode->accept(*visitor);
+-||||||| f4bec41
+-        mRootNode->accept(*getIntersectionVisitor(intersector, ignorePlayer, ignoreActors, ignoreList));
+-=======
++
+         SurfaceResult result;
+         if (!intersector->containsIntersections())
+             return result;
+@@ -1483,12 +1383,9 @@
+         {
+             if (node->getNodeMask() == Mask_Terrain)
+                 result.mTerrain = true;
+-            if (osg::UserDataContainer* data = node->getUserDataContainer())
+-                for (unsigned int i = 0; i < data->getNumUserObjects(); ++i)
+-                    if (const auto* holder = dynamic_cast<const PtrHolder*>(data->getUserObject(i)))
+-                        result.mObject = holder->mPtr;
+-        }
+->>>>>>> merge-input-brutal
++            if (const auto* ptr = SceneUtil::findUserData<MWWorld::Ptr>(*node))
++                result.mObject = *ptr;
++        }
+ 
+         // The base texture, looking from the drawable up towards the root, as rendering would apply it.
+         const auto findTexture = [](const osg::StateSet* stateSet) -> std::string {
 --- a/apps/openmw/mwrender/renderingmanager.hpp
 +++ b/apps/openmw/mwrender/renderingmanager.hpp
 @@ -15,14 +15,10 @@
@@ -2682,12 +4418,41 @@
 -            bool ignorePlayer, bool ignoreActors, std::span<const MWWorld::Ptr> ignoreList = {});
 -=======
 -            bool ignorePlayer, bool ignoreActors, std::span<const MWWorld::Ptr> ignoreList = {},
-+            bool ignorePlayer, bool ignoreActors, bool ignoreTerrain, std::span<const MWWorld::Ptr> ignoreList = {},
++            bool ignorePlayer, bool ignoreActors, bool ignoreTerrain = false, std::span<const MWWorld::Ptr> ignoreList = {},
              bool ignoreMissileItems = false);
 ->>>>>>> merge-input-brutal
  
          osg::ref_ptr<IntersectionVisitorWithIgnoreList> mIntersectionVisitor;
  
+--- a/apps/openmw/mwrender/swordwallcontact.cpp
++++ b/apps/openmw/mwrender/swordwallcontact.cpp
+@@ -547,7 +547,7 @@
+         const auto& inventory = mPtr.getClass().getInventoryStore(mPtr);
+         const auto right = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
+         const bool shortBlade = right != inventory.end() && right->getType() == ESM::Weapon::sRecordId
+-            && right->get<ESM::Weapon>()->mBase->mData.mType == ESM::Weapon::ShortBladeOneHand;
++            && right->get<ESM::Weapon>()->mBase->mData.mType == ESM::WeaponType::ShortBladeOneHand;
+         const bool pairedGrasp = hasPolearmViewmodel() || hasPairedViewmodel();
+         const auto recoil = [&](bool fresh) {
+             if (!weapon.materialWitness || weapon.recoilAge < 0.f || stats.isDead()
+@@ -820,7 +820,7 @@
+                 aimRaySampled = true;
+                 MWPhysics::RayCastingResult aim{};
+                 constexpr float probeLength = 160.f;
+-                if (world->castRenderingRay(aim, eye, eye + camForward * probeLength, true, true)
++                if (world->castRenderingRay(aim, eye, eye + camForward * probeLength, true, true, false)
+                     && isSolidScenery(aim.mHitObject))
+                 {
+                     aimRayHit = true;
+@@ -834,7 +834,7 @@
+             if ((to - from).length2() < 1e-8f)
+                 return;
+             MWPhysics::RayCastingResult hit{};
+-            if (!world->castRenderingRay(hit, from, to, true, true))
++            if (!world->castRenderingRay(hit, from, to, true, true, false))
+                 return;
+             const float ratio = std::clamp(((hit.mHitPos - from) * (to - from)) / (to - from).length2(), 0.f, 1.f);
+             const float when = motion ? t0 + ratio * (t1 - t0) : t1;
 --- a/apps/openmw/mwrender/water.cpp
 +++ b/apps/openmw/mwrender/water.cpp
 @@ -235,168 +235,6 @@
@@ -2859,6 +4624,34 @@
      class Reflection : public SceneUtil::RTTNode
      {
      public:
+--- a/apps/openmw/mwrender/weaponanimation.cpp
++++ b/apps/openmw/mwrender/weaponanimation.cpp
+@@ -159,7 +159,7 @@
+             osg::Vec3f launchPos = osg::computeLocalToWorld(nodepaths[0]).getTrans();
+ 
+             const bool playerBow = actor == MWMechanics::getPlayer()
+-                && weapon->get<ESM::Weapon>()->mBase->mData.mType == ESM::Weapon::MarksmanBow;
++                && weapon->get<ESM::Weapon>()->mBase->mData.mType == ESM::WeaponType::MarksmanBow;
+             const float speed = MWMechanics::getProjectileLaunchSpeed(false, attackStrength, playerBow);
+ 
+             MWWorld::Ptr weaponPtr = *weapon;
+--- a/apps/openmw/mwworld/actionequip.cpp
++++ b/apps/openmw/mwworld/actionequip.cpp
+@@ -67,12 +67,12 @@
+         // A short blade fills the right hand. Only the player's Dark Messiah arms take a
+         // second one, chosen while the right hand already holds a different short blade.
+         if (slots.first.size() > 1 && object.getType() == ESM::Weapon::sRecordId
+-            && object.get<ESM::Weapon>()->mBase->mData.mType == ESM::Weapon::ShortBladeOneHand)
++            && object.get<ESM::Weapon>()->mBase->mData.mType == ESM::WeaponType::ShortBladeOneHand)
+         {
+             const auto right = invStore.getSlot(InventoryStore::Slot_CarriedRight);
+             const bool second = MWMechanics::brutalDualWield() && actor == MWMechanics::getPlayer() && MWMechanics::brutalDmFirstPerson()
+                 && right != invStore.end() && right != it && right->getType() == ESM::Weapon::sRecordId
+-                && right->get<ESM::Weapon>()->mBase->mData.mType == ESM::Weapon::ShortBladeOneHand;
++                && right->get<ESM::Weapon>()->mBase->mData.mType == ESM::WeaponType::ShortBladeOneHand;
+             if (right == it || invStore.getSlot(InventoryStore::Slot_CarriedLeft) == it)
+                 return;
+             slots.first = { second ? InventoryStore::Slot_CarriedLeft : InventoryStore::Slot_CarriedRight };
 --- a/apps/openmw/mwworld/class.cpp
 +++ b/apps/openmw/mwworld/class.cpp
 @@ -119,16 +119,8 @@
@@ -2900,6 +4693,190 @@
          ///< Execute a melee hit on the victim at hitPosition, using the current weapon. If the hit was successful,
          ///< apply damage and process corresponding events.
          /// \param attackStrength how long the attack was charged for, a value in 0-1 range.
+--- a/apps/openmw/mwworld/projectilemanager.cpp
++++ b/apps/openmw/mwworld/projectilemanager.cpp
+@@ -51,13 +51,8 @@
+ #include "../mwworld/worldmodel.hpp"
+ 
+ #include "../mwbase/environment.hpp"
+-<<<<<<< HEAD
+-#include "../mwbase/luamanager.hpp"
+-||||||| f4bec41
+-=======
+ #include "../mwbase/luamanager.hpp"
+ #include "../mwbase/mechanicsmanager.hpp"
+->>>>>>> merge-input-brutal
+ #include "../mwbase/soundmanager.hpp"
+ #include "../mwbase/windowmanager.hpp"
+ #include "../mwbase/world.hpp"
+@@ -530,16 +525,8 @@
+         mMagicBolts.push_back(std::move(state));
+     }
+ 
+-<<<<<<< HEAD
+-    void ProjectileManager::launchProjectile(const Ptr& actor, const ConstPtr& projectile, const osg::Vec3f& pos,
+-        const osg::Quat& orient, const Ptr& bow, float speed, float attackStrength, float attackWindUp)
+-||||||| f4bec41
+-    void ProjectileManager::launchProjectile(const Ptr& actor, const ConstPtr& projectile, const osg::Vec3f& pos,
+-        const osg::Quat& orient, const Ptr& bow, float speed, float attackStrength)
+-=======
+     bool ProjectileManager::launchProjectile(const Ptr& actor, const ConstPtr& projectile, const osg::Vec3f& pos,
+-        const osg::Quat& orient, const Ptr& bow, float speed, float attackStrength, const Ptr& immediateTarget)
+->>>>>>> merge-input-brutal
++        const osg::Quat& orient, const Ptr& bow, float speed, float attackStrength, float attackWindUp, const Ptr& immediateTarget)
+     {
+         ProjectileState state;
+         state.mCaster = actor.getCellRef().getRefNum();
+@@ -792,7 +779,7 @@
+ 
+     void ProjectileManager::landProjectile(const MWWorld::Ptr& caster, const MWWorld::Ptr& target,
+         const MWWorld::Ptr& bow, const MWWorld::Ptr& projectile, osg::Vec3f hitPosition,
+-        osg::Vec3f hitNormal, const osg::Vec3f& velocity, float attackStrength, MWPhysics::ProjectileHitType hitType,
++        osg::Vec3f hitNormal, const osg::Vec3f& velocity, float attackStrength, float attackWindUp, MWPhysics::ProjectileHitType hitType,
+         std::uint64_t finisherId, bool finisherHit)
+     {
+         using MWPhysics::ProjectileHitType;
+@@ -856,7 +843,7 @@
+             const std::uint64_t attackId = finisherId != 0 ? finisherId
+                 : actorHit && caster != target && caster == MWMechanics::getPlayer() ? MWMechanics::nextCombatAttackId() : 0;
+             outcome = MWMechanics::projectileHit(caster, target, bow, projectile, hitPosition, attackStrength,
+-                flightPath, attackId, finisherHit, contact ? &*contact : nullptr, shieldHit);
++                attackWindUp, flightPath, attackId, finisherHit, contact ? &*contact : nullptr, shieldHit);
+         }
+         if (!physical)
+             return;
+@@ -1201,21 +1188,10 @@
+             auto* projectile = mPhysics->getProjectile(projectileState.mProjectileId);
+             if (!projectile->isActive())
+                 continue;
+-<<<<<<< HEAD
+-            // gravity constant - must be way lower than the gravity affecting actors, since we're not
+-            // simulating aerodynamics at all
+-            projectileState.mVelocity -= osg::Vec3f(0, 0, Constants::GravityUnits * 0.1f) * duration;
+-||||||| f4bec41
+-            // gravity constant - must be way lower than the gravity affecting actors, since we're not
+-            // simulating aerodynamics at all
+-            projectileState.mVelocity
+-                -= osg::Vec3f(0, 0, Constants::GravityConst * Constants::UnitsPerMeter * 0.1f) * duration;
+-=======
+             // Vanilla uses a tenth of gravity, since aerodynamics are not simulated; physical missiles
+             // fall on a real arc.
+             if (!guideFinisher(projectileState, duration))
+                 projectileState.mVelocity -= osg::Vec3f(0, 0, MWMechanics::getProjectileGravity()) * duration;
+->>>>>>> merge-input-brutal
+ 
+             projectile->setVelocity(projectileState.mVelocity);
+ 
+@@ -1274,13 +1250,6 @@
+             if (projectile->getHitType() == MWPhysics::ProjectileHitType::Water)
+                 mRendering->emitWaterRipple(hitPosition);
+ 
+-<<<<<<< HEAD
+-            MWMechanics::projectileHit(caster, target, bow, projectileRef.getPtr(), hitPosition,
+-                projectileState.mAttackStrength, projectileState.mAttackWindUp);
+-||||||| f4bec41
+-            MWMechanics::projectileHit(
+-                caster, target, bow, projectileRef.getPtr(), hitPosition, projectileState.mAttackStrength);
+-=======
+             bool finisherHit = false;
+             if (projectileState.mFinisher && !target.isEmpty() && projectile->getHitType() == MWPhysics::ProjectileHitType::World
+                 && projectileState.mFinisher->mTarget.ptrOrEmpty() == target)
+@@ -1291,8 +1260,7 @@
+             }
+             landProjectile(caster, target, bow, projectileRef.getPtr(), hitPosition,
+                 Misc::Convert::toOsg(projectile->getHitNormal()), projectileState.mVelocity,
+-                projectileState.mAttackStrength, projectile->getHitType(), projectileState.mFinisherAttackId, finisherHit);
+->>>>>>> merge-input-brutal
++                projectileState.mAttackStrength, projectileState.mAttackWindUp, projectile->getHitType(), projectileState.mFinisherAttackId, finisherHit);
+             projectileState.mToDelete = true;
+         }
+ 
+@@ -1319,44 +1287,20 @@
+ 
+             assert(target.isEmpty() || target != caster);
+ 
+-<<<<<<< HEAD
+             auto hitPos = !active ? Misc::Convert::makeOsgVec3f(projectile->getHitPosition()) : pos;
+             auto hitNormal = Misc::Convert::makeOsgVec3f(projectile->getHitNormal());
+ 
+-            if (projectile->getHitWater())
++            if (projectile->getHitType() == MWPhysics::ProjectileHitType::Water)
+                 mRendering->emitWaterRipple(hitPos);
+ 
+             if (active)
+-||||||| f4bec41
+-            MWMechanics::CastSpell cast(caster, target);
+-            cast.mHitPosition = !active ? Misc::Convert::makeOsgVec3f(projectile->getHitPosition()) : pos;
+-            cast.mId = magicBoltState.mSpellId;
+-            cast.mSourceName = magicBoltState.mSourceName;
+-            cast.mItem = magicBoltState.mItem;
+-            // Grab original effect list so the indices are correct
+-            const ESM::EffectList* effects;
+-            if (const ESM::Spell* spell = esmStore.get<ESM::Spell>().search(magicBoltState.mSpellId))
+-                effects = &spell->mEffects;
+-            else
+-=======
+-            MWMechanics::CastSpell cast(caster, target);
+-            cast.mHitPosition = !active ? Misc::Convert::makeOsgVec3f(projectile->getHitPosition()) : pos;
+-            cast.mImpactDirection = magicBoltState.mNode->getAttitude() * osg::Vec3f(0.f, 1.f, 0.f);
+-            cast.mId = magicBoltState.mSpellId;
+-            cast.mSourceName = magicBoltState.mSourceName;
+-            cast.mItem = magicBoltState.mItem;
+-            // Grab original effect list so the indices are correct
+-            const ESM::EffectList* effects;
+-            if (const ESM::Spell* spell = esmStore.get<ESM::Spell>().search(magicBoltState.mSpellId))
+-                effects = &spell->mEffects;
+-            else
+->>>>>>> merge-input-brutal
+             {
+                 hitNormal = projectile->velocity();
+                 hitNormal.normalize();
+             }
+             MWBase::Environment::get().getLuaManager()->magicProjectileHit(
+-                magicBoltState.mSpellId, caster, magicBoltState.mItem, target, hitPos, hitNormal);
++                magicBoltState.mSpellId, caster, magicBoltState.mItem, target, hitPos, hitNormal,
++                magicBoltState.mNode->getAttitude() * osg::Vec3f(0.f, 1.f, 0.f));
+ 
+             magicBoltState.mToDelete = true;
+         }
+@@ -1424,10 +1368,7 @@
+             state.mBowId = projectile.mBowId;
+             state.mVelocity = projectile.mVelocity;
+             state.mAttackStrength = projectile.mAttackStrength;
+-<<<<<<< HEAD
+             state.mAttackWindUp = projectile.mAttackWindUp;
+-||||||| f4bec41
+-=======
+             state.mFinisherAttackId = projectile.mFinisherAttackId;
+             if (projectile.mFinisher)
+             {
+@@ -1435,7 +1376,6 @@
+                 state.mFinisherSpeed = projectile.mFinisher->mSpeed;
+                 state.mFinisherTimeLeft = projectile.mFinisher->mTimeLeft;
+             }
+->>>>>>> merge-input-brutal
+ 
+             state.save(writer);
+ 
+@@ -1474,10 +1414,7 @@
+             state.mVelocity = esm.mVelocity;
+             state.mIdArrow = esm.mId;
+             state.mAttackStrength = esm.mAttackStrength;
+-<<<<<<< HEAD
+             state.mAttackWindUp = esm.mAttackWindUp;
+-||||||| f4bec41
+-=======
+             state.mFinisherAttackId = esm.mFinisherAttackId;
+             MWMechanics::restoreCombatAttackId(state.mFinisherAttackId);
+             if (esm.mFinisherTarget.isSet() && esm.mFinisherAttackId != 0 && std::isfinite(esm.mFinisherSpeed)
+@@ -1487,7 +1424,6 @@
+                 state.mFinisher = ProjectileState::Finisher{
+                     SafePtr(esm.mFinisherTarget), esm.mFinisherSpeed, esm.mFinisherTimeLeft };
+             }
+->>>>>>> merge-input-brutal
+             state.mToDelete = false;
+ 
+             VFS::Path::Normalized model;
 --- a/apps/openmw/mwworld/projectilemanager.hpp
 +++ b/apps/openmw/mwworld/projectilemanager.hpp
 @@ -1,13 +1,8 @@
@@ -2936,6 +4913,15 @@
  
          void updateCasters();
          bool checkLaunchShield(const Ptr& caster, const osg::Vec3f& from, const osg::Vec3f& to,
+@@ -89,7 +76,7 @@
+         /// missiles, where the missile ends up (stuck in a body, a shield or a soft surface, or glancing off).
+         void landProjectile(const MWWorld::Ptr& caster, const MWWorld::Ptr& target, const MWWorld::Ptr& bow,
+             const MWWorld::Ptr& projectile, osg::Vec3f hitPosition, osg::Vec3f hitNormal,
+-            const osg::Vec3f& velocity, float attackStrength, MWPhysics::ProjectileHitType hitType, std::uint64_t finisherId = 0,
++            const osg::Vec3f& velocity, float attackStrength, float attackWindUp, MWPhysics::ProjectileHitType hitType, std::uint64_t finisherId = 0,
+             bool finisherHit = false);
+ 
+         void update(float dt);
 @@ -163,14 +150,10 @@
  
              osg::Vec3f mVelocity;
@@ -2970,6 +4956,91 @@
 +        Flag_BrutalCorpsePositionRepair = 16,
      };
  }
+ 
+--- a/apps/openmw/mwworld/worldimp.cpp
++++ b/apps/openmw/mwworld/worldimp.cpp
+@@ -2547,13 +2547,6 @@
+         }
+     }
+ 
+-<<<<<<< HEAD
+-    void World::updatePhysics(float duration, bool paused, Misc::FrameClock::time_point statsEpoch,
+-        unsigned int frameNumber, Misc::FrameStats& stats)
+-||||||| f4bec41
+-    void World::updatePhysics(
+-        float duration, bool paused, osg::Timer_t frameStart, unsigned int frameNumber, osg::Stats& stats)
+-=======
+     void World::sampleNpcRagdollAnimation(float duration)
+     {
+         mPhysics->sampleNpcRagdollAnimation(mTimeManager->isPaused() ? 0.f : duration);
+@@ -2685,9 +2678,8 @@
+         animation->recordSwordWallSound(soundPlayed);
+     }
+ 
+-    void World::updatePhysics(
+-        float duration, bool paused, osg::Timer_t frameStart, unsigned int frameNumber, osg::Stats& stats)
+->>>>>>> merge-input-brutal
++    void World::updatePhysics(float duration, bool paused, Misc::FrameClock::time_point statsEpoch,
++        unsigned int frameNumber, Misc::FrameStats& stats)
+     {
+         if (!paused)
+         {
+@@ -2819,22 +2811,10 @@
+     }
+ 
+     bool World::castRenderingRay(MWPhysics::RayCastingResult& res, const osg::Vec3f& from, const osg::Vec3f& to,
+-<<<<<<< HEAD
+-        bool ignorePlayer, bool ignoreActors, bool ignoreTerrain, std::span<const MWWorld::Ptr> ignoreList)
+-||||||| f4bec41
+-        bool ignorePlayer, bool ignoreActors, std::span<const MWWorld::Ptr> ignoreList)
+-=======
+-        bool ignorePlayer, bool ignoreActors, std::span<const MWWorld::Ptr> ignoreList, bool melee)
+->>>>>>> merge-input-brutal
++        bool ignorePlayer, bool ignoreActors, bool ignoreTerrain, std::span<const MWWorld::Ptr> ignoreList, bool melee)
+     {
+         MWRender::RenderingManager::RayResult rayRes
+-<<<<<<< HEAD
+-            = mRendering->castRay(from, to, ignorePlayer, ignoreActors, ignoreTerrain, ignoreList);
+-||||||| f4bec41
+-            = mRendering->castRay(from, to, ignorePlayer, ignoreActors, ignoreList);
+-=======
+-            = mRendering->castRay(from, to, ignorePlayer, ignoreActors, ignoreList, melee);
+->>>>>>> merge-input-brutal
++            = mRendering->castRay(from, to, ignorePlayer, ignoreActors, ignoreTerrain, ignoreList, melee);
+         res.mHit = rayRes.mHit;
+         res.mHitPos = rayRes.mHitPointWorld;
+         res.mHitNormal = rayRes.mHitNormalWorld;
+@@ -4177,12 +4157,6 @@
+ 
+         if (result.mHit)
+         {
+-<<<<<<< HEAD
+-            MWMechanics::projectileHit(
+-                actor, result.mHitObject, bow, projectile, result.mHitPos, attackStrength, attackWindUp);
+-||||||| f4bec41
+-            MWMechanics::projectileHit(actor, result.mHitObject, bow, projectile, result.mHitPos, attackStrength);
+-=======
+             // A close enemy can extend past the muzzle. Start a locked shot just before the contact
+             // on the clear part of the launch segment so its flight and slow motion still precede the hit.
+             if (!shieldHit && actor == MWMechanics::getPlayer() && !result.mHitObject.isEmpty()
+@@ -4192,7 +4166,7 @@
+                 const osg::Vec3f clearPos = result.mHitPos - forward * lead;
+                 if (!isUnderwater(actor.getCell(), clearPos)
+                     && mProjectileManager->launchProjectile(
+-                        actor, projectile, clearPos, orient, bow, speed, attackStrength, result.mHitObject))
++                        actor, projectile, clearPos, orient, bow, speed, attackStrength, attackWindUp, result.mHitObject))
+                     return;
+             }
+             const auto hitType = shieldHit ? MWPhysics::ProjectileHitType::Shield
+@@ -4200,8 +4174,7 @@
+             if (hitType == MWPhysics::ProjectileHitType::Water)
+                 mRendering->emitWaterRipple(result.mHitPos);
+             mProjectileManager->landProjectile(actor, result.mHitObject, bow, projectile, result.mHitPos,
+-                result.mHitNormal, forward * speed, attackStrength, hitType);
+->>>>>>> merge-input-brutal
++                result.mHitNormal, forward * speed, attackStrength, attackWindUp, hitType);
+             return;
+         }
  
 --- a/apps/openmw/mwworld/worldimp.hpp
 +++ b/apps/openmw/mwworld/worldimp.hpp
@@ -3286,6 +5357,579 @@
  # Brutal Morrowind
  @BRUTAL_SCRIPTS@
 ->>>>>>> merge-input-brutal
+--- a/files/data-mw/scripts/omw/combat/common.lua
++++ b/files/data-mw/scripts/omw/combat/common.lua
+@@ -227,14 +227,39 @@
+     return false
+ end
+ 
++-- Keep in sync with MWMechanics::BrutalDifficulty in apps/openmw/mwmechanics/difficultyscaling.hpp.
++local BRUTAL_DIFF_MIN, BRUTAL_DIFF_MAX = -100, 100
++local BRUTAL_DIFF_EASY_OUT_BONUS, BRUTAL_DIFF_EASY_IN_REDUCTION = 0.15, 0.20
++local BRUTAL_DIFF_HARD_OUT_REDUCTION, BRUTAL_DIFF_HARD_IN_BONUS = 0.25, 1.25
++
+ function common.adjustDamageForDifficulty(attack, defendant)
+     local attackerIsPlayer = attack.attacker and types.Player.objectIsInstance(attack.attacker)
+     -- The interface guarantees defendant is never nil
+     local defendantIsPlayer = types.Player.objectIsInstance(defendant)
+     -- If both characters are NPCs or both characters are players then
+     -- difficulty settings do not apply
+-    if attackerIsPlayer == defendantIsPlayer then return end
+-
++    local brutalEnabled = Actor.getBrutalOption and Actor.getBrutalOption('enabled') == true
++    if attackerIsPlayer == defendantIsPlayer then
++        attack.brutalDifficultyMultiplier = brutalEnabled and 1 or nil
++        return
++    end
++
++    if brutalEnabled then
++        local term = math.max(BRUTAL_DIFF_MIN, math.min(BRUTAL_DIFF_MAX, core.getGameDifficulty())) * 0.01
++        local mult
++        if defendantIsPlayer then
++            mult = term >= 0 and (1 + BRUTAL_DIFF_HARD_IN_BONUS * term) or (1 + BRUTAL_DIFF_EASY_IN_REDUCTION * term)
++        else
++            mult = term >= 0 and (1 - BRUTAL_DIFF_HARD_OUT_REDUCTION * term) or (1 - BRUTAL_DIFF_EASY_OUT_BONUS * term)
++        end
++        attack.brutalDifficultyMultiplier = mult
++        if attack.damage then
++            common.setDamage(attack, 'health', common.getDamage(attack, 'health') * mult)
++        end
++        return
++    end
++
++    attack.brutalDifficultyMultiplier = nil
+     local fDifficultyMult = core.getGMST('fDifficultyMult')
+     local difficultyTerm = core.getGameDifficulty() * 0.01
+     local x = 0
+--- a/files/data-mw/scripts/omw/combat/local.lua
++++ b/files/data-mw/scripts/omw/combat/local.lua
+@@ -1,7 +1,6 @@
+ local core = require('openmw.core')
+ local I = require('openmw.interfaces')
+ local self = require('openmw.self')
+-local storage = require('openmw.storage')
+ local types = require('openmw.types')
+ local Actor = types.Actor
+ local Player = types.Player
+@@ -17,333 +16,11 @@
+     godMode = function() return require('openmw.debug').isGodMode() end
+ end
+ 
+-<<<<<<< HEAD
+-||||||| f4bec41
+-local settings = storage.globalSection('SettingsOMWCombat')
+-
+-local function getSkill(actor, skillId)
+-    if Creature.objectIsInstance(actor) then
+-        local specialization = core.stats.Skill.record(skillId).specialization
+-        local creatureRecord = Creature.record(actor)
+-        return creatureRecord[specialization..'Skill']
+-    else
+-        return types.NPC.stats.skills[skillId](actor).modified
+-    end
+-end
+-
+-local armorTypeGmst = {
+-    [Armor.TYPE.Boots] = core.getGMST('iBootsWeight'),
+-    [Armor.TYPE.Cuirass] = core.getGMST('iCuirassWeight'),
+-    [Armor.TYPE.Greaves] = core.getGMST('iGreavesWeight'),
+-    [Armor.TYPE.Helmet] = core.getGMST('iHelmWeight'),
+-    [Armor.TYPE.LBracer] = core.getGMST('iGauntletWeight'),
+-    [Armor.TYPE.LGauntlet] = core.getGMST('iGauntletWeight'),
+-    [Armor.TYPE.LPauldron] = core.getGMST('iPauldronWeight'),
+-    [Armor.TYPE.RBracer] = core.getGMST('iGauntletWeight'),
+-    [Armor.TYPE.RGauntlet] = core.getGMST('iGauntletWeight'),
+-    [Armor.TYPE.RPauldron] = core.getGMST('iPauldronWeight'),
+-    [Armor.TYPE.Shield] = core.getGMST('iShieldWeight'),
+-}
+-
+-local armorSlots = {
+-    Actor.EQUIPMENT_SLOT.Boots,
+-    Actor.EQUIPMENT_SLOT.Cuirass,
+-    Actor.EQUIPMENT_SLOT.Greaves,
+-    Actor.EQUIPMENT_SLOT.Helmet,
+-    Actor.EQUIPMENT_SLOT.LeftGauntlet,
+-    Actor.EQUIPMENT_SLOT.LeftPauldron,
+-    Actor.EQUIPMENT_SLOT.RightGauntlet,
+-    Actor.EQUIPMENT_SLOT.RightPauldron,
+-    Actor.EQUIPMENT_SLOT.CarriedLeft,
+-}
+-
+-local function getArmorSkill(item)
+-    if not item or not Armor.objectIsInstance(item) then
+-        return 'unarmored'
+-    end
+-    local record = Armor.record(item)
+-    local weightGmst = armorTypeGmst[record.type]
+-    local epsilon = 0.0005
+-    if record.weight <= weightGmst * core.getGMST('fLightMaxMod') + epsilon then
+-        return 'lightarmor'
+-    elseif record.weight <= weightGmst * core.getGMST('fMedMaxMod') + epsilon then
+-        return 'mediumarmor'
+-    else
+-        return 'heavyarmor'
+-    end
+-end
+-
+-local function getSkillAdjustedArmorRating(item, actor)
+-    local record = Armor.record(item)
+-    local skillid = I.Combat.getArmorSkill(item)
+-    local skill = getSkill(actor, skillid)
+-    if record.weight == 0 then
+-        return record.baseArmor
+-    end
+-    return record.baseArmor * skill / core.getGMST('iBaseArmorSkill')
+-end
+-
+-local function getEffectiveArmorRating(item, actor)
+-    local record = Armor.record(item)
+-    local rating = getSkillAdjustedArmorRating(item, actor)
+-    if record.health and record.health ~= 0 then
+-        rating = rating * (types.Item.itemData(item).condition / record.health)
+-    end
+-    return rating
+-end
+-
+-local function getArmorRating(actor)
+-    local magicShield = Actor.activeEffects(actor):getEffect(core.magic.EFFECT_TYPE.Shield).magnitude
+-
+-    if Creature.objectIsInstance(actor) then
+-        return magicShield
+-    end
+-
+-    local equipment = Actor.getEquipment(actor)
+-    local ratings = {}
+-    local unarmored = getSkill(actor, 'unarmored')
+-    local fUnarmoredBase1 = core.getGMST('fUnarmoredBase1')
+-    local fUnarmoredBase2 = core.getGMST('fUnarmoredBase2')
+-
+-    for _, v in pairs(armorSlots) do
+-        if equipment[v] and Armor.objectIsInstance(equipment[v]) then
+-            ratings[v] = I.Combat.getEffectiveArmorRating(equipment[v], actor)
+-        else
+-            -- Unarmored
+-            ratings[v] = (fUnarmoredBase1 * unarmored) * (fUnarmoredBase2 * unarmored)
+-        end
+-    end
+-
+-    return ratings[Actor.EQUIPMENT_SLOT.Cuirass] * 0.3
+-        +  ratings[Actor.EQUIPMENT_SLOT.CarriedLeft] * 0.1
+-        +  ratings[Actor.EQUIPMENT_SLOT.Helmet] * 0.1
+-        +  ratings[Actor.EQUIPMENT_SLOT.Greaves] * 0.1
+-        +  ratings[Actor.EQUIPMENT_SLOT.Boots] * 0.1
+-        +  ratings[Actor.EQUIPMENT_SLOT.LeftPauldron] * 0.1
+-        +  ratings[Actor.EQUIPMENT_SLOT.RightPauldron] * 0.1
+-        +  ratings[Actor.EQUIPMENT_SLOT.LeftGauntlet] * 0.05
+-        +  ratings[Actor.EQUIPMENT_SLOT.RightGauntlet] * 0.05
+-        +  magicShield
+-end
+-
+-local function adjustDamageForArmor(damage, actor)
+-    local armor = I.Combat.getArmorRating(actor)
+-    local x = damage / (damage + armor)
+-    return damage * math.max(x, core.getGMST('fCombatArmorMinMult'))
+-end
+-
+-local function pickRandomArmor(actor)
+-    local slot = nil
+-    local roll = math.random(0, 99) -- randIntUniform(0, 100)
+-    if roll >= 90 then
+-        slot = Actor.EQUIPMENT_SLOT.CarriedLeft
+-        local item = Actor.getEquipment(actor, slot)
+-        local haveShield = item and Armor.objectIsInstance(item)
+-        if settings:get('redistributeShieldHitsWhenNotWearingShield') and not haveShield then
+-            if roll >= 95 then
+-                slot = Actor.EQUIPMENT_SLOT.Cuirass
+-            else
+-                slot = Actor.EQUIPMENT_SLOT.LeftPauldron
+-            end
+-        end
+-    elseif roll >= 85 then
+-        slot = Actor.EQUIPMENT_SLOT.RightGauntlet
+-    elseif roll >= 80 then
+-        slot = Actor.EQUIPMENT_SLOT.LeftGauntlet
+-    elseif roll >= 70 then
+-        slot = Actor.EQUIPMENT_SLOT.RightPauldron
+-    elseif roll >= 60 then
+-        slot = Actor.EQUIPMENT_SLOT.LeftPauldron
+-    elseif roll >= 50 then
+-        slot = Actor.EQUIPMENT_SLOT.Boots
+-    elseif roll >= 40 then
+-        slot = Actor.EQUIPMENT_SLOT.Greaves
+-    elseif roll >= 30 then
+-        slot = Actor.EQUIPMENT_SLOT.Helmet
+-    else
+-        slot = Actor.EQUIPMENT_SLOT.Cuirass
+-    end
+-
+-    return Actor.getEquipment(actor, slot)
+-end
+-
+-local function getDamage(attack, what)
+-    if attack.damage then
+-        return attack.damage[what] or 0
+-    end
+-end
+-
+-local function setDamage(attack, what, damage)
+-    attack.damage = attack.damage or {}
+-    attack.damage[what] = damage
+-end
+-
+-=======
+-local settings = storage.globalSection('SettingsOMWCombat')
+-
+ local function useBrutalImpactSound(attack)
+     return (attack.brutalKick or attack.brutalBash == 'Brutal Shield Metal' or attack.brutalBash == 'Brutal Shield Wood')
+         and Actor.getBrutalOption('combatSounds')
+ end
+ 
+-local function getSkill(actor, skillId)
+-    if Creature.objectIsInstance(actor) then
+-        local specialization = core.stats.Skill.record(skillId).specialization
+-        local creatureRecord = Creature.record(actor)
+-        return creatureRecord[specialization..'Skill']
+-    else
+-        return types.NPC.stats.skills[skillId](actor).modified
+-    end
+-end
+-
+-local armorTypeGmst = {
+-    [Armor.TYPE.Boots] = core.getGMST('iBootsWeight'),
+-    [Armor.TYPE.Cuirass] = core.getGMST('iCuirassWeight'),
+-    [Armor.TYPE.Greaves] = core.getGMST('iGreavesWeight'),
+-    [Armor.TYPE.Helmet] = core.getGMST('iHelmWeight'),
+-    [Armor.TYPE.LBracer] = core.getGMST('iGauntletWeight'),
+-    [Armor.TYPE.LGauntlet] = core.getGMST('iGauntletWeight'),
+-    [Armor.TYPE.LPauldron] = core.getGMST('iPauldronWeight'),
+-    [Armor.TYPE.RBracer] = core.getGMST('iGauntletWeight'),
+-    [Armor.TYPE.RGauntlet] = core.getGMST('iGauntletWeight'),
+-    [Armor.TYPE.RPauldron] = core.getGMST('iPauldronWeight'),
+-    [Armor.TYPE.Shield] = core.getGMST('iShieldWeight'),
+-}
+-
+-local armorSlots = {
+-    Actor.EQUIPMENT_SLOT.Boots,
+-    Actor.EQUIPMENT_SLOT.Cuirass,
+-    Actor.EQUIPMENT_SLOT.Greaves,
+-    Actor.EQUIPMENT_SLOT.Helmet,
+-    Actor.EQUIPMENT_SLOT.LeftGauntlet,
+-    Actor.EQUIPMENT_SLOT.LeftPauldron,
+-    Actor.EQUIPMENT_SLOT.RightGauntlet,
+-    Actor.EQUIPMENT_SLOT.RightPauldron,
+-    Actor.EQUIPMENT_SLOT.CarriedLeft,
+-}
+-
+-local function getArmorSkill(item)
+-    if not item or not Armor.objectIsInstance(item) then
+-        return 'unarmored'
+-    end
+-    local record = Armor.record(item)
+-    local weightGmst = armorTypeGmst[record.type]
+-    local epsilon = 0.0005
+-    if record.weight <= weightGmst * core.getGMST('fLightMaxMod') + epsilon then
+-        return 'lightarmor'
+-    elseif record.weight <= weightGmst * core.getGMST('fMedMaxMod') + epsilon then
+-        return 'mediumarmor'
+-    else
+-        return 'heavyarmor'
+-    end
+-end
+-
+-local function getSkillAdjustedArmorRating(item, actor)
+-    local record = Armor.record(item)
+-    local skillid = I.Combat.getArmorSkill(item)
+-    local skill = getSkill(actor, skillid)
+-    if record.weight == 0 then
+-        return record.baseArmor
+-    end
+-    return record.baseArmor * skill / core.getGMST('iBaseArmorSkill')
+-end
+-
+-local function getEffectiveArmorRating(item, actor)
+-    local record = Armor.record(item)
+-    local rating = getSkillAdjustedArmorRating(item, actor)
+-    if record.health and record.health ~= 0 then
+-        rating = rating * (types.Item.itemData(item).condition / record.health)
+-    end
+-    return rating
+-end
+-
+-local function getArmorRating(actor)
+-    local magicShield = Actor.activeEffects(actor):getEffect(core.magic.EFFECT_TYPE.Shield).magnitude
+-
+-    if Creature.objectIsInstance(actor) then
+-        return magicShield
+-    end
+-
+-    local equipment = Actor.getEquipment(actor)
+-    local ratings = {}
+-    local unarmored = getSkill(actor, 'unarmored')
+-    local fUnarmoredBase1 = core.getGMST('fUnarmoredBase1')
+-    local fUnarmoredBase2 = core.getGMST('fUnarmoredBase2')
+-
+-    for _, v in pairs(armorSlots) do
+-        if equipment[v] and Armor.objectIsInstance(equipment[v]) then
+-            ratings[v] = I.Combat.getEffectiveArmorRating(equipment[v], actor)
+-        else
+-            -- Unarmored
+-            ratings[v] = (fUnarmoredBase1 * unarmored) * (fUnarmoredBase2 * unarmored)
+-        end
+-    end
+-
+-    return ratings[Actor.EQUIPMENT_SLOT.Cuirass] * 0.3
+-        +  ratings[Actor.EQUIPMENT_SLOT.CarriedLeft] * 0.1
+-        +  ratings[Actor.EQUIPMENT_SLOT.Helmet] * 0.1
+-        +  ratings[Actor.EQUIPMENT_SLOT.Greaves] * 0.1
+-        +  ratings[Actor.EQUIPMENT_SLOT.Boots] * 0.1
+-        +  ratings[Actor.EQUIPMENT_SLOT.LeftPauldron] * 0.1
+-        +  ratings[Actor.EQUIPMENT_SLOT.RightPauldron] * 0.1
+-        +  ratings[Actor.EQUIPMENT_SLOT.LeftGauntlet] * 0.05
+-        +  ratings[Actor.EQUIPMENT_SLOT.RightGauntlet] * 0.05
+-        +  magicShield
+-end
+-
+-local function adjustDamageForArmor(damage, actor)
+-    local armor = I.Combat.getArmorRating(actor)
+-    local x = damage / (damage + armor)
+-    return damage * math.max(x, core.getGMST('fCombatArmorMinMult'))
+-end
+-
+-local function pickRandomArmor(actor)
+-    local slot = nil
+-    local roll = math.random(0, 99) -- randIntUniform(0, 100)
+-    if roll >= 90 then
+-        slot = Actor.EQUIPMENT_SLOT.CarriedLeft
+-        local item = Actor.getEquipment(actor, slot)
+-        local haveShield = item and Armor.objectIsInstance(item)
+-        if settings:get('redistributeShieldHitsWhenNotWearingShield') and not haveShield then
+-            if roll >= 95 then
+-                slot = Actor.EQUIPMENT_SLOT.Cuirass
+-            else
+-                slot = Actor.EQUIPMENT_SLOT.LeftPauldron
+-            end
+-        end
+-    elseif roll >= 85 then
+-        slot = Actor.EQUIPMENT_SLOT.RightGauntlet
+-    elseif roll >= 80 then
+-        slot = Actor.EQUIPMENT_SLOT.LeftGauntlet
+-    elseif roll >= 70 then
+-        slot = Actor.EQUIPMENT_SLOT.RightPauldron
+-    elseif roll >= 60 then
+-        slot = Actor.EQUIPMENT_SLOT.LeftPauldron
+-    elseif roll >= 50 then
+-        slot = Actor.EQUIPMENT_SLOT.Boots
+-    elseif roll >= 40 then
+-        slot = Actor.EQUIPMENT_SLOT.Greaves
+-    elseif roll >= 30 then
+-        slot = Actor.EQUIPMENT_SLOT.Helmet
+-    else
+-        slot = Actor.EQUIPMENT_SLOT.Cuirass
+-    end
+-
+-    return Actor.getEquipment(actor, slot)
+-end
+-
+-local function getDamage(attack, what)
+-    if attack.damage then
+-        return attack.damage[what] or 0
+-    end
+-end
+-
+-local function setDamage(attack, what, damage)
+-    attack.damage = attack.damage or {}
+-    attack.damage[what] = damage
+-end
+-
+->>>>>>> merge-input-brutal
+ local function applyArmor(attack)
+     local healthDamage = common.getDamage(attack, 'health')
+     if healthDamage > 0 then
+@@ -361,19 +38,10 @@
+                 core.sendGlobalEvent('ModifyItemCondition', { actor = self, item = item, amount = diff })
+             end
+ 
+-<<<<<<< HEAD
+-            if attack.muteSound then
++            if attack.muteSound or attack.brutalNativeImpactSound or useBrutalImpactSound(attack) then
+                 return
+             end
+             if skillid == 'lightarmor' then
+-||||||| f4bec41
+-            if skillid == 'lightarmor' then
+-=======
+-            -- Player kicks/bash select their sound below; native NPC impacts
+-            -- have already played it before this queued damage handler.
+-            if attack.brutalNativeImpactSound or useBrutalImpactSound(attack) then
+-            elseif skillid == 'lightarmor' then
+->>>>>>> merge-input-brutal
+                 core.sound.playSound3d('Light Armor Hit', self)
+             elseif skillid == 'mediumarmor' then
+                 core.sound.playSound3d('Medium Armor Hit', self)
+@@ -386,99 +54,6 @@
+     end
+ end
+ 
+-<<<<<<< HEAD
+-||||||| f4bec41
+-local function adjustDamageForDifficulty(attack, defendant)
+-    local attackerIsPlayer = attack.attacker and Player.objectIsInstance(attack.attacker)
+-    -- The interface guarantees defendant is never nil
+-    local defendantIsPlayer = Player.objectIsInstance(defendant)
+-    -- If both characters are NPCs or both characters are players then
+-    -- difficulty settings do not apply
+-    if attackerIsPlayer == defendantIsPlayer then return end
+-
+-    local fDifficultyMult = core.getGMST('fDifficultyMult')
+-    local difficultyTerm = core.getGameDifficulty() * 0.01
+-    local x = 0
+-
+-    if defendantIsPlayer then
+-        -- Defending actor is a player
+-        if difficultyTerm > 0 then
+-            x = difficultyTerm * fDifficultyMult
+-        else
+-            x = difficultyTerm / fDifficultyMult
+-        end
+-    elseif attackerIsPlayer then
+-        -- Attacking actor is a player
+-        if difficultyTerm > 0 then
+-            x = -difficultyTerm / fDifficultyMult
+-        else
+-            x = -difficultyTerm * fDifficultyMult
+-        end
+-    end
+-
+-    setDamage(attack, 'health', getDamage(attack, 'health') * (1 + x))
+-end
+-
+-=======
+--- Keep in sync with MWMechanics::BrutalDifficulty in apps/openmw/mwmechanics/difficultyscaling.hpp.
+-local BRUTAL_DIFF_MIN, BRUTAL_DIFF_MAX = -100, 100
+-local BRUTAL_DIFF_EASY_OUT_BONUS, BRUTAL_DIFF_EASY_IN_REDUCTION = 0.15, 0.20
+-local BRUTAL_DIFF_HARD_OUT_REDUCTION, BRUTAL_DIFF_HARD_IN_BONUS = 0.25, 1.25
+-
+-local function adjustDamageForDifficulty(attack, defendant)
+-    local attackerIsPlayer = attack.attacker and Player.objectIsInstance(attack.attacker)
+-    -- The interface guarantees defendant is never nil
+-    local defendantIsPlayer = Player.objectIsInstance(defendant)
+-    local brutalEnabled = Actor.getBrutalOption and Actor.getBrutalOption('enabled') == true
+-    -- If both characters are NPCs or both characters are players then
+-    -- difficulty settings do not apply
+-    if attackerIsPlayer == defendantIsPlayer then
+-        attack.brutalDifficultyMultiplier = brutalEnabled and 1 or nil
+-        return
+-    end
+-
+-    if brutalEnabled then
+-        local raw = math.max(BRUTAL_DIFF_MIN, math.min(BRUTAL_DIFF_MAX, core.getGameDifficulty()))
+-        local term = raw * 0.01
+-        local mult
+-        if defendantIsPlayer then
+-            mult = term >= 0 and (1 + BRUTAL_DIFF_HARD_IN_BONUS * term) or (1 + BRUTAL_DIFF_EASY_IN_REDUCTION * term)
+-        else
+-            mult = term >= 0 and (1 - BRUTAL_DIFF_HARD_OUT_REDUCTION * term) or (1 - BRUTAL_DIFF_EASY_OUT_BONUS * term)
+-        end
+-        attack.brutalDifficultyMultiplier = mult
+-        local health = getDamage(attack, 'health')
+-        if health then
+-            setDamage(attack, 'health', health * mult)
+-        end
+-        return
+-    end
+-
+-    attack.brutalDifficultyMultiplier = nil
+-    local fDifficultyMult = core.getGMST('fDifficultyMult')
+-    local difficultyTerm = core.getGameDifficulty() * 0.01
+-    local x = 0
+-
+-    if defendantIsPlayer then
+-        -- Defending actor is a player
+-        if difficultyTerm > 0 then
+-            x = difficultyTerm * fDifficultyMult
+-        else
+-            x = difficultyTerm / fDifficultyMult
+-        end
+-    elseif attackerIsPlayer then
+-        -- Attacking actor is a player
+-        if difficultyTerm > 0 then
+-            x = -difficultyTerm / fDifficultyMult
+-        else
+-            x = -difficultyTerm * fDifficultyMult
+-        end
+-    end
+-
+-    setDamage(attack, 'health', getDamage(attack, 'health') * (1 + x))
+-end
+-
+->>>>>>> merge-input-brutal
+ local function spawnBloodEffect(position)
+     if isPlayer and not common.settings:get('spawnBloodEffectsOnPlayer') then
+         return
+@@ -527,7 +102,6 @@
+ 
+ local function onHit(data)
+     if data.successful and not godMode() then
+-<<<<<<< HEAD
+         local rawHealthDamage = common.getDamage(data, 'health')
+         if not data.ignoreArmor then
+             I.Combat.applyArmor(data)
+@@ -535,25 +109,14 @@
+         if not data.ignoreDifficulty then
+             I.Combat.adjustDamageForDifficulty(data)
+         end
++        local brutalSound = not data.muteSound and useBrutalImpactSound(data)
++        if brutalSound and not data.brutalNativeImpactSound then
++            core.sound.playSound3d(data.brutalKick and 'Brutal Kick Hit' or data.brutalBash, self)
++        end
+         if common.getDamage(data, 'health') > 0 then
+-            if not data.muteSound then
++            if not data.muteSound and not brutalSound and not data.brutalNativeImpactSound then
+                 core.sound.playSound3d('Health Damage', self)
+             end
+-||||||| f4bec41
+-        I.Combat.applyArmor(data)
+-        I.Combat.adjustDamageForDifficulty(data)
+-        if getDamage(data, 'health') > 0 then
+-            core.sound.playSound3d('Health Damage', self)
+-=======
+-        I.Combat.applyArmor(data)
+-        I.Combat.adjustDamageForDifficulty(data)
+-        local brutalSound = useBrutalImpactSound(data)
+-        if brutalSound then core.sound.playSound3d(data.brutalKick and 'Brutal Kick Hit' or data.brutalBash, self) end
+-        if getDamage(data, 'health') > 0 then
+-            if not brutalSound and not data.brutalNativeImpactSound then
+-                core.sound.playSound3d('Health Damage', self)
+-            end
+->>>>>>> merge-input-brutal
+             if data.hitPos then
+                 I.Combat.spawnBloodEffect(data.hitPos)
+             end
+--- a/files/data-mw/scripts/omw/spellcasting/global.lua
++++ b/files/data-mw/scripts/omw/spellcasting/global.lua
+@@ -10,7 +10,10 @@
+ I.Projectiles.addOnProjectileHitHandler(I.Projectiles.TYPES.Magic, function(projectile, hitResult)
+     if not hitResult.hit then return end
+     assert(projectile.userData and projectile.userData.id)
+-    local spellCast = projectile.userData
++    local spellCast = auxUtil.shallowCopy(projectile.userData)
++    if hitResult.direction then
++        spellCast.brutalImpact = { position = hitResult.hitPos, direction = hitResult.direction }
++    end
+     local target = hitResult.hitObject
+     local haveValidTarget = common.targetIsValid(target)
+ 
+@@ -105,6 +108,10 @@
+     -- Get all objects within maxArea
+     local objectsInRange = world.getObjectsInRange(position, maxArea * common.UnitsPerFoot)
+     local eventOptions = auxUtil.shallowCopy(spellCast)
++    if eventOptions.brutalImpact then
++        eventOptions.brutalImpact = auxUtil.shallowCopy(eventOptions.brutalImpact)
++        eventOptions.brutalImpact.exploded = true
++    end
+ 
+     -- For each object compute each effect in range and apply
+     for _, object in pairs(objectsInRange) do
 --- a/tools/dm-import/CMakeLists.txt
 +++ b/tools/dm-import/CMakeLists.txt
 @@ -42,9 +42,9 @@
