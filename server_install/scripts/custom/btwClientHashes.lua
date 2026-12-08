@@ -1,5 +1,6 @@
 -- All previously approved client hashes from the active server and release 224.
 return {
+    ["3531f67f5419d99ccc52bf700238b6d5a25476d802c2efcdbc7e0355409670d9"] = true, -- BTW OpenMW 0.52 RC2 Win64 2b21598.
     ["5a524c3face2e7cb10515c6c26e201cebc54fba6b2d1933867545f1160aaa5e5"] = true, -- ClassicGrid Windows hotfix DLL.
     ["9a837ad07d63b1f53063cf52a1da4b71c7684f52d03dba521194476caf34a328"] = true, -- ClassicGrid Windows integration artifact from a1d2bc1.
     ["ff4d29b9a6dd296dc7354f703d376512a8b92801ddd19054767d26cc28462e59"] = true, -- Windows BTWCore build
