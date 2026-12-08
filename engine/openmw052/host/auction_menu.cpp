@@ -126,8 +126,8 @@ namespace BTW::Online::AuctionMenu
                 {
                     auto& slot = mSlots[i];
                     const auto suffix = std::to_string(i);
-                    bind("BASlot80_" + suffix,
-                        { i < BA_CELLS ? BA_SELECT_MARKET : BA_SELECT_INVENTORY, i % BA_CELLS });
+                    const auto action = static_cast<unsigned>(i < BA_CELLS ? BA_SELECT_MARKET : BA_SELECT_INVENTORY);
+                    bind("BASlot80_" + suffix, { action, i % BA_CELLS });
                     getWidget(slot.button, "BASlot80_" + suffix);
                     getWidget(slot.name, "BAName80_" + suffix);
                     getWidget(slot.label, "BALabel80_" + suffix);
