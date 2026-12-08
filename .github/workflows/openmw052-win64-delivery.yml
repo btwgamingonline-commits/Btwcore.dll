@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   win64:
-    if: ${{ github.event.head_commit.message == 'Build the corrected BTW Win64 delivery' }}
+    if: ${{ github.event.head_commit.message == 'Build BTW Win64 with the auction compatibility fix' }}
     runs-on: windows-2022
     timeout-minutes: 75
     defaults:
@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 'b574b7532c2b650584313c08b8f4b163aeec59bf'
+          ref: 'ce9429c15795be77ea71b6ff90c607f24a918127'
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -95,11 +95,19 @@ jobs:
             -DBUILD_DM_IMPORT=ON "-DBRUTAL_PYTHON_RUNTIME=$env:RUNNER_TEMP/btw-dm-python" -DBUILD_BSATOOL=OFF -DBUILD_ESMTOOL=OFF -DBUILD_NIFTEST=OFF -DBUILD_NAVMESHTOOL=OFF -DBUILD_BULLETOBJECTTOOL=OFF `
             -DOPENMW_USE_SYSTEM_BULLET=OFF -DOPENMW_USE_SYSTEM_SQLITE3=OFF -DOPENMW_USE_SYSTEM_YAML_CPP=OFF `
             -DPRECOMPILE_HEADERS_WITH_MSVC=OFF -DOPENMW_LTO_BUILD=OFF -DBUILD_TESTING=ON
-      - name: Compile the portable Windows entry points
+      - name: Compile the BTW host and launch the importer
         run: |
           $build = "$env:RUNNER_TEMP/btw052-build"
+          $workspace = $env:GITHUB_WORKSPACE.Replace('\', '/').Replace(':', '_')
+          $hostTargets = @(Get-ChildItem -LiteralPath 'engine/openmw052/host' -File -Filter '*.cpp' | ForEach-Object {
+              "apps/openmw/CMakeFiles/openmw-lib.dir/$workspace/engine/openmw052/host/$($_.Name).obj"
+          })
           cmake --build $build --target components/CMakeFiles/components.dir/debug/debugging.cpp.obj `
-            components/CMakeFiles/components.dir/files/configurationmanager.cpp.obj apps/openmw/CMakeFiles/openmw.dir/main.cpp.obj --parallel 4
+            components/CMakeFiles/components.dir/files/configurationmanager.cpp.obj apps/openmw/CMakeFiles/openmw.dir/main.cpp.obj `
+            @hostTargets dm-import-place --parallel 4
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $recipe = & (Join-Path $build 'brutalmorrowind-import.exe') --recipe
+          if ($LASTEXITCODE -or $recipe -ne '45') { throw 'The Win64 Dark Messiah importer failed its recipe check' }
       - name: Verify the Win64 network protocol
         run: |
           $build = "$env:RUNNER_TEMP/btw052-build"
