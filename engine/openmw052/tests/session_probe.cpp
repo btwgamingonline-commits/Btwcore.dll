@@ -8,6 +8,7 @@
 #include <components/openmw-mp/Packets/Player/PacketPlayerAnimFlags.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerBaseInfo.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerCellChange.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerCellState.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerEquipment.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerInventory.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerMiscellaneous.hpp>
@@ -104,6 +105,7 @@ namespace
         bool spellDefinitionReceived = false;
         bool positionChanged = false;
         bool cellChanged = false;
+        bool cellStatesReceived = false;
         bool inventoryChanged = false;
         bool statsChanged = false;
         const RakNet::RakNetGUID otherGuid(0x12345678);
@@ -171,8 +173,21 @@ namespace
                 else if (const auto* cell = std::get_if<BTW::Online::PlayerCell>(&event))
                 {
                     if (cell->request)
+                    {
+                        BTW::Online::PlayerCell loadedCell;
+                        loadedCell.name = "Fixture Room";
+                        loadedCell.flags = 1;
+                        BTW::Online::PlayerCell unloadedCell;
+                        unloadedCell.x = -4;
+                        unloadedCell.y = 2;
+                        const std::array changedCells{
+                            BTW::Online::CellStateChange{ unloadedCell, false },
+                            BTW::Online::CellStateChange{ loadedCell, true }
+                        };
+                        check(client.sendCellStates(changedCells), "Could not report loaded and unloaded cells");
                         check(client.sendCell({ "Fixture Room", "Fixture Region", { 128, -550, 20 }, 1, 0, 0, true }),
                             "Could not answer the cell request");
+                    }
                     else
                         cellChanged = cell->flags == 0 && cell->x == 2 && cell->y == -3
                             && cell->region == "Exterior Region" && cell->previousPosition[1] == -550;
@@ -463,6 +478,7 @@ namespace
                 }
                 else if (id == ID_PLAYER_CELL_CHANGE)
                 {
+                    check(cellStatesReceived, "The cell change arrived before the cell subscriptions");
                     mwmp::BasePlayer player(subject);
                     mwmp::PacketPlayerCellChange cell(server.get());
                     cell.setPlayer(&player);
@@ -476,6 +492,19 @@ namespace
                     player.cell.mData.mX = 2;
                     player.cell.mData.mY = -3;
                     send(cell, packet->systemAddress);
+                }
+                else if (id == ID_PLAYER_CELL_STATE)
+                {
+                    check(!cellStatesReceived, "The cell subscriptions were sent twice");
+                    mwmp::BasePlayer player(subject);
+                    mwmp::PacketPlayerCellState state(server.get());
+                    state.setPlayer(&player);
+                    state.Packet(&stream, false);
+                    const auto& cells = player.cellStateChanges;
+                    cellStatesReceived = cells.size() == 2 && cells[0].type == mwmp::CellState::UNLOAD
+                        && cells[0].cell.mData.mFlags == 0 && cells[0].cell.mData.mX == -4
+                        && cells[0].cell.mData.mY == 2 && cells[1].type == mwmp::CellState::LOAD
+                        && cells[1].cell.mData.mFlags == 1 && cells[1].cell.mName == "Fixture Room";
                 }
                 else if (id == ID_PLAYER_STATS_DYNAMIC)
                 {
@@ -541,7 +570,7 @@ namespace
             if (replied && commandReceived && chatReceived && profileRequested && profileUpdated && spellSelected
                 && spellDefinitionReceived && positionChanged && cellChanged && inventoryChanged && statsChanged
                 && otherLeft && latePacketBarrier && auctionReceived && auctionBarrier && auctionAcks.size() == 4
-                && localEquipped && localAnimated
+                && localEquipped && localAnimated && cellStatesReceived
                 && client.global("btw_sk_protocol", protocol))
             {
                 check(compatible && protocol == 6, "Legacy script global was not received");

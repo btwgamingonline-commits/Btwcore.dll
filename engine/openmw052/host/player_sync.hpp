@@ -4,6 +4,7 @@
 #include "remote_players.hpp"
 
 #include <chrono>
+#include <map>
 #include <optional>
 
 namespace BTW::Online
@@ -26,6 +27,7 @@ namespace BTW::Online
 
     private:
         void sendState(bool forcePosition, bool forceCell);
+        void sendCellStates();
         void sendStats(bool force);
         void sendEquipment(bool force);
         void sendAnimation(bool force);
@@ -34,6 +36,7 @@ namespace BTW::Online
         RemotePlayers mRemotePlayers;
         std::optional<PlayerPose> mLastPose;
         std::optional<PlayerCell> mLastCell;
+        std::map<ESM::RefId, PlayerCell> mLoadedCells;
         PlayerStats mLastStats;
         PlayerEquipment mLastEquipment;
         std::optional<PlayerAnimation> mLastAnimation;

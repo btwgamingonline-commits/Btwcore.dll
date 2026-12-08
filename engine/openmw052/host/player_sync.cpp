@@ -48,10 +48,50 @@ namespace BTW::Online
 
     void PlayerSync::loadedCharacter() { mHasCharacter = true; }
 
+    void PlayerSync::sendCellStates()
+    {
+        const auto& activeCells = world().getActiveCells();
+        if (activeCells.size() == mLoadedCells.size()
+            && std::ranges::all_of(activeCells,
+                [this](const auto* cell) { return mLoadedCells.contains(cell->getCell()->getId()); }))
+            return;
+
+        std::map<ESM::RefId, PlayerCell> next;
+        for (const auto* active : activeCells)
+        {
+            const auto& cell = *active->getCell();
+            if (cell.isEsm4())
+                continue;
+            const auto& source = cell.getEsm3();
+            PlayerCell state;
+            state.name = source.mName;
+            state.flags = source.mData.mFlags;
+            state.x = source.getGridX();
+            state.y = source.getGridY();
+            next.emplace(cell.getId(), std::move(state));
+        }
+
+        std::vector<CellStateChange> changes;
+        for (const auto& [id, cell] : mLoadedCells)
+            if (!next.contains(id))
+                changes.push_back({ cell, false });
+        for (const auto& [id, cell] : next)
+            if (!mLoadedCells.contains(id))
+                changes.push_back({ cell, true });
+        if (!changes.empty() && mSession.sendCellStates(changes))
+            mLoadedCells = std::move(next);
+    }
+
     void PlayerSync::sendState(bool forcePosition, bool forceCell)
     {
         const auto actor = world().getPlayerPtr();
-        if (actor.isEmpty() || !actor.isInCell() || actor.getCell()->getCell()->isEsm4())
+        if (actor.isEmpty() || !actor.isInCell())
+            return;
+        // TES3MP routes player updates to shared loaded cells. Send the
+        // subscriptions first so the movement and cell change reach peers.
+        if (mHasCharacter)
+            sendCellStates();
+        if (actor.getCell()->getCell()->isEsm4())
             return;
         const auto& source = actor.getCell()->getCell()->getEsm3();
         PlayerCell cell;

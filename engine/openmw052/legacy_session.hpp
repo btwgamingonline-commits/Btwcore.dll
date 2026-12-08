@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <variant>
@@ -127,6 +128,12 @@ namespace BTW::Online
         bool request = false;
     };
 
+    struct CellStateChange
+    {
+        PlayerCell cell;
+        bool loaded;
+    };
+
     struct PlayerStats
     {
         struct Stat
@@ -229,6 +236,7 @@ namespace BTW::Online
         bool selectSpell(std::string_view id);
         bool sendPosition(const PlayerPose& pose);
         bool sendCell(const PlayerCell& cell);
+        bool sendCellStates(std::span<const CellStateChange> changes);
         bool sendStats(const PlayerStats& stats);
         bool sendEquipment(const PlayerEquipment& equipment);
         bool sendAnimation(const PlayerAnimation& animation);

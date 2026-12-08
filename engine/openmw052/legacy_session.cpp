@@ -10,6 +10,7 @@
 #include <components/openmw-mp/Packets/Player/PacketPlayerAnimFlags.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerBaseInfo.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerCellChange.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerCellState.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerEquipment.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerMiscellaneous.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerPosition.hpp>
@@ -746,6 +747,31 @@ namespace BTW::Online
         player.isChangingRegion = cell.regionChanged;
         std::copy(cell.previousPosition.begin(), cell.previousPosition.end(), player.previousCellPosition.pos);
         mwmp::PacketPlayerCellChange packet(mImpl->peer.get());
+        packet.setPlayer(&player);
+        return mImpl->send(packet);
+    }
+
+    bool Session::sendCellStates(std::span<const CellStateChange> changes)
+    {
+        if (state() != State::Connected || changes.empty())
+            return false;
+        mwmp::BasePlayer player(mImpl->peer->GetMyGUID());
+        player.cellStateChanges.reserve(changes.size());
+        for (const auto& change : changes)
+        {
+            const auto& cell = change.cell;
+            // CrabNet's compressed strings reserve one byte for the terminator.
+            if (!bounded(cell.name, 0xfffe))
+                return false;
+            mwmp::CellState value{};
+            value.type = change.loaded ? mwmp::CellState::LOAD : mwmp::CellState::UNLOAD;
+            value.cell.mData.mFlags = cell.flags;
+            value.cell.mData.mX = cell.x;
+            value.cell.mData.mY = cell.y;
+            value.cell.mName = cell.name;
+            player.cellStateChanges.push_back(std::move(value));
+        }
+        mwmp::PacketPlayerCellState packet(mImpl->peer.get());
         packet.setPlayer(&player);
         return mImpl->send(packet);
     }
