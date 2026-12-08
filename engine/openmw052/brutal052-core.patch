@@ -7471,8 +7471,8 @@ diff --git a/components/version/version.cpp.in b/components/version/version.cpp.
  
 -    int wrapApplication(
 -        int (*innerApplication)(int argc, char* argv[]), int argc, char* argv[], std::string_view appName)
-+    int wrapApplication(int (*innerApplication)(int argc, char* argv[]), int argc, char* argv[],
-+        std::string_view appName, const std::filesystem::path& diagnosticDir)
++    int wrapApplication(ApplicationEntryPoint innerApplication, int argc, char* argv[], std::string_view appName,
++        const std::filesystem::path& diagnosticDir)
      {
  #if defined _WIN32
          (void)attachParentConsole();
@@ -7508,14 +7508,15 @@ diff --git a/components/version/version.cpp.in b/components/version/version.cpp.
              }
 --- a/components/debug/debugging.hpp
 +++ b/components/debug/debugging.hpp
-@@ -41,8 +41,8 @@
+@@ -41,8 +41,9 @@
      // Redirect cout and cerr to the log file
      void setupLogging(const std::filesystem::path& logDir, std::string_view appName);
  
 -    int wrapApplication(
 -        int (*innerApplication)(int argc, char* argv[]), int argc, char* argv[], std::string_view appName);
-+    int wrapApplication(int (*innerApplication)(int argc, char* argv[]), int argc, char* argv[],
-+        std::string_view appName, const std::filesystem::path& diagnosticDir = {});
++    using ApplicationEntryPoint = int (*)(int, char**);
++    int wrapApplication(ApplicationEntryPoint innerApplication, int argc, char* argv[], std::string_view appName,
++        const std::filesystem::path& diagnosticDir = std::filesystem::path());
  }
  
  #endif
