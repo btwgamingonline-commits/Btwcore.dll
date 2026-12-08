@@ -230,15 +230,13 @@ namespace BTW::Online::SkillMenu
          {
           commands.push_back({window == forge ? 102 : 101});
          }
-         template<class Text>
-         void bindClose(MyGUI::delegates::MultiDelegate<MyGUI::Window*, Text>& event)
+         template<class Event>
+         void bindClose(Event& event)
          {
-          event += MyGUI::newDelegate(this, &UI::close<Text>);
-         }
-         template<template<class, class> class EventPair, class Obsolete, class Text>
-         void bindClose(EventPair<Obsolete, MyGUI::delegates::MultiDelegate<MyGUI::Window*, Text>>& event)
-         {
-          event += MyGUI::newDelegate(this, &UI::close<Text>);
+          if constexpr (requires { event += MyGUI::newDelegate(this, &UI::close<std::string_view>); })
+           event += MyGUI::newDelegate(this, &UI::close<std::string_view>);
+          else
+           event += MyGUI::newDelegate(this, &UI::close<const std::string&>);
          }
          MyGUI::Button* button(MyGUI::Widget*p,const std::string&s,int x,int y,int w,int h,Command cmd){auto*b=p->createWidget<MyGUI::Button>("MW_Button",x,y,w,h,MyGUI::Align::Default);b->setCaption(s);b->setUserData(cmd);b->eventMouseButtonClick+=MyGUI::newDelegate(this,&UI::click);return b;}
          MyGUI::TextBox* label(MyGUI::Widget*p,int x,int y,int w,int h){auto*t=p->createWidget<MyGUI::TextBox>("NormalText",x,y,w,h,MyGUI::Align::Default);t->setTextAlign(MyGUI::Align::Left|MyGUI::Align::Top);t->setNeedMouseFocus(false);t->setTextColour(MyGUI::Colour(1.f,1.f,1.f));return t;}
