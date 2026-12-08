@@ -1,5 +1,6 @@
 #include "remote_players.hpp"
 
+#include "core_module.hpp"
 #include "inventory_sync.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -269,6 +270,8 @@ namespace BTW::Online
                 applyEquipment(actor, player.equipment, true);
                 player.equipmentChanged = false;
             }
+            if (auto* animation = gameWorld.getAnimation(actor))
+                animation->setNetworkPoseBlending(Core::remoteMovementEnabled());
             auto& creature = actor.getClass().getCreatureStats(actor);
             if (const auto& animation = player.animation)
             {

@@ -64,6 +64,11 @@ if(BUILD_TESTING)
     add_test(NAME btw052_morrowind_data_probe
         COMMAND btw052_morrowind_data_probe "${CMAKE_CURRENT_BINARY_DIR}/morrowind-resource-fixture")
 
+    add_executable(btw052_portable_config_probe tests/portable_config_probe.cpp)
+    target_compile_features(btw052_portable_config_probe PRIVATE cxx_std_20)
+    add_test(NAME btw052_portable_config_probe
+        COMMAND btw052_portable_config_probe "${CMAKE_CURRENT_BINARY_DIR}/portable profile fixture")
+
     add_executable(btw052_remote_motion_probe tests/remote_motion_probe.cpp)
     target_compile_features(btw052_remote_motion_probe PRIVATE cxx_std_20)
     add_test(NAME btw052_remote_motion_probe COMMAND btw052_remote_motion_probe)

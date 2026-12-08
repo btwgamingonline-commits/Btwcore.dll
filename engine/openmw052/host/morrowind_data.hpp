@@ -6,22 +6,27 @@
 #include <filesystem>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace BTW::Online
 {
-    inline void ensureMorrowindData(std::vector<std::filesystem::path>& dataDirs,
+    inline constexpr std::string_view BuiltinScripts = "builtin.omwscripts";
+
+    inline std::filesystem::path ensureMorrowindData(std::vector<std::filesystem::path>& dataDirs,
         const std::filesystem::path& resources, const std::vector<std::string>& content)
     {
         namespace fs = std::filesystem;
         if (std::ranges::none_of(content,
                 [](const auto& file) { return Misc::StringUtils::ciEqual(file, "Morrowind.esm"); }))
-            return;
+            return {};
 
         const auto bundled = (fs::absolute(resources) / "vfs-mw").lexically_normal();
-        if (!fs::is_regular_file(bundled / "builtin.omwscripts")
+        const auto manifest = bundled / BuiltinScripts;
+        if (!fs::is_regular_file(manifest)
             || !fs::is_regular_file(bundled / "scripts/omw/esmfallbacks.lua"))
-            throw std::runtime_error("Missing OpenMW 0.52 Morrowind resources in resources/vfs-mw");
+            throw std::runtime_error("Incomplete OpenMW 0.52 Morrowind scripts in resources/vfs-mw. "
+                                     "Install the resources supplied with this client.");
 
         // Existing BTW installations can have a config from before the vfs-mw
         // split. Keep configured data directories in their original order.
@@ -32,5 +37,6 @@ namespace BTW::Online
                 return fs::equivalent(path, bundled, error);
             }))
             dataDirs.insert(dataDirs.begin(), bundled);
+        return manifest;
     }
 }

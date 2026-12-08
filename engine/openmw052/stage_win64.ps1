@@ -35,10 +35,13 @@ foreach ($directory in 'iconengines', 'imageformats', 'platforms', 'styles') {
 cmake --install $build --config Release --prefix $update
 if ($LASTEXITCODE) { throw 'Could not install the Win64 engine and runtime dependencies' }
 
-# The installed client supplies its own config and signed game data.
-$config = Join-Path $update 'openmw.cfg'
-Copy-Item -LiteralPath $config -Destination (Join-Path $output 'openmw.cfg.example')
-Remove-Item -LiteralPath $config
+# Keep bundled defaults apart from the user's configuration inside the portable directory.
+$config = (New-Item -ItemType Directory -Path (Join-Path $update 'config') -Force).FullName
+Move-Item -LiteralPath (Join-Path $update 'openmw.cfg') -Destination (Join-Path $config 'openmw-default.cfg')
+Move-Item -LiteralPath (Join-Path $update 'defaults.bin') -Destination $config
+if (Test-Path -LiteralPath (Join-Path $update 'gamecontrollerdb.txt') -PathType Leaf) {
+    Move-Item -LiteralPath (Join-Path $update 'gamecontrollerdb.txt') -Destination $config
+}
 Copy-Item -LiteralPath $core -Destination (Join-Path $update 'BTWCore.dll')
 
 # Installed BTW containers use resources/version as the legacy TES3MP profile.
@@ -46,8 +49,9 @@ Copy-Item -LiteralPath $core -Destination (Join-Path $update 'BTWCore.dll')
 Move-Item -LiteralPath (Join-Path $update 'resources/version') -Destination (Join-Path $update 'resources/openmw-version')
 
 $exe = Join-Path $update 'BTWmp-ClassicGrid.exe'
-foreach ($name in 'BTWmp-ClassicGrid.exe', 'BTWCore.dll', 'defaults.bin', 'resources/openmw-version',
-    'resources/vfs-mw/builtin.omwscripts', 'resources/vfs-mw/scripts/omw/esmfallbacks.lua') {
+foreach ($name in 'BTWmp-ClassicGrid.exe', 'BTWCore.dll', 'config/defaults.bin', 'config/openmw-default.cfg', 'resources/openmw-version',
+    'resources/vfs-mw/builtin.omwscripts', 'resources/vfs-mw/scripts/omw/esmfallbacks.lua',
+    'resources/vfs/mygui/btw052_settings_window.layout') {
     if (!(Test-Path -LiteralPath (Join-Path $update $name) -PathType Leaf)) {
         throw "Missing required Windows update file: $name"
     }
@@ -55,6 +59,13 @@ foreach ($name in 'BTWmp-ClassicGrid.exe', 'BTWCore.dll', 'defaults.bin', 'resou
 $morrowindScripts = Join-Path $update 'resources/vfs-mw/builtin.omwscripts'
 if (!(Select-String -LiteralPath $morrowindScripts -Quiet -SimpleMatch 'LOAD: scripts/omw/esmfallbacks.lua')) {
     throw 'The packaged Morrowind script list is missing the attribute loader'
+}
+$settingsLayout = Join-Path $update 'resources/vfs/mygui/btw052_settings_window.layout'
+$layout = [xml](Get-Content -LiteralPath $settingsLayout -Raw)
+foreach ($control in 'WindowModeList', 'VSyncModeList', 'ScriptBox', 'ScriptAdapter') {
+    if (!$layout.SelectSingleNode("//Widget[@name='$control']")) {
+        throw "The packaged OpenMW 0.52 settings layout is missing $control"
+    }
 }
 
 $stdout = Join-Path $output 'engine-version.txt'

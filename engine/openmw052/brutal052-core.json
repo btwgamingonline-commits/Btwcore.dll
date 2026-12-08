@@ -1,5 +1,5 @@
 {
-  "patchSha256": "4e20dee997e94ae11bc24028f34742c45a8a00854905498de598c15b2dedb04d",
+  "patchSha256": "221ca463f47dcc07bac7a7914be607077da48b94907f05dc2d781e68b5e9659f",
   "files": {
     "CMakeLists.txt": {
       "before": "90e1a8673a10da8f1ed5cd3d40b00a9f2d5e2372dc07ef956ea6f673fa8a23cc",
@@ -11,15 +11,15 @@
     },
     "apps/openmw/engine.cpp": {
       "before": "584dbb0c95ab61766052d6225e2426521cd48750492f8d6c8abe86aa44a807f1",
-      "after": "cd0ee8dd58922ee5c0f51da92e342001907738d5cafc57a9b9c8203c344f1d06"
+      "after": "3140824c678c8c5837c50d69ad2096bfbf0c5f1860ff909169d57fd273b62df4"
     },
     "apps/openmw/engine.hpp": {
       "before": "da91d835994e5b4fc69ff8f41a110d8cc5b517d82febde68b86582f1135b2cc0",
-      "after": "d8906a8f957e756d7fe1fc6b92d8ef2ab8bce5c72e82092dd812868209be11a5"
+      "after": "b96e5854493af5fb6a82f812095132632adb39ed3e3d6da84118066f5c539740"
     },
     "apps/openmw/main.cpp": {
       "before": "e6cd75c69e9b4743de232d3b38d65ed4721e10339b40c4695ebc1cb0267a91b5",
-      "after": "c020fc5e818b3150172c00dc6f87df1e2dfd4361ee827964f73865ea6a889ace"
+      "after": "ccf96932f3048696ed772f42cf9aff2fa03c7c77ba0b6c7a178d691d623dab3b"
     },
     "apps/openmw/mwbase/luamanager.hpp": {
       "before": "a4766bee62c309bc7a2779759dc5c367ee2fccc762f7e24496be87603aeeeba3",
@@ -64,6 +64,10 @@
     "apps/openmw/mwgui/mode.hpp": {
       "before": "efce4c98a0f6bac690b1d85a1e685f6c506b78266572315e1c1bcf324df440d9",
       "after": "18c99e7b5876a1c8a06d29d5885f36572043fa8cce14ea9a131c73fa75738177"
+    },
+    "apps/openmw/mwgui/settingswindow.cpp": {
+      "before": "f84e62bcfe987219d8aa1d536d140b54869b8269b2987b412714020a4261d5d6",
+      "after": "fa9579800e97da1cea0f10320cf664a93663ae8728e9b7cbfb6a5f5f60840c41"
     },
     "apps/openmw/mwgui/windowmanagerimp.cpp": {
       "before": "1d03a16471550e475cd1384c48ab0c1223c3757054245093616331d2f73804ae",
@@ -133,6 +137,10 @@
       "before": "8f2f31aeaefdf0ace98a37dff7b08d5cb91222a03d53694c25a189847c2c84d8",
       "after": "8a950598fce815199619eb404afcd48cb384137b9811d20630b1c9dd76e73a5e"
     },
+    "apps/openmw/mwmechanics/creaturestats.cpp": {
+      "before": "12a6f9963120c571d6a60012d32f2f3faf4fafa6159a528febef199a6ecceeb9",
+      "after": "962445fa87b5f2938adc51bb9a4f98a3b8d98ea2edf6534fb0e0e4f8b02bea47"
+    },
     "apps/openmw/mwmechanics/spellcasting.cpp": {
       "before": "d1959899810c29bd3707e3c4654c5f8343c0cb60d65ce68dc50adb5839a2b644",
       "after": "edd92f6fdf0547801238c866ff0959e1fce6db8a733246ccfd37b7a1d6f709b7"
@@ -167,11 +175,19 @@
     },
     "apps/openmw/mwrender/animation.cpp": {
       "before": "b316cf262552e9912421e3a3bfe736f6f073851f8a79fbfeade5f133385c3d12",
-      "after": "4cccc4cebd20b3ba33dce8d5c01fd82cc7506e743ba336b3460fc3c5c1a64ac6"
+      "after": "fbb648fba719b45feb25c9d7d978b48cb942eb7ce95524c56b074279388db089"
     },
     "apps/openmw/mwrender/animation.hpp": {
       "before": "09e67d08515dada59628d33a9518ec84698749960470daa4d5f9b14bf4d1aa4d",
-      "after": "33540a657cd08747f4bbdb61d5fd7ffa79cd61c667a34321185344c14f7f5083"
+      "after": "a33b5abdea732cb051a7abf7c82b243f3507383599ff05eaf717500449a72d31"
+    },
+    "apps/openmw/mwrender/animblendcontroller.cpp": {
+      "before": "e9b03dfe5cb85f9db02c0cd6d08543d53835d9ecc54aeecb596dcbaacab7a614",
+      "after": "6911bbf5b0aaabc8690011a4e1d129b3f96f59eddbdde43589418982d3754dce"
+    },
+    "apps/openmw/mwrender/animblendcontroller.hpp": {
+      "before": "ef7023bf4085a524170b1d70fe50074ae262e14b2fae64ccec3d8666345651d7",
+      "after": "44ffdc1f814f37fb91c204a1161cad6f8bf5b91b32b953ad1a59d6d55ecb1d55"
     },
     "apps/openmw/mwrender/effectmanager.cpp": {
       "before": "275a0a665444c1cbf1bf5036f7e95e936b3af0ff610878102d6a7059963cf75d",
@@ -247,11 +263,11 @@
     },
     "apps/openmw/mwworld/worldimp.cpp": {
       "before": "2cad8e02d09100dde9f77fce6375a4587528df52ae317f682b9ad77050944881",
-      "after": "2be9c82158cf8760fcec44111af725c38c9633c108325ce601a8a829d93b70ec"
+      "after": "01bc5c0c32362af0a5e460080a6a24fb8eef3eb1851790bec8f0dea8c068eaaa"
     },
     "apps/openmw/mwworld/worldimp.hpp": {
       "before": "89200c1a55f27c3998c00ff64e453e54ec57e12e201b167f8f077807230c23ba",
-      "after": "deedbb5540fa35879cdb5e48e742c655d22e0a6541257730d206e6cf45557fda"
+      "after": "e9caad3a9906fa47d849c5d44010f22397ec2c52e4ab1813464c4ea743ebb203"
     },
     "apps/openmw/options.cpp": {
       "before": "6ff8770552e92673ead13ce796895ab508189671012b62ee42cc66483a5eebb3",
@@ -268,6 +284,14 @@
     "components/bsa/bsafile.cpp": {
       "before": "f50107e2462b2719ea0c8036ae104d3d877ea34c3741d9d7801e30359690192c",
       "after": "1a9fddbc3e83a320276dd9305573a2a962967b5ab35198ca1fea737cd42c3311"
+    },
+    "components/debug/debugging.cpp": {
+      "before": "8dc214e416169d803c1f020ce9cd5bcdb9c101c22effcc0859fa0f7796110654",
+      "after": "a591f3a7d76bbc2369c7d811276abb447e4465e52866ad74feececa13f27e09c"
+    },
+    "components/debug/debugging.hpp": {
+      "before": "4eaf4c7b130305c140262d60d4317b1953b0d31f59fa6c3b6acb1c39615bf20a",
+      "after": "b0f81ca65ce03d81692fffc10ef00dc7b3a363f9f12dce5239ab56282de1ddbd"
     },
     "components/esm3/esmreader.cpp": {
       "before": "b8d7b2ef8dd5d6a763844973566d1ce494d5a3f58472571348a5f3a765481f5c",
@@ -297,6 +321,14 @@
       "before": "66c5cd4539d499a3c7c7350dc39614bbf6fbc77cb6e74ac0a5adcf6f37eb0119",
       "after": "b72166eff956b352471329a6f6df68b8b0ff7ac034601ee6c3b7f66600bb1c60"
     },
+    "components/files/configurationmanager.cpp": {
+      "before": "d542dea1f0b84d3bcd19370cf9394ab5feca9b2a40cd879ce9f377f6e1e38102",
+      "after": "1bbe1ca6010c713248e38f4d2bfd36eb80442191eac14f0ce2f7c8f7fe4c0a22"
+    },
+    "components/files/configurationmanager.hpp": {
+      "before": "4b329c1cb157c5de8e05070ab9d0ace42e0ecbb2f37eeaebac9ecf59244e2424",
+      "after": "8158a2cf60a7b1bd101af7cb80f28e8afdea8f94f95194df492776cc1dc8ae73"
+    },
     "components/files/constrainedfilestream.cpp": {
       "before": null,
       "after": "d3b1a621c3ddf6a5c75f6c85737199cb6fb87c5bb46aec6d6dd0eae7470a664c"
@@ -316,6 +348,10 @@
     "components/files/openfile.hpp": {
       "before": "b4807df4ce9a54e66616474d5a0b373da7e36d46a20aeda1241a39fea07c5b33",
       "after": "f8bf13504cb5e6ca2f2b992be21c354b39e371db86642ecf5732a354aa0e6f83"
+    },
+    "components/files/windowspath.cpp": {
+      "before": "21a32a92b0bff2e6e13aa3218ea30386d611dd0ba9fd4da396496e0e4ccdeed0",
+      "after": "fc48afdb134ef3e8ef372aa5ec4330e58fce0edefabfad1a5f0dec9b3f32f766"
     },
     "components/lua_ui/flex.cpp": {
       "before": "9cb6e083d11de6e710364e4e6084b2c77a3f0d95508f9c712ed1ad749e6611f5",
@@ -340,6 +376,10 @@
     "components/sdlutil/sdlinputwrapper.cpp": {
       "before": "bdba05bb5d9a21910c2da231ae1f61f5e349b26dd71b61efc60ac85708279d2e",
       "after": "c612d6459eda006ecb70bfe0b8594b7ea4ed10c718811566aee41f3713fd0707"
+    },
+    "components/settings/settings.cpp": {
+      "before": "f37686642e9aef700fe02eddb2bb4bcbbd4715775524881013ab2e1efa8ece2b",
+      "after": "b076edf6ff53aa22f431de65c6b8641c3a822c87886b748d4bcb13684aec767a"
     },
     "components/version/version.cpp.in": {
       "before": "ce0a48305e3fdbde0ea2b92108a88cb586bb935ff5dfc5aa51df0ebdccada292",
@@ -375,7 +415,15 @@
     },
     "files/data/CMakeLists.txt": {
       "before": "4f32e582284c6b5db3c37b2d1713e0e2acd30b24570b2074a66ed7615f7ca292",
-      "after": "26f2fd234fde0f60585c1c71fcdff9aa94bf1979d4282f293ce5ae8e76413e86"
+      "after": "dcbe6ebae21565a3cc45c0547b3986df6e0f363dbd88068ca69f3c7713e9b105"
+    },
+    "files/data/mygui/openmw_console.layout": {
+      "before": "9027f215232f83ea4e43bbb6549b56f6046dbdc6d47f59c23f4a8416649f293d",
+      "after": "573ab1c27b2f993c10a8d049980dec8672503edc84ad991e1fbf07f5de103278"
+    },
+    "files/data/mygui/openmw_settings_window.layout": {
+      "before": "4fdc89c60517803a65cb4665e51a80d8977e6c5fd662da59ab4c68118875debc",
+      "after": "452bef69439df3c6687732990d1fbf261f890f5e508f0bb0621da3ce6c0cbb63"
     },
     "files/data/mygui/tes3mp_dialog_list.layout": {
       "before": null,

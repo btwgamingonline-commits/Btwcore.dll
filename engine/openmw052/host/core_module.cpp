@@ -57,10 +57,10 @@ namespace BTW::Online::Core
 
     const ClockView& clock() { return clockView; }
 
-    void initialize(const std::filesystem::path& directory)
+    void initialize(const std::filesystem::path& directory, const std::filesystem::path& configDirectory)
     {
         detach();
-        const auto ini = std::filesystem::absolute(directory / "BTWCore.ini");
+        const auto ini = std::filesystem::absolute(configDirectory / "BTWCore.ini");
         smoothRemoteMovement = GetPrivateProfileIntW(L"Modules", L"NetSync", 1, ini.c_str()) != 0;
         if (!module)
         {
@@ -172,7 +172,7 @@ namespace BTW::Online::Core
     }
 #else
     const ClockView& clock() { static const ClockView view; return view; }
-    void initialize(const std::filesystem::path&) {}
+    void initialize(const std::filesystem::path&, const std::filesystem::path&) {}
     void connect(Session&) {}
     void detach() {}
     NameCheck checkName(std::string&) { return NameCheck::Unavailable; }

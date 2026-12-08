@@ -10,7 +10,7 @@ namespace BTW::Online
     {
         enum class Page { Skills, Forge };
 
-        void initialize(Session& connection, const std::filesystem::path& gameDirectory);
+        void initialize(Session& connection, const std::filesystem::path& configDirectory);
         void frame();
         bool toggle(Page page);
         void shutdown();

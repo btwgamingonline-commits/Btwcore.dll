@@ -82,6 +82,8 @@ void BTWCore_RetryDoors226(void){
 static DWORD WINAPI core_worker(void *self){
  DWORD n=GetModuleFileNameW(0,coreIni,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
  wchar_t *sep=wcsrchr(coreIni,L'\\');if(!sep)return 0;sep[1]=0;if(wcslen(coreIni)>MAX_PATH-32)return 0;
+ /* The 0.52 host creates its portable directory before loading the DLL. */
+ if(GetProcAddress(GetModuleHandleW(0),"BTWPortableConfig"))wcscat(coreIni,L"config\\");
  wcscpy(coreLog,coreIni);wcscat(coreLog,L"BTWCore.log");wcscat(coreIni,L"BTWCore.ini");
  core_log("BOOT BTWCore 227: door camera presentation and embedded 226 hotfixes.");
  /* One worker; no concurrent IAT rewrites. Skills validates exact EXE and MyGUI first. */

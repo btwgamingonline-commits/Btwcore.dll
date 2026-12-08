@@ -24,7 +24,7 @@ namespace BTW::Online
     enum class NameCheck { Unavailable, Pending, Accepted, Invalid, Conflict };
 
         const ClockView& clock();
-    void initialize(const std::filesystem::path& directory);
+    void initialize(const std::filesystem::path& directory, const std::filesystem::path& configDirectory);
     void connect(Session& session);
         void detach();
     NameCheck checkName(std::string& name);

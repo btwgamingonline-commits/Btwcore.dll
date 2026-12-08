@@ -556,10 +556,11 @@ namespace BTW::Online::SkillMenu
         }
     }
 
-    void initialize(Session& connection, const std::filesystem::path& gameDirectory)
+    void initialize(Session& connection, const std::filesystem::path& configDirectory)
     {
         session = &connection;
-        const auto ini = gameDirectory / "BTWCore.ini";
+        config.clear();
+        const auto ini = configDirectory / "BTWCore.ini";
         if (std::filesystem::is_regular_file(ini))
             boost::property_tree::read_ini(*Files::openContentFileStream(ini), config);
     }

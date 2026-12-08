@@ -272,12 +272,11 @@
 @@ -1,13 +1,11 @@
  #include <components/sdlutil/windowcoordinates.hpp>
  #include "engine.hpp"
--
--<<<<<<< HEAD
 +#ifdef BTW052_ONLINE
 +#include <game.hpp>
 +#endif
-+
+ 
+-<<<<<<< HEAD
  #include <algorithm>
  #include <atomic>
 -||||||| f4bec41
@@ -305,17 +304,17 @@
          }
  
          // When the window is minimized, pause the game. Currently this *has* to be here to work around a MyGUI bug.
-@@ -661,6 +651,10 @@
-         ScopedProfile<UserStatsType::Focus> profile(statsEpoch, frameNumber, frameStats);
+@@ -662,6 +652,10 @@
          mWorld->updateFocusObject();
      }
-+
+ 
 +#ifdef BTW052_ONLINE
 +    BTW::Online::Game::present();
 +#endif
- 
++
      // if there is a separate Lua thread, it starts the update now
      mLuaWorker->allowUpdate(statsEpoch, frameNumber, frameStats);
+ 
 @@ -714,6 +708,9 @@
  
  OMW::Engine::~Engine()
@@ -326,7 +325,50 @@
      if (mScreenCaptureOperation != nullptr)
      {
          mScreenCaptureOperation->stop();
-@@ -1323,6 +1320,15 @@
+@@ -759,11 +756,12 @@
+ 
+ // Set data dir
+ 
+-void OMW::Engine::setDataDirs(const Files::PathContainer& dataDirs)
++void OMW::Engine::setDataDirs(const Files::PathContainer& dataDirs, std::filesystem::path builtinScripts)
+ {
+     mDataDirs = dataDirs;
+     mDataDirs.insert(mDataDirs.begin(), mResDir / "vfs");
+     mFileCollections = Files::Collections(mDataDirs);
++    mBuiltinScripts = std::move(builtinScripts);
+ }
+ 
+ // Add BSA archive
+@@ -1207,8 +1205,10 @@
+ 
+     Loading::Listener* listener = MWBase::Environment::get().getWindowManager()->getLoadingScreen();
+     Loading::AsyncListener asyncListener(*listener);
+-    auto dataLoading = std::async(std::launch::async,
+-        [&] { mWorld->loadData(mFileCollections, mContentFiles, mGroundcoverFiles, mEncoder.get(), &asyncListener); });
++    auto dataLoading = std::async(std::launch::async, [&] {
++        mWorld->loadData(mFileCollections, mContentFiles, mGroundcoverFiles, mEncoder.get(), &asyncListener,
++            mBuiltinScripts);
++    });
+ 
+     if (!mSkipMenu)
+     {
+@@ -1227,11 +1227,15 @@
+     mSoundManager->warmStoreSounds();
+     listener->loadingOff();
+ 
++    Log(Debug::Verbose) << "Startup: initializing world and renderer";
+     mWorld->init(mMaxRecastLogLevel, mViewer, std::move(rootNode), mWorkQueue, *mUnrefQueue);
+     mEnvironment.setWorldScene(mWorld->getWorldScene());
++    Log(Debug::Verbose) << "Startup: creating player";
+     mWorld->setupPlayer();
+     mWorld->setRandomSeed(mRandomSeed);
++    Log(Debug::Verbose) << "Startup: initializing game interface";
+     mWindowManager->initUI();
++    Log(Debug::Verbose) << "Startup: initializing Lua interface";
+     mLuaManager->initPostLoad();
+ 
+     // scripts
+@@ -1323,6 +1327,15 @@
          Resource::collectStatistics(*mViewer);
  
      // Start the game
@@ -342,7 +384,7 @@
      if (!mSaveGameFile.empty())
      {
          mStateManager->loadGame(mSaveGameFile);
-@@ -1365,6 +1371,9 @@
+@@ -1365,6 +1378,9 @@
          mViewer->advance(timeManager.getRenderingSimulationTime());
  
          const unsigned frameNumber = mViewer->getFrameStamp()->getFrameNumber();
@@ -367,6 +409,23 @@
  
  #include <components/compiler/extensions.hpp>
  #include <components/debug/debuglog.hpp>
+@@ -194,6 +190,7 @@
+         std::unique_ptr<Compiler::Context> mScriptContext;
+ 
+         Files::Collections mFileCollections;
++        std::filesystem::path mBuiltinScripts;
+         Translation::Storage mTranslationDataStorage;
+         bool mNewGame;
+ 
+@@ -220,7 +217,7 @@
+         virtual ~Engine();
+ 
+         /// Set data dirs
+-        void setDataDirs(const Files::PathContainer& dataDirs);
++        void setDataDirs(const Files::PathContainer& dataDirs, std::filesystem::path builtinScripts = {});
+ 
+         /// Add BSA archive
+         void addArchive(const std::string& archive);
 --- a/apps/openmw/main.cpp
 +++ b/apps/openmw/main.cpp
 @@ -2,6 +2,9 @@
@@ -379,18 +438,70 @@
  #include <components/files/conversion.hpp>
  #include <components/misc/osgpluginchecker.hpp>
  #include <components/misc/darkmessiahdata.hpp>
-@@ -13,6 +16,10 @@
+@@ -13,6 +16,11 @@
  
  #include "engine.hpp"
  #include "options.hpp"
 +#ifdef BTW052_ONLINE
 +#include <game.hpp>
 +#include <morrowind_data.hpp>
++#include <portable_config.hpp>
 +#endif
  
  #include <boost/program_options/variables_map.hpp>
  
-@@ -107,12 +114,32 @@
+@@ -22,6 +30,9 @@
+ #include <cstdlib>
+ 
+ extern "C" __declspec(dllexport) DWORD AmdPowerXpressRequestHighPerformance = 0x00000001;
++#ifdef BTW052_ONLINE
++extern "C" __declspec(dllexport) DWORD BTWPortableConfig = 1;
++#endif
+ #endif
+ 
+ #include <filesystem>
+@@ -31,6 +42,18 @@
+ #include <unistd.h>
+ #endif
+ 
++namespace
++{
++    std::filesystem::path portableConfigPath()
++    {
++#if defined(_WIN32) && defined(BTW052_ONLINE)
++        return Files::WindowsPath("").getLocalPath() / "config";
++#else
++        return {};
++#endif
++    }
++}
++
+ /**
+  * \brief Parses application command line and calls \ref Cfg::ConfigurationManager
+  * to parse configuration files.
+@@ -64,11 +87,20 @@
+         return false;
+     }
+ 
++#ifdef BTW052_ONLINE
++    if (cfgMgr.isPortable())
++    {
++        std::filesystem::create_directories(cfgMgr.getUserConfigPath());
++        Debug::setupLogging(cfgMgr.getLogPath(), "OpenMW");
++        BTW::Online::preparePortableConfig(cfgMgr.getLocalPath(), cfgMgr.getUserConfigPath());
++    }
++#endif
+     cfgMgr.processPaths(variables, std::filesystem::current_path());
+ 
+     cfgMgr.readConfiguration(variables, desc);
+ 
+-    Debug::setupLogging(cfgMgr.getLogPath(), "OpenMW");
++    if (!cfgMgr.isPortable())
++        Debug::setupLogging(cfgMgr.getLogPath(), "OpenMW");
+     Log(Debug::Info) << Version::getOpenmwVersionDescription();
+     Log(Debug::Info) << "Executable dir: " << cfgMgr.getLocalPath();
+ 
+@@ -107,12 +139,43 @@
          dataDirs.push_back(std::move(local));
  
      cfgMgr.filterOutNonExistingPaths(dataDirs);
@@ -415,10 +526,21 @@
 +    // The u8string conversion is required by MSVC 14.26.
 +    const std::filesystem::path resources(variables["resources"].as<Files::MaybeQuotedPath>().u8string());
 +#ifdef BTW052_ONLINE
-+    BTW::Online::ensureMorrowindData(dataDirs, resources, content);
++    auto builtinScripts = BTW::Online::ensureMorrowindData(dataDirs, resources, content);
++    if (!builtinScripts.empty())
++    {
++        // The engine loads this manifest itself. Older configurations may also list it as content.
++        std::erase_if(content, [](const auto& file) {
++            return Misc::StringUtils::ciEqual(file, BTW::Online::BuiltinScripts);
++        });
++    }
 +#endif
 +    engine.setResourceDir(resources);
++#ifdef BTW052_ONLINE
++    engine.setDataDirs(dataDirs, std::move(builtinScripts));
++#else
      engine.setDataDirs(dataDirs);
++#endif
 +#ifdef BTW052_ONLINE
 +    BTW::Online::Game::configure(variables["connect"].as<std::string>(), variables["password"].as<std::string>(),
 +        variables["btw-name"].as<std::string>(), variables["btw-protocol-version-file"].as<Files::MaybeQuotedPath>(),
@@ -427,7 +549,7 @@
  
      // fallback archives
      StringsVector archives = variables["fallback-archive"].as<StringsVector>();
-@@ -121,7 +148,6 @@
+@@ -121,7 +184,6 @@
          engine.addArchive(*it);
      }
  
@@ -435,6 +557,24 @@
      if (content.empty())
      {
          Log(Debug::Error) << "No content file given (esm/esp, nor omwgame/omwaddon). Aborting...";
+@@ -236,7 +298,7 @@
+ #endif
+ 
+     osg::setNotifyHandler(new OSGLogHandler());
+-    Files::ConfigurationManager cfgMgr;
++    Files::ConfigurationManager cfgMgr(false, portableConfigPath());
+     std::unique_ptr<OMW::Engine> engine = std::make_unique<OMW::Engine>(cfgMgr);
+ 
+     engine->setRecastMaxLogLevel(Debug::getRecastMaxLogLevel());
+@@ -266,7 +328,7 @@
+ int main(int argc, char** argv)
+ #endif
+ {
+-    return Debug::wrapApplication(&runApplication, argc, argv, "OpenMW");
++    return Debug::wrapApplication(&runApplication, argc, argv, "OpenMW", portableConfigPath());
+ }
+ 
+ // Platform specific for Windows when there is no console built into the executable.
 --- a/apps/openmw/mwbase/luamanager.hpp
 +++ b/apps/openmw/mwbase/luamanager.hpp
 @@ -52,6 +52,11 @@
@@ -3567,10 +3707,9 @@
      // The dagger and staff contests enter with the Source sequence fade (.2 s, linear): their guard
      // and contest poses are much further apart than the sword's, and a shorter ease shows as a jump.
 -    osg::ref_ptr<const SceneUtil::AnimBlendRules> familyClinchArmBlendRules()
--    {
--        static const osg::ref_ptr<const SceneUtil::AnimBlendRules> rules = new SceneUtil::AnimBlendRules(
 +    std::shared_ptr<const SceneUtil::AnimBlendRules> familyClinchArmBlendRules()
-+    {
+     {
+-        static const osg::ref_ptr<const SceneUtil::AnimBlendRules> rules = new SceneUtil::AnimBlendRules(
 +        static const std::shared_ptr<const SceneUtil::AnimBlendRules> rules = std::make_shared<const SceneUtil::AnimBlendRules>(
              std::vector<SceneUtil::AnimBlendRules::BlendRule>{
                  { "*", "*", "brutal_clinch*", "*", .2f, "linear" },
@@ -3580,10 +3719,9 @@
      }
  
 -    osg::ref_ptr<const SceneUtil::AnimBlendRules> npcFallbackPoseRules(bool locomotion, bool weapon)
--    {
--        static const osg::ref_ptr<const SceneUtil::AnimBlendRules> movement = new SceneUtil::AnimBlendRules(
 +    std::shared_ptr<const SceneUtil::AnimBlendRules> npcFallbackPoseRules(bool locomotion, bool weapon)
-+    {
+     {
+-        static const osg::ref_ptr<const SceneUtil::AnimBlendRules> movement = new SceneUtil::AnimBlendRules(
 +        static const std::shared_ptr<const SceneUtil::AnimBlendRules> movement = std::make_shared<const SceneUtil::AnimBlendRules>(
              std::vector<SceneUtil::AnimBlendRules::BlendRule>{
                  { "*", "*", "*", "*", .2f, "linear" },
@@ -3647,9 +3785,8 @@
          if (!mFinished && mParams.mTrackRagdollTorso)
          {
 -            if (auto* pat = dynamic_cast<SceneUtil::PositionAttitudeTransform*>(node))
--            {
 +            if (auto* transform = dynamic_cast<osg::MatrixTransform*>(node))
-+            {
+             {
 +                osg::Matrix matrix = transform->getMatrix();
                  if (mParams.mRagdollActive && *mParams.mRagdollActive)
                  {
@@ -3696,17 +3833,9 @@
 -=======
 -        auto animsrc = std::make_shared<AnimSource>();
 -        animsrc->mKeyframes = mResourceSystem->getKeyframeManager()->get(VFS::Path::toNormalized(kfname));
-+
-+        if (keyframes == nullptr || keyframes->mTextKeys.empty()
-+            || (!bodySyncOnly && keyframes->mKeyframeControllers.empty()))
-+            return nullptr;
-+
-+        std::shared_ptr<AnimSource> animsrc = std::make_shared<AnimSource>();
-+
-+        animsrc->mKeyframes = std::move(keyframes);
-         animsrc->mBodySyncOnly = bodySyncOnly;
+-        animsrc->mBodySyncOnly = bodySyncOnly;
 ->>>>>>> merge-input-brutal
--
+ 
 -<<<<<<< HEAD
 -        if (keyframes == nullptr || keyframes->mTextKeys.empty() || keyframes->mKeyframeControllers.empty())
 -||||||| f4bec41
@@ -3716,11 +3845,14 @@
 -        if (!animsrc->mKeyframes || animsrc->mKeyframes->mTextKeys.empty()
 -            || (!bodySyncOnly && animsrc->mKeyframes->mKeyframeControllers.empty()))
 ->>>>>>> merge-input-brutal
--            return nullptr;
--
--        std::shared_ptr<AnimSource> animsrc = std::make_shared<AnimSource>();
--
--        animsrc->mKeyframes = std::move(keyframes);
++        if (keyframes == nullptr || keyframes->mTextKeys.empty()
++            || (!bodySyncOnly && keyframes->mKeyframeControllers.empty()))
+             return nullptr;
+ 
+         std::shared_ptr<AnimSource> animsrc = std::make_shared<AnimSource>();
+ 
+         animsrc->mKeyframes = std::move(keyframes);
++        animsrc->mBodySyncOnly = bodySyncOnly;
  
          const NodeMap& nodeMap = getNodeMap();
          const auto& controllerMap = animsrc->mKeyframes->mKeyframeControllers;
@@ -3866,7 +3998,7 @@
              rules->addOverrideRules(SceneUtil::AnimBlendRules(gait));
              return rules;
          }
-@@ -2373,9 +2332,9 @@
+@@ -2373,14 +2332,36 @@
              || !mPtr.getClass().isNpc() || !mPtr.getRefData().getCustomData()
              || mPtr.getClass().getCreatureStats(mPtr).isDead())
              return false;
@@ -3878,7 +4010,77 @@
              && MWMechanics::getWeaponType(weaponType)->mWeaponClass == ESM::WeaponType::Melee
              && std::any_of(mAnimSources.begin(), mAnimSources.end(),
                  [](const auto& source) { return source->mImportedNpcBlending; });
-@@ -3005,7 +2964,7 @@
+     }
+ 
++    void Animation::setNetworkPoseBlending(bool enabled)
++    {
++        if (mNetworkPoseBlending != enabled)
++        {
++            mNetworkPoseBlending = enabled;
++            resetActiveGroups();
++        }
++    }
++
++    static bool isNetworkRotationBone(std::string_view name)
++    {
++        constexpr std::string_view prefix = "bip01 ";
++        if (!Misc::StringUtils::ciStartsWith(name, prefix) || name.size() == prefix.size())
++            return false;
++        name.remove_prefix(prefix.size());
++        // The legacy bridge leaves look controls and equipment attachment points with their own controllers.
++        constexpr std::array excluded{ "head", "neck", "shortbladeonehand", "longbladeonehand", "longbladetwoclose",
++            "bluntonehand", "blunttwoclose", "blunttwowide", "speartwowide", "axeonehand", "axetwoclose", "marksmanbow",
++            "marksmancrossbow", "marksmanthrown", "attachshield", "arrow", "weapon bone", "weapon bone left", "shield bone" };
++        return std::ranges::none_of(excluded, [name](const auto* bone) { return Misc::StringUtils::ciEqual(name, bone); });
++    }
++
+     void Animation::resetActiveGroups()
+     {
+         if (mDeferActiveGroupReset)
+@@ -2462,7 +2443,7 @@
+             if (active != mStates.end())
+             {
+                 std::shared_ptr<AnimSource> animsrc = active->second.mSource;
+-                const AnimBlendStateData stateData
++                AnimBlendStateData stateData
+                     = { .mGroupname = active->second.mGroupname, .mStartKey = active->second.mStartKey,
+                           .mStartTime = active->second.mStartTime };
+                 const bool player = mPtr == MWBase::Environment::get().getWorld()->getPlayerPtr();
+@@ -2498,8 +2479,13 @@
+                 for (AnimSource::ControllerMap::iterator it = animsrc->mControllerMap[blendMask].begin();
+                      it != animsrc->mControllerMap[blendMask].end(); ++it)
+                 {
+-                    osg::ref_ptr<osg::Node> node = getNodeMap().at(
+-                        it->first); // this should not throw, we already checked for the node existing in addAnimSource
++                    const auto bone = getNodeMap().find(it->first);
++                    if (bone == getNodeMap().end())
++                        continue; // An equipment or skeleton change can leave a source with a stale track.
++                    const auto& node = bone->second;
++
++                    stateData.mNetworkRotation = mNetworkPoseBlending && !stateData.mGroupname.starts_with("spellcast")
++                        && !stateData.mGroupname.starts_with("throw") && isNetworkRotationBone(it->first);
+ 
+                     const bool useSmoothAnims = (Settings::game().mSmoothAnimTransitions
+                         || animsrc->mImportedNpcBlending || npcFallbackHistory)
+@@ -2586,7 +2572,8 @@
+                         }
+                         if (!clinchItem && !daggerGuardItem && !independentDaggerItem
+                             && mRagdollRecoveryControllers.empty()
+-                            && (useSmoothAnims || slideArmState || clinchArmState || familyArmState || bodyCrouchState || primaryCrouchNode))
++                            && (stateData.mNetworkRotation || useSmoothAnims || slideArmState || clinchArmState
++                                || familyArmState || bodyCrouchState || primaryCrouchNode))
+                         {
+                             auto rules = bodyCrouchState ? bodyCrouchBlendRules(useSmoothAnims ? animsrc->mAnimBlendRules : nullptr) : clinchArmState ? (animsrc->mImportedFarArms ? familyClinchArmBlendRules() : clinchArmBlendRules())
+                                 : slideArmState ? slideArmBlendRules(stateData.mGroupname, stateData.mStartKey)
+@@ -2606,6 +2593,7 @@
+                     }
+                     else if (useSmoothAnims && dynamic_cast<osgAnimation::Bone*>(node.get()))
+                     {
++                        stateData.mNetworkRotation = false;
+                         callback = handleBlendTransform<BoneAnimBlendController>(node, it->second,
+                             mBoneAnimBlendControllers, stateData, poseRules, active->second);
+                     }
+@@ -3005,7 +2993,7 @@
              return;
          try
          {
@@ -3887,7 +4089,7 @@
              const auto projectile = mResourceSystem->getSceneManager()->getInstance(model);
              mountProjectile(*projectile, parent, transform, item, bone,
                  projectileModelTip(*projectile, projectileModelFacesBackward(model)));
-@@ -3613,7 +3572,7 @@
+@@ -3613,7 +3601,7 @@
          params.mLoop = loop;
          params.mEffectId = effectId;
          params.mBoneName = bonename;
@@ -3896,7 +4098,7 @@
          if (bonename.empty() && mPtr.getClass().isActor())
          {
              const NodeMap& nodes = getNodeMap();
-@@ -3647,7 +3606,8 @@
+@@ -3647,7 +3635,8 @@
                      {
                          osg::Vec3f offset = *current - params.mStandingTrackLocal;
                          offset.z() = std::clamp(offset.z(), -50.f, 80.f);
@@ -3908,7 +4110,15 @@
              }
 --- a/apps/openmw/mwrender/animation.hpp
 +++ b/apps/openmw/mwrender/animation.hpp
-@@ -386,14 +386,7 @@
+@@ -333,6 +333,7 @@
+         bool mRequiresBoneMap;
+         // Secondary body sync installs its complete visual state map atomically.
+         bool mDeferActiveGroupReset = false;
++        bool mNetworkPoseBlending = false;
+         bool mDeferredActiveGroupReset = false;
+ 
+         const NodeMap& getNodeMap() const;
+@@ -386,14 +387,7 @@
           * @param baseModel The filename of the mObjectRoot, only used for error messages.
           */
          void addAnimSource(std::string_view model, const std::string& baseModel);
@@ -3924,6 +4134,14 @@
  
          /** Adds an additional light to the given node using the specified ESM record. */
          void addExtraLight(osg::ref_ptr<osg::Group> parent, const SceneUtil::LightCommon& light);
+@@ -464,6 +458,7 @@
+         void addSpellCastGlow(const osg::Vec4f& color, float glowDuration = 1.5);
+ 
+         virtual void updatePtr(const MWWorld::Ptr& ptr);
++        void setNetworkPoseBlending(bool enabled);
+ 
+         bool hasAnimation(std::string_view anim) const;
+ 
 --- a/apps/openmw/mwrender/effectmanager.cpp
 +++ b/apps/openmw/mwrender/effectmanager.cpp
 @@ -5,7 +5,6 @@
@@ -5295,7 +5513,60 @@
  
 --- a/apps/openmw/mwworld/worldimp.cpp
 +++ b/apps/openmw/mwworld/worldimp.cpp
-@@ -2547,13 +2547,6 @@
+@@ -13,6 +13,7 @@
+ 
+ #include <components/debug/debuglog.hpp>
+ 
++#include <components/esm/attr.hpp>
+ #include <components/esm3/cellref.hpp>
+ #include <components/esm3/esmreader.hpp>
+ #include <components/esm3/esmwriter.hpp>
+@@ -57,6 +58,7 @@
+ #include <components/loadinglistener/loadinglistener.hpp>
+ 
+ #include <components/settings/values.hpp>
++#include <components/vfs/manager.hpp>
+ 
+ #include "../mwbase/environment.hpp"
+ #include "../mwbase/inputmanager.hpp"
+@@ -252,18 +254,34 @@
+     }
+ 
+     void World::loadData(const Files::Collections& fileCollections, const std::vector<std::string>& contentFiles,
+-        const std::vector<std::string>& groundcoverFiles, ToUTF8::Utf8Encoder* encoder, Loading::Listener* listener)
++        const std::vector<std::string>& groundcoverFiles, ToUTF8::Utf8Encoder* encoder, Loading::Listener* listener,
++        const std::filesystem::path& builtinScripts)
+     {
+         mContentFiles = contentFiles;
+         mESMVersions.resize(mContentFiles.size(), -1);
+ 
+-        loadContentFiles(fileCollections, contentFiles, encoder, listener);
++        loadContentFiles(fileCollections, contentFiles, encoder, listener, builtinScripts);
+         loadGroundcoverFiles(fileCollections, groundcoverFiles, encoder, listener);
+         MWBase::Environment::get().getLuaManager()->contentFilesLoaded();
+ 
+         fillGlobalVariables();
+ 
+         mStore.setUp();
++        if (!builtinScripts.empty())
++        {
++            const auto source
++                = mResourceSystem->getVFS()->getArchive(VFS::Path::Normalized("scripts/omw/esmfallbacks.lua"));
++            const auto& attributes = mStore.get<ESM::Attribute>();
++            for (int i = 0; i < ESM::Attribute::Length; ++i)
++            {
++                const auto id = ESM::Attribute::indexToRefId(i);
++                if (!attributes.search(id))
++                    throw std::runtime_error("Missing Morrowind attribute '" + id.serializeText()
++                        + "' after running scripts/omw/esmfallbacks.lua (source: " + source + "). Check the Lua log "
++                        + "and the scripts supplied with the client.");
++            }
++            Log(Debug::Info) << "Loaded the eight standard Morrowind attributes (source: " << source << ")";
++        }
+         mStore.validateRecords(mReaders);
+         mStore.movePlayerRecord();
+ 
+@@ -2547,13 +2565,6 @@
          }
      }
  
@@ -5309,7 +5580,7 @@
      void World::sampleNpcRagdollAnimation(float duration)
      {
          mPhysics->sampleNpcRagdollAnimation(mTimeManager->isPaused() ? 0.f : duration);
-@@ -2685,9 +2678,8 @@
+@@ -2685,9 +2696,8 @@
          animation->recordSwordWallSound(soundPlayed);
      }
  
@@ -5321,7 +5592,7 @@
      {
          if (!paused)
          {
-@@ -2819,22 +2811,10 @@
+@@ -2819,22 +2829,10 @@
      }
  
      bool World::castRenderingRay(MWPhysics::RayCastingResult& res, const osg::Vec3f& from, const osg::Vec3f& to,
@@ -5346,7 +5617,31 @@
          res.mHit = rayRes.mHit;
          res.mHitPos = rayRes.mHitPointWorld;
          res.mHitNormal = rayRes.mHitNormalWorld;
-@@ -4177,12 +4157,6 @@
+@@ -3939,7 +3937,7 @@
+     }
+ 
+     void World::loadContentFiles(const Files::Collections& fileCollections, const std::vector<std::string>& content,
+-        ToUTF8::Utf8Encoder* encoder, Loading::Listener* listener)
++        ToUTF8::Utf8Encoder* encoder, Loading::Listener* listener, const std::filesystem::path& builtinScripts)
+     {
+         GameContentLoader gameContentLoader;
+         EsmLoader esmLoader(mStore, mReaders, encoder, mESMVersions);
+@@ -3956,6 +3954,14 @@
+         int idx = 0;
+         for (const std::string& file : content)
+         {
++            if (!builtinScripts.empty() && file == "builtin.omwscripts")
++            {
++                // Legacy data and older containers can shadow the generic file by name.
++                Log(Debug::Info) << "Using bundled Morrowind script manifest: " << builtinScripts;
++                gameContentLoader.load(builtinScripts, idx, listener);
++                ++idx;
++                continue;
++            }
+             const Files::MultiDirCollection& col = fileCollections.getCollection(Misc::getFileExtension(file));
+             if (col.doesExist(file))
+             {
+@@ -4177,12 +4183,6 @@
  
          if (result.mHit)
          {
@@ -5359,7 +5654,7 @@
              // A close enemy can extend past the muzzle. Start a locked shot just before the contact
              // on the clear part of the launch segment so its flight and slow motion still precede the hit.
              if (!shieldHit && actor == MWMechanics::getPlayer() && !result.mHitObject.isEmpty()
-@@ -4192,7 +4166,7 @@
+@@ -4192,7 +4192,7 @@
                  const osg::Vec3f clearPos = result.mHitPos - forward * lead;
                  if (!isUnderwater(actor.getCell(), clearPos)
                      && mProjectileManager->launchProjectile(
@@ -5368,7 +5663,7 @@
                      return;
              }
              const auto hitType = shieldHit ? MWPhysics::ProjectileHitType::Shield
-@@ -4200,8 +4174,7 @@
+@@ -4200,8 +4200,7 @@
              if (hitType == MWPhysics::ProjectileHitType::Water)
                  mRendering->emitWaterRipple(result.mHitPos);
              mProjectileManager->landProjectile(actor, result.mHitObject, bow, projectile, result.mHitPos,
@@ -5397,6 +5692,24 @@
  #include <osg/ref_ptr>
  
  #include <components/debug/debuglog.hpp>
+@@ -209,7 +204,7 @@
+         void fillGlobalVariables();
+ 
+         void loadContentFiles(const Files::Collections& fileCollections, const std::vector<std::string>& content,
+-            ToUTF8::Utf8Encoder* encoder, Loading::Listener* listener);
++            ToUTF8::Utf8Encoder* encoder, Loading::Listener* listener, const std::filesystem::path& builtinScripts);
+ 
+         void loadGroundcoverFiles(const Files::Collections& fileCollections,
+             const std::vector<std::string>& groundcoverFiles, ToUTF8::Utf8Encoder* encoder,
+@@ -233,7 +228,7 @@
+ 
+         void loadData(const Files::Collections& fileCollections, const std::vector<std::string>& contentFiles,
+             const std::vector<std::string>& groundcoverFiles, ToUTF8::Utf8Encoder* encoder,
+-            Loading::Listener* listener);
++            Loading::Listener* listener, const std::filesystem::path& builtinScripts = {});
+ 
+         // Must be called after `loadData`.
+         void init(Debug::Level maxRecastLogLevel, osgViewer::Viewer* viewer, osg::ref_ptr<osg::Group> rootNode,
 @@ -486,18 +481,11 @@
          const MWPhysics::RayCastingInterface* getRayCasting() const override;
  
@@ -6911,6 +7224,18 @@
      mygui/openmw_alchemy_window.layout
      mygui/openmw_book.layout
      mygui/openmw_box.skin.xml
+@@ -268,5 +269,10 @@
+ )
+ 
+ foreach (f ${BUILTIN_DATA_FILES})
+-    copy_resource_file("${CMAKE_CURRENT_SOURCE_DIR}/${f}" "${OPENMW_RESOURCES_ROOT}" "resources/vfs/${f}")
++    set(destination "${f}")
++    if (BTW052_ONLINE_ROOT AND BUILD_OPENMW AND f STREQUAL "mygui/openmw_settings_window.layout")
++        # The DLL's older layout with this name is missing controls required by 0.52.
++        set(destination "mygui/btw052_settings_window.layout")
++    endif()
++    copy_resource_file("${CMAKE_CURRENT_SOURCE_DIR}/${f}" "${OPENMW_RESOURCES_ROOT}" "resources/vfs/${destination}")
+ endforeach (f)
 --- /dev/null
 +++ b/files/data/mygui/tes3mp_dialog_list.layout
 @@ -0,0 +1,29 @@
@@ -7000,3 +7325,441 @@ diff --git a/components/version/version.cpp.in b/components/version/version.cpp.
          std::string version, commitHash, tagHash;
          std::getline(stream, version);
          std::getline(stream, commitHash);
+--- a/apps/openmw/mwgui/settingswindow.cpp
++++ b/apps/openmw/mwgui/settingswindow.cpp
+@@ -267,7 +267,11 @@
+     }
+ 
+     SettingsWindow::SettingsWindow(Files::ConfigurationManager& cfgMgr)
++#ifdef BTW052_ONLINE
++        : WindowBase("btw052_settings_window.layout")
++#else
+         : WindowBase("openmw_settings_window.layout")
++#endif
+         , mKeyboardMode(true)
+         , mCurrentPage(static_cast<size_t>(-1))
+         , mCfgMgr(cfgMgr)
+--- a/apps/openmw/mwmechanics/creaturestats.cpp
++++ b/apps/openmw/mwmechanics/creaturestats.cpp
+@@ -54,7 +54,10 @@
+ 
+     const AttributeValue& CreatureStats::getAttribute(ESM::RefId id) const
+     {
+-        return mAttributes.at(id);
++        const auto attribute = mAttributes.find(id);
++        if (attribute == mAttributes.end())
++            throw std::out_of_range("Actor attribute '" + id.serializeText() + "' is missing from the content records");
++        return attribute->second;
+     }
+ 
+     const DynamicStat<float>& CreatureStats::getHealth() const
+@@ -130,7 +133,7 @@
+ 
+     void CreatureStats::setAttribute(ESM::RefId id, const AttributeValue& value)
+     {
+-        const AttributeValue& currentValue = mAttributes.at(id);
++        const AttributeValue& currentValue = getAttribute(id);
+ 
+         if (value != currentValue)
+         {
+--- a/apps/openmw/mwrender/animblendcontroller.cpp
++++ b/apps/openmw/mwrender/animblendcontroller.cpp
+@@ -171,14 +171,21 @@
+     {
+         // If animation has changed then start blending
+         if (newState.mGroupname != mAnimState.mGroupname || newState.mStartKey != mAnimState.mStartKey
+-            || kft != mKeyframeTrack)
++            || newState.mNetworkRotation != mAnimState.mNetworkRotation || kft != mKeyframeTrack)
+         {
+             // Default blend settings
+             mBlendDuration = 0;
+             mBlendAnimationTime = false;
+             mEasingFn = &Easings::sineOut;
+ 
+-            if (blendRules)
++            if (newState.mNetworkRotation)
++            {
++                // BTWCore's third-person pose bridge blends from the currently displayed rotation.
++                if (mAnimState.mNetworkRotation)
++                    mBlendDuration = .15f;
++                mEasingFn = &Easings::sineInOut;
++            }
++            else if (blendRules)
+             {
+                 // Finds a matching blend rule either in this or previous ruleset
+                 auto blendRule = blendRules->findBlendingRule(
+@@ -316,7 +323,9 @@
+ 
+         auto [translation, rotation, scale] = mKeyframeTrack->getCurrentTransformation(nv);
+ 
+-        float time = static_cast<float>(nv->getFrameStamp()->getSimulationTime());
++        const auto* frame = nv->getFrameStamp();
++        const auto time = static_cast<float>(
++            mAnimState.mNetworkRotation ? frame->getReferenceTime() : frame->getSimulationTime());
+ 
+         if (mBlendTrigger)
+         {
+@@ -357,8 +366,9 @@
+ 
+             if (translation)
+             {
+-                osg::Vec3f lerpedTrans = vec3fLerp(mInterpFactor, mBlendStartTrans, *translation);
+-                node->setTranslation(lerpedTrans);
++                node->setTranslation(mAnimState.mNetworkRotation
++                    ? *translation
++                    : vec3fLerp(mInterpFactor, mBlendStartTrans, *translation));
+             }
+         }
+         else
+--- a/apps/openmw/mwrender/animblendcontroller.hpp
++++ b/apps/openmw/mwrender/animblendcontroller.hpp
+@@ -23,6 +23,7 @@
+         std::string mGroupname;
+         std::string mStartKey;
+         float mStartTime = 0.f;
++        bool mNetworkRotation = false;
+     };
+ 
+     class AnimBlendController : public SceneUtil::Controller
+--- a/components/debug/debugging.cpp
++++ b/components/debug/debugging.cpp
+@@ -427,8 +427,8 @@
+ #endif
+     }
+ 
+-    int wrapApplication(
+-        int (*innerApplication)(int argc, char* argv[]), int argc, char* argv[], std::string_view appName)
++    int wrapApplication(int (*innerApplication)(int argc, char* argv[]), int argc, char* argv[],
++        std::string_view appName, const std::filesystem::path& diagnosticDir)
+     {
+ #if defined _WIN32
+         (void)attachParentConsole();
+@@ -462,18 +462,23 @@
+ #if defined(_WIN32)
+                 const std::string crashDumpName = Misc::StringUtils::lowerCase(appName) + "-crash.dmp";
+                 const std::string freezeDumpName = Misc::StringUtils::lowerCase(appName) + "-freeze.dmp";
+-                std::filesystem::path dumpDirectory = std::filesystem::temp_directory_path();
+-                PWSTR userProfile = nullptr;
+-                if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Profile, 0, nullptr, &userProfile)))
++                auto dumpDirectory = diagnosticDir;
++                if (dumpDirectory.empty())
+                 {
+-                    dumpDirectory = userProfile;
++                    dumpDirectory = std::filesystem::temp_directory_path();
++                    PWSTR userProfile = nullptr;
++                    if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Profile, 0, nullptr, &userProfile)))
++                        dumpDirectory = userProfile;
++                    CoTaskMemFree(userProfile);
+                 }
+-                CoTaskMemFree(userProfile);
++                else
++                    std::filesystem::create_directories(dumpDirectory);
+                 Crash::CrashCatcher crashy(argc, argv, dumpDirectory, crashDumpName, freezeDumpName);
+ #else
+                 const std::string crashLogName = Misc::StringUtils::lowerCase(appName) + "-crash.log";
+                 // install the crash handler as soon as possible.
+-                crashCatcherInstall(argc, argv, std::filesystem::temp_directory_path() / crashLogName);
++                const auto logDirectory = diagnosticDir.empty() ? std::filesystem::temp_directory_path() : diagnosticDir;
++                crashCatcherInstall(argc, argv, logDirectory / crashLogName);
+ #endif
+                 ret = innerApplication(argc, argv);
+             }
+--- a/components/debug/debugging.hpp
++++ b/components/debug/debugging.hpp
+@@ -41,8 +41,8 @@
+     // Redirect cout and cerr to the log file
+     void setupLogging(const std::filesystem::path& logDir, std::string_view appName);
+ 
+-    int wrapApplication(
+-        int (*innerApplication)(int argc, char* argv[]), int argc, char* argv[], std::string_view appName);
++    int wrapApplication(int (*innerApplication)(int argc, char* argv[]), int argc, char* argv[],
++        std::string_view appName, const std::filesystem::path& diagnosticDir = {});
+ }
+ 
+ #endif
+--- a/components/files/configurationmanager.cpp
++++ b/components/files/configurationmanager.cpp
+@@ -36,13 +36,14 @@
+         };
+     }
+ 
+-    ConfigurationManager::ConfigurationManager(bool silent)
++    ConfigurationManager::ConfigurationManager(bool silent, std::filesystem::path portableConfigPath)
+         : mFixedPath(sApplicationName)
++        , mPortableConfigPath(std::move(portableConfigPath))
+         , mSilent(silent)
+     {
+         // Initialize with fixed paths, will be overridden in `readConfiguration`.
+-        mUserDataPath = mFixedPath.getUserDataPath();
+-        mScreenshotPath = mFixedPath.getUserDataPath() / "screenshots";
++        mUserDataPath = isPortable() ? mPortableConfigPath : mFixedPath.getUserDataPath();
++        mScreenshotPath = mUserDataPath / "screenshots";
+     }
+ 
+     ConfigurationManager::~ConfigurationManager() = default;
+@@ -68,13 +69,33 @@
+         // ensure defaults are present
+         bpo::store(bpo::parsed_options(&description), variables);
+ 
+-        std::optional<bpo::variables_map> config = loadConfig(mFixedPath.getLocalPath(), description);
+-        if (config)
+-            mActiveConfigPaths.push_back(mFixedPath.getLocalPath());
+-        else if (!mFixedPath.getGlobalConfigPath().empty())
++        const auto& localPath = mFixedPath.getLocalPath();
++        std::optional<bpo::variables_map> config;
++        std::optional<bpo::variables_map> portableConfig;
++        if (isPortable())
++        {
++            portableConfig = loadConfig(mPortableConfigPath / openmwCfgFile, mPortableConfigPath, description);
++            if (!portableConfig)
++                config = loadConfig(localPath / openmwCfgFile, localPath, description);
++            if (!config)
++                config = loadConfig(mPortableConfigPath / "openmw-default.cfg", localPath, description);
++            if (!config && portableConfig)
++                config = loadConfig(localPath / openmwCfgFile, localPath, description);
++            if (!config && portableConfig)
++                config.emplace();
++            mActiveConfigPaths.push_back(localPath);
++        }
++        else
+         {
+-            mActiveConfigPaths.push_back(mFixedPath.getGlobalConfigPath());
+-            config = loadConfig(mFixedPath.getGlobalConfigPath(), description);
++            config = loadConfig(localPath / openmwCfgFile, localPath, description);
++            if (config)
++                mActiveConfigPaths.push_back(localPath);
++            else if (!mFixedPath.getGlobalConfigPath().empty())
++            {
++                const auto& globalPath = mFixedPath.getGlobalConfigPath();
++                mActiveConfigPaths.push_back(globalPath);
++                config = loadConfig(globalPath / openmwCfgFile, globalPath, description);
++            }
+         }
+         if (!config)
+         {
+@@ -88,6 +109,8 @@
+         addExtraConfigDirs(extraConfigDirs, variables);
+         if (!hasReplaceConfig(variables))
+             addExtraConfigDirs(extraConfigDirs, *config);
++        if (portableConfig)
++            addExtraConfigDirs(extraConfigDirs, *portableConfig);
+ 
+         std::vector<bpo::variables_map> parsedConfigs{ *std::move(config) };
+         std::set<std::filesystem::path>
+@@ -98,6 +121,14 @@
+         {
+             auto path = extraConfigDirs.top();
+             extraConfigDirs.pop();
++            // Load the authoritative portable profile once, after all extra configuration.
++            if (isPortable())
++            {
++                std::error_code error;
++                if (path.lexically_normal() == mPortableConfigPath.lexically_normal()
++                    || std::filesystem::equivalent(path, mPortableConfigPath, error))
++                    continue;
++            }
+             if (alreadyParsedPaths.count(path) > 0)
+             {
+                 if (!quiet)
+@@ -105,7 +136,7 @@
+                 continue;
+             }
+             alreadyParsedPaths.insert(path);
+-            config = loadConfig(path, description);
++            config = loadConfig(path / openmwCfgFile, path, description);
+             if (config && hasReplaceConfig(*config) && parsedConfigs.size() > 1)
+             {
+                 mActiveConfigPaths.resize(1);
+@@ -121,6 +152,13 @@
+             }
+         }
+ 
++        if (isPortable())
++        {
++            mActiveConfigPaths.push_back(mPortableConfigPath);
++            if (portableConfig)
++                parsedConfigs.push_back(*std::move(portableConfig));
++        }
++
+         for (auto it = parsedConfigs.rbegin(); it != parsedConfigs.rend(); ++it)
+         {
+             auto composingVariables = separateComposingVariables(variables, description);
+@@ -141,9 +179,9 @@
+                                          // to implementation bugs.
+         if (mUserDataPath.empty())
+         {
+-            if (!quiet)
++            if (!quiet && !isPortable())
+                 Log(Debug::Warning) << "Error: `user-data` is not specified";
+-            mUserDataPath = mFixedPath.getUserDataPath();
++            mUserDataPath = isPortable() ? mPortableConfigPath : mFixedPath.getUserDataPath();
+         }
+         mScreenshotPath = mUserDataPath / "screenshots";
+ 
+@@ -308,7 +346,9 @@
+                 sTokenMappings.begin(), sTokenMappings.end(), [&](const auto& item) { return item.first == token; });
+             if (found != sTokenMappings.end())
+             {
+-                auto tempPath(((mFixedPath).*(found->second))());
++                auto tempPath = isPortable() && (token == u8"?userconfig?" || token == u8"?userdata?")
++                    ? mPortableConfigPath
++                    : ((mFixedPath).*(found->second))();
+                 if (!tempPath.empty() && pos < view.length() - 1)
+                 {
+                     // There is something after the token, so we should
+@@ -367,10 +407,9 @@
+     }
+ 
+     std::optional<bpo::variables_map> ConfigurationManager::loadConfig(
+-        const std::filesystem::path& path, const bpo::options_description& description) const
++        const std::filesystem::path& cfgFile, const std::filesystem::path& basePath,
++        const bpo::options_description& description) const
+     {
+-        std::filesystem::path cfgFile(path);
+-        cfgFile /= openmwCfgFile;
+         if (std::filesystem::is_regular_file(cfgFile))
+         {
+             if (!mSilent)
+@@ -382,7 +421,7 @@
+             {
+                 bpo::variables_map variables;
+                 bpo::store(Files::parse_config_file(configFileStream, description, true), variables);
+-                processPaths(variables, path);
++                processPaths(variables, basePath);
+                 return variables;
+             }
+             else if (!mSilent)
+@@ -398,6 +437,8 @@
+ 
+     const std::filesystem::path& ConfigurationManager::getUserConfigPath() const
+     {
++        if (isPortable())
++            return mPortableConfigPath;
+         if (mActiveConfigPaths.empty())
+             return mFixedPath.getUserConfigPath();
+         else
+@@ -414,9 +455,9 @@
+         return mFixedPath.getLocalPath();
+     }
+ 
+-    const std::filesystem::path& ConfigurationManager::getCachePath() const
++    std::filesystem::path ConfigurationManager::getCachePath() const
+     {
+-        return mFixedPath.getCachePath();
++        return isPortable() ? mPortableConfigPath / "cache" : mFixedPath.getCachePath();
+     }
+ 
+     std::vector<std::filesystem::path> ConfigurationManager::getInstallPaths() const
+--- a/components/files/configurationmanager.hpp
++++ b/components/files/configurationmanager.hpp
+@@ -28,7 +28,7 @@
+      */
+     struct ConfigurationManager
+     {
+-        ConfigurationManager(bool silent = false); /// @param silent Emit log messages to cout?
++        ConfigurationManager(bool silent = false, std::filesystem::path portableConfigPath = {});
+         virtual ~ConfigurationManager();
+ 
+         void readConfiguration(boost::program_options::variables_map& variables,
+@@ -51,9 +51,10 @@
+         std::vector<std::filesystem::path> getInstallPaths() const;
+         const std::vector<std::filesystem::path>& getActiveConfigPaths() const { return mActiveConfigPaths; }
+ 
+-        const std::filesystem::path& getCachePath() const;
++        std::filesystem::path getCachePath() const;
+ 
+         const std::filesystem::path& getLogPath() const { return getUserConfigPath(); }
++        bool isPortable() const { return !mPortableConfigPath.empty(); }
+         const std::filesystem::path& getScreenshotPath() const;
+ 
+         static void addCommonOptions(boost::program_options::options_description& description);
+@@ -62,7 +63,8 @@
+         typedef Files::FixedPath<> FixedPathType;
+ 
+         std::optional<boost::program_options::variables_map> loadConfig(
+-            const std::filesystem::path& path, const boost::program_options::options_description& description) const;
++            const std::filesystem::path& file, const std::filesystem::path& basePath,
++            const boost::program_options::options_description& description) const;
+ 
+         void addExtraConfigDirs(
+             std::stack<std::filesystem::path>& dirs, const boost::program_options::variables_map& variables) const;
+@@ -71,6 +73,7 @@
+ 
+         FixedPathType mFixedPath;
+ 
++        std::filesystem::path mPortableConfigPath;
+         std::filesystem::path mUserDataPath;
+         std::filesystem::path mScreenshotPath;
+ 
+--- a/components/files/windowspath.cpp
++++ b/components/files/windowspath.cpp
+@@ -119,10 +119,11 @@
+         {
+             executablePath.resize(executablePath.size() + MAX_PATH);
+             copied = GetModuleFileNameW(nullptr, executablePath.data(), static_cast<DWORD>(executablePath.size()));
+-        } while (GetLastError() == ERROR_INSUFFICIENT_BUFFER);
++        } while (copied >= executablePath.size());
+ 
+         if (copied > 0)
+         {
++            executablePath.resize(copied);
+             localPath = std::filesystem::path(executablePath).parent_path() / "";
+         }
+ 
+--- a/components/settings/settings.cpp
++++ b/components/settings/settings.cpp
+@@ -143,7 +143,13 @@
+         }
+ 
+         // Create the settings manager and load default settings file.
+-        const auto defaultsBin = paths.front() / defaultSettingsFile;
++        auto defaultsBin = paths.front() / defaultSettingsFile;
++        if (cfgMgr.isPortable())
++        {
++            const auto bundledDefaults = cfgMgr.getUserConfigPath() / defaultSettingsFile;
++            if (std::filesystem::exists(bundledDefaults))
++                defaultsBin = bundledDefaults;
++        }
+         if (!std::filesystem::exists(defaultsBin))
+             throw std::runtime_error("No default settings file found! Make sure the file \"" + defaultSettingsFile
+                 + "\" was properly installed.");
+@@ -153,7 +159,7 @@
+ 
+         // Load "settings.cfg" or "openmw-cs.cfg" from every config dir except the last one as additional default
+         // settings.
+-        for (int i = 0; i < static_cast<int>(paths.size()) - 1; ++i)
++        for (std::size_t i = cfgMgr.isPortable() ? 1 : 0; i + 1 < paths.size(); ++i)
+         {
+             const auto additionalDefaults = paths[i] / userSettingsFile;
+             if (std::filesystem::exists(additionalDefaults))
+@@ -165,7 +171,7 @@
+ 
+         // Load "settings.cfg" or "openmw-cs.cfg" from the last config dir as user settings. This path will be used to
+         // save modified settings.
+-        auto settingspath = paths.back() / userSettingsFile;
++        auto settingspath = cfgMgr.getUserConfigPath() / userSettingsFile;
+         if (std::filesystem::exists(settingspath))
+             parser.loadSettingsFile(settingspath, mUserSettings, false, false);
+ 
+--- a/files/data/mygui/openmw_console.layout
++++ b/files/data/mygui/openmw_console.layout
+@@ -20,7 +20,7 @@
+     <Widget type="HBox" position="1 0 379 28" align="Left Top HStretch">
+         <!-- "Previous" button -->
+         <Widget type="Button" skin="MW_Button" position="0 0 28 28" name="button_Previous" align="Top Right">
+-            <Property key="Caption" value="<"/>
++            <Property key="Caption" value="&lt;"/>
+         </Widget>
+ 
+         <!-- "Next" button -->
+--- a/files/data/mygui/openmw_settings_window.layout
++++ b/files/data/mygui/openmw_settings_window.layout
+@@ -986,7 +986,7 @@
+                         </Widget>
+                     </Widget>
+ 
+-                    <Widget name="ScriptBox" type="Widget" align="Stretch" name="ScriptBox">
++                    <Widget name="ScriptBox" type="Widget" align="Stretch">
+                         <UserString key="HStretch" value="true"/>
+                         <UserString key="VStretch" value="true"/>
+ 

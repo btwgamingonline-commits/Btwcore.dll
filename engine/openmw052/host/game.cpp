@@ -59,6 +59,7 @@ namespace BTW::Online::Game
             ConnectionSettings settings;
             std::filesystem::path protocolVersion;
             std::filesystem::path gameDirectory;
+            std::filesystem::path configDirectory;
         };
 
         std::optional<Config> config;
@@ -206,7 +207,7 @@ namespace BTW::Online::Game
             session = std::make_unique<Session>(std::move(settings));
             playerSync = std::make_unique<PlayerSync>(*session);
             Core::connect(*session);
-            SkillMenu::initialize(*session, config->gameDirectory);
+            SkillMenu::initialize(*session, config->configDirectory);
             session->worldLoaded(std::move(character));
         }
 
@@ -500,14 +501,23 @@ namespace BTW::Online::Game
         std::filesystem::path protocolVersion, const Files::ConfigurationManager& paths)
     {
         auto gameDirectory = paths.getLocalPath();
+        auto configDirectory = paths.isPortable() ? paths.getUserConfigPath() : gameDirectory;
         if (endpoint.empty())
         {
             std::string configuredPassword;
-            readConnectionFile(paths.getGlobalPath() / "tes3mp-client-default.cfg", endpoint, configuredPassword);
-            readConnectionFile(gameDirectory / "tes3mp-client-default.cfg", endpoint, configuredPassword);
-            readConnectionFile(paths.getUserConfigPath() / "tes3mp-client.cfg", endpoint, configuredPassword);
-            readConnectionFile(gameDirectory / "tes3mp-client.cfg", endpoint, configuredPassword);
-            readConnectionFile(gameDirectory / "config" / "tes3mp-client.cfg", endpoint, configuredPassword);
+            if (paths.isPortable())
+            {
+                readConnectionFile(configDirectory / "tes3mp-client-default.cfg", endpoint, configuredPassword);
+                readConnectionFile(configDirectory / "tes3mp-client.cfg", endpoint, configuredPassword);
+            }
+            else
+            {
+                readConnectionFile(paths.getGlobalPath() / "tes3mp-client-default.cfg", endpoint, configuredPassword);
+                readConnectionFile(gameDirectory / "tes3mp-client-default.cfg", endpoint, configuredPassword);
+                readConnectionFile(paths.getUserConfigPath() / "tes3mp-client.cfg", endpoint, configuredPassword);
+                readConnectionFile(gameDirectory / "tes3mp-client.cfg", endpoint, configuredPassword);
+                readConnectionFile(gameDirectory / "config" / "tes3mp-client.cfg", endpoint, configuredPassword);
+            }
             if (password.empty())
                 password = std::move(configuredPassword);
         }
@@ -523,7 +533,7 @@ namespace BTW::Online::Game
             throw std::invalid_argument("Invalid TES3MP server port");
         endpoint.resize(delimiter);
         config = Config{ { std::move(endpoint), port, {}, std::move(password), std::move(name), {} },
-            std::move(protocolVersion), std::move(gameDirectory) };
+            std::move(protocolVersion), std::move(gameDirectory), std::move(configDirectory) };
     }
 
     bool enabled() { return config.has_value(); }
@@ -535,7 +545,7 @@ namespace BTW::Online::Game
         auto version = config->protocolVersion;
         if (version.empty())
         {
-            version = config->gameDirectory / "tes3mp-protocol.version";
+            version = config->configDirectory / "tes3mp-protocol.version";
             if (!std::filesystem::is_regular_file(version))
                 version = resources / "version";
         }
@@ -552,7 +562,7 @@ namespace BTW::Online::Game
 
     void worldLoaded()
     {
-        Core::initialize(config->gameDirectory);
+        Core::initialize(config->gameDirectory, config->configDirectory);
         if (!config->settings.characterName.empty())
             pendingName = config->settings.characterName;
         else
