@@ -21,7 +21,6 @@
 #include <components/sceneutil/positionattitudetransform.hpp>
 
 #include <algorithm>
-#include <chrono>
 #include <cmath>
 
 namespace BTW::Online
@@ -220,10 +219,15 @@ namespace BTW::Online
         }
     }
 
-    void RemotePlayers::present(float frameTime)
+    void RemotePlayers::present()
     {
-        const auto now = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
-            std::chrono::steady_clock::now().time_since_epoch()).count());
+        // Packet arrival and presentation share the wall clock even when
+        // a Brutal effect changes the local simulation time scale.
+        const auto clock = std::chrono::steady_clock::now();
+        const auto now = static_cast<std::uint64_t>(
+            std::chrono::duration_cast<std::chrono::milliseconds>(clock.time_since_epoch()).count());
+        const float frameTime = std::chrono::duration<float>(clock - mPreviousFrame).count();
+        mPreviousFrame = clock;
         for (auto& [guid, player] : mPlayers)
         {
             if (!player.renderPose)
@@ -264,5 +268,6 @@ namespace BTW::Online
         for (auto& [guid, player] : mPlayers)
             removeAvatar(player);
         mPlayers.clear();
+        mPreviousFrame = {};
     }
 }

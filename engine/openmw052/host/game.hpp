@@ -19,7 +19,7 @@ namespace BTW::Online::Game
         const std::vector<std::string>& content);
     void worldLoaded();
     void frame();
-    void present(float frameTime);
+    void present();
     bool chatPressed();
     bool skillsPressed(bool forge);
     bool boostyPressed();

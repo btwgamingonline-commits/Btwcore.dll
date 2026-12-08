@@ -261,5 +261,5 @@ namespace BTW::Online
         mRemotePlayers.frame();
     }
 
-    void PlayerSync::present(float frameTime) { mRemotePlayers.present(frameTime); }
+    void PlayerSync::present() { mRemotePlayers.present(); }
 }

@@ -311,7 +311,7 @@
      }
 +
 +#ifdef BTW052_ONLINE
-+    BTW::Online::Game::present(frametime);
++    BTW::Online::Game::present();
 +#endif
  
      // if there is a separate Lua thread, it starts the update now

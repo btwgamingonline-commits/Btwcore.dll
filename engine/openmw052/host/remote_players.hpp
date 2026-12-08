@@ -6,6 +6,7 @@
 #include <components/esm/refid.hpp>
 #include <components/esm3/refnum.hpp>
 
+#include <chrono>
 #include <map>
 
 namespace SceneUtil
@@ -20,7 +21,7 @@ namespace BTW::Online
     public:
         void receive(const RemotePlayer& event);
         void frame();
-        void present(float frameTime);
+        void present();
         void clear();
 
     private:
@@ -44,5 +45,6 @@ namespace BTW::Online
 
         static void removeAvatar(Player& player);
         std::map<std::uint64_t, Player> mPlayers;
+        std::chrono::steady_clock::time_point mPreviousFrame{};
     };
 }

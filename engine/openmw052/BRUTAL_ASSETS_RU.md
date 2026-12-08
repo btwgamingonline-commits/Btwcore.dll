@@ -8,7 +8,7 @@
 py -3 .\stage_brutal_assets.py "D:\BrutalMorrowind\dm-assets\45" "D:\BTW\brutal-update"
 ```
 
-Для работы из исходников используйте `engine/openmw052/tools/stage_brutal_assets.py`. В Publisher 0.8.5 выберите полученную папку `brutal-update` в режиме «С сохранением структуры». Папка `brutal-update/Data Files` содержит готовые пути для контейнера.
+Для работы из исходников используйте `engine/openmw052/tools/stage_brutal_assets.py`. Чтобы выпустить анимации вместе с клиентом, положите собранную папку `Data Files` в `update` рядом с `BTWmp-ClassicGrid.exe` и `BTWCore.dll`. В Publisher 0.8.5 выберите `update` в режиме «С сохранением структуры». Для отдельного выпуска анимаций выберите `brutal-update` в том же режиме.
 
 | Часть импорта | Пути в контейнере | Содержимое |
 | --- | --- | --- |
@@ -22,3 +22,5 @@ py -3 .\stage_brutal_assets.py "D:\BrutalMorrowind\dm-assets\45" "D:\BTW\brutal-
 | `creature-data` | `Data Files/brutal/creature_rigs.txt` и остальные пути вывода | Физические скелеты существ |
 
 Берите каталоги целиком. Сохраняйте пары `.kf` и `.yaml`, а также сгенерированные Lua, меши, текстуры и звуки. При старте Brutal проверяет `animations/brutal_npc/brutal_hit.kf`, `animations/brutal_fp/brutal_blockhit1.kf` и `sound/brutal_dm/armor_heavy_01.wav`. Если хотя бы одного из этих ресурсов нет, движок выбирает анимации Morrowind и отключает зависящие от Dark Messiah механики. В профиле Brutal переключатель `allowThirdPerson` также влияет на доступность пинка, клинча и ряда комбо. [Исходники импорта](https://github.com/incident201/brutal-morrowind/blob/344b50bcc63e32793aedf57af326fb068791ee66/tools/dm-import/dm_import.py) · [Условия включения](https://github.com/incident201/brutal-morrowind/blob/344b50bcc63e32793aedf57af326fb068791ee66/files/data-brutal/scripts/brutal_morrowind/settings.lua)
+
+Движок подхватывает дополнительные группы анимаций при `[Game] use additional anim sources = true`. Это значение включено по умолчанию. Клиентские Lua Brutal входят в ресурсы движка и загружаются через `builtin.omwscripts`.
