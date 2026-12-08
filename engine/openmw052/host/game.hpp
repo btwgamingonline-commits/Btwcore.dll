@@ -10,6 +10,11 @@ namespace Files
     struct ConfigurationManager;
 }
 
+namespace MWWorld
+{
+    class Ptr;
+}
+
 namespace BTW::Online::Game
 {
     void configure(std::string endpoint, std::string password, std::string name,
@@ -20,6 +25,7 @@ namespace BTW::Online::Game
     void worldLoaded();
     void frame();
     void present();
+    bool isRemoteAvatar(const MWWorld::Ptr& actor);
     bool chatPressed();
     bool skillsPressed(bool forge);
     bool boostyPressed();

@@ -3,6 +3,7 @@
 #include "inventory_sync.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/mechanicsmanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwbase/world.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
@@ -285,6 +286,16 @@ namespace BTW::Online
         if (animation.request)
             sendAnimation(true);
     }
+
+    void PlayerSync::receive(const AnimationPlay& animation)
+    {
+        const auto actor = world().getPlayerPtr();
+        if (!actor.isEmpty() && actor.isInCell())
+            MWBase::Environment::get().getMechanicsManager()->playAnimationGroup(
+                actor, animation.group, animation.mode, animation.count, animation.persist);
+    }
+
+    bool PlayerSync::isRemoteAvatar(const MWWorld::Ptr& actor) const { return mRemotePlayers.isAvatar(actor); }
 
     void PlayerSync::frame()
     {

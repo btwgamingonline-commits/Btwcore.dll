@@ -22,6 +22,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace BTW::Online
 {
@@ -88,11 +89,24 @@ namespace BTW::Online
         }
         else if (const auto* animation = std::get_if<PlayerAnimation>(&event.update))
             player.animation = *animation;
+        else if (const auto* play = std::get_if<AnimationPlay>(&event.update))
+            player.pendingAnimations.push_back(*play);
         else
         {
             removeAvatar(player);
             mPlayers.erase(found);
         }
+    }
+
+    bool RemotePlayers::isAvatar(const MWWorld::Ptr& actor) const
+    {
+        if (actor.isEmpty() || !actor.getCellRef().getRefId().is<ESM::GeneratedRefId>())
+            return false;
+        const auto& ref = actor.getCellRef();
+        return std::ranges::any_of(mPlayers, [&ref](const auto& entry) {
+            const auto& player = entry.second;
+            return player.reference && *player.reference == ref.getRefNum() && player.record == ref.getRefId();
+        });
     }
 
     void RemotePlayers::frame()
@@ -104,6 +118,7 @@ namespace BTW::Online
         const auto& activeCells = gameWorld.getActiveCells();
         for (auto& [guid, player] : mPlayers)
         {
+            auto animations = std::exchange(player.pendingAnimations, {});
             if (!player.pose || !player.cell)
                 continue;
 
@@ -215,6 +230,9 @@ namespace BTW::Online
                 player.statsChanged = false;
             }
 
+            for (const auto& play : animations)
+                MWBase::Environment::get().getMechanicsManager()->playAnimationGroup(
+                    actor, play.group, play.mode, play.count, play.persist);
             player.renderPose = NetSync::Snapshot{ pose.position, pose.rotation, pose.movement, pose.turn };
         }
     }

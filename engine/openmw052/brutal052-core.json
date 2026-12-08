@@ -1,5 +1,5 @@
 {
-  "patchSha256": "a8f5fb9114433ef32fac45079dff07db7fe85529e658b81b3c3cbc65bd6e6bbd",
+  "patchSha256": "2dd5d4b47b49a4dcd741c18129cd80fdb0536e52bade796e2fe206f0661e38cb",
   "files": {
     "CMakeLists.txt": {
       "before": "90e1a8673a10da8f1ed5cd3d40b00a9f2d5e2372dc07ef956ea6f673fa8a23cc",
@@ -119,7 +119,7 @@
     },
     "apps/openmw/mwmechanics/character.cpp": {
       "before": "22ce3f0f462eb2af6888c49ce1a8c92816638540daf8338a05a7e8ac2320f0bf",
-      "after": "3dd15285d5d314510cc930e1878d563d571b84f677ff48375cbb296dcc7d4276"
+      "after": "65ccc010ab0dd8d7803b2267d984359dcc35ceeb0beef0e4b088932328a48241"
     },
     "apps/openmw/mwmechanics/character.hpp": {
       "before": "2804f700e998efec2f233c9855c3e7c9600943c75e57499c33d73cb78f036974",

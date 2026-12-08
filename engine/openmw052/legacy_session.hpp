@@ -176,6 +176,14 @@ namespace BTW::Online
         friend bool operator==(const PlayerAnimation&, const PlayerAnimation&) = default;
     };
 
+    struct AnimationPlay
+    {
+        std::string group;
+        int mode = 0;
+        std::uint32_t count = 1;
+        bool persist = false;
+    };
+
     struct Dialog
     {
         enum class Type
@@ -200,11 +208,13 @@ namespace BTW::Online
         struct Left {};
 
         std::uint64_t guid;
-        std::variant<Character, PlayerPose, PlayerCell, PlayerStats, PlayerEquipment, PlayerAnimation, Left> update;
+        std::variant<Character, PlayerPose, PlayerCell, PlayerStats, PlayerEquipment, PlayerAnimation, AnimationPlay,
+            Left> update;
     };
 
     using ServerEvent = std::variant<ChatMessage, Dialog, Character, Spellbook, SpellDefinition, PlayerPose, PlayerCell,
-        InventoryUpdate, PlayerStats, RemotePlayer, AuctionInventoryUpdate, PlayerEquipment, PlayerAnimation>;
+        InventoryUpdate, PlayerStats, RemotePlayer, AuctionInventoryUpdate, PlayerEquipment, PlayerAnimation,
+        AnimationPlay>;
 
     class Session
     {

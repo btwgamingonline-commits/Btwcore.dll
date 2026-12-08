@@ -6,6 +6,7 @@
 #include <components/openmw-mp/Packets/Player/PacketDisconnect.hpp>
 #include <components/openmw-mp/Packets/Player/PacketGUIBoxes.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerAnimFlags.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerAnimPlay.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerBaseInfo.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerCellChange.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerCellState.hpp>
@@ -116,8 +117,10 @@ namespace
         bool otherStats = false;
         bool otherEquipped = false;
         bool otherAnimated = false;
+        bool playedRemoteAnimation = false;
         bool localEquipped = false;
         bool localAnimated = false;
+        bool playedLocalAnimation = false;
         bool otherLeft = false;
         bool disconnectSent = false;
         bool latePacketSent = false;
@@ -235,6 +238,12 @@ namespace
                     check(animation->request, "Remote animation was routed to the local player");
                     check(client.sendAnimation({ 4, 1, false, false, false }), "Could not send local animation");
                 }
+                else if (const auto* play = std::get_if<BTW::Online::AnimationPlay>(&event))
+                {
+                    check(!playedLocalAnimation && play->group == "idle3" && play->mode == 2 && play->count == 3
+                            && play->persist, "Wrong local scripted animation");
+                    playedLocalAnimation = true;
+                }
                 else if (const auto* remote = std::get_if<BTW::Online::RemotePlayer>(&event))
                 {
                     check(remote->guid == otherGuid.g && !otherLeft, "Unexpected or stale remote player update");
@@ -252,6 +261,12 @@ namespace
                     else if (const auto* animation = std::get_if<BTW::Online::PlayerAnimation>(&remote->update))
                         otherAnimated = animation->movementFlags == 8 && animation->drawState == 2
                             && animation->jumping && !animation->request;
+                    else if (const auto* play = std::get_if<BTW::Online::AnimationPlay>(&remote->update))
+                    {
+                        check(!playedRemoteAnimation && play->group == "salute" && play->mode == 1
+                                && play->count == 1 && !play->persist, "Wrong remote scripted animation");
+                        playedRemoteAnimation = true;
+                    }
                     else
                         otherLeft = true;
                 }
@@ -394,6 +409,11 @@ namespace
                     dialog.setPlayer(&player);
                     send(dialog, packet->systemAddress);
 
+                    mwmp::PacketPlayerAnimPlay play(server.get());
+                    player.animation = { "idle3", 2, 3, true };
+                    play.setPlayer(&player);
+                    send(play, clientAddress);
+
                     mwmp::BasePlayer other(otherGuid);
                     other.npc.mName = "Second Player";
                     other.npc.mRace = "Nord";
@@ -423,6 +443,10 @@ namespace
                     other.isJumping = true;
                     animation.setPlayer(&other);
                     send(animation, clientAddress);
+
+                    other.animation = { "salute", 1, 0, false };
+                    play.setPlayer(&other);
+                    send(play, clientAddress);
 
                     mwmp::BaseWorldstate state;
                     state.guid = subject;
@@ -541,7 +565,8 @@ namespace
                 }
             }
 
-            if (otherJoined && otherMoved && otherCell && otherStats && otherEquipped && otherAnimated && !disconnectSent)
+            if (otherJoined && otherMoved && otherCell && otherStats && otherEquipped && otherAnimated
+                && playedRemoteAnimation && !disconnectSent)
             {
                 mwmp::BasePlayer other(otherGuid);
                 mwmp::PacketDisconnect packet(server.get());
@@ -555,6 +580,10 @@ namespace
                 mwmp::PacketPlayerPosition position(server.get());
                 position.setPlayer(&other);
                 send(position, clientAddress);
+                other.animation = { "idle3", 1, 1, false };
+                mwmp::PacketPlayerAnimPlay play(server.get());
+                play.setPlayer(&other);
+                send(play, clientAddress);
                 other.chatMessage = "Remote disconnect barrier";
                 // Put the barrier on the same channel as the position packet.
                 mwmp::PacketChatMessage chat(server.get());
@@ -570,7 +599,7 @@ namespace
             if (replied && commandReceived && chatReceived && profileRequested && profileUpdated && spellSelected
                 && spellDefinitionReceived && positionChanged && cellChanged && inventoryChanged && statsChanged
                 && otherLeft && latePacketBarrier && auctionReceived && auctionBarrier && auctionAcks.size() == 4
-                && localEquipped && localAnimated && cellStatesReceived
+                && localEquipped && localAnimated && cellStatesReceived && playedLocalAnimation && playedRemoteAnimation
                 && client.global("btw_sk_protocol", protocol))
             {
                 check(compatible && protocol == 6, "Legacy script global was not received");

@@ -601,6 +601,8 @@ namespace BTW::Online::Game
                 playerSync->receive(*equipment);
             else if (const auto* animation = std::get_if<PlayerAnimation>(&event))
                 playerSync->receive(*animation);
+            else if (const auto* play = std::get_if<AnimationPlay>(&event))
+                playerSync->receive(*play);
             else if (const auto* remote = std::get_if<RemotePlayer>(&event))
                 playerSync->receive(*remote);
         }
@@ -634,6 +636,11 @@ namespace BTW::Online::Game
     {
         if (playerSync && session && session->state() == Session::State::Connected && Core::remoteMovementEnabled())
             playerSync->present();
+    }
+
+    bool isRemoteAvatar(const MWWorld::Ptr& actor)
+    {
+        return playerSync && playerSync->isRemoteAvatar(actor);
     }
 
     bool chatPressed()

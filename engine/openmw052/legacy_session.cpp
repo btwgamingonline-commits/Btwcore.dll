@@ -282,8 +282,13 @@ namespace BTW::Online
         {
             if (subject == peer->GetMyGUID())
                 events.emplace_back(std::move(event));
-            else if (!event.request && remotePlayers.contains(subject.g))
+            else if (remotePlayers.contains(subject.g))
+            {
+                if constexpr (requires { event.request; })
+                    if (event.request)
+                        return;
                 events.emplace_back(RemotePlayer{ subject.g, std::move(event) });
+            }
         }
 
         void readSpellbook(RakNet::BitStream& stream, std::vector<ServerEvent>& events)
@@ -498,6 +503,19 @@ namespace BTW::Online
             addPlayerEvent(state, subject, events);
         }
 
+        void readAnimationPlay(RakNet::BitStream& stream, RakNet::RakNetGUID subject, std::vector<ServerEvent>& events)
+        {
+            AnimationPlay animation;
+            int count = 0;
+            if (!readString(stream, animation.group) || animation.group.empty()
+                || !bounded(animation.group, 0xffff) || !stream.Read(animation.mode) || !stream.Read(count)
+                || !stream.Read(animation.persist))
+                return;
+            // TES3MP's playGroup treats a nonpositive count as one play.
+            animation.count = std::max(count, 1);
+            addPlayerEvent(std::move(animation), subject, events);
+        }
+
         void receive(RakNet::Packet& packet, std::vector<ServerEvent>& events)
         {
             if (packet.length == 0)
@@ -604,6 +622,9 @@ namespace BTW::Online
                     break;
                 case ID_PLAYER_ANIM_FLAGS:
                     readAnimation(stream, subject, events);
+                    break;
+                case ID_PLAYER_ANIM_PLAY:
+                    readAnimationPlay(stream, subject, events);
                     break;
                 case ID_CLIENT_SCRIPT_GLOBAL:
                     readGlobals(stream);

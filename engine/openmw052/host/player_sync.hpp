@@ -20,7 +20,9 @@ namespace BTW::Online
         void receive(const PlayerStats& stats);
         void receive(const PlayerEquipment& equipment);
         void receive(const PlayerAnimation& animation);
+        void receive(const AnimationPlay& animation);
         void receive(const RemotePlayer& player);
+        bool isRemoteAvatar(const MWWorld::Ptr& actor) const;
         void clearRemote();
         void frame();
         void present();

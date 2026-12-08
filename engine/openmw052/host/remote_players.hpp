@@ -8,10 +8,16 @@
 
 #include <chrono>
 #include <map>
+#include <vector>
 
 namespace SceneUtil
 {
     class PositionAttitudeTransform;
+}
+
+namespace MWWorld
+{
+    class Ptr;
 }
 
 namespace BTW::Online
@@ -20,6 +26,7 @@ namespace BTW::Online
     {
     public:
         void receive(const RemotePlayer& event);
+        bool isAvatar(const MWWorld::Ptr& actor) const;
         void frame();
         void present();
         void clear();
@@ -33,6 +40,7 @@ namespace BTW::Online
             PlayerStats stats;
             PlayerEquipment equipment;
             std::optional<PlayerAnimation> animation;
+            std::vector<AnimationPlay> pendingAnimations;
             ESM::RefId record;
             std::optional<ESM::RefNum> reference;
             std::optional<NetSync::Snapshot> renderPose;

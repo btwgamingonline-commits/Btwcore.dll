@@ -1482,7 +1482,18 @@
  
 --- a/apps/openmw/mwmechanics/character.cpp
 +++ b/apps/openmw/mwmechanics/character.cpp
-@@ -26,13 +26,8 @@
+@@ -19,6 +19,10 @@
+ 
+ #include "character.hpp"
+ 
++#ifdef BTW052_ONLINE
++#include <game.hpp>
++#endif
++
+ #include "brutalfootsteps.hpp"
+ 
+ #include "../mwphysics/creaturerig.hpp"
+@@ -26,13 +30,8 @@
  #include "../mwphysics/playerkinetics.hpp"
  
  #include <array>
@@ -1496,7 +1507,7 @@
  
  #include <components/debug/debuglog.hpp>
  #include <components/esm3/loadarmo.hpp>
-@@ -274,12 +269,12 @@
+@@ -274,12 +273,12 @@
                  blade = player->getWeaponBladeForBlood();
              if (blade)
              {
@@ -1511,7 +1522,7 @@
                          && viewHit.mHitObject == victim;
                      Log(Debug::Verbose) << "Brutal backstab blade contact " << step << " on "
                          << victim.getCellRef().getRefId() << ", tip covered=" << covered
-@@ -297,7 +292,7 @@
+@@ -297,7 +296,7 @@
              destination = step == 1 ? (spine->getTrans() + neck->getTrans()) * .5f : neck->getTrans();
          // The animation key is processed before the scene graph traverses the
          // new blade pose. Find the live body surface when the last sample misses.
@@ -1520,22 +1531,21 @@
              && hit.mHitObject == victim)
          {
              outward = hit.mHitNormal;
-@@ -566,10 +561,10 @@
+@@ -566,10 +565,10 @@
      namespace
      {
          // Dark Messiah's sword combos, parry and kicks use one-handed melee weapons.
 -        bool isBrutalOneHanded(int weaponType)
--        {
++        bool isBrutalOneHanded(ESM::RefId weaponType)
+         {
 -            return weaponType == ESM::Weapon::ShortBladeOneHand || weaponType == ESM::Weapon::LongBladeOneHand
 -                || weaponType == ESM::Weapon::BluntOneHand || weaponType == ESM::Weapon::AxeOneHand
-+        bool isBrutalOneHanded(ESM::RefId weaponType)
-+        {
 +            return weaponType == ESM::WeaponType::ShortBladeOneHand || weaponType == ESM::WeaponType::LongBladeOneHand
 +                || weaponType == ESM::WeaponType::BluntOneHand || weaponType == ESM::WeaponType::AxeOneHand
                  || (brutalStaffWeapon(weaponType) && brutalDmFirstPerson());
          }
  
-@@ -899,22 +894,16 @@
+@@ -899,22 +898,16 @@
          }
      }
  
@@ -1561,7 +1571,7 @@
      {
          weaponType = brutalAnimationWeaponType(weaponType);
          std::string_view weaponGroup = getWeaponType(weaponType)->mLongGroup;
-@@ -988,8 +977,8 @@
+@@ -988,8 +981,8 @@
          const auto& cls = mPtr.getClass();
          return mPtr != getPlayer() && cls.isNpc() && Settings::game().mBrutalEnabled
              && Settings::game().mDarkMessiahNpcCombat && cls.getCreatureStats(mPtr).getAiSequence().isInCombat()
@@ -1572,7 +1582,7 @@
      }
  
      void CharacterController::refreshMovementAnims(CharacterState movement, bool force)
-@@ -1066,7 +1055,7 @@
+@@ -1066,7 +1059,7 @@
              sprint += weapShortGroup;
              // Short blades share the imported one-handed set. Ordinary gait
              // groups already use that fallback; the sprint must use it too.
@@ -1581,7 +1591,7 @@
                  sprint = "brutal_sprint1h";
              if (mAnimation->hasAnimation(sprint))
              {
-@@ -1194,13 +1183,13 @@
+@@ -1194,13 +1187,13 @@
          // Imported first-person melee sets distinguish bare and armed crouch.
          // The common bare clip must not replace stock bows, spells, fists or probes.
          // Imported DM swimming idle is likewise bare-handed only.
@@ -1597,7 +1607,7 @@
          {
              const std::string_view suffix = shortGroup == "1h" || shortGroup == "1s" ? "1h"
                  : usesBrutalPairedWeapon()                                           ? shortGroup
-@@ -1265,7 +1254,7 @@
+@@ -1265,7 +1258,7 @@
          bool thrownShield = false;
          if (mPtr == getPlayer() && brutalDmFirstPerson()
              && MWBase::Environment::get().getWorld()->isFirstPerson()
@@ -1606,7 +1616,35 @@
          {
              const auto& inventory = mPtr.getClass().getInventoryStore(mPtr);
              const auto left = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
-@@ -1637,7 +1626,7 @@
+@@ -1509,7 +1502,13 @@
+             return;
+         std::string_view evt = key->second;
+ 
+-        MWBase::Environment::get().getLuaManager()->animationTextKey(mPtr, key->second);
++#ifdef BTW052_ONLINE
++        const bool remoteAvatar = BTW::Online::Game::isRemoteAvatar(mPtr);
++#else
++        constexpr bool remoteAvatar = false;
++#endif
++        if (!remoteAvatar)
++            MWBase::Environment::get().getLuaManager()->animationTextKey(mPtr, key->second);
+ 
+         if (evt.substr(0, 7) == "sound: ")
+         {
+@@ -1581,6 +1580,12 @@
+         }
+ 
+         std::string_view action = evt.substr(groupname.size() + 2);
++        // Replicated player animations can change visible equipment and play sound.
++        // Their hit and release keys must not run local combat or cast spells.
++        if (remoteAvatar && action != "equip attach" && action != "unequip detach" && action != "shoot attach"
++            && action != "shoot fast attach" && action != "shoot follow attach")
++            return;
++
+         if (groupname == sBowKick)
+         {
+             if (action == "hit")
+@@ -1637,7 +1642,7 @@
                  const auto& inv = mPtr.getClass().getInventoryStore(mPtr);
                  const auto shield = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
                  const bool hasShield = shield != inv.end() && shield->getType() == ESM::Armor::sRecordId
@@ -1615,7 +1653,7 @@
                  brutalComboHit(hasShield ? 1.f : 2.f / 1.5f, brutalComboPush(hasShield ? 15.f : 2.f), true);
              }
              return;
-@@ -1691,16 +1680,9 @@
+@@ -1691,16 +1696,9 @@
              // and processing multiple hit keys for a single attack
              if (mReadyToHit)
              {
@@ -1632,7 +1670,7 @@
                  mReadyToHit = false;
                  mBrutalOffhandType = hasBrutalOffhandDagger() || brutalStaffSecondStrike() ? attackType : -1;
                  mBrutalOffhandStrength = mAttackStrength;
-@@ -1762,39 +1744,15 @@
+@@ -1762,39 +1760,15 @@
                  resolveMeleeHit();
  
                  if (groupname == "attack1" || groupname == "swimattack1")
@@ -1640,33 +1678,31 @@
 -                    charClass.hit(mPtr, mAttackStrength, mAttackWindUp, ESM::Weapon::AT_Chop, mAttackVictim,
 -                        mAttackHitPos, mAttackSuccess);
 -||||||| f4bec41
-                     charClass.hit(
+-                    charClass.hit(
 -                        mPtr, mAttackStrength, ESM::Weapon::AT_Chop, mAttackVictim, mAttackHitPos, mAttackSuccess);
 -=======
-+                        mPtr, mAttackStrength, mAttackWindUp, ESM::Weapon::AT_Chop, mAttackVictim, mAttackHitPos, mAttackSuccess, mAttackContactPart);
-+                else if (groupname == "attack2" || groupname == "swimattack2")
                      charClass.hit(
 -                        mPtr, mAttackStrength, ESM::Weapon::AT_Chop, mAttackVictim, mAttackHitPos, mAttackSuccess,mAttackContactPart);
 ->>>>>>> merge-input-brutal
--                else if (groupname == "attack2" || groupname == "swimattack2")
++                        mPtr, mAttackStrength, mAttackWindUp, ESM::Weapon::AT_Chop, mAttackVictim, mAttackHitPos, mAttackSuccess, mAttackContactPart);
+                 else if (groupname == "attack2" || groupname == "swimattack2")
 -<<<<<<< HEAD
 -                    charClass.hit(mPtr, mAttackStrength, mAttackWindUp, ESM::Weapon::AT_Slash, mAttackVictim,
 -                        mAttackHitPos, mAttackSuccess);
 -||||||| f4bec41
-+                        mPtr, mAttackStrength, mAttackWindUp, ESM::Weapon::AT_Slash, mAttackVictim, mAttackHitPos, mAttackSuccess, mAttackContactPart);
-+                else if (groupname == "attack3" || groupname == "swimattack3")
-                     charClass.hit(
+-                    charClass.hit(
 -                        mPtr, mAttackStrength, ESM::Weapon::AT_Slash, mAttackVictim, mAttackHitPos, mAttackSuccess);
 -=======
--                    charClass.hit(
+                     charClass.hit(
 -                        mPtr, mAttackStrength, ESM::Weapon::AT_Slash, mAttackVictim, mAttackHitPos, mAttackSuccess,mAttackContactPart);
 ->>>>>>> merge-input-brutal
--                else if (groupname == "attack3" || groupname == "swimattack3")
++                        mPtr, mAttackStrength, mAttackWindUp, ESM::Weapon::AT_Slash, mAttackVictim, mAttackHitPos, mAttackSuccess, mAttackContactPart);
+                 else if (groupname == "attack3" || groupname == "swimattack3")
 -<<<<<<< HEAD
 -                    charClass.hit(mPtr, mAttackStrength, mAttackWindUp, ESM::Weapon::AT_Thrust, mAttackVictim,
 -                        mAttackHitPos, mAttackSuccess);
 -||||||| f4bec41
--                    charClass.hit(
+                     charClass.hit(
 -                        mPtr, mAttackStrength, ESM::Weapon::AT_Thrust, mAttackVictim, mAttackHitPos, mAttackSuccess);
 -=======
 -                    charClass.hit(
@@ -1677,7 +1713,7 @@
              }
          }
          else if (action == "shoot attach" || action == "shoot fast attach")
-@@ -1804,13 +1762,8 @@
+@@ -1804,13 +1778,8 @@
              // See notes for melee release above
              if (mReadyToHit)
              {
@@ -1692,7 +1728,7 @@
                  {
                      const auto& inv = charClass.getInventoryStore(mPtr);
                      const auto slot = inv.getSlot(MWWorld::InventoryStore::Slot_Ammunition);
-@@ -1818,10 +1771,9 @@
+@@ -1818,10 +1787,9 @@
                          ammo = *slot;
                  }
                  const int count = ammo.isEmpty() ? 0 : ammo.getCellRef().getCount();
@@ -1704,7 +1740,7 @@
                  mReadyToHit = false;
              }
          }
-@@ -1888,12 +1840,12 @@
+@@ -1888,12 +1856,12 @@
          }
      }
  
@@ -1719,7 +1755,7 @@
      }
  
      std::string CharacterController::getAttackAnimationType() const
-@@ -1962,11 +1914,6 @@
+@@ -1962,11 +1930,6 @@
          mAttackWindUp = mAttackStrength;
          if (mAttackStrength == -1.f)
              mAttackStrength = std::min(1.f, 0.1f + Misc::Rng::rollClosedProbability(prng));
@@ -1731,7 +1767,7 @@
          // A ready adrenaline slide finisher needs one click, rather than a
          // charged hold inside the short glide. Keep the authored windup/release
          // and actual hit key; the existing native token still authenticates and
-@@ -1975,8 +1922,7 @@
+@@ -1975,8 +1938,7 @@
          if (mPtr == getPlayer() && stats.mBrutalSlideAttack && !stats.mPowerStrike.token.empty()
              && stats.mPowerStrike.weapon.ptrOrEmpty() == mWeapon)
              mAttackStrength = 1.f;
@@ -1741,7 +1777,7 @@
          if (weapclass != ESM::WeaponType::Ranged)
          {
              if (!Settings::game().mBrutalMeleeGeometry && weapclass != ESM::WeaponType::Thrown)
-@@ -2023,32 +1969,32 @@
+@@ -2023,32 +1985,32 @@
          bool sweep = false;
          if (mPtr == getPlayer() && !mWeapon.isEmpty() && brutalDmFirstPerson() && Settings::game().mBrutalMeleeGeometry)
          {
@@ -1780,7 +1816,7 @@
              || mWeapon.getType() != ESM::Weapon::sRecordId || !mAnimation)
              return false;
          const auto world = MWBase::Environment::get().getWorld();
-@@ -2108,9 +2054,9 @@
+@@ -2108,9 +2070,9 @@
          if (world->getRayCasting()->castRay(origin, torso, { mPtr, target }, {}, mask).mHit)
              return std::nullopt;
          MWPhysics::RayCastingResult surface;
@@ -1792,7 +1828,7 @@
          {
              if (surface.mHitObject != target)
                  return std::nullopt;
-@@ -2151,7 +2097,7 @@
+@@ -2151,7 +2113,7 @@
  
          const float yaw = playerPose.rot[2];
          const float pitch = playerPose.rot[0];
@@ -1801,7 +1837,7 @@
          const float eyeHeight = getMeleeAim(mPtr).first.z() - origin.z();
          mGroundFinisher.emplace(GroundFinisher{ MWWorld::SafePtr(victim), MWWorld::SafePtr(victim),
              MWWorld::SafePtr(mWeapon), entry, entry - getMeleeTorsoPosition(victim), std::nullopt,
-@@ -2220,7 +2166,7 @@
+@@ -2220,7 +2182,7 @@
                  finisher.mFocusYaw = std::lerp(finisher.mFocusYaw, finisher.mInitialYaw + yawOffset, blend);
              }
              // The head layer supplies the rest of the downward look during the drive.
@@ -1810,7 +1846,7 @@
              const float pitch = std::clamp(
                  std::atan2(finisher.mEyeHeight - finisher.mLowering - facing.z(), reach) - framing, .18f, 1.1f);
              finisher.mFocusPitch = std::lerp(finisher.mFocusPitch, pitch, blend);
-@@ -2302,7 +2248,7 @@
+@@ -2302,7 +2264,7 @@
              const auto& skill = mWeapon.getClass().getEquipmentSkill(mWeapon);
              const int attack = skill == ESM::Skill::ShortBlade || skill == ESM::Skill::LongBlade || skill == ESM::Skill::Spear
                  ? ESM::Weapon::AT_Thrust : ESM::Weapon::AT_Chop;
@@ -1819,7 +1855,7 @@
          }
          else
          {
-@@ -2316,7 +2262,7 @@
+@@ -2316,7 +2278,7 @@
  
      void CharacterController::onGroundFinisherPullOut()
      {
@@ -1828,7 +1864,7 @@
              return;
          const auto& victim = mGroundFinisher->mHeldVictim.ptrOrEmpty();
          if (victim.isEmpty() || !victim.isInCell() || !victim.getClass().getCreatureStats(victim).isDead())
-@@ -2330,7 +2276,7 @@
+@@ -2330,7 +2292,7 @@
          const auto& settings = Settings::game();
          if (mPtr != getPlayer() || !settings.mBrutalBackstab || !brutalDmFirstPerson() || !mAnimation
              || mWeapon.isEmpty() || mWeapon.getType() != ESM::Weapon::sRecordId
@@ -1837,7 +1873,7 @@
              return false;
          if (!mAnimation->hasAnimation(sBackstabIn) || !mAnimation->hasAnimation(sBackstabIdle)
              || !mAnimation->hasAnimation(sBackstabCancel) || !mAnimation->hasAnimation(sBackstabOut))
-@@ -2913,7 +2859,7 @@
+@@ -2913,7 +2875,7 @@
          const auto& inv = mPtr.getClass().getInventoryStore(mPtr);
          const auto left = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
          return left != inv.end() && left->getType() == ESM::Weapon::sRecordId
@@ -1846,7 +1882,7 @@
      }
  
      void CharacterController::normalizeBrutalDualDaggers()
-@@ -2925,7 +2871,7 @@
+@@ -2925,7 +2887,7 @@
          auto& inv = mPtr.getClass().getInventoryStore(mPtr);
          const auto isShortBlade = [](const MWWorld::ConstPtr& item) {
              return item.getType() == ESM::Weapon::sRecordId
@@ -1855,7 +1891,7 @@
          };
          const auto left = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
          if (left == inv.end() || left->getType() != ESM::Weapon::sRecordId)
-@@ -2942,7 +2888,7 @@
+@@ -2942,7 +2904,7 @@
  
      ESM::RefNum CharacterController::getWeaponWipeItem() const
      {
@@ -1864,7 +1900,7 @@
              || !brutalDmFirstPerson() || !Settings::game().mBrutalWeaponBlood || mWeapon.isEmpty()
              || mInJump || isKnockedDown() || isKnockedOut() || isRecovery() || isScriptedAnimPlaying()
              || mBrutalBlock != BrutalBlock::None || mBrutalCombo != BrutalCombo::None
-@@ -3026,7 +2972,7 @@
+@@ -3026,7 +2988,7 @@
                  mBrutalAttackCancelled = false;
              const bool freshBlock = inputStats.mBrutalBlockRequested && !mBrutalCancelBlockHeld;
              mBrutalCancelBlockHeld = inputStats.mBrutalBlockRequested;
@@ -1873,7 +1909,7 @@
                  && inputStats.getDrawState() == DrawState::Weapon && !inputStats.isDead() && !inputStats.isParalyzed()
                  && mUpperBodyState >= UpperBodyState::WeaponEquipped
                  && mUpperBodyState <= UpperBodyState::AttackEnd && !mCastingScriptedSpell
-@@ -3070,7 +3016,7 @@
+@@ -3070,7 +3032,7 @@
              && mPtr.getClass().getCreatureStats(mPtr).mBrutalSlidePhase != 0;
          if (sliding && mPtr.getClass().hasInventoryStore(mPtr))
          {
@@ -1882,7 +1918,7 @@
              auto& inventory = mPtr.getClass().getInventoryStore(mPtr);
              auto current = getActiveWeapon(mPtr, &currentType);
              if (inputStats.getDrawState() == DrawState::Spell)
-@@ -3079,14 +3025,14 @@
+@@ -3079,14 +3041,14 @@
              // A hotkey can change the equipped item before the controller's
              // weapon cache. End the old slide before Lua can assign its foot
              // contact to a new blade whose animation has not been installed.
@@ -1899,7 +1935,7 @@
              return false;
          // If the current animation is scripted, we can't do anything here.
          if (isScriptedAnimPlaying())
-@@ -3162,13 +3108,7 @@
+@@ -3162,13 +3124,7 @@
  
              MWWorld::ConstContainerStoreIterator torch = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
              if (torch != inv.end() && torch->getType() == ESM::Light::sRecordId
@@ -1914,7 +1950,7 @@
              {
                  if (mAnimation->isPlaying("shield"))
                      mAnimation->disable("shield");
-@@ -3224,7 +3164,7 @@
+@@ -3224,7 +3180,7 @@
  
          if (!isKnockedOut() && !isKnockedDown() && !isRecovery())
          {
@@ -1923,7 +1959,7 @@
              {
                  if (!mCurrentWeapon.empty())
                      mAnimation->disable(mCurrentWeapon);
-@@ -3239,7 +3179,7 @@
+@@ -3239,7 +3195,7 @@
                  stats.mBrutalSlideAttack = false;
                  mBrutalBlock = BrutalBlock::None;
                  stats.mBrutalBlockRequested = stats.mBrutalBlockRaised = stats.mBrutalParry = false;
@@ -1932,7 +1968,7 @@
                  mCurrentWeapon.clear();
              }
              std::string weapgroup;
-@@ -3373,33 +3313,6 @@
+@@ -3373,33 +3329,6 @@
              }
          }
  
@@ -1966,7 +2002,7 @@
          brutalBounce();
          // The visible parry recovery can continue after Source accepts the
          // next attack. Dagger left-idle has its own later readiness marker.
-@@ -3424,19 +3337,11 @@
+@@ -3424,19 +3353,11 @@
              stats.mBrutalBlockLoweredAt = brutalSimulationTime();
          }
  
@@ -1988,7 +2024,7 @@
          const double bowTime = canRepeatBow ? brutalSimulationTime() : 0.;
          if (!canRepeatBow || weaponChanged || (mBrutalBowRepeatUntil >= 0. && bowTime > mBrutalBowRepeatUntil))
          {
-@@ -3449,7 +3354,6 @@
+@@ -3449,7 +3370,6 @@
              mBrutalBowRepeatQueued = true;
          const bool bufferedBow = repeatBow && mBrutalBowRepeatQueued;
          if (getAttackingOrSpell() || bufferedBow)
@@ -1996,7 +2032,7 @@
          {
              mResetIdleOnAttackEnd = true;
              if (mUpperBodyState == UpperBodyState::WeaponEquipped && !mBrutalGuardPress
-@@ -3678,7 +3582,7 @@
+@@ -3678,7 +3598,7 @@
                              && mAnimation->getTextKeyTime(mCurrentWeapon + ": slashright max attack") >= 0.f
                              && mAnimation->getTextKeyTime(mCurrentWeapon + ": slashright hit") >= 0.f;
                          mBrutalNeutralAttack = false;
@@ -2005,7 +2041,7 @@
                              && brutalDmFirstPerson()
                              && brutalActiveKey("brutal spear grip");
                          if (brutalChargedAvailable() || spear)
-@@ -3767,11 +3671,6 @@
+@@ -3767,11 +3687,6 @@
              const bool brutalClick = windupEnd >= 0.f && mAnimation->getCurrentTime(mCurrentWeapon) < windupEnd - 1e-3f;
              mUpperBodyState = UpperBodyState::AttackRelease;
              world->breakInvisibility(mPtr);
@@ -2017,7 +2053,7 @@
              if (brutalClick)
              {
                  mBrutalFastIndex = mBrutalFastWindupIndex;
-@@ -3781,8 +3680,7 @@
+@@ -3781,8 +3696,7 @@
                  mUpperBodyState = UpperBodyState::AttackEnd;
                  startBrutalFastNext();
              }
@@ -2027,7 +2063,7 @@
              {
                  // TODO: this will only work for the player, and needs to be fixed if NPCs should ever use
                  // lockpicks/probes.
-@@ -3849,38 +3747,18 @@
+@@ -3849,38 +3763,18 @@
                  if (!continuousRelease && minAttackTime != -1.f && minAttackTime < maxAttackTime)
                  {
                      startPoint = 1.f - mAttackStrength;
@@ -2070,7 +2106,7 @@
              }
  
              animPlaying = mAnimation->getInfo(mCurrentWeapon, &complete);
-@@ -3944,18 +3822,12 @@
+@@ -3944,18 +3838,12 @@
                  // See the weapon->weapon mid-attack skip logic above
                  if (mUpperBodyState == UpperBodyState::AttackEnd)
                  {
@@ -2090,7 +2126,7 @@
                      {
                          forcestateupdate = true;
                          mWeaponTypeId = weaponTypeId;
-@@ -3963,20 +3835,20 @@
+@@ -3963,20 +3851,20 @@
                          mAnimation->showWeapons(false);
                      }
                  }
@@ -2114,7 +2150,7 @@
                          && mUpperBodyState == UpperBodyState::AttackEnd))
                  {
                      resetCurrentIdleState();
-@@ -3995,11 +3867,11 @@
+@@ -3995,11 +3883,11 @@
              }
          }
  
@@ -2128,7 +2164,7 @@
          }
  
          mAnimation->setPitchFactor(0.f);
-@@ -4807,7 +4679,7 @@
+@@ -4807,7 +4695,7 @@
  
          // Sample the weapon clock across this frame. A seek or an interrupted
          // attack must never move the player through a skipped section.
@@ -2137,7 +2173,7 @@
              && !mSkipAnim && duration > 0.f && world->isFirstPerson() && brutalDmFirstPerson()
              && (mBrutalFast == BrutalFast::Attack || mUpperBodyState == UpperBodyState::AttackRelease)
              && world->isOnGround(mPtr) && !world->isSwimming(mPtr) && !world->isFlying(mPtr)
-@@ -4976,7 +4848,7 @@
+@@ -4976,7 +4864,7 @@
          if (isPlayer && cls.isActor())
          {
              auto& st = cls.getCreatureStats(mPtr);
@@ -2146,7 +2182,7 @@
                  && (mUpperBodyState == UpperBodyState::AttackWindUp
                      || mUpperBodyState == UpperBodyState::AttackRelease
                      || mUpperBodyState == UpperBodyState::AttackEnd);
-@@ -5439,14 +5311,14 @@
+@@ -5439,14 +5327,14 @@
              if (mAnimation->useShieldAnimations())
              {
                  mAnimation->disable("shield");
@@ -2163,7 +2199,7 @@
          }
          else if (mUpperBodyState != UpperBodyState::None)
              mUpperBodyState = UpperBodyState::WeaponEquipped;
-@@ -5574,7 +5446,7 @@
+@@ -5574,7 +5462,7 @@
              || !mAnimation || !mAnimation->hasAnimation(sBowKick) || mHitState != CharState_None
              || mUpperBodyState < UpperBodyState::WeaponEquipped || brutalSimulationTime() < mBrutalBowKickReadyAt)
              return false;
@@ -2172,7 +2208,7 @@
          if ((weaponClass != ESM::WeaponType::Ranged && weaponClass != ESM::WeaponType::Thrown)
              || mWeapon.isEmpty())
              return false;
-@@ -5591,7 +5463,7 @@
+@@ -5591,7 +5479,7 @@
          const float minimumFatigue = std::max(cost, fatigue.getModified() * .30f);
          if (fatigue.getCurrent() < minimumFatigue || !bowKickDirection(mPtr, target, 28.f) || !stagger(sBowKick))
              return false;
@@ -2181,7 +2217,7 @@
              mAnimation->detachArrow();
          fatigue.setCurrent(fatigue.getCurrent() - cost);
          stats.setFatigue(fatigue);
-@@ -5624,7 +5496,7 @@
+@@ -5624,7 +5512,7 @@
          env.getWorld()->addActorExternalVelocity(target, *away * 250.f);
          if (Settings::game().mBrutalCombatSounds)
              env.getSoundManager()->playSound3D(target, ESM::RefId::stringRefId("Brutal Kick Hit"), 1.f, 1.f);
@@ -2190,7 +2226,7 @@
              getMeleeTorsoPosition(target), true, DamageSourceType::Melee,
              0, false, false, -1, false, nullptr, false, false, Settings::game().mBrutalCombatSounds);
      }
-@@ -5687,7 +5559,7 @@
+@@ -5687,7 +5575,7 @@
  
      bool CharacterController::isBrutalPlayerChargingAttack() const
      {
@@ -2199,7 +2235,7 @@
              return false;
          if (mUpperBodyState != UpperBodyState::AttackWindUp)
              return false;
-@@ -5746,10 +5618,10 @@
+@@ -5746,10 +5634,10 @@
          if (!world->isOnGround(mPtr) || world->isSwimming(mPtr) || world->isFlying(mPtr))
              return false;
  
@@ -2212,7 +2248,7 @@
          const bool needsOneHanded = (action != BrutalNpcAction::DodgeLeft && action != BrutalNpcAction::DodgeRight
              && action != BrutalNpcAction::DodgeBackSmall && action != BrutalNpcAction::DodgeBackMedium);
          if (needsOneHanded && !oneHanded)
-@@ -5763,7 +5635,7 @@
+@@ -5763,7 +5651,7 @@
          ESM::RefNum shieldRef;
          const auto left = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
          const bool hasShield = left != inv.end() && left->getType() == ESM::Armor::sRecordId
@@ -2221,7 +2257,7 @@
          if (hasShield)
              shieldRef = left->getCellRef().getRefNum();
          if ((action == BrutalNpcAction::ShieldBash || action == BrutalNpcAction::BlockAttack) && !hasShield)
-@@ -6057,22 +5929,22 @@
+@@ -6057,22 +5945,22 @@
              // Straight into the hand: adopt the weapon as drawn, with no unequip/equip clips
              // after the crouch, as the weapon->weapon path does for a changed type.
              stats.setDrawState(DrawState::Weapon);
@@ -2250,7 +2286,7 @@
          const ESM::RefId& sound = held.getClass().getUpSoundId(held);
          if (!sound.empty())
              MWBase::Environment::get().getSoundManager()->playSound3D(mPtr, sound, 1.f, 1.f);
-@@ -6108,12 +5980,12 @@
+@@ -6108,12 +5996,12 @@
          // attach/detach key yet; that key will not come, so finish the change here.
          if (mUpperBodyState == UpperBodyState::Equipping)
          {
@@ -2265,7 +2301,7 @@
              }
              mUpperBodyState = UpperBodyState::WeaponEquipped;
          }
-@@ -6121,7 +5993,7 @@
+@@ -6121,7 +6009,7 @@
          {
              mAnimation->showWeapons(false);
              mUpperBodyState = UpperBodyState::None;
@@ -2274,7 +2310,7 @@
          }
          else if (mUpperBodyState != UpperBodyState::None)
              mUpperBodyState = UpperBodyState::WeaponEquipped;
-@@ -6248,7 +6120,7 @@
+@@ -6248,7 +6136,7 @@
                  && (mUpperBodyState == UpperBodyState::AttackWindUp
                      || mUpperBodyState == UpperBodyState::AttackRelease);
              const bool handContactWindow = mBrutalSlideAge < .95f && !stats.mPowerStrike.token.empty()
@@ -2283,7 +2319,7 @@
              const bool impactStop = std::exchange(stats.mBrutalSlideImpactStop, false);
              // A front target can stop travel before the held blade lands. Keep
              // that collision in the low pose through the strike. Only supported
-@@ -6300,7 +6172,7 @@
+@@ -6300,7 +6188,7 @@
      {
          const auto world = MWBase::Environment::get().getWorld();
          if (mPtr != getPlayer() || !Settings::game().mDarkMessiahComboAttacks || !brutalDmFirstPerson()
@@ -2292,7 +2328,7 @@
              || !mBrutalSprinting || mInJump || !world->isOnGround(mPtr) || world->isSwimming(mPtr)
              || world->isFlying(mPtr) || !mAnimation->hasAnimation("brutal_rush"))
              return false;
-@@ -6313,7 +6185,7 @@
+@@ -6313,7 +6201,7 @@
          mBrutalRushPushes = 0;
          // Spears keep their authored start/drive impulses, but must carry the
          // incoming run velocity through the same rush friction channel too.
@@ -2301,7 +2337,7 @@
              mPtr.getClass().getCreatureStats(mPtr).mBrutalRushing = true;
          world->breakInvisibility(mPtr);
          return true;
-@@ -6321,12 +6193,12 @@
+@@ -6321,12 +6209,12 @@
  
      void CharacterController::updateBrutalRushMotion(float from, float to)
      {
@@ -2316,7 +2352,7 @@
          const bool daggers = isBrutalDaggerSet(), staff = isBrutalChainStaff();
          // Source event 2136 is separate from swing (2107) and contact (2102/2139).
          // Recipe 38 already preserves the latter clocks. Recover the missing
-@@ -6370,7 +6242,7 @@
+@@ -6370,7 +6258,7 @@
              mBrutalComboRelease = false;
          const bool onGround = world->isOnGround(mPtr);
          const bool swimming = world->isSwimming(mPtr);
@@ -2325,7 +2361,7 @@
          const bool paired = usesBrutalPairedWeapon();
          const auto& inventory = mPtr.getClass().getInventoryStore(mPtr);
          const auto equipped = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
-@@ -6533,7 +6405,7 @@
+@@ -6533,7 +6421,7 @@
          mBrutalNeutralAttack = false;
          const auto world = MWBase::Environment::get().getWorld();
          const bool sprintRushReady = Settings::game().mDarkMessiahComboAttacks && mBrutalSprinting
@@ -2334,7 +2370,7 @@
              && !world->isSwimming(mPtr) && !world->isFlying(mPtr) && mAnimation->hasAnimation("brutal_rush");
          if (sprintRushReady && !brutalActiveKey("brutal spear grip"))
          {
-@@ -6583,13 +6455,13 @@
+@@ -6583,13 +6471,13 @@
  
      bool CharacterController::usesBrutalPairedWeapon() const
      {
@@ -2350,7 +2386,7 @@
              || usesBrutalPairedWeapon() || isBrutalChainStaff();
      }
  
-@@ -6630,7 +6502,7 @@
+@@ -6630,7 +6518,7 @@
  
      int CharacterController::getBrutalSpearStrafe() const
      {
@@ -2359,7 +2395,7 @@
              return 0;
          const auto* move = mPtr.getClass().getMovementSettings(mPtr).mPosition;
          if (std::abs(move[0]) <= std::abs(move[1]) + .2f)
-@@ -6647,7 +6519,7 @@
+@@ -6647,7 +6535,7 @@
          const bool dagger = isBrutalDaggerSet();
          const std::string side = mBrutalSpearStrafe < 0 ? "faststrafeleft" : "faststraferight";
          const bool spearSweep = mBrutalSpearStrafe != 0 && brutalActiveKey(side + " start");
@@ -2368,7 +2404,7 @@
          const int previous = spear && !spearSweep && mBrutalFastIndex == 0 ? mBrutalLastSpearJab : mBrutalFastIndex;
          int next = previous + 1;
          if (next > last)
-@@ -7097,7 +6969,7 @@
+@@ -7097,7 +6985,7 @@
          const auto& inv = cls.getInventoryStore(mPtr);
          const auto shield = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
          stats.mBrutalShieldRush = !falling && shield != inv.end() && shield->getType() == ESM::Armor::sRecordId
@@ -2377,20 +2413,19 @@
          applyMeleeImpact(falling ? ESM::Weapon::AT_Chop : ESM::Weapon::AT_Slash);
          stats.mBrutalShieldRush = false;
          stats.mBrutalRushStrike = false;
-@@ -7287,9 +7159,9 @@
+@@ -7287,9 +7175,9 @@
              const auto& inv = mPtr.getClass().getInventoryStore(mPtr);
              const auto shield = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
              hasShield = shield != inv.end() && shield->getType() == ESM::Armor::sRecordId
 -                && updateCarriedLeftVisible(mWeaponType);
--        }
--        const auto* guardWeapon = getWeaponType(mWeaponType);
 +                && updateCarriedLeftVisible(mWeaponTypeId);
-+        }
+         }
+-        const auto* guardWeapon = getWeaponType(mWeaponType);
 +        const auto* guardWeapon = getWeaponType(mWeaponTypeId);
          const bool twoHandedGuard = guardWeapon->mWeaponClass == ESM::WeaponType::Melee
              && (guardWeapon->mFlags & ESM::WeaponType::TwoHanded);
          const std::string group = hasShield ? "shield" : twoHandedGuard
-@@ -7306,8 +7178,8 @@
+@@ -7306,8 +7194,8 @@
              && !stats.mBrutalClinchActive && !mAnimation->isRagdollPose()
              && (!stats.getHitRecovery() || minorRecovery)
              && stats.getAiSequence().isInCombat() && stats.getDrawState() == DrawState::Weapon
@@ -2401,7 +2436,7 @@
              // A guard must not replace the draw/holster before its attach key.
              // Equipping and Unequipping sort below WeaponEquipped in this enum.
              && mUpperBodyState >= UpperBodyState::WeaponEquipped
-@@ -7414,10 +7286,10 @@
+@@ -7414,10 +7302,10 @@
              // Two-handed weapons retain the shield's inventory slot, but cannot
              // use it. A staff raises its own parry even when that slot is occupied.
              hasShield = shield != inv.end() && shield->getType() == ESM::Armor::sRecordId
@@ -2414,7 +2449,7 @@
          static const std::string parryBreak = "brutal_parrybreak";
          const bool able = (hasShield || parry) && !mAnimation->isPlaying(parryBreak) && !isBrutalComboActive()
              && brutalSimulationTime() >= stats.mBrutalGuardBrokenUntil
-@@ -7425,7 +7297,7 @@
+@@ -7425,7 +7313,7 @@
                  || stats.getFatigue().getCurrent() > 0.f)
              && stats.mBrutalSlidePhase == 0 && !stats.mBrutalSlideAttack
              && !isDead() && !stats.isDead() && !stats.isParalyzed()
@@ -2423,7 +2458,7 @@
              && (mHitState == CharState_None || mHitState == CharState_Block) && !isScriptedAnimPlaying()
              && !MWBase::Environment::get().getWorld()->isSwimming(mPtr);
          const bool wanted = able && stats.mBrutalBlockRequested
-@@ -7575,7 +7447,7 @@
+@@ -7575,7 +7463,7 @@
          if (mBrutalFallPreview)
              cancelBrutalCombo();
          mAnimation->disable(mCurrentWeapon);
@@ -2432,7 +2467,7 @@
              mAnimation->detachArrow();
          const auto* controls = MWBase::Environment::get().getLuaManager()->getActorControls(mPtr);
          // A release may already have preceded the block. In that case the next
-@@ -7675,7 +7547,7 @@
+@@ -7675,7 +7563,7 @@
          if (mUpperBodyState > UpperBodyState::WeaponEquipped && !mCurrentWeapon.empty())
          {
              mAnimation->disable(mCurrentWeapon);
@@ -2441,7 +2476,7 @@
                  mAnimation->detachArrow();
          }
          mCanCast = false;
-@@ -7710,18 +7582,18 @@
+@@ -7710,18 +7598,18 @@
          if (mUpperBodyState == UpperBodyState::Equipping
              && (mCurrentWeapon.empty() || !mAnimation->getInfo(mCurrentWeapon)))
          {
@@ -2464,7 +2499,7 @@
          }
  
          if (mDeathState != CharState_None)
-@@ -7829,16 +7701,10 @@
+@@ -7829,16 +7717,10 @@
              mAnimation->endRagdollPose();
          cancelBrutalNpcAction();
          resetCurrentDeathState();
@@ -2482,7 +2517,7 @@
      }
  
      void CharacterController::updateContinuousVfx() const
-@@ -7954,17 +7820,11 @@
+@@ -7954,17 +7836,11 @@
  
      bool CharacterController::isReadyToBlock() const
      {
@@ -2502,7 +2537,7 @@
      }
  
      bool CharacterController::isKnockedDown() const
-@@ -8001,7 +7861,7 @@
+@@ -8001,7 +7877,7 @@
  
      bool CharacterController::isMissileAttackActive() const
      {
@@ -2511,7 +2546,7 @@
          return (weaponClass == ESM::WeaponType::Ranged || weaponClass == ESM::WeaponType::Thrown)
              && (mUpperBodyState == UpperBodyState::AttackWindUp || mUpperBodyState == UpperBodyState::AttackRelease
                  || mUpperBodyState == UpperBodyState::AttackEnd);
-@@ -8069,8 +7929,8 @@
+@@ -8069,8 +7945,8 @@
  
      bool CharacterController::isBrutalMeleeAttackActive() const
      {
