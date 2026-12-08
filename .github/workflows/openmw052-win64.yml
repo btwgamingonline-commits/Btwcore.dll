@@ -117,7 +117,7 @@ jobs:
       - name: Verify the Win64 network protocol
         run: |
           $build = "$env:RUNNER_TEMP/btw052-build"
-          cmake --build $build --target btw052_session_probe btw052_wire_probe btw052_native_pairs231 --parallel 4
+          cmake --build $build --target btw052_session_probe btw052_wire_probe btw052_native_pairs231 btw052_remote_motion_probe --parallel 4
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ctest --test-dir "$build/btw052-online" --output-on-failure --verbose
       - name: Compile the BTW host and GUI against the Win64 engine headers
@@ -140,6 +140,7 @@ jobs:
             -Sdk "$env:BTW_WIN_SDK/installed/x64-windows" `
             -Core "$env:RUNNER_TEMP/btw-core/BTWCore.dll" `
             -Output "$env:RUNNER_TEMP/btw052-distribution"
+          Copy-Item ./engine/openmw052/tools/stage_brutal_assets.py, ./engine/openmw052/BRUTAL_ASSETS_RU.md -Destination "$env:RUNNER_TEMP/btw052-distribution"
       - uses: actions/upload-artifact@v4
         with:
           name: BTW_OpenMW052_Win64_Update

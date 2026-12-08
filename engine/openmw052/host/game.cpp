@@ -630,6 +630,12 @@ namespace BTW::Online::Game
         showDialog();
     }
 
+    void present(float frameTime)
+    {
+        if (playerSync && session && session->state() == Session::State::Connected && Core::remoteMovementEnabled())
+            playerSync->present(frameTime);
+    }
+
     bool chatPressed()
     {
         if (!session || session->state() != Session::State::Connected || currentDialog || textDialog

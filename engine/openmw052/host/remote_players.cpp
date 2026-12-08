@@ -18,8 +18,10 @@
 #include <components/esm3/loadland.hpp>
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm3/loadrace.hpp>
+#include <components/sceneutil/positionattitudetransform.hpp>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 
 namespace BTW::Online
@@ -46,6 +48,9 @@ namespace BTW::Online
         if (!actor.isEmpty())
             world().deleteObject(actor);
         player.reference.reset();
+        player.renderPose.reset();
+        player.motion.invalidate();
+        player.renderNode = nullptr;
     }
 
     void RemotePlayers::receive(const RemotePlayer& event)
@@ -168,7 +173,10 @@ namespace BTW::Online
             else
             {
                 const auto old = actor.getRefData().getPosition();
-                if (actor.getCell() != *destination || old.asVec3() != position.asVec3())
+                const bool changingCell = actor.getCell() != *destination;
+                if (changingCell)
+                    player.motion.invalidate();
+                if (changingCell || old.asVec3() != position.asVec3())
                     actor = gameWorld.moveObject(actor, *destination, position.asVec3());
                 if (!std::ranges::equal(old.rot, position.rot))
                     gameWorld.rotateObject(actor, { position.rot[0], position.rot[1], position.rot[2] });
@@ -207,6 +215,47 @@ namespace BTW::Online
                     MWBase::Environment::get().getMechanicsManager()->resurrect(actor);
                 player.statsChanged = false;
             }
+
+            player.renderPose = NetSync::Snapshot{ pose.position, pose.rotation, pose.movement, pose.turn };
+        }
+    }
+
+    void RemotePlayers::present(float frameTime)
+    {
+        const auto now = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now().time_since_epoch()).count());
+        for (auto& [guid, player] : mPlayers)
+        {
+            if (!player.renderPose)
+                continue;
+            const auto actor = avatar(player.reference, player.record);
+            auto* node = actor.isEmpty() ? nullptr : actor.getRefData().getBaseNode();
+            if (!node)
+            {
+                player.motion.invalidate();
+                player.renderNode = nullptr;
+                continue;
+            }
+
+            const auto& native = actor.getRefData().getPosition();
+            auto position = native.asVec3();
+            // Scene::updateObjectRotation uses only yaw for an actor's scene node.
+            osg::Quat rotation(native.rot[2], osg::Vec3(0, 0, -1));
+            const bool reset = node != player.renderNode;
+            player.renderNode = node;
+            if (player.motion.frame(*player.renderPose, frameTime, now, reset)
+                && player.motion.acceptsNativePosition({ position.x(), position.y(), position.z() }))
+            {
+                const auto& shown = player.motion.position();
+                position.set(shown[0], shown[1], shown[2]);
+                const auto orientation = player.motion.rotation({ rotation.x(), rotation.y(), rotation.z(), rotation.w() });
+                rotation.set(orientation[0], orientation[1], orientation[2], orientation[3]);
+            }
+
+            if (node->getPosition() != position)
+                node->setPosition(position);
+            if (node->getAttitude() != rotation)
+                node->setAttitude(rotation);
         }
     }
 

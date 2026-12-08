@@ -260,4 +260,6 @@ namespace BTW::Online
         sendAnimation(false);
         mRemotePlayers.frame();
     }
+
+    void PlayerSync::present(float frameTime) { mRemotePlayers.present(frameTime); }
 }

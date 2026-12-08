@@ -22,6 +22,7 @@ namespace BTW::Online
         void receive(const RemotePlayer& player);
         void clearRemote();
         void frame();
+        void present(float frameTime);
 
     private:
         void sendState(bool forcePosition, bool forceCell);

@@ -305,7 +305,18 @@
          }
  
          // When the window is minimized, pause the game. Currently this *has* to be here to work around a MyGUI bug.
-@@ -714,6 +704,9 @@
+@@ -661,6 +651,10 @@
+         ScopedProfile<UserStatsType::Focus> profile(statsEpoch, frameNumber, frameStats);
+         mWorld->updateFocusObject();
+     }
++
++#ifdef BTW052_ONLINE
++    BTW::Online::Game::present(frametime);
++#endif
+ 
+     // if there is a separate Lua thread, it starts the update now
+     mLuaWorker->allowUpdate(statsEpoch, frameNumber, frameStats);
+@@ -714,6 +708,9 @@
  
  OMW::Engine::~Engine()
  {
@@ -315,7 +326,7 @@
      if (mScreenCaptureOperation != nullptr)
      {
          mScreenCaptureOperation->stop();
-@@ -1323,6 +1316,15 @@
+@@ -1323,6 +1320,15 @@
          Resource::collectStatistics(*mViewer);
  
      // Start the game
@@ -331,7 +342,7 @@
      if (!mSaveGameFile.empty())
      {
          mStateManager->loadGame(mSaveGameFile);
-@@ -1365,6 +1367,9 @@
+@@ -1365,6 +1371,9 @@
          mViewer->advance(timeManager.getRenderingSimulationTime());
  
          const unsigned frameNumber = mViewer->getFrameStamp()->getFrameNumber();

@@ -24,6 +24,7 @@ namespace BTW::Online::Core
         BtwNameGuardHost154 names{};
         BtwOblivionHost152 oblivion{};
         Btw142Bridge skills{};
+        bool smoothRemoteMovement = true;
 
         int getGlobal(const char* key, int* value)
         {
@@ -59,6 +60,8 @@ namespace BTW::Online::Core
     void initialize(const std::filesystem::path& directory)
     {
         detach();
+        const auto ini = std::filesystem::absolute(directory / "BTWCore.ini");
+        smoothRemoteMovement = GetPrivateProfileIntW(L"Modules", L"NetSync", 1, ini.c_str()) != 0;
         if (!module)
         {
             const auto path = std::filesystem::absolute(directory / "BTWCore.dll");
@@ -149,6 +152,8 @@ namespace BTW::Online::Core
             oblivion.tick();
     }
 
+    bool remoteMovementEnabled() { return smoothRemoteMovement; }
+
     bool skillsAvailable() { return skills.snapshot && skills.request; }
 
     bool skillSnapshot(Btw142State& snapshot)
@@ -172,6 +177,7 @@ namespace BTW::Online::Core
     void detach() {}
     NameCheck checkName(std::string&) { return NameCheck::Unavailable; }
     void frame() {}
+    bool remoteMovementEnabled() { return true; }
     bool skillsAvailable() { return false; }
     bool skillSnapshot(Btw142State&) { return false; }
     bool skillNode(int, int, Btw142Node&) { return false; }

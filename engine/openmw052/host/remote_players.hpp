@@ -1,11 +1,17 @@
 #pragma once
 
 #include "legacy_session.hpp"
+#include "remote_motion.hpp"
 
 #include <components/esm/refid.hpp>
 #include <components/esm3/refnum.hpp>
 
 #include <map>
+
+namespace SceneUtil
+{
+    class PositionAttitudeTransform;
+}
 
 namespace BTW::Online
 {
@@ -14,6 +20,7 @@ namespace BTW::Online
     public:
         void receive(const RemotePlayer& event);
         void frame();
+        void present(float frameTime);
         void clear();
 
     private:
@@ -27,6 +34,9 @@ namespace BTW::Online
             std::optional<PlayerAnimation> animation;
             ESM::RefId record;
             std::optional<ESM::RefNum> reference;
+            std::optional<NetSync::Snapshot> renderPose;
+            NetSync::Motion motion;
+            const SceneUtil::PositionAttitudeTransform* renderNode = nullptr;
             bool profileChanged = true;
             bool statsChanged = true;
             bool equipmentChanged = true;

@@ -29,6 +29,7 @@ namespace BTW::Online
         void detach();
     NameCheck checkName(std::string& name);
         void frame();
+    bool remoteMovementEnabled();
         bool skillsAvailable();
     bool skillSnapshot(Btw142State& snapshot);
     bool skillNode(int classId, int nodeId, Btw142Node& node);

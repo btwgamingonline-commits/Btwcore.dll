@@ -56,6 +56,10 @@ target_link_libraries(btw052_combat_wire PUBLIC btw052_legacy_packets)
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(btw052_remote_motion_probe tests/remote_motion_probe.cpp)
+    target_compile_features(btw052_remote_motion_probe PRIVATE cxx_std_20)
+    add_test(NAME btw052_remote_motion_probe COMMAND btw052_remote_motion_probe)
+
     add_executable(btw052_session_probe
         tests/session_probe.cpp
         "${legacy_packets}/Player/PacketPlayerInventory.cpp"
