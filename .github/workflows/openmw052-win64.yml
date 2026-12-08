@@ -111,7 +111,7 @@ jobs:
             "-DBTW052_ONLINE_ROOT=$env:GITHUB_WORKSPACE/engine/openmw052" "-DBTW_CRABNET_ROOT=$env:BTW_RAK_SDK" `
             "-DLuaJit_INCLUDE_DIR=$deps/include/luajit" "-DLuaJit_LIBRARY=$deps/lib/lua51.lib" `
             -DBUILD_LAUNCHER=OFF -DBUILD_OPENCS=OFF -DBUILD_WIZARD=OFF -DBUILD_MWINIIMPORTER=OFF -DBUILD_ESSIMPORTER=OFF `
-            -DBUILD_BSATOOL=OFF -DBUILD_ESMTOOL=OFF -DBUILD_NIFTEST=OFF -DBUILD_NAVMESHTOOL=OFF -DBUILD_BULLETOBJECTTOOL=OFF `
+            -DBUILD_DM_IMPORT=OFF -DBUILD_BSATOOL=OFF -DBUILD_ESMTOOL=OFF -DBUILD_NIFTEST=OFF -DBUILD_NAVMESHTOOL=OFF -DBUILD_BULLETOBJECTTOOL=OFF `
             -DOPENMW_USE_SYSTEM_BULLET=OFF -DOPENMW_USE_SYSTEM_SQLITE3=OFF -DOPENMW_USE_SYSTEM_YAML_CPP=OFF `
             -DPRECOMPILE_HEADERS_WITH_MSVC=OFF -DOPENMW_LTO_BUILD=OFF -DBUILD_TESTING=ON
       - name: Verify the Win64 network protocol
@@ -129,8 +129,10 @@ jobs:
           if ($targets.Count -lt 5) { throw 'OpenMW did not generate the BTW host object targets' }
           ninja -C $build -j4 @targets
       - name: Build the new Win64 executable
+        id: link_win64
         run: cmake --build "$env:RUNNER_TEMP/btw052-build" --target openmw --parallel 4
       - name: Stage and verify the Windows update
+        id: stage_win64
         run: |
           ./engine/openmw052/stage_win64.ps1 `
             -Build "$env:RUNNER_TEMP/btw052-build" `
@@ -142,4 +144,12 @@ jobs:
         with:
           name: BTW_OpenMW052_Win64_Update
           path: ${{ runner.temp }}/btw052-distribution
+          if-no-files-found: error
+      - name: Retain the linked EXE if staging fails
+        if: ${{ failure() && steps.link_win64.outcome == 'success' && steps.stage_win64.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: BTW_OpenMW052_Linked_EXE_Diagnostics
+          path: ${{ runner.temp }}/btw052-build/BTWmp-ClassicGrid.exe
+          retention-days: 1
           if-no-files-found: error
