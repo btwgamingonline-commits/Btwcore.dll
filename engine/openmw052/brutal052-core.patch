@@ -438,11 +438,12 @@
  #include <components/files/conversion.hpp>
  #include <components/misc/osgpluginchecker.hpp>
  #include <components/misc/darkmessiahdata.hpp>
-@@ -13,6 +16,11 @@
+@@ -13,6 +16,12 @@
  
  #include "engine.hpp"
  #include "options.hpp"
 +#ifdef BTW052_ONLINE
++#include <dark_messiah_import.hpp>
 +#include <game.hpp>
 +#include <morrowind_data.hpp>
 +#include <portable_config.hpp>
@@ -450,7 +451,7 @@
  
  #include <boost/program_options/variables_map.hpp>
  
-@@ -22,6 +30,9 @@
+@@ -22,6 +31,9 @@
  #include <cstdlib>
  
  extern "C" __declspec(dllexport) DWORD AmdPowerXpressRequestHighPerformance = 0x00000001;
@@ -460,7 +461,7 @@
  #endif
  
  #include <filesystem>
-@@ -31,6 +42,18 @@
+@@ -31,6 +43,18 @@
  #include <unistd.h>
  #endif
  
@@ -479,7 +480,7 @@
  /**
   * \brief Parses application command line and calls \ref Cfg::ConfigurationManager
   * to parse configuration files.
-@@ -64,11 +87,20 @@
+@@ -64,11 +88,20 @@
          return false;
      }
  
@@ -501,7 +502,43 @@
      Log(Debug::Info) << Version::getOpenmwVersionDescription();
      Log(Debug::Info) << "Executable dir: " << cfgMgr.getLocalPath();
  
-@@ -107,12 +139,43 @@
+@@ -84,35 +117,74 @@
+     engine.setEncoding(ToUTF8::calculateEncoding(encoding));
+ 
+     Files::PathContainer dataDirs(asPathContainer(variables["data"].as<Files::MaybeQuotedPathContainer>()));
++    Files::PathContainer::value_type local(variables["data-local"]
++                                               .as<Files::MaybeQuotedPathContainer::value_type>()
++                                               .u8string()); // Required to build with MSVC 14.26.
+ 
+     // Dark Messiah data from brutalmorrowind-import, above the configured data
+     // and below data-local. Without it the game keeps Morrowind's animations.
+     const std::filesystem::path& userData = cfgMgr.getUserDataPath();
+-    if (Misc::DarkMessiahData::isReady(userData))
++#ifdef BTW052_ONLINE
++    const auto imported = BTW::Online::darkMessiahData(
++        cfgMgr.getLocalPath(), cfgMgr.getUserConfigPath(), userData, dataDirs, local);
++#else
++    const auto imported = Misc::DarkMessiahData::isReady(userData) ? Misc::DarkMessiahData::root(userData)
++                                                                : std::filesystem::path{};
++#endif
++    if (!imported.empty())
+     {
+-        const std::filesystem::path root = Misc::DarkMessiahData::root(userData);
+-        Log(Debug::Info) << "Using Dark Messiah data from " << root;
++        Log(Debug::Info) << "Using Dark Messiah data from " << imported;
+         for (std::string_view part : Misc::DarkMessiahData::sParts)
+-            dataDirs.push_back(root / part);
++            dataDirs.push_back(imported / part);
+     }
+     else
+         Log(Debug::Info) << "No Dark Messiah data for recipe " << Misc::DarkMessiahData::sRecipe << " in "
+                          << Misc::DarkMessiahData::root(userData) << "; playing with Morrowind animations";
+ 
+-    Files::PathContainer::value_type local(variables["data-local"]
+-                                               .as<Files::MaybeQuotedPathContainer::value_type>()
+-                                               .u8string()); // This call to u8string is redundant, but required to
+-                                                             // build on MSVC 14.26 due to implementation bugs.
+     if (!local.empty())
          dataDirs.push_back(std::move(local));
  
      cfgMgr.filterOutNonExistingPaths(dataDirs);
@@ -526,6 +563,9 @@
 +    // The u8string conversion is required by MSVC 14.26.
 +    const std::filesystem::path resources(variables["resources"].as<Files::MaybeQuotedPath>().u8string());
 +#ifdef BTW052_ONLINE
++    const auto btwResources = resources / "btw-assets";
++    if (std::filesystem::is_directory(btwResources / "mygui"))
++        dataDirs.push_back(btwResources);
 +    auto builtinScripts = BTW::Online::ensureMorrowindData(dataDirs, resources, content);
 +    if (!builtinScripts.empty())
 +    {
@@ -549,7 +589,7 @@
  
      // fallback archives
      StringsVector archives = variables["fallback-archive"].as<StringsVector>();
-@@ -121,7 +184,6 @@
+@@ -121,7 +193,6 @@
          engine.addArchive(*it);
      }
  
@@ -557,7 +597,7 @@
      if (content.empty())
      {
          Log(Debug::Error) << "No content file given (esm/esp, nor omwgame/omwaddon). Aborting...";
-@@ -236,7 +298,7 @@
+@@ -236,7 +307,7 @@
  #endif
  
      osg::setNotifyHandler(new OSGLogHandler());
@@ -566,7 +606,7 @@
      std::unique_ptr<OMW::Engine> engine = std::make_unique<OMW::Engine>(cfgMgr);
  
      engine->setRecastMaxLogLevel(Debug::getRecastMaxLogLevel());
-@@ -266,7 +328,7 @@
+@@ -266,7 +337,7 @@
  int main(int argc, char** argv)
  #endif
  {
@@ -1011,7 +1051,7 @@
  
  #include <cctype>
  
-@@ -31,6 +34,23 @@
+@@ -31,6 +34,25 @@
  
      void KeyboardManager::keyPressed(const SDL_KeyboardEvent& arg)
      {
@@ -1028,7 +1068,9 @@
 +                        && BTW::Online::Game::skillsPressed(key == SDL_SCANCODE_F)))
 +                    return;
 +            }
-+            else if (control && alt && key == SDL_SCANCODE_B && BTW::Online::Game::boostyPressed())
++            else if (control && alt
++                && ((key == SDL_SCANCODE_B && BTW::Online::Game::boostyPressed())
++                    || (key == SDL_SCANCODE_A && BTW::Online::Game::auctionPressed())))
 +                return;
 +        }
 +#endif
@@ -7763,3 +7805,25 @@ diff --git a/components/version/version.cpp.in b/components/version/version.cpp.
                          <UserString key="HStretch" value="true"/>
                          <UserString key="VStretch" value="true"/>
  
+--- a/components/misc/darkmessiahdata.hpp
++++ b/components/misc/darkmessiahdata.hpp
+@@ -66,9 +66,8 @@
+         return result;
+     }
+ 
+-    inline bool isReady(const std::filesystem::path& userData)
++    inline bool isReadyRoot(const std::filesystem::path& folder)
+     {
+-        const std::filesystem::path folder = root(userData);
+         if (markerRecipe(folder) != sRecipe)
+             return false;
+         std::error_code error;
+@@ -77,6 +76,8 @@
+                 return false;
+         return true;
+     }
++
++    inline bool isReady(const std::filesystem::path& userData) { return isReadyRoot(root(userData)); }
+ }
+ 
+ #endif

@@ -519,7 +519,7 @@ void BTWAuction_Tick(void) {
  }
  h.render(h.user,&f);
 }
-#if defined(_WIN32) && !defined(BTW_AUCTION_EMBEDDED80)
+#if defined(_WIN32) && !defined(BTW_AUCTION_EMBEDDED80) && !defined(BTW_AUCTION_STATIC)
 int __stdcall DllMain(void *module,unsigned reason,void *reserved) {
  (void)module; (void)reason; (void)reserved; return 1;
 }

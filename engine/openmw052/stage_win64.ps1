@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory)][string]$Source,
     [Parameter(Mandatory)][string]$Sdk,
     [Parameter(Mandatory)][string]$Core,
-    [Parameter(Mandatory)][string]$Output
+    [Parameter(Mandatory)][string]$Output,
+    [string]$GuiResources
 )
 
 $ErrorActionPreference = 'Stop'
@@ -47,6 +48,12 @@ Copy-Item -LiteralPath $core -Destination (Join-Path $update 'BTWCore.dll')
 # Installed BTW containers use resources/version as the legacy TES3MP profile.
 # OpenMW checks its own resource revision using the dedicated filename.
 Move-Item -LiteralPath (Join-Path $update 'resources/version') -Destination (Join-Path $update 'resources/openmw-version')
+
+if ($GuiResources) {
+    $archive = (Resolve-Path -LiteralPath $GuiResources).Path
+    python (Join-Path $PSScriptRoot 'tools/stage_btw_gui.py') $archive (Join-Path $update 'resources/btw-assets')
+    if ($LASTEXITCODE) { throw 'Could not stage the BTW GUI' }
+}
 
 $exe = Join-Path $update 'BTWmp-ClassicGrid.exe'
 foreach ($name in 'BTWmp-ClassicGrid.exe', 'BTWCore.dll', 'config/defaults.bin', 'config/openmw-default.cfg', 'resources/openmw-version',

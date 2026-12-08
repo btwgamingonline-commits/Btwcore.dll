@@ -1,4 +1,5 @@
 #include "game.hpp"
+#include "auction_menu.hpp"
 #include "core_module.hpp"
 #include "inventory_sync.hpp"
 #include "legacy_session.hpp"
@@ -208,6 +209,7 @@ namespace BTW::Online::Game
             playerSync = std::make_unique<PlayerSync>(*session);
             Core::connect(*session);
             SkillMenu::initialize(*session, config->configDirectory);
+            AuctionMenu::initialize(*session);
             session->worldLoaded(std::move(character));
         }
 
@@ -438,7 +440,7 @@ namespace BTW::Online::Game
 
         void showDialog()
         {
-            if (currentDialog || textDialog || listDialog || dialogs.empty())
+            if (currentDialog || textDialog || listDialog || dialogs.empty() || AuctionMenu::visible())
                 return;
             Dialog dialog = std::move(dialogs.front());
             dialogs.pop_front();
@@ -585,9 +587,10 @@ namespace BTW::Online::Game
         {
             if (const auto* chat = std::get_if<ChatMessage>(&event))
             {
-                if (chat->text == "@BA2|0|0|V|2\n" || chat->text == "@BA2|0|0|V|2")
+                const bool ready = chat->text == "@BA2|0|0|V|2\n" || chat->text == "@BA2|0|0|V|2";
+                if (ready)
                     auctionReady = true;
-                else
+                if (!AuctionMenu::receive(chat->text) && !ready)
                     windowManager().messageBox(chat->text);
             }
             else if (auto* dialog = std::get_if<Dialog>(&event))
@@ -640,6 +643,7 @@ namespace BTW::Online::Game
         playerSync->frame();
         drawClock();
         submit();
+        AuctionMenu::update();
         showDialog();
     }
 
@@ -729,6 +733,12 @@ namespace BTW::Online::Game
         return session->sendChat("/btwboosty");
     }
 
+    bool auctionPressed()
+    {
+        return session && session->state() == Session::State::Connected && !currentDialog && !textDialog
+            && AuctionMenu::toggle();
+    }
+
     void shutdown()
     {
         if (textDialog)
@@ -741,6 +751,7 @@ namespace BTW::Online::Game
         dialogs.clear();
         if (clockWidget)
             MyGUI::Gui::getInstance().destroyWidget(std::exchange(clockWidget, nullptr));
+        AuctionMenu::shutdown();
         SkillMenu::shutdown();
         Core::detach();
         resetAuctionInventory();

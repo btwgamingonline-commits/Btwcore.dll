@@ -1,5 +1,5 @@
 {
-  "patchSha256": "221ca463f47dcc07bac7a7914be607077da48b94907f05dc2d781e68b5e9659f",
+  "patchSha256": "a6fdfbb96118a1447a48bebfdb1898d77bee72f8ed7126ed87ae419b3f3f8b98",
   "files": {
     "CMakeLists.txt": {
       "before": "90e1a8673a10da8f1ed5cd3d40b00a9f2d5e2372dc07ef956ea6f673fa8a23cc",
@@ -19,7 +19,7 @@
     },
     "apps/openmw/main.cpp": {
       "before": "e6cd75c69e9b4743de232d3b38d65ed4721e10339b40c4695ebc1cb0267a91b5",
-      "after": "ccf96932f3048696ed772f42cf9aff2fa03c7c77ba0b6c7a178d691d623dab3b"
+      "after": "a5eb9c43e669eac6cb4f1b7ee80c5e95cc1e49d181d5d1b2986e7eed9dde7559"
     },
     "apps/openmw/mwbase/luamanager.hpp": {
       "before": "a4766bee62c309bc7a2779759dc5c367ee2fccc762f7e24496be87603aeeeba3",
@@ -83,7 +83,7 @@
     },
     "apps/openmw/mwinput/keyboardmanager.cpp": {
       "before": "dab853e3ff3e54b617f9ae3063a658ae230e7d0055ae1a3e5a0d688c3f046e24",
-      "after": "b07a46921bb45e2b13957b0b9f5304cfa0e4816bbd67923373c9255f33388990"
+      "after": "95d7ab9f7a3c1392d73c5d172e3daf97414d1189339fed64f88356d96fd05cae"
     },
     "apps/openmw/mwlua/luamanagerimp.cpp": {
       "before": "ae5f20025ea102aa434bf7dae65c7dd16737614808244ce9136b42e0246b3fc8",
@@ -356,6 +356,10 @@
     "components/lua_ui/flex.cpp": {
       "before": "9cb6e083d11de6e710364e4e6084b2c77a3f0d95508f9c712ed1ad749e6611f5",
       "after": "ba0081caac68a274f496b6f30e6d34807a41c2af1c8520a73d865d60191d12a4"
+    },
+    "components/misc/darkmessiahdata.hpp": {
+      "before": "b8fd2fc51461fca6c53eb4844cfabada9e10064f144f92607ad62b0ef81c85ef",
+      "after": "ff501762bd7bb2408ed259fcd19f3dfa6fef662c28ba33717f72c2b271f6b301"
     },
     "components/sceneutil/riggeometry.cpp": {
       "before": "23054ac0bbe841aa2b07fea167f40e7e28adfffcfe0166e106116a22b78c2da2",
