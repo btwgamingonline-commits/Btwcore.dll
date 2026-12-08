@@ -46,10 +46,15 @@ Copy-Item -LiteralPath $core -Destination (Join-Path $update 'BTWCore.dll')
 Move-Item -LiteralPath (Join-Path $update 'resources/version') -Destination (Join-Path $update 'resources/openmw-version')
 
 $exe = Join-Path $update 'BTWmp-ClassicGrid.exe'
-foreach ($name in 'BTWmp-ClassicGrid.exe', 'BTWCore.dll', 'defaults.bin', 'resources/openmw-version') {
+foreach ($name in 'BTWmp-ClassicGrid.exe', 'BTWCore.dll', 'defaults.bin', 'resources/openmw-version',
+    'resources/vfs-mw/builtin.omwscripts', 'resources/vfs-mw/scripts/omw/esmfallbacks.lua') {
     if (!(Test-Path -LiteralPath (Join-Path $update $name) -PathType Leaf)) {
         throw "Missing required Windows update file: $name"
     }
+}
+$morrowindScripts = Join-Path $update 'resources/vfs-mw/builtin.omwscripts'
+if (!(Select-String -LiteralPath $morrowindScripts -Quiet -SimpleMatch 'LOAD: scripts/omw/esmfallbacks.lua')) {
+    throw 'The packaged Morrowind script list is missing the attribute loader'
 }
 
 $stdout = Join-Path $output 'engine-version.txt'

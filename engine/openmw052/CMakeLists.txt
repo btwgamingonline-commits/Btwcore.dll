@@ -57,6 +57,12 @@ target_link_libraries(btw052_combat_wire PUBLIC btw052_legacy_packets)
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(btw052_morrowind_data_probe tests/morrowind_data_probe.cpp)
+    target_compile_features(btw052_morrowind_data_probe PRIVATE cxx_std_20)
+    target_include_directories(btw052_morrowind_data_probe PRIVATE "${BTW_OPENMW_SOURCE}")
+    add_test(NAME btw052_morrowind_data_probe
+        COMMAND btw052_morrowind_data_probe "${CMAKE_CURRENT_BINARY_DIR}/morrowind-resource-fixture")
+
     add_executable(btw052_remote_motion_probe tests/remote_motion_probe.cpp)
     target_compile_features(btw052_remote_motion_probe PRIVATE cxx_std_20)
     add_test(NAME btw052_remote_motion_probe COMMAND btw052_remote_motion_probe)

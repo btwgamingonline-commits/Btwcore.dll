@@ -379,17 +379,18 @@
  #include <components/files/conversion.hpp>
  #include <components/misc/osgpluginchecker.hpp>
  #include <components/misc/darkmessiahdata.hpp>
-@@ -13,6 +16,9 @@
+@@ -13,6 +16,10 @@
  
  #include "engine.hpp"
  #include "options.hpp"
 +#ifdef BTW052_ONLINE
 +#include <game.hpp>
++#include <morrowind_data.hpp>
 +#endif
  
  #include <boost/program_options/variables_map.hpp>
  
-@@ -107,12 +113,29 @@
+@@ -107,12 +114,32 @@
          dataDirs.push_back(std::move(local));
  
      cfgMgr.filterOutNonExistingPaths(dataDirs);
@@ -406,10 +407,17 @@
 +    }
 +#endif
  
-     engine.setResourceDir(variables["resources"]
-                               .as<Files::MaybeQuotedPath>()
-                               .u8string()); // This call to u8string is redundant, but required to build on MSVC 14.26
-                                             // due to implementation bugs.
+-    engine.setResourceDir(variables["resources"]
+-                              .as<Files::MaybeQuotedPath>()
+-                              .u8string()); // This call to u8string is redundant, but required to build on MSVC 14.26
+-                                            // due to implementation bugs.
++    StringsVector content = variables["content"].as<StringsVector>();
++    // The u8string conversion is required by MSVC 14.26.
++    const std::filesystem::path resources(variables["resources"].as<Files::MaybeQuotedPath>().u8string());
++#ifdef BTW052_ONLINE
++    BTW::Online::ensureMorrowindData(dataDirs, resources, content);
++#endif
++    engine.setResourceDir(resources);
      engine.setDataDirs(dataDirs);
 +#ifdef BTW052_ONLINE
 +    BTW::Online::Game::configure(variables["connect"].as<std::string>(), variables["password"].as<std::string>(),
@@ -419,6 +427,14 @@
  
      // fallback archives
      StringsVector archives = variables["fallback-archive"].as<StringsVector>();
+@@ -121,7 +148,6 @@
+         engine.addArchive(*it);
+     }
+ 
+-    StringsVector content = variables["content"].as<StringsVector>();
+     if (content.empty())
+     {
+         Log(Debug::Error) << "No content file given (esm/esp, nor omwgame/omwaddon). Aborting...";
 --- a/apps/openmw/mwbase/luamanager.hpp
 +++ b/apps/openmw/mwbase/luamanager.hpp
 @@ -52,6 +52,11 @@

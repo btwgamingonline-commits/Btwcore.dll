@@ -1,5 +1,5 @@
 {
-  "patchSha256": "2dd5d4b47b49a4dcd741c18129cd80fdb0536e52bade796e2fe206f0661e38cb",
+  "patchSha256": "c99f05c72b2d55588e098115704b0e9a4ac92e0b3b5a0faa442aa37a3b01b478",
   "files": {
     "CMakeLists.txt": {
       "before": "90e1a8673a10da8f1ed5cd3d40b00a9f2d5e2372dc07ef956ea6f673fa8a23cc",
@@ -19,7 +19,7 @@
     },
     "apps/openmw/main.cpp": {
       "before": "e6cd75c69e9b4743de232d3b38d65ed4721e10339b40c4695ebc1cb0267a91b5",
-      "after": "35e2c6a56b0b0f8e7f7be19c72a2ad54519ed59a95e3a1d81df2fda7bebcc58f"
+      "after": "c020fc5e818b3150172c00dc6f87df1e2dfd4361ee827964f73865ea6a889ace"
     },
     "apps/openmw/mwbase/luamanager.hpp": {
       "before": "a4766bee62c309bc7a2779759dc5c367ee2fccc762f7e24496be87603aeeeba3",
