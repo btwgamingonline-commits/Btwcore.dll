@@ -13,6 +13,10 @@ OPTIONAL_LAYOUTS = (
     'btw_spellforge_native.layout',
     'btw_spellforge_window141_native.layout',
 )
+PROFILE_FILES = {
+    'resources/version': 'tes3mp-protocol-default.version',
+    'resources/mygui/tes3mp-client-default.cfg': 'tes3mp-client-default.cfg',
+}
 
 
 def read_member(archive, name):
@@ -29,7 +33,7 @@ def read_layout(archive, name):
     return layout
 
 
-def stage(archive_path, destination):
+def stage(archive_path, destination, profile_dir=None):
     with ZipFile(archive_path) as archive:
         members = archive.namelist()
         if len(set(map(str.casefold, members))) != len(members):
@@ -61,6 +65,11 @@ def stage(archive_path, destination):
         for name in OPTIONAL_LAYOUTS:
             if 'resources/mygui/' + name in members:
                 layouts[name] = read_layout(archive, name)
+        profiles = {}
+        if profile_dir is not None:
+            for name, target in PROFILE_FILES.items():
+                if name in members:
+                    profiles[target] = read_member(archive, name)
 
     gui = destination / 'mygui'
     gui.mkdir(parents=True, exist_ok=True)
@@ -72,6 +81,11 @@ def stage(archive_path, destination):
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('xb') as output:
             output.write(data)
+    if profiles:
+        profile_dir.mkdir(parents=True, exist_ok=True)
+        for name, data in profiles.items():
+            with (profile_dir / name).open('xb') as output:
+                output.write(data)
     return len(layouts), len(textures)
 
 
@@ -79,9 +93,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('destination', type=Path)
+    parser.add_argument('--profile-dir', type=Path, help='stage the archive’s default TES3MP profile here')
     args = parser.parse_args()
     try:
-        layouts, textures = stage(args.archive, args.destination)
+        layouts, textures = stage(args.archive, args.destination, args.profile_dir)
     except (OSError, KeyError, ValueError, ET.ParseError) as error:
         parser.exit(1, f'{error}\n')
     print(f'Staged {layouts} BTW layouts and {textures} auction textures')

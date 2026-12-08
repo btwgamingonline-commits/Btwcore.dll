@@ -549,7 +549,11 @@ namespace BTW::Online::Game
         {
             version = config->configDirectory / "tes3mp-protocol.version";
             if (!std::filesystem::is_regular_file(version))
+            {
                 version = resources / "version";
+                if (!std::filesystem::is_regular_file(version))
+                    version = config->configDirectory / "tes3mp-protocol-default.version";
+            }
         }
         settings.serverRevision = revision(version);
         for (const auto& name : content)

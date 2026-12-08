@@ -51,8 +51,9 @@ Move-Item -LiteralPath (Join-Path $update 'resources/version') -Destination (Joi
 
 if ($GuiResources) {
     $archive = (Resolve-Path -LiteralPath $GuiResources).Path
-    python (Join-Path $PSScriptRoot 'tools/stage_btw_gui.py') $archive (Join-Path $update 'resources/btw-assets')
-    if ($LASTEXITCODE) { throw 'Could not stage the BTW GUI' }
+    python (Join-Path $PSScriptRoot 'tools/stage_btw_gui.py') $archive `
+        (Join-Path $update 'resources/btw-assets') --profile-dir $config
+    if ($LASTEXITCODE) { throw 'Could not stage the BTW GUI and server defaults' }
 }
 
 $exe = Join-Path $update 'BTWmp-ClassicGrid.exe'

@@ -26,6 +26,15 @@ $workspace = (New-Item -ItemType Directory -Path $Work).FullName
 $source = Join-Path $workspace 'brutal052'
 $build = Join-Path $workspace 'build'
 $distribution = Join-Path $workspace 'distribution'
+$coreSource = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../source')).Path
+$probe = Join-Path $workspace 'core_abi_win64.exe'
+$probeObject = Join-Path $workspace 'core_abi_win64.obj'
+cl.exe /nologo /std:c11 /utf-8 "/I$coreSource" "/Fo:$probeObject" "/Fe:$probe" `
+    (Join-Path $PSScriptRoot 'tests/core_abi_win64.c')
+if ($LASTEXITCODE) { throw 'Could not compile the BTWCore ABI check' }
+& $probe $coreDll
+if ($LASTEXITCODE) { throw 'BTWCore.dll is incompatible with the OpenMW 0.52 host' }
+
 python (Join-Path $PSScriptRoot 'prepare_brutal052.py') $source
 if ($LASTEXITCODE) { throw 'Could not prepare the pinned OpenMW and Brutal sources' }
 
