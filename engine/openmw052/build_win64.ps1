@@ -48,6 +48,14 @@ if (!(Test-Path -LiteralPath (Join-Path $PythonRuntime 'python.exe') -PathType L
     throw 'The Dark Messiah importer needs a Windows Python runtime'
 }
 
+$containerSdk = Join-Path $PSScriptRoot 'container-sdk'
+$containerOptions = @()
+$containerTests = @()
+if (Test-Path -LiteralPath (Join-Path $containerSdk 'include/btw_container.h') -PathType Leaf) {
+    $containerOptions = @("-DBTW_CONTAINER_SDK_DIR=$containerSdk")
+    $containerTests = @('btw052_container_probe')
+}
+
 cmake -S $source -B $build -G Ninja `
     "-DCMAKE_TOOLCHAIN_FILE=$toolchain" -DVCPKG_TARGET_TRIPLET=x64-windows `
     -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /Ob1 /DNDEBUG' `
@@ -57,14 +65,18 @@ cmake -S $source -B $build -G Ninja `
     -DBUILD_LAUNCHER=OFF -DBUILD_OPENCS=OFF -DBUILD_WIZARD=OFF -DBUILD_MWINIIMPORTER=OFF -DBUILD_ESSIMPORTER=OFF `
     -DBUILD_BSATOOL=OFF -DBUILD_ESMTOOL=OFF -DBUILD_NIFTEST=OFF -DBUILD_NAVMESHTOOL=OFF -DBUILD_BULLETOBJECTTOOL=OFF `
     -DOPENMW_USE_SYSTEM_BULLET=OFF -DOPENMW_USE_SYSTEM_SQLITE3=OFF -DOPENMW_USE_SYSTEM_YAML_CPP=OFF `
-    -DPRECOMPILE_HEADERS_WITH_MSVC=OFF -DOPENMW_LTO_BUILD=OFF -DBUILD_TESTING=ON
+    -DPRECOMPILE_HEADERS_WITH_MSVC=OFF -DOPENMW_LTO_BUILD=OFF -DBUILD_TESTING=ON @containerOptions
 if ($LASTEXITCODE) { throw 'Could not configure the Windows client' }
 
 cmake --build $build --parallel 4 --target openmw brutalmorrowind-import btw052_session_probe btw052_wire_probe `
-    btw052_native_pairs231 btw052_remote_motion_probe btw052_portable_config_probe btw052_morrowind_data_probe
+    btw052_native_pairs231 btw052_remote_motion_probe btw052_portable_config_probe btw052_morrowind_data_probe @containerTests
 if ($LASTEXITCODE) { throw 'Could not build the Windows client' }
 ctest --test-dir (Join-Path $build 'btw052-online') --output-on-failure
 if ($LASTEXITCODE) { throw 'The Windows client failed a protocol or startup test' }
+if ($containerTests) {
+    ctest --test-dir $build --output-on-failure -R '^btw052_container_probe$'
+    if ($LASTEXITCODE) { throw 'The Windows BTW container failed its authentication test' }
+}
 
 & (Join-Path $PSScriptRoot 'stage_win64.ps1') -Build $build -Source $source -Sdk $dependencies -Core $coreDll `
     -Output $distribution -GuiResources $guiZip

@@ -42,7 +42,7 @@ build/brutal052-build/brutalmorrowind --version
 
 ## Чтение BTW.btw
 
-POSIX-ридер BTW подключается при сборке с `-DBTW_CONTAINER_SDK_DIR=/path/to/work/container-sdk`. Используйте SDK проекта с заголовком `include/btw_container.h` и парные файлы контейнера и лаунчера.
+Ридер BTW подключается при сборке с `-DBTW_CONTAINER_SDK_DIR=/path/to/work/container-sdk`. Используйте SDK проекта с заголовком `include/btw_container.h`. На Windows положите оригинальные парные файлы `BTW.exe` и `BTW.btw` рядом с `BTWmp-ClassicGrid.exe`. Клиент проверяет подпись и открывает игровые данные только для чтения. Параметры `--btw-content-container` и `--btw-content-launcher` позволяют указать другое расположение пары.
 
 ```bash
 build/brutal052-build/brutalmorrowind \
@@ -76,7 +76,7 @@ build/brutal052-build/brutalmorrowind \
 
 Для добавления полного комплекта импортированных анимаций Dark Messiah в контейнер используйте сценарий `stage_brutal_assets.py`. [Карта ресурсов Brutal 0.4.4](BRUTAL_ASSETS_RU.md)
 
-В Windows клиент ищет исходные модели Dark Messiah в `mm/models` рядом с `BTWmp-ClassicGrid.exe`. Штатный конвертер Brutal использует эту папку и `Morrowind.bsa` из настроенных игровых данных. Он сохраняет готовые анимации и ресурсы в `config/dm-assets/45` и использует завершённый импорт при следующих запусках.
+В Windows клиент ищет исходные модели Dark Messiah в `mm/models` рядом с `BTWmp-ClassicGrid.exe`. Штатный конвертер Brutal использует эту папку и `Morrowind.bsa` из настроенных игровых данных или из смонтированного контейнера BTW. Клиент удаляет временную копию BSA после работы конвертера. Готовые анимации и ресурсы сохраняются в `config/dm-assets/45` для следующих запусков.
 
 `build_win64.ps1` собирает локальный архив Win64 с импортёром и раскладками BTW. Сценарий принимает распакованный SDK OpenMW, собранный CrabNet для Win64, `BTWCore.dll` и `resources.zip`. В онлайн-клиенте `Ctrl+Alt+A` открывает аукцион. Покупки, ставки и выставление лотов обрабатывает протокол BTW, а клиент отправляет подтверждение после сверки инвентаря.
 

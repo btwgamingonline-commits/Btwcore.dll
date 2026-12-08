@@ -1,10 +1,13 @@
 #include "dark_messiah_import.hpp"
 
 #include <components/debug/debuglog.hpp>
+#include <components/files/openfile.hpp>
 #include <components/misc/darkmessiahdata.hpp>
 
 #ifdef _WIN32
 #include <components/misc/windows.hpp>
+#include <fstream>
+#include <memory>
 #endif
 
 namespace BTW::Online
@@ -15,6 +18,20 @@ namespace BTW::Online
 #ifdef _WIN32
     namespace
     {
+        struct TemporaryInput
+        {
+            fs::path directory;
+
+            ~TemporaryInput()
+            {
+                if (!directory.empty())
+                {
+                    std::error_code error;
+                    fs::remove_all(directory, error);
+                }
+            }
+        };
+
         fs::path morrowindData(std::span<const fs::path> dataDirs, const fs::path& localData)
         {
             if (!localData.empty() && fs::is_regular_file(localData / "Morrowind.bsa"))
@@ -60,7 +77,7 @@ namespace BTW::Online
 #endif
 
     fs::path darkMessiahData(const fs::path& executableDir, const fs::path& profileDir, const fs::path& userData,
-        std::span<const fs::path> dataDirs, const fs::path& localData)
+        std::span<const fs::path> dataDirs, const fs::path& localData, const fs::path& packedMorrowind)
     {
         const auto adjacent = executableDir / "mm";
         const auto cached = DM::root(profileDir);
@@ -78,10 +95,10 @@ namespace BTW::Online
                                 << ". The Brutal importer is missing from the installation.";
             return {};
         }
-        const auto data = morrowindData(dataDirs, localData);
-        if (data.empty())
+        auto data = morrowindData(dataDirs, localData);
+        if (data.empty() && packedMorrowind.empty())
         {
-            Log(Debug::Warning) << "Dark Messiah import requires a local Morrowind.bsa in the configured data dirs";
+            Log(Debug::Warning) << "Dark Messiah import requires Morrowind.bsa in the installed game data";
             return {};
         }
 
@@ -95,14 +112,41 @@ namespace BTW::Online
             Log(Debug::Warning) << "Could not lock the Dark Messiah import at " << lockPath;
             return {};
         }
+        const std::unique_ptr<void, decltype(&CloseHandle)> guard(lock, CloseHandle);
+        TemporaryInput input;
+        if (data.empty())
+        {
+            const auto directory = cached.parent_path() / ("import-input-" + std::to_string(GetCurrentProcessId()));
+            std::error_code error;
+            if (!fs::create_directory(directory, error))
+            {
+                Log(Debug::Warning) << "Could not open a temporary directory for the Dark Messiah import";
+                return {};
+            }
+            input.directory = directory;
+            try
+            {
+                auto archive = Files::openContentFileStream(packedMorrowind);
+                std::ofstream output(directory / "Morrowind.bsa", std::ios::binary);
+                output.exceptions(std::ios::badbit | std::ios::failbit);
+                output << archive->rdbuf();
+                output.close();
+            }
+            catch (const std::exception& failure)
+            {
+                Log(Debug::Warning) << "Could not read the packed Morrowind.bsa for the importer: " << failure.what();
+                return {};
+            }
+            data = directory;
+        }
         Log(Debug::Info) << "Importing Dark Messiah assets from " << adjacent;
         const bool imported = DM::isReadyRoot(cached) || runImport(importer, adjacent, data, cached);
-        CloseHandle(lock);
         if (imported && DM::isReadyRoot(cached))
             return cached;
 #else
         (void)dataDirs;
         (void)localData;
+        (void)packedMorrowind;
 #endif
         return {};
     }

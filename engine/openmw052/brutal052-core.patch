@@ -258,7 +258,7 @@
      install(TARGETS openmw ${runtime_dependency_arguments})
  endif()
  
-+if(BTW_CONTAINER_SDK_DIR AND UNIX AND NOT ANDROID)
++if(BTW_CONTAINER_SDK_DIR AND (WIN32 OR UNIX) AND NOT ANDROID)
 +    set_property(SOURCE main.cpp options.cpp APPEND PROPERTY COMPILE_DEFINITIONS OPENMW_BTW_CONTAINER)
 +endif()
 +
@@ -461,10 +461,11 @@
  #endif
  
  #include <filesystem>
-@@ -31,6 +43,18 @@
+@@ -30,6 +42,18 @@
+ #if (defined(__APPLE__) || defined(__linux) || defined(__unix) || defined(__posix))
  #include <unistd.h>
  #endif
- 
++
 +namespace
 +{
 +    std::filesystem::path portableConfigPath()
@@ -476,10 +477,9 @@
 +#endif
 +    }
 +}
-+
+ 
  /**
   * \brief Parses application command line and calls \ref Cfg::ConfigurationManager
-  * to parse configuration files.
 @@ -64,11 +88,20 @@
          return false;
      }
@@ -502,29 +502,56 @@
      Log(Debug::Info) << Version::getOpenmwVersionDescription();
      Log(Debug::Info) << "Executable dir: " << cfgMgr.getLocalPath();
  
-@@ -84,35 +117,74 @@
+@@ -84,44 +117,106 @@
      engine.setEncoding(ToUTF8::calculateEncoding(encoding));
  
      Files::PathContainer dataDirs(asPathContainer(variables["data"].as<Files::MaybeQuotedPathContainer>()));
 +    Files::PathContainer::value_type local(variables["data-local"]
 +                                               .as<Files::MaybeQuotedPathContainer::value_type>()
 +                                               .u8string()); // Required to build with MSVC 14.26.
++
++    std::filesystem::path packedMorrowind;
++#ifdef OPENMW_BTW_CONTAINER
++    const bool container = variables.count("btw-content-container") != 0;
++    const bool launcher = variables.count("btw-content-launcher") != 0;
++    if (container != launcher)
++        throw std::runtime_error("Use --btw-content-container and --btw-content-launcher together");
++    bool mounted = container;
++    if (container)
++    {
++        Files::mountBtwContent(variables["btw-content-container"].as<std::string>(),
++            variables["btw-content-launcher"].as<std::string>());
++    }
++#ifdef _WIN32
++    else if (const auto archive = cfgMgr.getLocalPath() / "BTW.btw"; std::filesystem::is_regular_file(archive))
++    {
++        const auto binding = cfgMgr.getLocalPath() / "BTW.exe";
++        if (!std::filesystem::is_regular_file(binding))
++            throw std::runtime_error("Place the original paired BTW.exe beside BTW.btw");
++        Files::mountBtwContent(Files::pathToUnicodeString(archive), Files::pathToUnicodeString(binding));
++        mounted = true;
++    }
++#endif
++    if (mounted)
++        packedMorrowind = Files::pathFromUnicodeString(Files::findBtwTopLevelFile("Morrowind.bsa"));
++#endif
  
      // Dark Messiah data from brutalmorrowind-import, above the configured data
      // and below data-local. Without it the game keeps Morrowind's animations.
      const std::filesystem::path& userData = cfgMgr.getUserDataPath();
 -    if (Misc::DarkMessiahData::isReady(userData))
+-    {
+-        const std::filesystem::path root = Misc::DarkMessiahData::root(userData);
+-        Log(Debug::Info) << "Using Dark Messiah data from " << root;
 +#ifdef BTW052_ONLINE
 +    const auto imported = BTW::Online::darkMessiahData(
-+        cfgMgr.getLocalPath(), cfgMgr.getUserConfigPath(), userData, dataDirs, local);
++        cfgMgr.getLocalPath(), cfgMgr.getUserConfigPath(), userData, dataDirs, local, packedMorrowind);
 +#else
 +    const auto imported = Misc::DarkMessiahData::isReady(userData) ? Misc::DarkMessiahData::root(userData)
 +                                                                : std::filesystem::path{};
 +#endif
 +    if (!imported.empty())
-     {
--        const std::filesystem::path root = Misc::DarkMessiahData::root(userData);
--        Log(Debug::Info) << "Using Dark Messiah data from " << root;
++    {
 +        Log(Debug::Info) << "Using Dark Messiah data from " << imported;
          for (std::string_view part : Misc::DarkMessiahData::sParts)
 -            dataDirs.push_back(root / part);
@@ -542,24 +569,21 @@
          dataDirs.push_back(std::move(local));
  
      cfgMgr.filterOutNonExistingPaths(dataDirs);
-+#ifdef OPENMW_BTW_CONTAINER
-+    const bool container = variables.count("btw-content-container") != 0;
-+    const bool launcher = variables.count("btw-content-launcher") != 0;
-+    if (container != launcher)
-+        throw std::runtime_error("Use --btw-content-container and --btw-content-launcher together");
-+    if (container)
-+    {
-+        Files::mountBtwContent(variables["btw-content-container"].as<std::string>(),
-+            variables["btw-content-launcher"].as<std::string>());
-+        dataDirs.insert(dataDirs.begin(), Files::BtwDataDirectory);
-+    }
-+#endif
- 
+-
 -    engine.setResourceDir(variables["resources"]
 -                              .as<Files::MaybeQuotedPath>()
 -                              .u8string()); // This call to u8string is redundant, but required to build on MSVC 14.26
 -                                            // due to implementation bugs.
++#ifdef OPENMW_BTW_CONTAINER
++    if (mounted)
++        dataDirs.insert(dataDirs.begin(), Files::BtwDataDirectory);
++#endif
++
 +    StringsVector content = variables["content"].as<StringsVector>();
++#ifdef OPENMW_BTW_CONTAINER
++    if (content.empty() && mounted && !Files::findBtwTopLevelFile("Morrowind.esm").empty())
++        content.emplace_back("Morrowind.esm");
++#endif
 +    // The u8string conversion is required by MSVC 14.26.
 +    const std::filesystem::path resources(variables["resources"].as<Files::MaybeQuotedPath>().u8string());
 +#ifdef BTW052_ONLINE
@@ -589,7 +613,10 @@
  
      // fallback archives
      StringsVector archives = variables["fallback-archive"].as<StringsVector>();
-@@ -121,7 +193,6 @@
++    if (archives.empty() && !packedMorrowind.empty())
++        archives.emplace_back("Morrowind.bsa");
+     for (StringsVector::const_iterator it = archives.begin(); it != archives.end(); ++it)
+     {
          engine.addArchive(*it);
      }
  
@@ -597,7 +624,7 @@
      if (content.empty())
      {
          Log(Debug::Error) << "No content file given (esm/esp, nor omwgame/omwaddon). Aborting...";
-@@ -236,7 +307,7 @@
+@@ -236,7 +331,7 @@
  #endif
  
      osg::setNotifyHandler(new OSGLogHandler());
@@ -606,7 +633,7 @@
      std::unique_ptr<OMW::Engine> engine = std::make_unique<OMW::Engine>(cfgMgr);
  
      engine->setRecastMaxLogLevel(Debug::getRecastMaxLogLevel());
-@@ -266,7 +337,7 @@
+@@ -266,7 +361,7 @@
  int main(int argc, char** argv)
  #endif
  {
@@ -5817,8 +5844,8 @@
              bpo::value<Files::MaybeQuotedPathContainer>()
 --- /dev/null
 +++ b/cmake/BTWContainer.cmake
-@@ -0,0 +1,40 @@
-+# Build the POSIX reader from the Android SDK's C API and vendor/core snapshot.
+@@ -0,0 +1,65 @@
++# Build the desktop reader from the SDK's C API and vendor/core snapshot.
 +# The publisher's src/container.hpp is a different implementation.
 +function(add_btw_container_reader sdk)
 +    if(NOT EXISTS "${sdk}/include/btw_container.h")
@@ -5834,19 +5861,29 @@
 +        return()
 +    endif()
 +
-+    find_package(OpenSSL 3 REQUIRED COMPONENTS Crypto)
 +    find_package(Threads REQUIRED)
 +
 +    set(stage "${CMAKE_CURRENT_BINARY_DIR}/btw-reader")
 +    file(MAKE_DIRECTORY "${stage}")
-+    foreach(file btw_container.cpp sdk_internal.hpp container_storage.cpp core_settings.cpp core_settings.hpp)
++    foreach(file btw_container.cpp sdk_internal.hpp core_settings.cpp core_settings.hpp)
 +        configure_file("${sdk}/src/${file}" "${stage}/${file}" COPYONLY)
 +    endforeach()
++    if(WIN32)
++        if(NOT BTW052_ONLINE_ROOT)
++            message(FATAL_ERROR "The Windows BTW container reader requires BTW052_ONLINE_ROOT")
++        endif()
++        set(reader "${BTW052_ONLINE_ROOT}/reader")
++        set(storage "${reader}/windows_storage.cpp")
++    else()
++        find_package(OpenSSL 3 REQUIRED COMPONENTS Crypto)
++        configure_file("${sdk}/src/container_storage.cpp" "${stage}/container_storage.cpp" COPYONLY)
++        set(storage "${stage}/container_storage.cpp")
++    endif()
 +
 +    set(core "${sdk}/vendor/core")
 +    set(third_party "${sdk}/vendor/third_party")
 +    add_library(btw_content_reader STATIC
-+        "${stage}/btw_container.cpp" "${stage}/container_storage.cpp" "${stage}/core_settings.cpp"
++        "${stage}/btw_container.cpp" "${storage}" "${stage}/core_settings.cpp"
 +        "${core}/binding.cpp" "${core}/container.cpp" "${core}/crypto.cpp"
 +        "${core}/crypto_extra.cpp" "${core}/key_protection.cpp" "${core}/legacy_channel.cpp"
 +        "${core}/model.cpp" "${core}/plain_zip.cpp" "${core}/resource_overlay.cpp"
@@ -5855,8 +5892,23 @@
 +        "${sdk}/vendor/include" "${core}" "${third_party}" "${sdk}/src")
 +    target_include_directories(btw_content_reader PRIVATE "${sdk}/include")
 +    set_target_properties(btw_content_reader PROPERTIES CXX_STANDARD 17)
-+    target_compile_definitions(btw_content_reader PRIVATE _FILE_OFFSET_BITS=64)
-+    target_link_libraries(btw_content_reader PRIVATE OpenSSL::Crypto Threads::Threads)
++    target_link_libraries(btw_content_reader PRIVATE Threads::Threads)
++    if(WIN32)
++        target_compile_definitions(btw_content_reader PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601)
++        target_link_libraries(btw_content_reader PRIVATE bcrypt)
++        if(BUILD_TESTING)
++            find_package(Python3 REQUIRED COMPONENTS Interpreter)
++            execute_process(COMMAND "${Python3_EXECUTABLE}" "${reader}/prepare_fixture.py" "${stage}/fixtures"
++                COMMAND_ERROR_IS_FATAL ANY)
++            add_executable(btw052_container_probe "${reader}/container_probe.cpp")
++            target_include_directories(btw052_container_probe PRIVATE "${sdk}/include")
++            target_link_libraries(btw052_container_probe PRIVATE btw_content_reader)
++            add_test(NAME btw052_container_probe COMMAND btw052_container_probe "${stage}/fixtures")
++        endif()
++    else()
++        target_compile_definitions(btw_content_reader PRIVATE _FILE_OFFSET_BITS=64)
++        target_link_libraries(btw_content_reader PRIVATE OpenSSL::Crypto)
++    endif()
 +endfunction()
 --- a/components/CMakeLists.txt
 +++ b/components/CMakeLists.txt
@@ -5865,7 +5917,7 @@
  add_library(components STATIC ${COMPONENT_FILES})
  
 +set(BTW_CONTAINER_SDK_DIR "" CACHE PATH "BTW work/container-sdk checkout for desktop content mounting")
-+if(BTW_CONTAINER_SDK_DIR AND UNIX AND NOT ANDROID)
++if(BTW_CONTAINER_SDK_DIR AND (WIN32 OR UNIX) AND NOT ANDROID)
 +    include("${OpenMW_SOURCE_DIR}/cmake/BTWContainer.cmake")
 +    add_btw_container_reader("${BTW_CONTAINER_SDK_DIR}")
 +    target_sources(components PRIVATE files/btwcontent.cpp files/btwcontent.hpp)
@@ -6036,7 +6088,7 @@
          void save(ESMWriter& esm) const;
 --- /dev/null
 +++ b/components/files/btwcontent.cpp
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,218 @@
 +#include "btwcontent.hpp"
 +#include "streamwithbuffer.hpp"
 +#include "conversion.hpp"
@@ -6054,7 +6106,7 @@
 +namespace
 +{
 +    constexpr std::string_view sDataPrefix = "data files/";
-+    constexpr std::string_view sVirtualPrefix = "/.btw-content/Data Files/";
++    const std::string sVirtualPrefix = std::string(Files::BtwDataDirectory) + '/';
 +    using Context = std::shared_ptr<btw_container>;
 +
 +    struct Mount
@@ -6067,6 +6119,12 @@
 +    };
 +
 +    std::unique_ptr<Mount> sMount;
++
++    bool hasVirtualPrefix(std::string_view path, std::string_view prefix)
++    {
++        return std::ranges::equal(path.substr(0, prefix.size()), prefix,
++            [](char actual, char expected) { return actual == expected || (actual == '\\' && expected == '/'); });
++    }
 +
 +    int indexFile(void* user, const char* path, const btw_file_info* info) noexcept
 +    {
@@ -6195,12 +6253,13 @@
 +
 +    bool isBtwDataDirectory(std::string_view path)
 +    {
-+        return sMount && path == BtwDataDirectory;
++        const std::string_view directory = BtwDataDirectory;
++        return sMount && path.size() == directory.size() && hasVirtualPrefix(path, directory);
 +    }
 +
 +    bool isBtwContentPath(std::string_view path)
 +    {
-+        return sMount && path.substr(0, sVirtualPrefix.size()) == sVirtualPrefix;
++        return sMount && hasVirtualPrefix(path, sVirtualPrefix);
 +    }
 +
 +    const std::map<std::string, std::uint64_t, std::less<>>& btwDataFiles()
@@ -6225,7 +6284,8 @@
 +    {
 +        if (!isBtwContentPath(filename))
 +            return {};
-+        const auto relative = filename.substr(sVirtualPrefix.size());
++        std::string relative(filename.substr(sVirtualPrefix.size()));
++        std::replace(relative.begin(), relative.end(), '\\', '/');
 +        const auto found = sMount->files.find(relative);
 +        if (found == sMount->files.end())
 +            throw std::runtime_error("BTW content file not found: " + std::string(relative));
@@ -6249,7 +6309,7 @@
 +}
 --- /dev/null
 +++ b/components/files/btwcontent.hpp
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,36 @@
 +#ifndef OPENMW_FILES_BTWCONTENT_H
 +#define OPENMW_FILES_BTWCONTENT_H
 +
@@ -6264,7 +6324,11 @@
 +
 +namespace Files
 +{
++#ifdef _WIN32
++    inline constexpr char BtwDataDirectory[] = "C:/.btw-content/Data Files";
++#else
 +    inline constexpr char BtwDataDirectory[] = "/.btw-content/Data Files";
++#endif
 +
 +    // Called at startup, before Collections, VFS and networking.
 +    void mountBtwContent(const std::string& container, const std::string& preparedLauncher);
