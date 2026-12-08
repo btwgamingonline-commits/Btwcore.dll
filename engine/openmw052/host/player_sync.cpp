@@ -45,7 +45,7 @@ namespace BTW::Online
         }
     }
 
-    PlayerSync::PlayerSync(Session& session) : mSession(session) {}
+    PlayerSync::PlayerSync(Session& session) : mSession(session), mRemotePlayers(session) {}
 
     void PlayerSync::loadedCharacter() { mHasCharacter = true; }
 
@@ -104,7 +104,10 @@ namespace BTW::Online
         cell.regionChanged = !mLastCell || cell.region != mLastCell->region;
 
         const auto pose = samplePose(actor);
-        const bool changedCell = forceCell || (mHasCharacter && (!mLastCell || cellId(*mLastCell) != cellId(cell)));
+        const bool movedToOtherCell = !mLastCell || cellId(*mLastCell) != cellId(cell);
+        const bool changedCell = forceCell || (mHasCharacter && movedToOtherCell);
+        if (mLastCell && movedToOtherCell)
+            mLocalPlayback.stop(actor);
         cell.previousPosition = mLastPose ? mLastPose->position : pose.position;
         if (forcePosition || changedCell || !mLastPose || *mLastPose != pose)
             if (mSession.sendPosition(pose))
@@ -141,6 +144,7 @@ namespace BTW::Online
         }
         auto& windows = *MWBase::Environment::get().getWindowManager();
         windows.finishDragDrop();
+        mLocalPlayback.stop(world().getPlayerPtr());
         windows.removeGuiMode(MWGui::GM_Container);
         windows.removeGuiMode(MWGui::GM_Inventory);
         world().getPlayer().setTeleported(true);
@@ -226,7 +230,11 @@ namespace BTW::Online
 
     void PlayerSync::receive(const RemotePlayer& player) { mRemotePlayers.receive(player); }
 
-    void PlayerSync::clearRemote() { mRemotePlayers.clear(); }
+    void PlayerSync::clearRemote()
+    {
+        mLocalPlayback.stop(world().getPlayerPtr());
+        mRemotePlayers.clear();
+    }
 
     void PlayerSync::sendEquipment(bool force)
     {
@@ -289,16 +297,19 @@ namespace BTW::Online
 
     void PlayerSync::receive(const AnimationPlay& animation)
     {
-        const auto actor = world().getPlayerPtr();
-        if (!actor.isEmpty() && actor.isInCell())
-            MWBase::Environment::get().getMechanicsManager()->playAnimationGroup(
-                actor, animation.group, animation.mode, animation.count, animation.persist);
+        mLocalPlayback.play(world().getPlayerPtr(), animation, mSession);
     }
 
     bool PlayerSync::isRemoteAvatar(const MWWorld::Ptr& actor) const { return mRemotePlayers.isAvatar(actor); }
 
+    bool PlayerSync::isLocalPair(const MWWorld::Ptr& actor, std::string_view group) const
+    {
+        return mLocalPlayback.isPairGroup(group) && actor == world().getPlayerPtr();
+    }
+
     void PlayerSync::frame()
     {
+        mLocalPlayback.update(world().getPlayerPtr(), mSession);
         if (!mHasCharacter)
             return;
         const auto now = std::chrono::steady_clock::now();

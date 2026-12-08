@@ -16,6 +16,7 @@
 #include <apps/openmw/mwmechanics/spells.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
+#include <apps/openmw/mwworld/inventorystore.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm/attr.hpp>
@@ -641,6 +642,53 @@ namespace BTW::Online::Game
     bool isRemoteAvatar(const MWWorld::Ptr& actor)
     {
         return playerSync && playerSync->isRemoteAvatar(actor);
+    }
+
+    bool isLocalPair(const MWWorld::Ptr& actor, std::string_view group)
+    {
+        return playerSync && playerSync->isLocalPair(actor, group);
+    }
+
+    void sendAttackAnimation(std::string_view attackType, const MWWorld::Ptr& weapon, bool ranged, bool pressed)
+    {
+        if (!session || session->state() != Session::State::Connected)
+            return;
+        Attack attack;
+        attack.animation = attackType;
+        attack.pressed = pressed;
+        attack.ranged = ranged;
+        if (ranged && !weapon.isEmpty())
+        {
+            attack.weapon = legacyRecordId(weapon.getCellRef().getRefId());
+            const auto player = MWBase::Environment::get().getWorld()->getPlayerPtr();
+            const auto& inventory = player.getClass().getInventoryStore(player);
+            const auto ammo = inventory.getSlot(MWWorld::InventoryStore::Slot_Ammunition);
+            if (ammo != inventory.end())
+                attack.ammo = legacyRecordId(ammo->getCellRef().getRefId());
+        }
+        session->sendAttack(attack);
+    }
+
+    void sendSpellAnimation(const ESM::RefId& spell, bool pressed)
+    {
+        if (!session || session->state() != Session::State::Connected || spell.empty())
+            return;
+        Cast cast;
+        cast.id = legacyRecordId(spell);
+        cast.pressed = pressed;
+        session->sendCast(cast);
+    }
+
+    void sendClinchAnimation()
+    {
+        if (session)
+            session->sendNativePair(false);
+    }
+
+    void sendFinisherAnimation()
+    {
+        if (session)
+            session->sendNativePair(true);
     }
 
     bool chatPressed()

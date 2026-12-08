@@ -27,6 +27,7 @@ add_library(btw052_legacy_packets STATIC
     "${legacy_packets}/Player/PacketChatMessage.cpp"
     "${legacy_packets}/Player/PacketGUIBoxes.cpp"
     "${legacy_packets}/Player/PacketPlayerAnimFlags.cpp"
+    "${legacy_packets}/Player/PacketPlayerAnimPlay.cpp"
     "${legacy_packets}/Player/PacketPlayerBaseInfo.cpp"
     "${legacy_packets}/Player/PacketPlayerAttack.cpp"
     "${legacy_packets}/Player/PacketPlayerCast.cpp"
@@ -69,7 +70,6 @@ if(BUILD_TESTING)
 
     add_executable(btw052_session_probe
         tests/session_probe.cpp
-        "${legacy_packets}/Player/PacketPlayerAnimPlay.cpp"
         "${legacy_packets}/Player/PacketPlayerInventory.cpp"
         "${legacy_packets}/Player/PacketPlayerSpellbook.cpp"
         "${legacy_packets}/Worldstate/WorldstatePacket.cpp"

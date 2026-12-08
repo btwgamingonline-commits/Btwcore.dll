@@ -1,5 +1,6 @@
 #include "legacy_session.hpp"
 
+#include <apps/openmw/mwmechanics/btwparrypolicy227.hpp>
 #include <components/openmw-mp/Base/BaseSystem.hpp>
 #include <components/openmw-mp/Base/BaseWorldstate.hpp>
 #include <components/openmw-mp/NetworkMessages.hpp>
@@ -8,6 +9,7 @@
 #include <components/openmw-mp/Packets/Player/PacketGUIBoxes.hpp>
 #include <components/openmw-mp/Packets/Player/PacketLoaded.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerAnimFlags.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerAnimPlay.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerBaseInfo.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerCellChange.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerCellState.hpp>
@@ -67,6 +69,47 @@ namespace BTW::Online
             return true;
         }
 
+        bool readCombatId(RakNet::BitStream& stream, std::string& id)
+        {
+            return readString(stream, id, true) && bounded(id, 0xfffe);
+        }
+
+        bool readTarget(RakNet::BitStream& stream, Target& target)
+        {
+            if (!stream.Read(target.isPlayer))
+                return false;
+            if (!target.isPlayer)
+                return readCombatId(stream, target.refId) && stream.Read(target.refNum) && stream.Read(target.mpNum);
+            RakNet::RakNetGUID guid;
+            if (!stream.Read(guid))
+                return false;
+            target.guid = guid.g;
+            return true;
+        }
+
+        bool readFinite(RakNet::BitStream& stream, float& value)
+        {
+            return stream.Read(value) && std::isfinite(value);
+        }
+
+        bool readProjectile(RakNet::BitStream& stream, Projectile& projectile)
+        {
+            const auto read = [&stream](float& value) { return readFinite(stream, value); };
+            return std::ranges::all_of(projectile.origin, read) && std::ranges::all_of(projectile.orientation, read);
+        }
+
+        bool readCastPosition(RakNet::BitStream& stream, Position& result)
+        {
+            // The Cast codec writes ESM::Position as a single record.
+            ESM::Position position{};
+            if (!stream.Read(position))
+                return false;
+            std::ranges::copy(position.pos, result.point.begin());
+            std::ranges::copy(position.rot, result.rotation.begin());
+            const auto finite = [](float value) { return std::isfinite(value); };
+            return std::ranges::all_of(result.point, finite) && std::ranges::all_of(result.rotation, finite);
+        }
+
         std::string normalizedKey(std::string_view name)
         {
             std::string result(name);
@@ -116,6 +159,7 @@ namespace BTW::Online
             error = std::move(reason);
             state = State::Failed;
             globals.clear();
+            combatPermission.reset();
             if (server != RakNet::UNASSIGNED_SYSTEM_ADDRESS)
                 peer->CloseConnection(server, true);
         }
@@ -125,6 +169,13 @@ namespace BTW::Online
             RakNet::BitStream output;
             packet.SetSendStream(&output);
             return packet.Send(server) != 0;
+        }
+
+        bool sendCombat(const Frame& frame)
+        {
+            RakNet::BitStream output;
+            output.WriteBits(frame.bytes.data(), frame.bitCount, false);
+            return peer->Send(&output, HIGH_PRIORITY, RELIABLE_ORDERED, CHANNEL_PLAYER, server, false) != 0;
         }
 
         bool sendChat(std::string_view text, OrderingChannel channel = CHANNEL_SYSTEM)
@@ -208,7 +259,7 @@ namespace BTW::Online
             std::uint32_t count = 0;
             if (!stream.Read(count) || count > 8192)
                 return;
-            std::map<std::string, int, std::less<>> updates;
+            std::vector<std::pair<std::string, int>> updates;
             for (std::uint32_t i = 0; i != count; ++i)
             {
                 std::string name;
@@ -227,11 +278,14 @@ namespace BTW::Online
                     if ((type != mwmp::VARIABLE_TYPE::SHORT && type != mwmp::VARIABLE_TYPE::LONG)
                         || !stream.Read(value))
                         return;
-                    updates.insert_or_assign(normalizedKey(name), value);
+                    updates.emplace_back(normalizedKey(name), value);
                 }
             }
-            for (const auto& [name, value] : updates)
-                globals.insert_or_assign(name, value);
+            for (auto& [name, value] : updates)
+            {
+                combatPermission.received(name, value);
+                globals.insert_or_assign(std::move(name), value);
+            }
         }
 
         void readDialog(RakNet::BitStream& stream, std::vector<ServerEvent>& events)
@@ -513,7 +567,62 @@ namespace BTW::Online
                 return;
             // TES3MP's playGroup treats a nonpositive count as one play.
             animation.count = std::max(count, 1);
+            using namespace MWMechanics::Btw227;
+            if (const auto role = pairRole(animation.group); role != PairRole::None)
+            {
+                const bool permitted = isClinch(role) ? combatPermission.clinchEnabled(true)
+                                                      : combatPermission.finishEnabled(true);
+                if (!permitted || animation.mode != 1 || count != 1 || animation.persist)
+                    return;
+                animation.pair = AnimationPlay::NativePair{ combatPermission.generation, pairDuration(role),
+                    role == PairRole::ClinchReact, role == PairRole::FinishVictim };
+            }
             addPlayerEvent(std::move(animation), subject, events);
+        }
+
+        void readAttack(RakNet::BitStream& stream, RakNet::RakNetGUID subject, std::vector<ServerEvent>& events)
+        {
+            Attack attack;
+            char type = 0;
+            if (!remotePlayers.contains(subject.g) || !readTarget(stream, attack.target) || !stream.Read(type)
+                || (type != mwmp::Attack::MELEE && type != mwmp::Attack::RANGED) || !stream.Read(attack.pressed)
+                || !stream.Read(attack.success) || !stream.Read(attack.isHit))
+                return;
+            attack.ranged = type == mwmp::Attack::RANGED;
+            if (attack.ranged)
+            {
+                if (!readFinite(stream, attack.strength) || !readCombatId(stream, attack.weapon)
+                    || !readCombatId(stream, attack.ammo) || !readProjectile(stream, attack.projectile))
+                    return;
+            }
+            else if (!readCombatId(stream, attack.animation))
+                return;
+
+            if (attack.isHit && (!readFinite(stream, attack.damage) || !stream.Read(attack.block)
+                    || !stream.Read(attack.knockdown) || !stream.Read(attack.weaponEnchantment)
+                    || (attack.ranged && !stream.Read(attack.ammoEnchantment))
+                    || !std::ranges::all_of(attack.hit.point, [&stream](float& value) { return readFinite(stream, value); })))
+                return;
+            if (stream.GetNumberOfUnreadBits() <= 7)
+                events.emplace_back(RemotePlayer{ subject.g, std::move(attack) });
+        }
+
+        void readCast(RakNet::BitStream& stream, RakNet::RakNetGUID subject, std::vector<ServerEvent>& events)
+        {
+            Cast cast;
+            char type = 0;
+            if (!remotePlayers.contains(subject.g) || !readTarget(stream, cast.target) || !stream.Read(type)
+                || (type != mwmp::Cast::REGULAR && type != mwmp::Cast::ITEM))
+                return;
+            cast.item = type == mwmp::Cast::ITEM;
+            if (!cast.item && (!stream.Read(cast.pressed) || !stream.Read(cast.success) || !stream.Read(cast.instant)))
+                return;
+            if (!readCombatId(stream, cast.id) || !stream.Read(cast.hasProjectile)
+                || (cast.hasProjectile && (!readProjectile(stream, cast.projectile)
+                    || !readCastPosition(stream, cast.position) || !readCastPosition(stream, cast.direction))))
+                return;
+            if (stream.GetNumberOfUnreadBits() <= 7)
+                events.emplace_back(RemotePlayer{ subject.g, std::move(cast) });
         }
 
         void receive(RakNet::Packet& packet, std::vector<ServerEvent>& events)
@@ -626,6 +735,12 @@ namespace BTW::Online
                 case ID_PLAYER_ANIM_PLAY:
                     readAnimationPlay(stream, subject, events);
                     break;
+                case ID_PLAYER_ATTACK:
+                    readAttack(stream, subject, events);
+                    break;
+                case ID_PLAYER_CAST:
+                    readCast(stream, subject, events);
+                    break;
                 case ID_CLIENT_SCRIPT_GLOBAL:
                     readGlobals(stream);
                     break;
@@ -637,6 +752,7 @@ namespace BTW::Online
         RakNet::SystemAddress server = RakNet::UNASSIGNED_SYSTEM_ADDRESS;
         mwmp::PacketPreInit::PluginContainer checksums;
         std::map<std::string, int, std::less<>> globals;
+        MWMechanics::Btw227::Permission combatPermission;
         std::set<std::uint64_t> remotePlayers;
         State state = State::Connecting;
         std::string error;
@@ -854,6 +970,42 @@ namespace BTW::Online
         player.isFlying = animation.flying;
         player.hasTcl = animation.noCollision;
         mwmp::PacketPlayerAnimFlags packet(mImpl->peer.get());
+        packet.setPlayer(&player);
+        return mImpl->send(packet);
+    }
+
+    bool Session::sendAttack(const Attack& attack)
+    {
+        if (state() != State::Connected || !bounded(attack.target.refId, 0xfffe)
+            || !bounded(attack.animation, 0xfffe) || !bounded(attack.weapon, 0xfffe) || !bounded(attack.ammo, 0xfffe))
+            return false;
+        return mImpl->sendCombat(encodeAttack(mImpl->peer->GetMyGUID().g, attack));
+    }
+
+    bool Session::sendCast(const Cast& cast)
+    {
+        if (state() != State::Connected || !bounded(cast.target.refId, 0xfffe) || !bounded(cast.id, 0xfffe))
+            return false;
+        return mImpl->sendCombat(encodeCast(mImpl->peer->GetMyGUID().g, cast));
+    }
+
+    bool Session::permitsPair(std::uint32_t generation) const
+    {
+        const auto& permission = mImpl->combatPermission;
+        return state() == State::Connected && permission.generation == generation && permission.enabled(true);
+    }
+
+    bool Session::sendNativePair(bool finisher)
+    {
+        if (state() != State::Connected)
+            return false;
+        const auto& permission = mImpl->combatPermission;
+        if (finisher ? !permission.finishEnabled(true) : !permission.clinchEnabled(true))
+            return false;
+        using namespace MWMechanics::Btw227;
+        mwmp::BasePlayer player(mImpl->peer->GetMyGUID());
+        player.animation = { pairGroup(finisher ? PairRole::FinishStrike : PairRole::ClinchHold), 1, 1, false };
+        mwmp::PacketPlayerAnimPlay packet(mImpl->peer.get());
         packet.setPlayer(&player);
         return mImpl->send(packet);
     }

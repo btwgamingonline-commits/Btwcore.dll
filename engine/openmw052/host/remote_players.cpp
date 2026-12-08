@@ -7,10 +7,14 @@
 #include <apps/openmw/mwbase/world.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwmechanics/movement.hpp>
+#include <apps/openmw/mwmechanics/character.hpp>
+#include <apps/openmw/mwmechanics/weapontype.hpp>
+#include <apps/openmw/mwrender/animation.hpp>
 #include <apps/openmw/mwworld/cell.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
+#include <apps/openmw/mwworld/inventorystore.hpp>
 #include <apps/openmw/mwworld/manualref.hpp>
 #include <apps/openmw/mwworld/worldmodel.hpp>
 #include <components/esm3/loadbody.hpp>
@@ -18,6 +22,8 @@
 #include <components/esm3/loadland.hpp>
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm3/loadrace.hpp>
+#include <components/esm3/loadspel.hpp>
+#include <components/esm3/loadweap.hpp>
 #include <components/sceneutil/positionattitudetransform.hpp>
 
 #include <algorithm>
@@ -40,11 +46,62 @@ namespace BTW::Online
             return {};
         }
 
+        void presentAttack(const MWWorld::Ptr& actor, const Attack& attack)
+        {
+            auto* animation = world().getAnimation(actor);
+            if (!animation || attack.isHit)
+                return;
+            const auto& weapons = world().getStore().get<ESM::Weapon>();
+            const ESM::Weapon* weapon = nullptr;
+            if (attack.ranged && !attack.weapon.empty())
+                weapon = weapons.search(ESM::RefId::stringRefId(attack.weapon));
+            if (!weapon)
+            {
+                const auto& inventory = actor.getClass().getInventoryStore(actor);
+                const auto held = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
+                if (held != inventory.end() && held->getType() == ESM::Weapon::sRecordId)
+                    weapon = held->get<ESM::Weapon>()->mBase;
+            }
+            const auto type = weapon ? weapon->mData.mType : ESM::WeaponType::HandToHand;
+            const std::string group(MWMechanics::getWeaponType(type)->mLongGroup);
+            const std::string_view direction = attack.ranged ? "shoot"
+                : attack.animation == "thrust" ? "thrust" : attack.animation == "chop" ? "chop" : "slash";
+            if (!animation->hasAnimation(group))
+                return;
+            const std::string start = std::string(direction) + (attack.pressed ? " start" : " min attack");
+            const std::string end
+                = std::string(direction) + (attack.pressed ? " max attack" : attack.ranged ? " follow stop" : " hit");
+            if (animation->getTextKeyTime(group + ": " + start) < 0.f
+                || animation->getTextKeyTime(group + ": " + end) < 0.f)
+                return;
+            animation->disable(group);
+            animation->play(group, MWMechanics::Priority_Weapon, MWRender::BlendMask_All, true, 1.f, start, end, 0.f, 0);
+        }
+
+        void presentCast(const MWWorld::Ptr& actor, const Cast& cast)
+        {
+            if (cast.id.empty() || cast.item || (!cast.pressed && !cast.success))
+                return;
+            auto* animation = world().getAnimation(actor);
+            const auto* spell = world().getStore().get<ESM::Spell>().search(ESM::RefId::stringRefId(cast.id));
+            if (!animation || !animation->hasAnimation("spellcast") || (!cast.pressed && animation->isPlaying("spellcast")))
+                return;
+            const int range = spell && !spell->mEffects.mList.empty() ? spell->mEffects.mList.front().mData.mRange : 2;
+            constexpr std::array<std::string_view, 3> groups{ "self", "touch", "target" };
+            if (range < 0 || static_cast<std::size_t>(range) >= groups.size())
+                return;
+            const std::string group(groups[range]);
+            animation->disable("spellcast");
+            animation->play("spellcast", MWMechanics::Priority_Weapon, MWRender::BlendMask_All, true, 1.f,
+                group + " start", group + " stop", 0.f, 0);
+        }
+
     }
 
     void RemotePlayers::removeAvatar(Player& player)
     {
         const auto actor = avatar(player.reference, player.record);
+        player.playback.stop(actor);
         if (!actor.isEmpty())
             world().deleteObject(actor);
         player.reference.reset();
@@ -91,6 +148,10 @@ namespace BTW::Online
             player.animation = *animation;
         else if (const auto* play = std::get_if<AnimationPlay>(&event.update))
             player.pendingAnimations.push_back(*play);
+        else if (const auto* attack = std::get_if<Attack>(&event.update))
+            player.pendingAnimations.push_back(*attack);
+        else if (const auto* cast = std::get_if<Cast>(&event.update))
+            player.pendingAnimations.push_back(*cast);
         else
         {
             removeAvatar(player);
@@ -119,6 +180,8 @@ namespace BTW::Online
         for (auto& [guid, player] : mPlayers)
         {
             auto animations = std::exchange(player.pendingAnimations, {});
+            auto actor = avatar(player.reference, player.record);
+            player.playback.update(actor, mSession);
             if (!player.pose || !player.cell)
                 continue;
 
@@ -145,7 +208,6 @@ namespace BTW::Online
             ESM::Position position{};
             std::ranges::copy(pose.position, position.pos);
             std::ranges::copy(pose.rotation, position.rot);
-            auto actor = avatar(player.reference, player.record);
             if (actor.isEmpty() || player.profileChanged)
             {
                 if (!actor.isEmpty())
@@ -189,7 +251,10 @@ namespace BTW::Online
                 const auto old = actor.getRefData().getPosition();
                 const bool changingCell = actor.getCell() != *destination;
                 if (changingCell)
+                {
                     player.motion.invalidate();
+                    player.playback.stop(actor);
+                }
                 if (changingCell || old.asVec3() != position.asVec3())
                     actor = gameWorld.moveObject(actor, *destination, position.asVec3());
                 if (!std::ranges::equal(old.rot, position.rot))
@@ -230,9 +295,15 @@ namespace BTW::Online
                 player.statsChanged = false;
             }
 
-            for (const auto& play : animations)
-                MWBase::Environment::get().getMechanicsManager()->playAnimationGroup(
-                    actor, play.group, play.mode, play.count, play.persist);
+            for (const auto& action : animations)
+            {
+                if (const auto* play = std::get_if<AnimationPlay>(&action))
+                    player.playback.play(actor, *play, mSession);
+                else if (const auto* attack = std::get_if<Attack>(&action))
+                    presentAttack(actor, *attack);
+                else if (const auto* cast = std::get_if<Cast>(&action))
+                    presentCast(actor, *cast);
+            }
             player.renderPose = NetSync::Snapshot{ pose.position, pose.rotation, pose.movement, pose.turn };
         }
     }

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "combat_wire.hpp"
+
 #include <array>
 #include <cstdint>
 #include <memory>
@@ -178,10 +180,19 @@ namespace BTW::Online
 
     struct AnimationPlay
     {
+        struct NativePair
+        {
+            std::uint32_t generation = 0;
+            float duration = 0;
+            bool clinchReaction = false;
+            bool finisherVictim = false;
+        };
+
         std::string group;
         int mode = 0;
         std::uint32_t count = 1;
         bool persist = false;
+        std::optional<NativePair> pair;
     };
 
     struct Dialog
@@ -209,7 +220,7 @@ namespace BTW::Online
 
         std::uint64_t guid;
         std::variant<Character, PlayerPose, PlayerCell, PlayerStats, PlayerEquipment, PlayerAnimation, AnimationPlay,
-            Left> update;
+            Attack, Cast, Left> update;
     };
 
     using ServerEvent = std::variant<ChatMessage, Dialog, Character, Spellbook, SpellDefinition, PlayerPose, PlayerCell,
@@ -250,7 +261,11 @@ namespace BTW::Online
         bool sendStats(const PlayerStats& stats);
         bool sendEquipment(const PlayerEquipment& equipment);
         bool sendAnimation(const PlayerAnimation& animation);
+        bool sendAttack(const Attack& attack);
+        bool sendCast(const Cast& cast);
+        bool sendNativePair(bool finisher);
         bool global(std::string_view name, int& value) const;
+        bool permitsPair(std::uint32_t generation) const;
 
     private:
         struct Impl;

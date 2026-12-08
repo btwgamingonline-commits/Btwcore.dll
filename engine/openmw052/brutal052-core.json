@@ -1,5 +1,5 @@
 {
-  "patchSha256": "c99f05c72b2d55588e098115704b0e9a4ac92e0b3b5a0faa442aa37a3b01b478",
+  "patchSha256": "4e20dee997e94ae11bc24028f34742c45a8a00854905498de598c15b2dedb04d",
   "files": {
     "CMakeLists.txt": {
       "before": "90e1a8673a10da8f1ed5cd3d40b00a9f2d5e2372dc07ef956ea6f673fa8a23cc",
@@ -119,7 +119,7 @@
     },
     "apps/openmw/mwmechanics/character.cpp": {
       "before": "22ce3f0f462eb2af6888c49ce1a8c92816638540daf8338a05a7e8ac2320f0bf",
-      "after": "65ccc010ab0dd8d7803b2267d984359dcc35ceeb0beef0e4b088932328a48241"
+      "after": "d0508d44aa020c20e1f7392b51f0ebb34618fa70195b5dc4fd673ae25047f325"
     },
     "apps/openmw/mwmechanics/character.hpp": {
       "before": "2804f700e998efec2f233c9855c3e7c9600943c75e57499c33d73cb78f036974",
@@ -143,7 +143,7 @@
     },
     "apps/openmw/mwmechanics/swordclinch.cpp": {
       "before": "8fdac8df3e602f26dae7b2d5dedf7fa87fc8a2011df4d2274ac115ad9a9a8cf9",
-      "after": "2b5d4065b1669bccddd2081626d955b3f4b448ea233327e802ab74d148671b05"
+      "after": "9116275a9469350d10ef304f6b7873c03ee641116d746b866efaf8988f35becf"
     },
     "apps/openmw/mwphysics/creaturerig.cpp": {
       "before": "55576b52559304083e60c0a595a8548a38d9d4bae0a24bfb632c7b18f25acb2d",

@@ -16,6 +16,7 @@ target_compile_definitions(openmw-lib PRIVATE BTW052_ONLINE)
 target_include_directories(openmw PRIVATE "${BTW052_ONLINE_ROOT}/host")
 target_include_directories(openmw-lib PRIVATE "${BTW052_ONLINE_ROOT}/host" "${BTW_CORE_SOURCE}")
 target_sources(openmw-lib PRIVATE
+    "${BTW052_ONLINE_ROOT}/host/animation_playback.cpp"
     "${BTW052_ONLINE_ROOT}/host/game.cpp"
     "${BTW052_ONLINE_ROOT}/host/core_module.cpp"
     "${BTW052_ONLINE_ROOT}/host/inventory_sync.cpp"

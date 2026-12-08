@@ -7,7 +7,9 @@
 #include <components/openmw-mp/Packets/Player/PacketGUIBoxes.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerAnimFlags.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerAnimPlay.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerAttack.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerBaseInfo.hpp>
+#include <components/openmw-mp/Packets/Player/PacketPlayerCast.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerCellChange.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerCellState.hpp>
 #include <components/openmw-mp/Packets/Player/PacketPlayerEquipment.hpp>
@@ -118,6 +120,13 @@ namespace
         bool otherEquipped = false;
         bool otherAnimated = false;
         bool playedRemoteAnimation = false;
+        bool remoteAttack = false;
+        bool remoteCast = false;
+        bool localAttack = false;
+        bool localCast = false;
+        bool sentPairCues = false;
+        bool receivedClinch = false;
+        bool receivedFinisher = false;
         bool localEquipped = false;
         bool localAnimated = false;
         bool playedLocalAnimation = false;
@@ -143,6 +152,15 @@ namespace
                         "Legacy server dialog did not reach the 0.52 controller");
                     check(client.answer(*dialog, "fixture-response"), "Could not answer the login dialog");
                     check(client.sendChat("/btwskills sync 1 0 0"), "Could not send the existing skill command");
+                    check(!client.sendNativePair(false), "A client without a grant sent a native pair cue");
+                    BTW::Online::Attack attack;
+                    attack.animation = "slash";
+                    attack.pressed = true;
+                    check(client.sendAttack(attack), "Could not send the TES3MP attack");
+                    BTW::Online::Cast cast;
+                    cast.id = "btw_fixture_spell";
+                    cast.pressed = true;
+                    check(client.sendCast(cast), "Could not send the TES3MP cast");
                 }
                 else if (const auto* chat = std::get_if<BTW::Online::ChatMessage>(&event))
                 {
@@ -263,10 +281,40 @@ namespace
                             && animation->jumping && !animation->request;
                     else if (const auto* play = std::get_if<BTW::Online::AnimationPlay>(&remote->update))
                     {
-                        check(!playedRemoteAnimation && play->group == "salute" && play->mode == 1
-                                && play->count == 1 && !play->persist, "Wrong remote scripted animation");
-                        playedRemoteAnimation = true;
+                        if (play->pair)
+                        {
+                            check(sentPairCues && client.permitsPair(play->pair->generation),
+                                "A native pair arrived without an active server grant");
+                            if (play->group == "btw_clinch_react231")
+                            {
+                                check(!receivedClinch && play->pair->clinchReaction && play->pair->duration == 0.45f,
+                                    "Wrong clinch cue");
+                                receivedClinch = true;
+                            }
+                            else
+                            {
+                                check(!receivedFinisher && play->group == "btw_finish_victim231"
+                                        && play->pair->finisherVictim && play->pair->duration == 0.65f,
+                                    "Wrong finisher cue");
+                                receivedFinisher = true;
+                            }
+                        }
+                        else
+                        {
+                            check(!playedRemoteAnimation && play->group == "salute" && play->mode == 1
+                                    && play->count == 1 && !play->persist, "Wrong remote scripted animation");
+                            playedRemoteAnimation = true;
+                            check(client.sendChat("/btw_fixture_grant"), "Could not request the fixture grant");
+                        }
                     }
+                    else if (const auto* attack = std::get_if<BTW::Online::Attack>(&remote->update))
+                        remoteAttack = attack->ranged && attack->weapon == "fixture_bow" && attack->ammo == "fixture_arrow"
+                            && attack->success && attack->isHit && attack->damage == 17.f
+                            && attack->projectile.origin[1] == 8.f && attack->hit.point[2] == 75.f;
+                    else if (const auto* cast = std::get_if<BTW::Online::Cast>(&remote->update))
+                        remoteCast = cast->id == "fixture_bolt" && cast->success && cast->hasProjectile
+                            && cast->position.point[0] == 44.f && cast->direction.rotation[2] == 0.75f
+                            && cast->target.refId == "fixture_npc";
                     else
                         otherLeft = true;
                 }
@@ -444,9 +492,43 @@ namespace
                     animation.setPlayer(&other);
                     send(animation, clientAddress);
 
-                    other.animation = { "salute", 1, 0, false };
+                    other.animation = { "btw_clinch_hold231", 1, 1, false };
                     play.setPlayer(&other);
                     send(play, clientAddress);
+                    other.animation = { "salute", 1, 0, false };
+                    send(play, clientAddress);
+
+                    other.attack.target.isPlayer = false;
+                    other.attack.target.refNum = 8;
+                    other.attack.target.mpNum = 0;
+                    other.attack.type = mwmp::Attack::RANGED;
+                    other.attack.rangedWeaponId = "fixture_bow";
+                    other.attack.rangedAmmoId = "fixture_arrow";
+                    other.attack.projectileOrigin = { { 1.f, 8.f, 3.f }, { 0.f, 0.f, 0.f, 1.f } };
+                    other.attack.damage = 17.f;
+                    other.attack.hitPosition.pos[0] = other.attack.hitPosition.pos[1] = 0.f;
+                    other.attack.hitPosition.pos[2] = 75.f;
+                    other.attack.success = other.attack.isHit = true;
+                    mwmp::PacketPlayerAttack attack(server.get());
+                    attack.setPlayer(&other);
+                    send(attack, clientAddress);
+
+                    other.cast.target.isPlayer = false;
+                    other.cast.target.refId = "fixture_npc";
+                    other.cast.target.refNum = 11;
+                    other.cast.target.mpNum = 0;
+                    other.cast.type = mwmp::Cast::REGULAR;
+                    other.cast.pressed = other.cast.instant = false;
+                    other.cast.success = other.cast.hasProjectile = true;
+                    other.cast.spellId = "fixture_bolt";
+                    other.cast.projectileOrigin = other.attack.projectileOrigin;
+                    other.position = {};
+                    other.direction = {};
+                    other.position.pos[0] = 44.f;
+                    other.direction.rot[2] = 0.75f;
+                    mwmp::PacketPlayerCast cast(server.get());
+                    cast.setPlayer(&other);
+                    send(cast, clientAddress);
 
                     mwmp::BaseWorldstate state;
                     state.guid = subject;
@@ -478,6 +560,60 @@ namespace
                     commandReceived |= player.chatMessage == "/btwskills sync 1 0 0";
                     if (player.chatMessage.starts_with("/btwauctionack 42 "))
                         auctionAcks += player.chatMessage.back();
+                    if (player.chatMessage == "/btw_fixture_grant")
+                    {
+                        const std::pair<const char*, int> permissions[] = {
+                            { "btw_ob_session", 101 }, { "btw_ob_challenge", 202 },
+                            { "btw_sf_oblivion", 101 }, { "btw_sf_oblivionchallenge", 202 },
+                            { "btw_sf_consumeepoch", 303 }, { "btw_sf_brutalepoch225", 303 },
+                            { "btw_sf_nativeepoch227", 303 }, { "btw_sf_clinchepoch231", 303 },
+                            { "btw_sf_finishepoch231", 303 }, { "btw_sf_protocol", 9 }
+                        };
+                        mwmp::BaseWorldstate state;
+                        state.guid = subject;
+                        for (const auto& [name, value] : permissions)
+                            state.clientGlobals.push_back({ name, 0, mwmp::VARIABLE_TYPE::LONG, value, 0, "" });
+                        mwmp::PacketClientScriptGlobal grants(server.get());
+                        grants.setWorldstate(&state);
+                        send(grants, packet->systemAddress);
+                    }
+                }
+                else if (id == ID_PLAYER_ATTACK)
+                {
+                    mwmp::BasePlayer player(subject);
+                    mwmp::PacketPlayerAttack attack(server.get());
+                    attack.setPlayer(&player);
+                    attack.Packet(&stream, false);
+                    localAttack = player.attack.type == mwmp::Attack::MELEE
+                        && player.attack.pressed && player.attack.attackAnimation == "slash";
+                }
+                else if (id == ID_PLAYER_CAST)
+                {
+                    mwmp::BasePlayer player(subject);
+                    mwmp::PacketPlayerCast cast(server.get());
+                    cast.setPlayer(&player);
+                    cast.Packet(&stream, false);
+                    localCast = player.cast.type == mwmp::Cast::REGULAR
+                        && player.cast.pressed && player.cast.spellId == "btw_fixture_spell";
+                }
+                else if (id == ID_PLAYER_ANIM_PLAY)
+                {
+                    mwmp::BasePlayer player(subject);
+                    mwmp::PacketPlayerAnimPlay play(server.get());
+                    play.setPlayer(&player);
+                    play.Packet(&stream, false);
+                    check(player.animation.mode == 1 && player.animation.count == 1 && !player.animation.persist,
+                        "Unexpected pair cue flags");
+                    mwmp::BasePlayer other(otherGuid);
+                    if (player.animation.groupname == "btw_clinch_hold231")
+                        other.animation = { "btw_clinch_react231", 1, 1, false };
+                    else
+                    {
+                        check(player.animation.groupname == "btw_finish_strike231", "Unknown outgoing pair cue");
+                        other.animation = { "btw_finish_victim231", 1, 1, false };
+                    }
+                    play.setPlayer(&other);
+                    send(play, clientAddress);
                 }
                 else if (id == ID_PLAYER_MISCELLANEOUS)
                 {
@@ -565,8 +701,14 @@ namespace
                 }
             }
 
+            int nativeProtocol = 0;
+            if (!sentPairCues && client.global("btw_sf_protocol", nativeProtocol) && nativeProtocol == 9)
+            {
+                check(client.sendNativePair(false) && client.sendNativePair(true), "Valid pair grants were rejected");
+                sentPairCues = true;
+            }
             if (otherJoined && otherMoved && otherCell && otherStats && otherEquipped && otherAnimated
-                && playedRemoteAnimation && !disconnectSent)
+                && playedRemoteAnimation && remoteAttack && remoteCast && receivedClinch && receivedFinisher && !disconnectSent)
             {
                 mwmp::BasePlayer other(otherGuid);
                 mwmp::PacketDisconnect packet(server.get());
@@ -600,6 +742,7 @@ namespace
                 && spellDefinitionReceived && positionChanged && cellChanged && inventoryChanged && statsChanged
                 && otherLeft && latePacketBarrier && auctionReceived && auctionBarrier && auctionAcks.size() == 4
                 && localEquipped && localAnimated && cellStatesReceived && playedLocalAnimation && playedRemoteAnimation
+                && localAttack && localCast
                 && client.global("btw_sk_protocol", protocol))
             {
                 check(compatible && protocol == 6, "Legacy script global was not received");

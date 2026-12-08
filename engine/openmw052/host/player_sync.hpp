@@ -23,6 +23,7 @@ namespace BTW::Online
         void receive(const AnimationPlay& animation);
         void receive(const RemotePlayer& player);
         bool isRemoteAvatar(const MWWorld::Ptr& actor) const;
+        bool isLocalPair(const MWWorld::Ptr& actor, std::string_view group) const;
         void clearRemote();
         void frame();
         void present();
@@ -36,6 +37,7 @@ namespace BTW::Online
 
         Session& mSession;
         RemotePlayers mRemotePlayers;
+        AnimationPlayback mLocalPlayback;
         std::optional<PlayerPose> mLastPose;
         std::optional<PlayerCell> mLastCell;
         std::map<ESM::RefId, PlayerCell> mLoadedCells;

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "legacy_session.hpp"
+#include "animation_playback.hpp"
 #include "remote_motion.hpp"
 
 #include <components/esm/refid.hpp>
@@ -25,6 +25,7 @@ namespace BTW::Online
     class RemotePlayers
     {
     public:
+        explicit RemotePlayers(Session& session) : mSession(session) {}
         void receive(const RemotePlayer& event);
         bool isAvatar(const MWWorld::Ptr& actor) const;
         void frame();
@@ -32,6 +33,8 @@ namespace BTW::Online
         void clear();
 
     private:
+        using AnimationAction = std::variant<AnimationPlay, Attack, Cast>;
+
         struct Player
         {
             Character profile;
@@ -40,7 +43,8 @@ namespace BTW::Online
             PlayerStats stats;
             PlayerEquipment equipment;
             std::optional<PlayerAnimation> animation;
-            std::vector<AnimationPlay> pendingAnimations;
+            std::vector<AnimationAction> pendingAnimations;
+            AnimationPlayback playback;
             ESM::RefId record;
             std::optional<ESM::RefNum> reference;
             std::optional<NetSync::Snapshot> renderPose;
@@ -52,6 +56,7 @@ namespace BTW::Online
         };
 
         static void removeAvatar(Player& player);
+        Session& mSession;
         std::map<std::uint64_t, Player> mPlayers;
         std::chrono::steady_clock::time_point mPreviousFrame{};
     };
