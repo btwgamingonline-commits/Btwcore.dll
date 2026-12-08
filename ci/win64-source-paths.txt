@@ -322,3 +322,4 @@
 /tools/verify_loader57.py
 /tools/verify_osg57.py
 /tools/verify_system_imports57.py
+/ci/win64-sdk-lock.json
