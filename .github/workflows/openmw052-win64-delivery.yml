@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   win64:
-    if: ${{ github.event.head_commit.message == 'Build the authorized BTW Win64 delivery' }}
+    if: ${{ github.event.head_commit.message == 'Build the corrected BTW Win64 delivery' }}
     runs-on: windows-2022
     timeout-minutes: 75
     defaults:
@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 'f2f51b0ff863b475c94673ef21910acae135579b'
+          ref: 'b574b7532c2b650584313c08b8f4b163aeec59bf'
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -95,6 +95,11 @@ jobs:
             -DBUILD_DM_IMPORT=ON "-DBRUTAL_PYTHON_RUNTIME=$env:RUNNER_TEMP/btw-dm-python" -DBUILD_BSATOOL=OFF -DBUILD_ESMTOOL=OFF -DBUILD_NIFTEST=OFF -DBUILD_NAVMESHTOOL=OFF -DBUILD_BULLETOBJECTTOOL=OFF `
             -DOPENMW_USE_SYSTEM_BULLET=OFF -DOPENMW_USE_SYSTEM_SQLITE3=OFF -DOPENMW_USE_SYSTEM_YAML_CPP=OFF `
             -DPRECOMPILE_HEADERS_WITH_MSVC=OFF -DOPENMW_LTO_BUILD=OFF -DBUILD_TESTING=ON
+      - name: Compile the portable Windows entry points
+        run: |
+          $build = "$env:RUNNER_TEMP/btw052-build"
+          cmake --build $build --target components/CMakeFiles/components.dir/debug/debugging.cpp.obj `
+            components/CMakeFiles/components.dir/files/configurationmanager.cpp.obj apps/openmw/CMakeFiles/openmw.dir/main.cpp.obj --parallel 4
       - name: Verify the Win64 network protocol
         run: |
           $build = "$env:RUNNER_TEMP/btw052-build"
