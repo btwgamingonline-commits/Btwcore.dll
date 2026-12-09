@@ -1,4 +1,0 @@
-#ifndef BTW_BUILD_VERSION_H
-#define BTW_BUILD_VERSION_H
-#define BTW_CORE_VERSION 0x00030668u
-#endif

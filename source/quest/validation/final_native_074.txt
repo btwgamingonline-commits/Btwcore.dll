@@ -1,7 +1,0 @@
-PASS Windows x64 quest.dll: /workspace/scratch/336707934db4/work/BTWQuest_0.7.4_Full/client/BTWQuest.dll
-PASS native drop: no spawn, version gate, WAL restart/retry, nonquest passthrough, invalid counts/NaN and failure guard
-PASS actual Journal guards: local failure blocked offline/before mutation, successful kill and timestamp ABI retained
-PASS existing Oblivion HUD detour chains without replacement and restores unchanged
-PASS native topics: 125ms batching, 1s retry/idle, dialogue pause, bounds, nonce/logout/reset, zero clock and send failure
-PASS native queue: order, retry, ACK loss, WAL restart/CRC/torn tail/write failures, decreasing indices, translation, fallback, bounds, hooks and Win64 unwind
-PASS Windows x64 PE, exports/imports, ASLR/NX, unwind, profile digest; host signatures verified; 808aa3fe4d3108a8f9bbd41abdf5672bc939a2c0a6738bee7903038df30aaa48

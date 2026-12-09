@@ -1,5 +1,0 @@
-ziglang==0.13.0
-pefile==2024.8.26
-lupa==2.6
-Pillow==12.3.0
-PyFFI==2.2.3

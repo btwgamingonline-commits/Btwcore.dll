@@ -1,4 +1,0 @@
-Authored btw_shield_movement55.kf 3265 frames
-Authored btw_shield_sneak_movement55.kf 1609 frames
-Authored btw_solo_t_movement.kf 2345 frames
-Authored btw_solo_t_sneak_movement.kf 1609 frames

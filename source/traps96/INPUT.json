@@ -1,9 +1,0 @@
-{
-  "file": "TRAPS.zip",
-  "sha256": "3697d298c95f54ecfb4d5920b7e97945854e35169f82b1bb2df67459d87786c4",
-  "original_files": {
-    "Firetrup.nif": "8a60cdc3ea51655d12651d0a3b46a40033f0257fe85707b069b5e0b80addd2ed",
-    "PHYStrap.nif": "65b6179b2c021e3414d8796d2ecd046c0c7cec88fc928c403c3b81c437e137db",
-    "PoisonSpikeActive.nif": "06d66f60e38ecff43c14f4d9c0618d4652e645f5b8d7894b71bf6c2d2facefbc"
-  }
-}

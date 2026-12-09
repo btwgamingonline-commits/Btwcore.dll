@@ -1,7 +1,0 @@
-/build/
-/client/*.lib
-/client/*.pdb
-/client/BTWCore.dll
-/client/BTWmp-ClassicGrid.exe
-__pycache__/
-*.pyc

@@ -1,3 +1,0 @@
-[submodule "engine/tes3mp/extern/breakpad"]
-	path = engine/tes3mp/extern/breakpad
-	url = https://chromium.googlesource.com/breakpad/breakpad

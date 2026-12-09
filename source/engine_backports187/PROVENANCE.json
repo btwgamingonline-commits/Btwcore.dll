@@ -1,9 +1,0 @@
-{
-  "repository": "https://github.com/TES3MP/TES3MP",
-  "commit": "68954091c54d0596037c4fb54d2812313b7582a1",
-  "path": "apps/openmw/mwmechanics/actors.cpp",
-  "original_sha256": "e0a5f487c5311491fe4cd5c03e65aa8bb7797a318f87110fff449c85e3f56b68",
-  "patched_sha256": "7f7688048fba3a5fdd3d289bd3102ac40d5b607c43dd535321201b8d3a13a2e3",
-  "inspiration": "OpenMW/openmw 05f723386d7b8bfa4150fa825a2b98924738e839, Actors::predictAndAvoidCollisions CacheEntry",
-  "status": "source backport, requires rebuilding and validating the client EXE"
-}

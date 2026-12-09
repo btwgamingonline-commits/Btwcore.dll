@@ -1,2 +1,0 @@
--- RC58 compatibility name for the removed whole-inventory guard.
-return require("custom.btwInventoryDrop")

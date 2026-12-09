@@ -1,3 +1,0 @@
-LIBRARY BTWCore.dll
-EXPORTS
-BTWSkills_Load
